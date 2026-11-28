@@ -1,4 +1,5 @@
 import * as common from "@istrust/common";
+import i18n from "@istrust/i18n";
 import { createResource, Match, Resource, Switch } from "solid-js";
 import { Flag } from "./flag";
 
@@ -43,14 +44,14 @@ export function create_is_proxy_country(
 }
 
 // Stable: verified first, then unverified, then the proxy's.
-export function sort_countries(
-  countries: common.Information<string>[] | undefined,
+export function sort_countries<M>(
+  countries: common.Information<string, M>[] | undefined,
   // eslint-disable-next-line no-unused-vars
-  is_proxy: (country: common.Information<string>) => boolean,
+  is_proxy: (country: common.Information<string, M>) => boolean,
 ) {
   if (countries === undefined) return;
 
-  const rank = (country: common.Information<string>) => {
+  const rank = (country: common.Information<string, M>) => {
     if (is_proxy(country)) return 2;
     if (country.verified === true) return 0;
     return 1;
@@ -63,6 +64,8 @@ export function Country(props: {
   lang: string;
   type: "text" | "icon";
   value: string;
+  meta?: common.CountryRole[];
+  proxy?: boolean;
 }) {
   const getRegionName = (code: string, lang: string) => {
     try {
@@ -77,13 +80,27 @@ export function Country(props: {
     }
   };
 
+  // Native tooltip: proxy warning, country name, then one line per role.
+  const title = () =>
+    [
+      ...(props.proxy === true
+        ? [i18n("Proxy country, not owner's", props.lang)]
+        : []),
+      getRegionName(props.value, props.lang),
+      ...(props.meta ?? []).map((role) =>
+        role === "office"
+          ? i18n("Office", props.lang)
+          : i18n("Place of incorporation", props.lang),
+      ),
+    ].join("\n");
+
   return (
     <Switch>
       <Match when={props.type === "text"}>
-        <span>{getRegionName(props.value, props.lang)}</span>
+        <span title={title()}>{getRegionName(props.value, props.lang)}</span>
       </Match>
       <Match when={props.type === "icon"}>
-        <div title={getRegionName(props.value, props.lang)}>
+        <div title={title()}>
           <Flag code={props.value} />
         </div>
       </Match>
