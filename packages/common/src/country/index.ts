@@ -1,13 +1,6 @@
-import type { Information } from "../type";
+import { ALIASES } from "./aliases";
+import { EXCEPTIONS } from "./exceptions";
 import { ISO_3166_ALPHA_2 } from "./iso3166";
-
-// XK (Kosovo) is not ISO 3166-1, but RDAP, certificates and the .be API use it.
-// Accepted on purpose so Kosovar owners are not dropped.
-const EXCEPTIONS = ["XK"];
-
-const ALIASES: Record<string, string> = {
-  UK: "GB",
-};
 
 const CODES = new Set([...ISO_3166_ALPHA_2, ...EXCEPTIONS]);
 
@@ -33,20 +26,4 @@ export function normalize_country(value: string | undefined) {
   if (CODES.has(code)) return code;
 
   return NAMES.get(trimmed.toLowerCase());
-}
-
-// Stable: verified first, then unverified, then the proxy's.
-export function sort_countries<M>(
-  countries: Information<string, M>[] | undefined,
-  is_proxy: (country: Information<string, M>) => boolean,
-) {
-  if (countries === undefined) return;
-
-  const rank = (country: Information<string, M>) => {
-    if (is_proxy(country)) return 2;
-    if (country.verified === true) return 0;
-    return 1;
-  };
-
-  return [...countries].sort((a, b) => rank(a) - rank(b));
 }

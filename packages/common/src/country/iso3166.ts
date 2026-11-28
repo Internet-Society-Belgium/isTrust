@@ -1,5 +1,5 @@
-// ISO 3166-1 alpha-2 codes (officially assigned codes).
-// Matches Debian iso-codes data/iso_3166-1.json (249 codes), checked 2026-11-28.
+// ISO 3166-1 alpha-2 codes. Matches Debian iso-codes data/iso_3166-1.json
+// (249 codes), checked 2026-11-28.
 export const ISO_3166_ALPHA_2 = [
   "AD",
   "AE",

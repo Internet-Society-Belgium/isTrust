@@ -3,23 +3,61 @@ import i18n from "@istrust/i18n";
 import { createResource, Match, Resource, Switch } from "solid-js";
 import { Flag } from "./flag";
 
-// A country is the proxy's when whois gives it and the whois owner is a proxy
-// service.
+type Whois = Awaited<ReturnType<typeof common.get_whois_data>>;
+
+const proxy_checks = new Map<string, Promise<boolean>>();
+
+// One whois-proxy lookup per name, shared by the rows and the country check.
+export function check_whois_proxy(
+  name: string,
+  cache: common.InformationCache,
+) {
+  let check = proxy_checks.get(name);
+  if (check === undefined) {
+    check = common.is_whois_proxy(name, cache);
+    proxy_checks.set(name, check);
+  }
+  return check;
+}
+
+// Country of the proxy: whois gives it and the whois owner (organization, or
+// name when there is none) is a proxy service.
 export function create_is_proxy_country(
-  whois: Resource<common.WHOISData | undefined>,
+  whois: Resource<Whois | undefined>,
   cache: common.InformationCache,
 ) {
   const ready = () => (whois.state === "ready" ? whois() : undefined);
 
   const [proxyOwner] = createResource(ready, async (data) => {
-    return await common.is_whois_proxy_owner(data, cache);
+    const owners =
+      data.organizations.length > 0 ? data.organizations : data.individuals;
+    const results = await Promise.all(
+      owners.map((owner) => check_whois_proxy(owner.value, cache)),
+    );
+    return results.some((result) => result);
   });
 
-  const in_whois = (country: common.Information<string>) =>
-    ready()?.countries.some((c) => c.value === country.value) === true;
-
   return (country: common.Information<string>) =>
-    proxyOwner.state === "ready" && proxyOwner() && in_whois(country);
+    proxyOwner.state === "ready" &&
+    proxyOwner() &&
+    ready()?.countries.some((c) => c.value === country.value) === true;
+}
+
+// Stable: verified first, then unverified, then the proxy's.
+export function sort_countries<M>(
+  countries: common.Information<string, M>[] | undefined,
+  // eslint-disable-next-line no-unused-vars
+  is_proxy: (country: common.Information<string, M>) => boolean,
+) {
+  if (countries === undefined) return;
+
+  const rank = (country: common.Information<string, M>) => {
+    if (is_proxy(country)) return 2;
+    if (country.verified === true) return 0;
+    return 1;
+  };
+
+  return [...countries].sort((a, b) => rank(a) - rank(b));
 }
 
 export function Country(props: {
@@ -46,7 +84,7 @@ export function Country(props: {
   const title = () =>
     [
       ...(props.proxy === true
-        ? [i18n("Country of the proxy service, not of the owner", props.lang)]
+        ? [i18n("Proxy country, not owner's", props.lang)]
         : []),
       getRegionName(props.value, props.lang),
       ...(props.meta ?? []).map((role) =>
