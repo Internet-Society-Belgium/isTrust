@@ -14,6 +14,7 @@ import {
   AlertWhoisProxyCountry,
 } from "@istrust/ui/alert/index";
 import {
+  check_whois_proxy,
   Country,
   create_is_proxy_country,
   sort_countries,
@@ -639,7 +640,7 @@ export function App() {
 
 function WhoisProxy(props: { lang: string; name: string; domain?: string }) {
   const [proxy] = createResource(async () => {
-    return await common.is_whois_proxy(props.name, cache);
+    return await check_whois_proxy(props.name, cache);
   });
 
   return (
@@ -662,7 +663,7 @@ function WhoisPrivacyProxy(props: {
   });
 
   const [proxy] = createResource(async () => {
-    return await common.is_whois_proxy(props.name, cache);
+    return await check_whois_proxy(props.name, cache);
   });
 
   return (

@@ -4,6 +4,21 @@ import { Flag } from "./flag";
 
 type Whois = Awaited<ReturnType<typeof common.get_whois_data>>;
 
+const proxy_checks = new Map<string, Promise<boolean>>();
+
+// One whois-proxy lookup per name, shared by the rows and the country check.
+export function check_whois_proxy(
+  name: string,
+  cache: common.InformationCache,
+) {
+  let check = proxy_checks.get(name);
+  if (check === undefined) {
+    check = common.is_whois_proxy(name, cache);
+    proxy_checks.set(name, check);
+  }
+  return check;
+}
+
 // Country of the proxy: whois gives it and the whois owner (organization, or
 // name when there is none) is a proxy service.
 export function create_is_proxy_country(
@@ -16,7 +31,7 @@ export function create_is_proxy_country(
     const owners =
       data.organizations.length > 0 ? data.organizations : data.individuals;
     const results = await Promise.all(
-      owners.map((owner) => common.is_whois_proxy(owner.value, cache)),
+      owners.map((owner) => check_whois_proxy(owner.value, cache)),
     );
     return results.some((result) => result);
   });
