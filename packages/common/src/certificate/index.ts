@@ -5,6 +5,9 @@ import * as sslmate from "./sslmate";
 import { CertificateData, CertificateType } from "./type";
 import { X509Data } from "./x509/type";
 
+// Queried in this order, the first source with results wins. Certspotter comes
+// first: it works without bypassing CORS and it reports revoked certificates.
+// crt.sh and MerkleMap are only reachable from the extension.
 const DATA_SOURCE: {
   get: (domain: string) => Promise<X509Data[]>;
   cors: boolean;
@@ -14,11 +17,11 @@ const DATA_SOURCE: {
     cors: false,
   },
   {
-    get: merkelmap.get_data,
+    get: crtsh.get_data,
     cors: true,
   },
   {
-    get: crtsh.get_data,
+    get: merkelmap.get_data,
     cors: true,
   },
 ];
@@ -33,13 +36,7 @@ export async function get_data(domain: string, canBypassCORS: boolean) {
 
   const dataSources = DATA_SOURCE.filter(({ cors }) =>
     canBypassCORS ? true : !cors,
-  )
-    .map((value) => ({
-      value,
-      sort: Math.random(),
-    }))
-    .sort((a, b) => a.sort - b.sort)
-    .map(({ value }) => value);
+  );
 
   for (const dataSource of dataSources) {
     const x509sData = await dataSource.get(domain);
