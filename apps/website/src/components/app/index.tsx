@@ -9,7 +9,6 @@ import {
   AlertRegistration,
   AlertWhoisPrivacyOrganization,
   AlertWhoisProxy,
-  AlertWhoisProxyCountry,
 } from "@istrust/ui/alert/index";
 import {
   check_whois_proxy,
@@ -305,18 +304,13 @@ export function App(props: { lang: string }) {
                 >
                   {(country, index) => (
                     <ListAdditionalItem index={index}>
-                      <AlertWhoisProxyCountry
+                      <Country
                         lang={props.lang}
+                        value={country.value}
+                        meta={country.meta}
                         proxy={isProxyCountry(country)}
-                      >
-                        <Country
-                          lang={props.lang}
-                          value={country.value}
-                          meta={country.meta}
-                          proxy={isProxyCountry(country)}
-                          type="text"
-                        />
-                      </AlertWhoisProxyCountry>
+                        type="text"
+                      />
                     </ListAdditionalItem>
                   )}
                 </SectionItem>

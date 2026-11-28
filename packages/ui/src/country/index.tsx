@@ -97,7 +97,12 @@ export function Country(props: {
   return (
     <Switch>
       <Match when={props.type === "text"}>
-        <span title={title()}>{getRegionName(props.value, props.lang)}</span>
+        <span
+          class={props.proxy === true ? "text-bad" : undefined}
+          title={title()}
+        >
+          {getRegionName(props.value, props.lang)}
+        </span>
       </Match>
       <Match when={props.type === "icon"}>
         <div title={title()}>
