@@ -20,8 +20,6 @@ export async function get_data(domain: string) {
     const now = new Date();
 
     for (const resultSearch of resultsSearch) {
-      if (resultSearch.revoked === true) continue;
-
       try {
         const notBefore = new Date(resultSearch.not_before);
         const notAfter = new Date(resultSearch.not_after);
@@ -34,7 +32,12 @@ export async function get_data(domain: string) {
 
       if (!(await x509.is_valid_cert(cert, domain))) continue;
 
-      data.push(x509.get_data(cert));
+      const certData = x509.get_data(cert);
+      // Certspotter reports revocation: null when it doesn't know.
+      if (resultSearch.revoked !== null) {
+        certData.verified = !resultSearch.revoked;
+      }
+      data.push(certData);
     }
   } catch (e) {
     const error = e as Error;

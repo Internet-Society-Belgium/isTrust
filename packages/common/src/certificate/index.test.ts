@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import { get_data } from ".";
+import { memory_cache } from "../../vitest.cache";
 import * as crtsh from "./crtsh";
 import * as merkelmap from "./merkelmap";
 import * as sslmate from "./sslmate";
@@ -8,6 +9,9 @@ import { X509Data } from "./x509/type";
 vi.mock("./sslmate", () => ({ get_data: vi.fn() }));
 vi.mock("./crtsh", () => ({ get_data: vi.fn() }));
 vi.mock("./merkelmap", () => ({ get_data: vi.fn() }));
+
+// The sources are mocked, so the cache is never read or written.
+const cache = memory_cache();
 
 const calls: string[] = [];
 
@@ -40,7 +44,7 @@ beforeEach(() => {
 
 describe("source order", () => {
   test("queries Certspotter, then crt.sh, then MerkleMap", async () => {
-    await get_data("example.test", true);
+    await get_data("example.test", cache, true);
     expect(calls).toStrictEqual([
       "certspotter:example.test",
       "crtsh:example.test",
@@ -50,22 +54,67 @@ describe("source order", () => {
 
   test("stops at Certspotter when it has results", async () => {
     vi.mocked(sslmate.get_data).mockImplementation(source("certspotter", [DV]));
-    const data = await get_data("example.test", true);
+    const data = await get_data("example.test", cache, true);
     expect(calls).toStrictEqual(["certspotter:example.test"]);
     expect(data?.types.map(({ value }) => value)).toStrictEqual(["DV"]);
   });
 
   test("falls back to crt.sh before MerkleMap", async () => {
     vi.mocked(crtsh.get_data).mockImplementation(source("crtsh", [DV]));
-    await get_data("example.test", true);
+    await get_data("example.test", cache, true);
     expect(calls).toStrictEqual([
       "certspotter:example.test",
       "crtsh:example.test",
     ]);
   });
 
+  test("keeps an OV whose revocation is unknown, as unverified", async () => {
+    const OV: X509Data = {
+      type: "OV",
+      organization: "Example Org",
+      issuer: { organization: "Test CA", links: [] },
+    };
+    vi.mocked(crtsh.get_data).mockImplementation(source("crtsh", [OV]));
+    const data = await get_data("example.test", cache, true);
+    expect(data?.types).toStrictEqual([
+      {
+        value: "OV",
+        verified: false,
+        sources: [{ organization: "Test CA", links: [] }],
+      },
+    ]);
+    expect(data?.organizations).toStrictEqual([
+      {
+        value: "Example Org",
+        verified: false,
+        sources: [{ organization: "Test CA", links: [] }],
+      },
+    ]);
+  });
+
+  test("drops a revoked certificate and falls back", async () => {
+    const revoked: X509Data = {
+      type: "EV",
+      verified: false,
+      organization: "Revoked Org",
+      issuer: { organization: "Test CA", links: [] },
+    };
+    vi.mocked(crtsh.get_data).mockImplementation(source("crtsh", [revoked]));
+    vi.mocked(merkelmap.get_data).mockImplementation(
+      source("merkelmap", [{ ...DV, verified: true }]),
+    );
+    const data = await get_data("example.test", cache, true);
+    expect(calls).toStrictEqual([
+      "certspotter:example.test",
+      "crtsh:example.test",
+      "merkelmap:example.test",
+    ]);
+    expect(data?.organizations).toStrictEqual([]);
+    expect(data?.types.map(({ value }) => value)).toStrictEqual(["DV"]);
+  });
+
   test("only queries Certspotter without CORS bypass", async () => {
-    await get_data("example.test", false);
+    await get_data("example.test", cache, false);
     expect(calls).toStrictEqual(["certspotter:example.test"]);
   });
 });
@@ -79,12 +128,13 @@ describe("individual names", () => {
     certificates = [
       {
         type: "IV",
+        verified: true,
         issuer: ISSUER,
         individualNames: ["Internet Society", "ISOC"],
       },
     ];
 
-    const data = await get_data("iv.example.test", true);
+    const data = await get_data("iv.example.test", cache, true);
 
     expect(data?.individuals).toStrictEqual([
       individual("Internet Society"),
@@ -94,18 +144,25 @@ describe("individual names", () => {
 
   test("lists a given name only", async () => {
     certificates = [
-      { type: "IV", issuer: ISSUER, individualNames: ["Internet Society"] },
+      {
+        type: "IV",
+        verified: true,
+        issuer: ISSUER,
+        individualNames: ["Internet Society"],
+      },
     ];
 
-    const data = await get_data("iv.example.test", true);
+    const data = await get_data("iv.example.test", cache, true);
 
     expect(data?.individuals).toStrictEqual([individual("Internet Society")]);
   });
 
   test("lists a surname only", async () => {
-    certificates = [{ type: "IV", issuer: ISSUER, individualNames: ["ISOC"] }];
+    certificates = [
+      { type: "IV", verified: true, issuer: ISSUER, individualNames: ["ISOC"] },
+    ];
 
-    const data = await get_data("iv.example.test", true);
+    const data = await get_data("iv.example.test", cache, true);
 
     expect(data?.individuals).toStrictEqual([individual("ISOC")]);
   });
@@ -114,17 +171,19 @@ describe("individual names", () => {
     certificates = [
       {
         type: "IV",
+        verified: true,
         issuer: ISSUER,
         individualNames: ["Internet Society", "ISOC"],
       },
       {
         type: "IV",
+        verified: true,
         issuer: ISSUER,
         individualNames: ["Internet Society Belgium", "ISOC"],
       },
     ];
 
-    const data = await get_data("iv.example.test", true);
+    const data = await get_data("iv.example.test", cache, true);
 
     expect(data?.individuals).toStrictEqual([
       individual("Internet Society"),
@@ -137,17 +196,19 @@ describe("individual names", () => {
     certificates = [
       {
         type: "IV",
+        verified: true,
         issuer: ISSUER,
         individualNames: ["Internet Society", "ISOC"],
       },
       {
         type: "IV",
+        verified: true,
         issuer: ISSUER,
         individualNames: ["Internet Society", "ISOC"],
       },
     ];
 
-    const data = await get_data("iv.example.test", true);
+    const data = await get_data("iv.example.test", cache, true);
 
     expect(data?.individuals).toStrictEqual([
       individual("Internet Society"),

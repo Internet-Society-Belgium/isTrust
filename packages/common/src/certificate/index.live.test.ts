@@ -1,9 +1,13 @@
 import { expect, test } from "vitest";
 import { get_data } from ".";
+import { memory_cache } from "../../vitest.cache";
 import { Source } from "../type";
 
+// Live sources: the cache only stores revocation verdicts for the session.
+const cache = memory_cache();
+
 test("istrust.org", async () => {
-  const data = await get_data("istrust.org", true);
+  const data = await get_data("istrust.org", cache, true);
 
   expect(data).toStrictEqual({
     countries: [],
@@ -26,7 +30,7 @@ test("istrust.org", async () => {
 });
 
 test("icann.org", async () => {
-  const data = await get_data("icann.org", true);
+  const data = await get_data("icann.org", cache, true);
 
   expect(data).toStrictEqual({
     countries: [
@@ -91,7 +95,7 @@ test("icann.org", async () => {
 });
 
 test("digicert.com", async () => {
-  const data = await get_data("digicert.com", true);
+  const data = await get_data("digicert.com", cache, true);
 
   expect(data).toStrictEqual({
     countries: [
@@ -138,7 +142,7 @@ test("digicert.com", async () => {
 });
 
 test("google.com", async () => {
-  const data = await get_data("google.com", true);
+  const data = await get_data("google.com", cache, true);
 
   expect(data).toStrictEqual({
     countries: [],

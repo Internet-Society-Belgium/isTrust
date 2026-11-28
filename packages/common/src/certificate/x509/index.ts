@@ -1,4 +1,6 @@
 import * as x509 from "@peculiar/x509";
+import { InformationCache } from "../../type";
+import { check_revocation } from "../revocation";
 import { CertificateType } from "../type";
 import * as oid from "./oid";
 import { X509Data, X509Issuer } from "./type";
@@ -7,6 +9,17 @@ export type X509Certificate = x509.X509Certificate;
 
 export function parse_cert(raw: string) {
   return new x509.X509Certificate(raw);
+}
+
+// Data for a certificate, with its revocation status from its CRL.
+export async function get_checked_data(
+  cert: X509Certificate,
+  cache: InformationCache,
+): Promise<X509Data> {
+  const data = get_data(cert);
+  const { status } = await check_revocation(cert, cache);
+  if (status !== "unknown") data.verified = status === "good";
+  return data;
 }
 
 // https://cabforum.org/working-groups/server/baseline-requirements/documents/

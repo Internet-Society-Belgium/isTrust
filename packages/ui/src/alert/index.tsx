@@ -84,6 +84,11 @@ export function AlertBannerPlatform(props: {
   );
 }
 
+// Certificates of one type whose revocation status was checked and good.
+function verified_types(types: common.Information<string>[], value: string) {
+  return types.filter((type) => type.value === value && type.verified === true);
+}
+
 export function AlertBannerCertificate(props: {
   lang: string;
   types?: common.Information<string>[];
@@ -93,7 +98,7 @@ export function AlertBannerCertificate(props: {
       <Show when={props.types}>
         {(types) => (
           <>
-            <Show when={types().filter((type) => type.value === "EV")}>
+            <Show when={verified_types(types(), "EV")}>
               {(evCertificates) => (
                 <Show when={evCertificates().length > 0}>
                   <AlertBanner type="good">
@@ -112,7 +117,7 @@ export function AlertBannerCertificate(props: {
               )}
             </Show>
 
-            <Show when={types().filter((type) => type.value === "OV")}>
+            <Show when={verified_types(types(), "OV")}>
               {(ovCertificates) => (
                 <Show when={ovCertificates().length > 0}>
                   <AlertBanner type="good">
@@ -131,7 +136,7 @@ export function AlertBannerCertificate(props: {
               )}
             </Show>
 
-            <Show when={types().filter((type) => type.value === "IV")}>
+            <Show when={verified_types(types(), "IV")}>
               {(ivCertificates) => (
                 <Show when={ivCertificates().length > 0}>
                   <AlertBanner type="good">

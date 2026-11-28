@@ -1,4 +1,4 @@
-import { improve_informations } from "../type";
+import { improve_informations, InformationCache } from "../type";
 import * as crtsh from "./crtsh";
 import * as merkelmap from "./merkelmap";
 import * as sslmate from "./sslmate";
@@ -7,9 +7,10 @@ import { X509Data } from "./x509/type";
 
 // Queried in this order, the first source with results wins. Certspotter comes
 // first: it works without bypassing CORS and it reports revoked certificates.
-// crt.sh and MerkleMap are only reachable from the extension.
+// crt.sh and MerkleMap are only reachable from the extension, and their
+// certificates are checked against their CRLs (see x509.get_checked_data).
 const DATA_SOURCE: {
-  get: (domain: string) => Promise<X509Data[]>;
+  get: (domain: string, cache: InformationCache) => Promise<X509Data[]>;
   cors: boolean;
 }[] = [
   {
@@ -26,7 +27,11 @@ const DATA_SOURCE: {
   },
 ];
 
-export async function get_data(domain: string, canBypassCORS: boolean) {
+export async function get_data(
+  domain: string,
+  cache: InformationCache,
+  canBypassCORS: boolean,
+) {
   const certificateData: CertificateData = {
     types: [],
     individuals: [],
@@ -39,7 +44,10 @@ export async function get_data(domain: string, canBypassCORS: boolean) {
   );
 
   for (const dataSource of dataSources) {
-    const x509sData = await dataSource.get(domain);
+    // Revoked certificates say nothing about the owner: drop them.
+    const x509sData = (await dataSource.get(domain, cache)).filter(
+      ({ verified }) => verified !== false,
+    );
 
     if (x509sData.length === 0) continue;
 
@@ -50,7 +58,7 @@ export async function get_data(domain: string, canBypassCORS: boolean) {
     for (const x509Data of x509sData) {
       const improvedTypes = improve_informations(certificateData.types, {
         value: x509Data.type,
-        verified: true,
+        verified: x509Data.verified === true,
         sources: x509Data.issuer !== undefined ? [x509Data.issuer] : [],
       });
       if (improvedTypes.length > 0) {
@@ -62,7 +70,7 @@ export async function get_data(domain: string, canBypassCORS: boolean) {
           certificateData.individuals,
           {
             value: individualName,
-            verified: true,
+            verified: x509Data.verified === true,
             sources: x509Data.issuer !== undefined ? [x509Data.issuer] : [],
           },
         );
@@ -76,7 +84,7 @@ export async function get_data(domain: string, canBypassCORS: boolean) {
           certificateData.countries,
           {
             value: x509Data.country,
-            verified: true,
+            verified: x509Data.verified === true,
             sources: x509Data.issuer !== undefined ? [x509Data.issuer] : [],
           },
         );
@@ -90,7 +98,7 @@ export async function get_data(domain: string, canBypassCORS: boolean) {
           certificateData.organizations,
           {
             value: x509Data.organization,
-            verified: true,
+            verified: x509Data.verified === true,
             sources: x509Data.issuer !== undefined ? [x509Data.issuer] : [],
           },
         );
@@ -104,7 +112,7 @@ export async function get_data(domain: string, canBypassCORS: boolean) {
           certificateData.countries,
           {
             value: x509Data.incCountry,
-            verified: true,
+            verified: x509Data.verified === true,
             sources: x509Data.issuer !== undefined ? [x509Data.issuer] : [],
           },
         );

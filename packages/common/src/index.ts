@@ -54,9 +54,10 @@ export async function get_whois_data(
 
 export async function get_certificate_data(
   eDomain: string,
+  cache: InformationCache,
   canBypassCORS: boolean = false,
 ) {
-  return await certificate.get_data(eDomain, canBypassCORS);
+  return await certificate.get_data(eDomain, cache, canBypassCORS);
 }
 
 export async function get_dnssec_data(
