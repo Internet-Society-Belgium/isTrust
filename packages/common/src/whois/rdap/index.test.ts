@@ -25,3 +25,7 @@ test.each([
 ])("improve_data countries: %s", (_, fixture, expected) => {
   expect(run(fixture).countries.map((c) => c.value)).toStrictEqual(expected);
 });
+
+test("improve_data countries: registrant country is an office", () => {
+  expect(run(fixtures.GITHUB).countries[0]?.meta).toStrictEqual(["office"]);
+});
