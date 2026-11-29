@@ -1,4 +1,4 @@
-import { InformationCache } from "../type";
+import { Cache } from "../type";
 import { out_of_date, releaseMutex, updated, waitMutex } from "../utils/cache";
 import { source_error } from "../utils/error";
 import { validate_whois_proxy, validate_whois_proxy_patterns } from "./type";
@@ -9,7 +9,7 @@ const MUTEX_KEY = "whois_proxy#loading";
 const LAST_UPDATE_KEY = "whois_proxy#lastUpdate";
 const DATA_KEY = "whois_proxy";
 
-export async function update(cache: InformationCache) {
+export async function update(cache: Cache) {
   await waitMutex(cache, MUTEX_KEY);
 
   if (await out_of_date(cache, LAST_UPDATE_KEY, CACHING_DAYS)) {
@@ -49,7 +49,7 @@ export async function update(cache: InformationCache) {
   await releaseMutex(cache, MUTEX_KEY);
 }
 
-export async function is_proxy(name: string, cache: InformationCache) {
+export async function is_proxy(name: string, cache: Cache) {
   name = name.trim();
   name = name.replaceAll(/[^a-zA-Z0-9\s.,/\\()-]/g, "");
 

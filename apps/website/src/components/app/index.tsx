@@ -45,7 +45,7 @@ import {
   Switch,
 } from "solid-js";
 
-const cache: common.InformationCache = {
+const cache: common.Cache = {
   set: async (key: string, value: string) => {
     return new Promise<void>((resolve) => {
       localStorage.setItem(key, value);
@@ -118,14 +118,14 @@ export function App(props: { lang: string }) {
   const [blacklistData, { mutate: mutateBlacklistData }] = createResource(
     () => (domain.state === "ready" ? domain() : undefined),
     async (domain) => {
-      return await common.get_blacklist_data(domain.full);
+      return await common.get_blacklist_data(domain.absolute);
     },
   );
 
   const [platformData, { mutate: mutatePlatformData }] = createResource(
     () => (domain.state === "ready" ? domain() : undefined),
     async (domain) => {
-      return await common.get_platform_data(domain.full, cache);
+      return await common.get_platform_data(domain.absolute, cache);
     },
   );
 
@@ -146,7 +146,7 @@ export function App(props: { lang: string }) {
   const [dnssecData, { mutate: mutateDnssecData }] = createResource(
     () => (domain.state === "ready" ? domain() : undefined),
     async (domain) => {
-      return await common.get_dnssec_data(domain.full, false);
+      return await common.get_dnssec_data(domain.absolute, false);
     },
   );
 

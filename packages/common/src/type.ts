@@ -29,9 +29,9 @@ export function improve_findings<T>(
   finding: Finding<T>,
 ) {
   let match: Finding<T> | undefined;
-  for (const info of findings) {
-    if (normalize(info.value) === normalize(finding.value)) {
-      match = info;
+  for (const existing of findings) {
+    if (normalize(existing.value) === normalize(finding.value)) {
+      match = existing;
       break;
     }
   }
@@ -135,7 +135,7 @@ function normalize(value: unknown) {
   return value;
 }
 
-export interface InformationCache {
+export interface Cache {
   set(key: string, value: string): Promise<void>;
   get(key: string): Promise<string | undefined>;
   clear(prefix: string): Promise<void>;

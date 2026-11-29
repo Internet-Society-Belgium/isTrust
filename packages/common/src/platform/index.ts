@@ -1,9 +1,9 @@
-import { improve_findings, InformationCache } from "../type";
+import { Cache, improve_findings } from "../type";
 import * as disposable_email from "./disposable_email";
 import { PlatformData } from "./type";
 import * as url_shortener from "./url_shortener";
 
-export async function get_data(domain: string, cache: InformationCache) {
+export async function get_data(domain: string, cache: Cache) {
   const data: PlatformData = {
     platforms: [],
   };
