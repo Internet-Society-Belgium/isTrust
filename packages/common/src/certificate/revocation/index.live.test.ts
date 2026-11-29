@@ -35,7 +35,9 @@ describe("check_revocation (live)", () => {
 
       const cert = new x509.X509Certificate(candidate?.cert_der ?? "");
 
-      expect(await check_revocation(cert, memory_cache())).toBe("good");
+      expect(await check_revocation(cert, memory_cache())).toStrictEqual({
+        status: "good",
+      });
     },
     60_000,
   );

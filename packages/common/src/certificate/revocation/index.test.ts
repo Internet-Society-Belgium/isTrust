@@ -161,7 +161,9 @@ describe("check_revocation", () => {
       [u.crl]: crl.rawData,
     });
 
-    expect(await check_revocation(leaf, memory_cache())).toBe("good");
+    expect(await check_revocation(leaf, memory_cache())).toStrictEqual({
+      status: "good",
+    });
     // https:// first, then the original http:// URL.
     expect(fetchMock.mock.calls.map(([url]) => url)).toEqual(
       expect.arrayContaining([
@@ -182,7 +184,9 @@ describe("check_revocation", () => {
       [u.crl.replace("http://", "https://")]: crl.rawData,
     });
 
-    expect(await check_revocation(leaf, memory_cache())).toBe("good");
+    expect(await check_revocation(leaf, memory_cache())).toStrictEqual({
+      status: "good",
+    });
     // Both https:// URLs answer, so no http:// URL is requested.
     expect(fetchMock.mock.calls.map(([url]) => url).sort()).toStrictEqual(
       [
@@ -208,7 +212,33 @@ describe("check_revocation", () => {
     });
     mock_fetch({ [u.issuer]: ca.rawData, [u.crl]: crl.rawData });
 
-    expect(await check_revocation(leaf, memory_cache())).toBe("revoked");
+    expect(await check_revocation(leaf, memory_cache())).toStrictEqual({
+      status: "revoked",
+      reason: "keyCompromise",
+      date: "2026-01-02T03:04:05.000Z",
+    });
+  });
+
+  test("revoked uses the invalidity date when present", async () => {
+    const u = urls();
+    const leaf = await make_leaf("0a01", u);
+    const crl = await make_crl({
+      entries: [
+        {
+          serialNumber: "0a01",
+          revocationDate: new Date("2026-01-02T00:00:00.000Z"),
+          invalidity: new Date("2025-12-25T00:00:00.000Z"),
+          reason: x509.X509CrlReason.privilegeWithdrawn,
+        },
+      ],
+    });
+    mock_fetch({ [u.issuer]: ca.rawData, [u.crl]: crl.rawData });
+
+    expect(await check_revocation(leaf, memory_cache())).toStrictEqual({
+      status: "revoked",
+      reason: "privilegeWithdrawn",
+      date: "2025-12-25T00:00:00.000Z",
+    });
   });
 
   test("IDP URL matches regardless of host case", async () => {
@@ -217,7 +247,9 @@ describe("check_revocation", () => {
     const crl = await make_crl({ idp: u.crl.replace("crl.test", "CRL.TEST") });
     mock_fetch({ [u.issuer]: ca.rawData, [u.crl]: crl.rawData });
 
-    expect(await check_revocation(leaf, memory_cache())).toBe("good");
+    expect(await check_revocation(leaf, memory_cache())).toStrictEqual({
+      status: "good",
+    });
   });
 
   test.each([
@@ -270,7 +302,11 @@ describe("check_revocation", () => {
     });
     mock_fetch({ [u.issuer]: authority.rawData, [u.crl]: crl.rawData });
 
-    expect(await check_revocation(leaf, memory_cache())).toBe("revoked");
+    expect(await check_revocation(leaf, memory_cache())).toStrictEqual({
+      status: "revoked",
+      reason: "keyCompromise",
+      date: "2026-01-02T03:04:05.000Z",
+    });
   });
 
   test("CRL shard for another distribution point is unknown", async () => {
@@ -282,7 +318,9 @@ describe("check_revocation", () => {
     });
     mock_fetch({ [u.issuer]: ca.rawData, [u.crl]: crl.rawData });
 
-    expect(await check_revocation(leaf, memory_cache())).toBe("unknown");
+    expect(await check_revocation(leaf, memory_cache())).toStrictEqual({
+      status: "unknown",
+    });
   });
 
   test("CRL signed by another key is unknown", async () => {
@@ -294,7 +332,9 @@ describe("check_revocation", () => {
     });
     mock_fetch({ [u.issuer]: ca.rawData, [u.crl]: crl.rawData });
 
-    expect(await check_revocation(leaf, memory_cache())).toBe("unknown");
+    expect(await check_revocation(leaf, memory_cache())).toStrictEqual({
+      status: "unknown",
+    });
   });
 
   test("issuer certificate that did not sign the leaf is unknown", async () => {
@@ -308,7 +348,9 @@ describe("check_revocation", () => {
     });
     mock_fetch({ [u.issuer]: impostor.rawData, [u.crl]: crl.rawData });
 
-    expect(await check_revocation(leaf, memory_cache())).toBe("unknown");
+    expect(await check_revocation(leaf, memory_cache())).toStrictEqual({
+      status: "unknown",
+    });
   });
 
   test("stale CRL is unknown", async () => {
@@ -322,12 +364,16 @@ describe("check_revocation", () => {
     mock_fetch({ [u.issuer]: ca.rawData, [u.crl]: crl.rawData });
 
     const cache = memory_cache();
-    expect(await check_revocation(leaf, cache)).toBe("unknown");
+    expect(await check_revocation(leaf, cache)).toStrictEqual({
+      status: "unknown",
+    });
     // Not cached: the next check fetches the CRL again, and finds a fresh one.
     expect(cache.data.size).toBe(0);
     const fresh = await make_crl({ idp: u.crl });
     const fetchMock = mock_fetch({ [u.crl]: fresh.rawData });
-    expect(await check_revocation(leaf, cache)).toBe("good");
+    expect(await check_revocation(leaf, cache)).toStrictEqual({
+      status: "good",
+    });
     expect(fetchMock).toHaveBeenCalledWith(u.crl, expect.anything());
   });
 
@@ -341,7 +387,9 @@ describe("check_revocation", () => {
     });
     mock_fetch({ [u.issuer]: ca.rawData, [u.crl]: crl.rawData });
 
-    expect(await check_revocation(leaf, memory_cache())).toBe("unknown");
+    expect(await check_revocation(leaf, memory_cache())).toStrictEqual({
+      status: "unknown",
+    });
   });
 
   test("no CRL distribution point is unknown", async () => {
@@ -349,7 +397,9 @@ describe("check_revocation", () => {
     const leaf = await make_leaf("0a01", { issuer: u.issuer });
     const fetchMock = mock_fetch({});
 
-    expect(await check_revocation(leaf, memory_cache())).toBe("unknown");
+    expect(await check_revocation(leaf, memory_cache())).toStrictEqual({
+      status: "unknown",
+    });
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
@@ -363,7 +413,7 @@ describe("check_revocation", () => {
       await check_revocation(leaf, memory_cache(), {
         maxSize: crl.rawData.byteLength - 1,
       }),
-    ).toBe("unknown");
+    ).toStrictEqual({ status: "unknown" });
   });
 
   test("oversized streamed body without Content-Length is unknown", async () => {
@@ -389,7 +439,7 @@ describe("check_revocation", () => {
 
     expect(
       await check_revocation(leaf, memory_cache(), { maxSize: 10 * 1024 }),
-    ).toBe("unknown");
+    ).toStrictEqual({ status: "unknown" });
     // The stream was read, and stopped right past the limit.
     expect(fetchMock).toHaveBeenCalledWith(crlHttps, expect.anything());
     expect(pulled).toBeGreaterThan(0);
@@ -417,7 +467,9 @@ describe("check_revocation", () => {
     });
     mock_fetch({ [u.issuer]: ca.rawData, [u.crl]: crl.rawData });
 
-    expect(await check_revocation(leaf, memory_cache())).toBe("good");
+    expect(await check_revocation(leaf, memory_cache())).toStrictEqual({
+      status: "good",
+    });
   });
 
   test("falls back to a mirror CRL URL", async () => {
@@ -434,7 +486,9 @@ describe("check_revocation", () => {
       [mirror]: crl.rawData,
     });
 
-    expect(await check_revocation(leaf, memory_cache())).toBe("good");
+    expect(await check_revocation(leaf, memory_cache())).toStrictEqual({
+      status: "good",
+    });
     expect(fetchMock).toHaveBeenCalledWith(u.crl, expect.anything());
   });
 
@@ -458,9 +512,9 @@ describe("check_revocation", () => {
       }),
     );
 
-    expect(await check_revocation(leaf, memory_cache(), { timeout: 200 })).toBe(
-      "good",
-    );
+    expect(
+      await check_revocation(leaf, memory_cache(), { timeout: 200 }),
+    ).toStrictEqual({ status: "good" });
   });
 
   test("timeout is unknown", async () => {
@@ -479,9 +533,9 @@ describe("check_revocation", () => {
     );
 
     const start = performance.now();
-    expect(await check_revocation(leaf, memory_cache(), { timeout: 200 })).toBe(
-      "unknown",
-    );
+    expect(
+      await check_revocation(leaf, memory_cache(), { timeout: 200 }),
+    ).toStrictEqual({ status: "unknown" });
     // https:// and http:// share one timeout, not one each.
     expect(performance.now() - start).toBeLessThan(350);
   });
@@ -503,7 +557,11 @@ describe("check_revocation", () => {
 
     const cache = memory_cache();
     const first = await check_revocation(leaf, cache);
-    expect(first).toBe("revoked");
+    expect(first).toStrictEqual({
+      status: "revoked",
+      reason: "keyCompromise",
+      date: "2026-01-02T03:04:05.000Z",
+    });
 
     // The cached entry is small: never the CRL itself.
     const values = [...cache.data.values()];
@@ -529,7 +587,9 @@ describe("check_revocation", () => {
     const crl = await make_crl({ idp: u.crl });
     mock_fetch({ [u.issuer]: ca.rawData, [u.crl]: crl.rawData });
 
-    expect(await check_revocation(leaf, cache)).toBe("good");
+    expect(await check_revocation(leaf, cache)).toStrictEqual({
+      status: "good",
+    });
   });
 
   test("reads the issuer from a PKCS#7 bundle", async () => {
@@ -552,7 +612,9 @@ describe("check_revocation", () => {
     );
     mock_fetch({ [u.issuer]: bundle, [u.crl]: crl.rawData });
 
-    expect(await check_revocation(leaf, memory_cache())).toBe("good");
+    expect(await check_revocation(leaf, memory_cache())).toStrictEqual({
+      status: "good",
+    });
   });
 
   test("caches unknown for an hour", async () => {
@@ -561,14 +623,18 @@ describe("check_revocation", () => {
     mock_fetch({});
 
     const cache = memory_cache();
-    expect(await check_revocation(leaf, cache)).toBe("unknown");
+    expect(await check_revocation(leaf, cache)).toStrictEqual({
+      status: "unknown",
+    });
     const [value] = [...cache.data.values()];
     const { expires } = JSON.parse(value) as { expires: number };
     expect(expires).toBeGreaterThan(Date.now() + 59 * 60 * 1000);
     expect(expires).toBeLessThanOrEqual(Date.now() + 60 * 60 * 1000);
 
     const fetchMock = mock_fetch({});
-    expect(await check_revocation(leaf, cache)).toBe("unknown");
+    expect(await check_revocation(leaf, cache)).toStrictEqual({
+      status: "unknown",
+    });
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
@@ -581,7 +647,9 @@ describe("check_revocation", () => {
       [u.crl]: crl.rawData.slice(0, crl.rawData.byteLength - 5),
     });
 
-    expect(await check_revocation(leaf, memory_cache())).toBe("unknown");
+    expect(await check_revocation(leaf, memory_cache())).toStrictEqual({
+      status: "unknown",
+    });
   });
 
   test("not enough memory for the announced body is unknown", async () => {
@@ -615,7 +683,9 @@ describe("check_revocation", () => {
     });
 
     try {
-      expect(await check_revocation(leaf, memory_cache())).toBe("unknown");
+      expect(await check_revocation(leaf, memory_cache())).toStrictEqual({
+        status: "unknown",
+      });
     } finally {
       Reflect.deleteProperty(performance, "memory");
     }
@@ -643,7 +713,10 @@ describe("check_revocation", () => {
       }),
     );
 
-    expect(await check_revocation(leaf, memory_cache())).toBe("revoked");
+    expect(await check_revocation(leaf, memory_cache())).toMatchObject({
+      status: "revoked",
+      reason: "unspecified",
+    });
   });
 
   test("keeps at most maxSize bytes of CRLs in memory", async () => {
@@ -674,7 +747,9 @@ describe("check_revocation", () => {
     expect(crlFetches()).toBe(1);
 
     await check_revocation(leafB, memory_cache(), options);
-    expect(await check_revocation(leafA, memory_cache(), options)).toBe("good");
+    expect(
+      await check_revocation(leafA, memory_cache(), options),
+    ).toStrictEqual({ status: "good" });
     expect(crlFetches()).toBe(2);
   });
 
@@ -703,7 +778,9 @@ describe("check_revocation", () => {
       }),
     );
 
-    expect(await check_revocation(leaf, memory_cache())).toBe("unknown");
+    expect(await check_revocation(leaf, memory_cache())).toStrictEqual({
+      status: "unknown",
+    });
     expect(cancelled).toBe(true);
   });
 });
@@ -728,8 +805,14 @@ describe("check_revocation with a large RSA CRL", () => {
 
     const heapBefore = heap_used();
     const start = performance.now();
-    expect(await check_revocation(revokedLeaf, memory_cache())).toBe("revoked");
-    expect(await check_revocation(goodLeaf, memory_cache())).toBe("good");
+    expect(await check_revocation(revokedLeaf, memory_cache())).toStrictEqual({
+      status: "revoked",
+      reason: "unspecified",
+      date: "2026-01-02T03:04:05.000Z",
+    });
+    expect(await check_revocation(goodLeaf, memory_cache())).toStrictEqual({
+      status: "good",
+    });
     expect(performance.now() - start).toBeLessThan(5_000);
     // A full ASN.1 tree of this CRL would take hundreds of MB.
     expect(heap_used() - heapBefore).toBeLessThan(64 * 1024 * 1024);

@@ -125,6 +125,46 @@ describe("source order", () => {
     expect(data?.types.map(({ value }) => value)).toStrictEqual(["DV"]);
   });
 
+  test("reports why a certificate was revoked, across sources", async () => {
+    const issuer = { organization: "Test CA", links: [] };
+    const revocation = {
+      reason: "keyCompromise" as const,
+      date: "2026-01-02T03:04:05.000Z",
+    };
+    vi.mocked(merkelmap.get_data).mockImplementation(
+      source("merkelmap", [
+        { type: "OV", verified: false, revocation, issuer },
+        // Revoked, but the reason is unknown: nothing to report.
+        { type: "DV", verified: false, issuer },
+      ]),
+    );
+    vi.mocked(crtsh.get_data).mockImplementation(
+      source("crtsh", [{ ...DV, verified: true }]),
+    );
+    const data = await get_data("example.test", cache, true);
+    expect(data?.revocations).toStrictEqual([
+      { value: revocation, verified: true, sources: [issuer] },
+    ]);
+    expect(data?.types.map(({ value }) => value)).toStrictEqual(["DV"]);
+  });
+
+  test("returns the revocations when every certificate is revoked", async () => {
+    const issuer = { organization: "Test CA", links: [] };
+    const revocation = {
+      reason: "privilegeWithdrawn" as const,
+      date: "2026-01-02T03:04:05.000Z",
+    };
+    certificates = [{ type: "OV", verified: false, revocation, issuer }];
+    const data = await get_data("example.test", cache, false);
+    expect(data).toStrictEqual({
+      types: [],
+      individuals: [],
+      organizations: [],
+      countries: [],
+      revocations: [{ value: revocation, verified: true, sources: [issuer] }],
+    });
+  });
+
   test("keeps the sources of each value apart", async () => {
     const issuerA = { organization: "CA A", links: [] };
     const issuerB = { organization: "CA B", links: [] };

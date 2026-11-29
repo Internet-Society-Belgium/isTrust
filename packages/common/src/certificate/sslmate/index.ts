@@ -1,4 +1,5 @@
 import { source_error } from "../../utils/error";
+import { revocation_reason } from "../revocation/type";
 import * as x509 from "../x509";
 import { X509Data } from "../x509/type";
 import { validate_sslmate_search } from "./type";
@@ -9,7 +10,7 @@ export async function get_data(domain: string) {
   try {
     // https://sslmate.com/help/reference/ct_search_api_v1#api_list
     const res = await fetch(
-      `https://api.certspotter.com/v1/issuances?domain=${domain}&match_wildcards=true&expand=dns_names&expand=cert_der`,
+      `https://api.certspotter.com/v1/issuances?domain=${domain}&match_wildcards=true&expand=dns_names&expand=cert_der&expand=revocation`,
     );
 
     if (!res.ok) throw source_error("No certificate response");
@@ -36,6 +37,13 @@ export async function get_data(domain: string) {
       // Certspotter reports revocation: null when it doesn't know.
       if (resultSearch.revoked !== null) {
         certData.verified = !resultSearch.revoked;
+      }
+      const time = resultSearch.revocation?.time;
+      if (resultSearch.revoked === true && typeof time === "string") {
+        certData.revocation = {
+          reason: revocation_reason(resultSearch.revocation?.reason),
+          date: new Date(time).toISOString(),
+        };
       }
       data.push(certData);
     }

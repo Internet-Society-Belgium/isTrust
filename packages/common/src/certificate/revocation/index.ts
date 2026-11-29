@@ -1,10 +1,22 @@
 import { AsnConvert } from "@peculiar/asn1-schema";
-import { Certificate } from "@peculiar/asn1-x509";
+import {
+  Certificate,
+  CRLReason,
+  id_ce_cRLReasons,
+  id_ce_invalidityDate,
+  InvalidityDate,
+  RevokedCertificate,
+} from "@peculiar/asn1-x509";
 import * as x509 from "@peculiar/x509";
 import { Cache } from "../../type";
 import { Crl, find_entry, parse_crl } from "./crl";
 import { DEFAULT_MAX_SIZE, fetch_parsed } from "./fetch";
-import { RevocationOptions, RevocationStatus } from "./type";
+import {
+  is_revocation_reason,
+  revocation_reason,
+  RevocationOptions,
+  RevocationStatus,
+} from "./type";
 import { find_issuer, get_full_name_urls, is_valid_crl } from "./validate";
 
 const CACHE_PREFIX = "certificate_revocation_";
@@ -18,6 +30,8 @@ const UNKNOWN_CACHE_DURATION = 60 * 60 * 1000;
 // most recent ones are kept: CRLs up to maxSize bytes in all, issuers up to
 // MAX_ISSUER_BYTES.
 const MAX_ISSUER_BYTES = 1024 * 1024;
+
+const UNKNOWN: RevocationStatus = { status: "unknown" };
 const crls = new Map<string, Memo<Crl>>();
 const issuers = new Map<string, Memo<x509.X509Certificate[]>>();
 
@@ -36,12 +50,12 @@ export async function check_revocation(
 
     const { result, expires } = await evaluate(cert, options);
     if (expires > Date.now()) {
-      await cache.set(key, JSON.stringify({ status: result, expires }));
+      await cache.set(key, JSON.stringify({ ...result, expires }));
     }
     return result;
   } catch (error) {
     console.error(error);
-    return "unknown";
+    return UNKNOWN;
   }
 }
 
@@ -51,7 +65,7 @@ async function evaluate(
 ): Promise<{ result: RevocationStatus; expires: number }> {
   const now = new Date();
   const unknown = {
-    result: "unknown" as const,
+    result: UNKNOWN,
     expires: now.getTime() + UNKNOWN_CACHE_DURATION,
   };
 
@@ -82,12 +96,13 @@ async function evaluate(
       // The CA may have published a fresh CRL since: fetch it again on the
       // next check, and don't cache the verdict.
       crls.delete(url);
-      return { result: "unknown", expires: now.getTime() };
+      return { result: UNKNOWN, expires: now.getTime() };
     }
     if (!(await is_valid_crl(crl, issuer, cert, crlUrls))) return unknown;
 
-    const result =
-      find_entry(crl, serial_of(cert)) === undefined ? "good" : "revoked";
+    const entry = find_entry(crl, serial_of(cert));
+    const result: RevocationStatus =
+      entry === undefined ? { status: "good" } : revoked(entry);
 
     // A verdict holds until the CRL is replaced, at most 24 hours.
     // nextUpdate is defined: a CRL without it is rejected as stale above.
@@ -124,6 +139,23 @@ function parse_issuers(raw: ArrayBuffer) {
   }
 }
 
+function revoked(entry: RevokedCertificate): RevocationStatus {
+  let code: number | undefined;
+  let date = entry.revocationDate.getTime();
+  for (const extension of entry.crlEntryExtensions ?? []) {
+    if (extension.extnID === id_ce_cRLReasons) {
+      code = AsnConvert.parse(extension.extnValue.buffer, CRLReason).reason;
+    } else if (extension.extnID === id_ce_invalidityDate) {
+      date = AsnConvert.parse(extension.extnValue.buffer, InvalidityDate).value;
+    }
+  }
+  return {
+    status: "revoked",
+    reason: revocation_reason(code),
+    date: date.toISOString(),
+  };
+}
+
 // The serial number as it is encoded in the certificate, the same bytes as in
 // the CRL entry.
 function serial_of(cert: x509.X509Certificate) {
@@ -136,16 +168,26 @@ async function get_cached(cache: Cache, key: string) {
   if (value === undefined) return;
 
   try {
-    const cached = JSON.parse(value) as {
-      status: RevocationStatus;
-      expires: number;
-    };
+    // Stored by an older version or altered: check every field.
+    const cached = JSON.parse(value) as Partial<Record<string, unknown>>;
     if (typeof cached.expires !== "number" || cached.expires <= Date.now()) {
       return;
     }
-    if (!["good", "revoked", "unknown"].includes(cached.status)) return;
-
-    return cached.status;
+    if (cached.status === "good" || cached.status === "unknown") {
+      return { status: cached.status } satisfies RevocationStatus;
+    }
+    if (
+      cached.status === "revoked" &&
+      typeof cached.date === "string" &&
+      is_revocation_reason(cached.reason)
+    ) {
+      return {
+        status: "revoked",
+        reason: cached.reason,
+        date: cached.date,
+      } satisfies RevocationStatus;
+    }
+    return;
   } catch {
     return;
   }

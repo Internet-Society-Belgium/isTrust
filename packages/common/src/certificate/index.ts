@@ -37,6 +37,7 @@ export async function get_data(
     individuals: [],
     organizations: [],
     countries: [],
+    revocations: [],
   };
 
   const dataSources = DATA_SOURCE.filter(({ cors }) =>
@@ -50,10 +51,20 @@ export async function get_data(
     .map(({ value }) => value);
 
   for (const dataSource of dataSources) {
+    const found = await dataSource.get(domain, cache);
+
+    // The certificate authority vouches for why it revoked a certificate.
+    for (const { revocation, issuer } of found) {
+      if (revocation === undefined) continue;
+      certificateData.revocations.push({
+        value: revocation,
+        verified: true,
+        sources: issuer !== undefined ? [issuer] : [],
+      });
+    }
+
     // Revoked certificates say nothing about the owner: drop them.
-    const x509sData = (await dataSource.get(domain, cache)).filter(
-      ({ verified }) => verified !== false,
-    );
+    const x509sData = found.filter(({ verified }) => verified !== false);
 
     if (x509sData.length === 0) continue;
 
@@ -126,6 +137,8 @@ export async function get_data(
 
     return certificateData;
   }
+
+  if (certificateData.revocations.length > 0) return certificateData;
 }
 
 function certificate_type_score(type?: CertificateType) {

@@ -26,6 +26,7 @@ test("istrust.org", async () => {
         ],
       },
     ],
+    revocations: [],
   } satisfies typeof data);
 });
 
@@ -91,6 +92,7 @@ test("icann.org", async () => {
         verified: true,
       },
     ],
+    revocations: [],
   } satisfies typeof data);
 });
 
@@ -138,6 +140,7 @@ test("digicert.com", async () => {
         ],
       },
     ],
+    revocations: [],
   } satisfies typeof data);
 });
 
@@ -161,5 +164,6 @@ test("google.com", async () => {
         verified: true,
       },
     ],
+    revocations: [],
   } satisfies typeof data);
 });
