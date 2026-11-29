@@ -1,4 +1,4 @@
-import * as common from "@istrust/common";
+import * as core from "@istrust/core";
 import i18n from "@istrust/i18n";
 import { For, JSX, Match, Show, Suspense, Switch } from "solid-js";
 import { IconAlert, IconThumbsDown, IconThumbsUp } from "../icon";
@@ -6,7 +6,7 @@ import { Source } from "../source";
 
 export function AlertBannerBlacklist(props: {
   lang: string;
-  blocked?: common.Finding<boolean>;
+  blocked?: core.Finding<boolean>;
 }) {
   return (
     <Suspense>
@@ -26,7 +26,7 @@ export function AlertBannerBlacklist(props: {
 
 export function AlertBannerPlatform(props: {
   lang: string;
-  platforms?: common.Finding<common.Platform>[];
+  platforms?: core.Finding<core.Platform>[];
 }) {
   return (
     <Suspense>
@@ -86,7 +86,7 @@ export function AlertBannerPlatform(props: {
 
 export function AlertBannerCertificate(props: {
   lang: string;
-  types?: common.Finding<string>[];
+  types?: core.Finding<string>[];
 }) {
   return (
     <Suspense>

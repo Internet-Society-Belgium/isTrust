@@ -3,28 +3,28 @@
   "tasks": {
     "build": {
       "dependsOn": [
-        "@istrust/common#build",
+        "@istrust/core#build",
         "@istrust/ui#build",
         "@istrust/i18n#build"
       ]
     },
     "bundle": {
       "dependsOn": [
-        "@istrust/common#build",
+        "@istrust/core#build",
         "@istrust/ui#build",
         "@istrust/i18n#build"
       ]
     },
     "check-types": {
       "dependsOn": [
-        "@istrust/common#check-types",
+        "@istrust/core#check-types",
         "@istrust/ui#check-types",
         "@istrust/i18n#check-types"
       ]
     },
     "lint": {
       "dependsOn": [
-        "@istrust/common#lint",
+        "@istrust/core#lint",
         "@istrust/ui#lint",
         "@istrust/i18n#lint"
       ]
