@@ -72,7 +72,7 @@ Apart from these, only `npm ci` and `npx -w e2e-chrome playwright install chromi
 
 - Once per machine: `npx -w e2e-chrome playwright install chromium`.
 - `npm run test:e2e`: offline. `tests/*.spec.ts` check `istrust.org` in the website (`en`, `fr`, `nl`) and in the extension popup, for the active tab and for a domain from the context menu.
-- `npm run test:e2e:live`: `tests/*.live.spec.ts`, against the real services, with loose assertions. CI runs it on merge to `v2` (job `e2e_live` in `ci.yml`), not on pull requests, like the offline E2E job (`e2e`). Treat a failure like a [failing live test](#when-a-live-test-fails).
+- `npm run test:e2e:live`: `tests/*.live.spec.ts`, against the real services, with loose assertions. CI runs it on pull requests, before merge (job `e2e_live` in `ci.yml`), not on pushes to `v2`. The offline E2E job (`e2e`) runs on pull requests too, before merge, and not on pushes to `v2`. Treat a failure like a [failing live test](#when-a-live-test-fails).
 - After a failure: `npx -w e2e-chrome playwright show-report`, or open the trace it lists (`npx -w e2e-chrome playwright show-trace <trace.zip>`).
 
 How the offline run works (`tests/e2e-chrome/fixtures/`):
