@@ -1,19 +1,14 @@
 import { AsnConvert } from "@peculiar/asn1-schema";
 import {
   Certificate,
-  CRLReason,
   DistributionPointName,
-  id_ce_cRLReasons,
-  id_ce_invalidityDate,
   id_ce_issuingDistributionPoint,
-  InvalidityDate,
   IssuingDistributionPoint,
-  RevokedCertificate,
 } from "@peculiar/asn1-x509";
 import * as x509 from "@peculiar/x509";
 import { InformationCache } from "../../type";
 import { bytes_equal, Crl, find_entry, parse_crl, verify_crl } from "./crl";
-import { fetch_parsed } from "./fetch";
+import { DEFAULT_MAX_SIZE, fetch_parsed } from "./fetch";
 import { RevocationOptions, RevocationStatus } from "./type";
 
 export type { RevocationStatus } from "./type";
@@ -33,10 +28,10 @@ const KNOWN_CRL_EXTENSIONS = [
 ];
 
 // Fetched CRLs and issuer certificates are only kept in memory for the
-// session: CRLs are too large for the InformationCache (localStorage). A CRL
-// can take 32 MB, so only the most recent ones are kept.
-const MAX_CRLS = 4;
+// session: CRLs are too large for the InformationCache (localStorage). Only the
+// most recent ones are kept, up to maxSize bytes in all.
 const crls = new Map<string, Promise<Crl | undefined>>();
+const crlSizes = new Map<string, number>();
 const issuers = new Map<string, Promise<x509.X509Certificate[] | undefined>>();
 
 const UNKNOWN: RevocationStatus = { status: "unknown" };
@@ -97,14 +92,15 @@ async function evaluate(
     if (crl.thisUpdate > now || (crl.nextUpdate ?? now) <= now) {
       // The CA may have published a fresh CRL since: fetch it again on the
       // next check, and don't cache the verdict.
-      crls.delete(url);
+      forget_crl(url);
       return { result: UNKNOWN, expires: now.getTime() };
     }
     if (!(await is_valid_crl(crl, issuer, cert, crlUrls))) return unknown;
 
-    const entry = find_entry(crl, serial_of(cert));
-    const result =
-      entry === undefined ? { status: "good" as const } : revoked(entry);
+    const result: RevocationStatus = {
+      status:
+        find_entry(crl, serial_of(cert)) === undefined ? "good" : "revoked",
+    };
 
     // A verdict holds until the CRL is replaced, at most 24 hours.
     // nextUpdate is defined: a CRL without it is rejected as stale above.
@@ -120,14 +116,35 @@ async function evaluate(
 // CAs often list mirrors (DigiCert: crl3 and crl4): use the first that works.
 async function find_crl(urls: string[], options: RevocationOptions) {
   for (const url of urls) {
-    const crl = await memoize(
-      crls,
-      url,
-      () => fetch_parsed(url, options, (raw) => parse_crl(new Uint8Array(raw))),
-      MAX_CRLS,
-    );
+    const crl = await memoize(crls, url, async () => {
+      const loaded = await fetch_parsed(url, options, (raw) =>
+        parse_crl(new Uint8Array(raw)),
+      );
+      if (loaded !== undefined) {
+        crlSizes.set(url, loaded.raw.byteLength);
+        evict_crls(url, options.maxSize ?? DEFAULT_MAX_SIZE);
+      }
+      return loaded;
+    });
     if (crl !== undefined) return { crl, url };
   }
+}
+
+// Drops the oldest CRLs until the others fit in the budget.
+function evict_crls(keep: string, budget: number) {
+  let total = 0;
+  for (const size of crlSizes.values()) total += size;
+  for (const [url, size] of crlSizes) {
+    if (total <= budget) break;
+    if (url === keep) continue;
+    forget_crl(url);
+    total -= size;
+  }
+}
+
+function forget_crl(url: string) {
+  crls.delete(url);
+  crlSizes.delete(url);
 }
 
 // Some CAs (IdenTrust) serve a PKCS#7 bundle with the issuer and its root
@@ -138,28 +155,6 @@ function parse_issuers(raw: ArrayBuffer) {
   } catch {
     return [...new x509.X509Certificates(raw)];
   }
-}
-
-function revoked(entry: RevokedCertificate): RevocationStatus {
-  const result: RevocationStatus = {
-    status: "revoked",
-    date: entry.revocationDate.getTime().toISOString(),
-  };
-  for (const extension of entry.crlEntryExtensions ?? []) {
-    if (extension.extnID === id_ce_cRLReasons) {
-      result.reason = AsnConvert.parse(
-        extension.extnValue.buffer,
-        CRLReason,
-      ).reason;
-    } else if (extension.extnID === id_ce_invalidityDate) {
-      // The date the key was compromised, when the CA knows it.
-      result.date = AsnConvert.parse(
-        extension.extnValue.buffer,
-        InvalidityDate,
-      ).value.toISOString();
-    }
-  }
-  return result;
 }
 
 // The serial number as it is encoded in the certificate, the same bytes as in
@@ -180,21 +175,17 @@ async function get_cached(cache: InformationCache, key: string) {
     }
     if (!["good", "revoked", "unknown"].includes(cached.status)) return;
 
-    const result: RevocationStatus = { status: cached.status };
-    if (cached.reason !== undefined) result.reason = cached.reason;
-    if (cached.date !== undefined) result.date = cached.date;
-    return result;
+    return { status: cached.status } satisfies RevocationStatus;
   } catch {
     return;
   }
 }
 
-// Shares one load per key. With a limit, the oldest entries are dropped.
+// Shares one load per key.
 function memoize<T>(
   map: Map<string, Promise<T | undefined>>,
   key: string,
   load: () => Promise<T | undefined>,
-  limit = Infinity,
 ) {
   let promise = map.get(key);
   if (promise === undefined) {
@@ -204,10 +195,6 @@ function memoize<T>(
       return value;
     });
     map.set(key, promise);
-    for (const oldest of map.keys()) {
-      if (map.size <= limit) break;
-      map.delete(oldest);
-    }
   }
   return promise;
 }

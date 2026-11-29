@@ -8,6 +8,7 @@
     "dist"
   ],
   "scripts": {
+    "bench": "vitest bench --run --project \"unit (bench)\" --reporter=verbose",
     "build": "tsup",
     "check-types": "tsc --noEmit",
     "clean": "rm -rf .turbo dist node_modules",

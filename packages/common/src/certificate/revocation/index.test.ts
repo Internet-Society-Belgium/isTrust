@@ -9,6 +9,7 @@ import * as x509 from "@peculiar/x509";
 import { afterEach, beforeAll, describe, expect, test, vi } from "vitest";
 import { check_revocation } from ".";
 import { memory_cache } from "../../../vitest.cache";
+import { make_large_crl, make_rsa_ca } from "../../../vitest.crl";
 
 const ALGORITHM = { name: "ECDSA", namedCurve: "P-256", hash: "SHA-256" };
 const DAY = 24 * 60 * 60 * 1000;
@@ -193,7 +194,7 @@ describe("check_revocation", () => {
     );
   });
 
-  test("revoked for key compromise", async () => {
+  test("revoked", async () => {
     const u = urls();
     const leaf = await make_leaf("0a01", u);
     const revocationDate = new Date("2026-01-02T03:04:05.000Z");
@@ -211,30 +212,6 @@ describe("check_revocation", () => {
 
     expect(await check_revocation(leaf, memory_cache())).toStrictEqual({
       status: "revoked",
-      reason: 1,
-      date: "2026-01-02T03:04:05.000Z",
-    });
-  });
-
-  test("revoked uses the invalidity date when present", async () => {
-    const u = urls();
-    const leaf = await make_leaf("0a01", u);
-    const crl = await make_crl({
-      entries: [
-        {
-          serialNumber: "0a01",
-          revocationDate: new Date("2026-01-02T00:00:00.000Z"),
-          invalidity: new Date("2025-12-25T00:00:00.000Z"),
-          reason: x509.X509CrlReason.privilegeWithdrawn,
-        },
-      ],
-    });
-    mock_fetch({ [u.issuer]: ca.rawData, [u.crl]: crl.rawData });
-
-    expect(await check_revocation(leaf, memory_cache())).toStrictEqual({
-      status: "revoked",
-      reason: 9,
-      date: "2025-12-25T00:00:00.000Z",
     });
   });
 
@@ -301,8 +278,6 @@ describe("check_revocation", () => {
 
     expect(await check_revocation(leaf, memory_cache())).toStrictEqual({
       status: "revoked",
-      reason: 1,
-      date: "2026-01-02T03:04:05.000Z",
     });
   });
 
@@ -643,6 +618,106 @@ describe("check_revocation", () => {
     });
   });
 
+  test("not enough memory for the announced body is unknown", async () => {
+    const u = urls();
+    const leaf = await make_leaf("0a01", u);
+    const crl = await make_crl({ idp: u.crl });
+    let cancelled = false;
+    vi.stubGlobal(
+      "fetch",
+      vi.fn((url: string) => {
+        if (url === u.issuer) return Promise.resolve(new Response(ca.rawData));
+        if (url === u.crl) {
+          const body = new ReadableStream<Uint8Array>({
+            cancel() {
+              cancelled = true;
+            },
+          });
+          return Promise.resolve(
+            new Response(body, {
+              headers: { "content-length": crl.rawData.byteLength.toString() },
+            }),
+          );
+        }
+        return Promise.resolve(new Response(null, { status: 404 }));
+      }),
+    );
+    // What Chromium reports when the heap is almost full.
+    Object.defineProperty(performance, "memory", {
+      configurable: true,
+      value: { jsHeapSizeLimit: 1000, usedJSHeapSize: 900 },
+    });
+
+    try {
+      expect(await check_revocation(leaf, memory_cache())).toStrictEqual({
+        status: "unknown",
+      });
+    } finally {
+      Reflect.deleteProperty(performance, "memory");
+    }
+    expect(cancelled).toBe(true);
+  });
+
+  test("grows the buffer past a Content-Length that is too small", async () => {
+    const u = urls();
+    const leaf = await make_leaf("0a01", u);
+    const crl = await make_crl({
+      idp: u.crl,
+      entries: [{ serialNumber: "0a01" }],
+    });
+    vi.stubGlobal(
+      "fetch",
+      vi.fn((url: string) => {
+        if (url === u.issuer) return Promise.resolve(new Response(ca.rawData));
+        if (url === u.crl) {
+          // A compressed response announces its compressed size.
+          return Promise.resolve(
+            new Response(crl.rawData, { headers: { "content-length": "10" } }),
+          );
+        }
+        return Promise.resolve(new Response(null, { status: 404 }));
+      }),
+    );
+
+    expect(await check_revocation(leaf, memory_cache())).toStrictEqual({
+      status: "revoked",
+    });
+  });
+
+  test("keeps at most maxSize bytes of CRLs in memory", async () => {
+    const a = urls();
+    const b = urls();
+    const leafA = await make_leaf("0a01", a);
+    const leafB = await make_leaf("0a02", b);
+    // Larger than the issuer certificate, which maxSize also bounds.
+    const entries = Array.from({ length: 50 }, (_, i) => ({
+      serialNumber: (0x1000 + i).toString(16),
+    }));
+    const crlA = await make_crl({ idp: a.crl, entries });
+    const crlB = await make_crl({ idp: b.crl, entries });
+    expect(crlA.rawData.byteLength).toBeGreaterThan(ca.rawData.byteLength);
+    const fetchMock = mock_fetch({
+      [a.issuer]: ca.rawData,
+      [b.issuer]: ca.rawData,
+      [a.crl]: crlA.rawData,
+      [b.crl]: crlB.rawData,
+    });
+    // Room for one of the two CRLs.
+    const options = { maxSize: crlA.rawData.byteLength * 1.5 };
+    const crlFetches = () =>
+      fetchMock.mock.calls.filter(([url]) => url === a.crl).length;
+
+    await check_revocation(leafA, memory_cache(), options);
+    await check_revocation(leafA, memory_cache(), options);
+    expect(crlFetches()).toBe(1);
+
+    await check_revocation(leafB, memory_cache(), options);
+    expect(
+      await check_revocation(leafA, memory_cache(), options),
+    ).toStrictEqual({ status: "good" });
+    expect(crlFetches()).toBe(2);
+  });
+
   test("cancels a body announced above the limit", async () => {
     const u = urls();
     const leaf = await make_leaf("0a01", u);
@@ -683,103 +758,20 @@ function heap_used() {
   return process.memoryUsage().heapUsed;
 }
 
-// A CRL as large as a big CA's, built byte by byte: X509CrlGenerator would
-// need the large ASN.1 tree this check avoids.
 describe("check_revocation with a large RSA CRL", () => {
-  const RSA = {
-    name: "RSASSA-PKCS1-v1_5",
-    hash: "SHA-256",
-    publicExponent: new Uint8Array([1, 0, 1]),
-    modulusLength: 2048,
-  };
-  // AlgorithmIdentifier for sha256WithRSAEncryption, NULL parameters.
-  const SHA256_RSA = new Uint8Array([
-    0x30, 0x0d, 0x06, 0x09, 0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x01, 0x01,
-    0x0b, 0x05, 0x00,
-  ]);
-  const ENTRIES = 100_000;
-
-  function der(tag: number, ...parts: Uint8Array[]) {
-    const length = parts.reduce((total, part) => total + part.length, 0);
-    const header = [tag];
-    if (length < 0x80) {
-      header.push(length);
-    } else {
-      const bytes: number[] = [];
-      for (let n = length; n > 0; n = Math.floor(n / 256))
-        bytes.unshift(n % 256);
-      header.push(0x80 | bytes.length, ...bytes);
-    }
-    const out = new Uint8Array(header.length + length);
-    out.set(header);
-    let offset = header.length;
-    for (const part of parts) {
-      out.set(part, offset);
-      offset += part.length;
-    }
-    return out;
-  }
-
-  function utc_time(date: Date) {
-    const text = date.toISOString().replace(/[-:T]/g, "").slice(2, 14) + "Z";
-    return der(0x17, new TextEncoder().encode(text));
-  }
-
   test("finds a serial among 100k entries in bounded time and memory", async () => {
-    const keys = await crypto.subtle.generateKey(RSA, false, [
-      "sign",
-      "verify",
-    ]);
-    const rsaCa = await x509.X509CertificateGenerator.createSelfSigned({
-      name: "CN=isTrust RSA Test CA, O=isTrust, C=BE",
-      keys,
-      signingAlgorithm: RSA,
-      notBefore: new Date(Date.now() - DAY),
-      notAfter: new Date(Date.now() + 365 * DAY),
-      extensions: [new x509.BasicConstraintsExtension(true, undefined, true)],
-    });
-    const authority = { cert: rsaCa, keys, algorithm: RSA };
-
+    const authority = await make_rsa_ca();
     const u = urls();
     const revokedLeaf = await make_leaf("0a01", u, authority);
     const goodLeaf = await make_leaf("0a02", u, authority);
-
-    const revocationDate = utc_time(new Date("2026-01-02T03:04:05Z"));
-    const entries: Uint8Array[] = [];
-    for (let i = 0; i < ENTRIES; i += 1) {
-      const serial = new Uint8Array([0x01, i >> 16, (i >> 8) & 0xff, i & 0xff]);
-      entries.push(der(0x30, der(0x02, serial), revocationDate));
-    }
-    entries.push(
-      der(0x30, der(0x02, new Uint8Array([0x0a, 0x01])), revocationDate),
-    );
-
-    const tbs = der(
-      0x30,
-      der(0x02, new Uint8Array([1])),
-      SHA256_RSA,
-      new Uint8Array(rsaCa.subjectName.toArrayBuffer()),
-      utc_time(new Date(Date.now() - DAY)),
-      utc_time(new Date(Date.now() + 7 * DAY)),
-      der(0x30, ...entries),
-    );
-    const signature = new Uint8Array(
-      await crypto.subtle.sign(RSA.name, keys.privateKey, tbs),
-    );
-    const crl = der(
-      0x30,
-      tbs,
-      SHA256_RSA,
-      der(0x03, new Uint8Array([0]), signature),
-    );
+    const crl = await make_large_crl(authority, 100_000);
     expect(crl.byteLength).toBeGreaterThan(2_000_000);
-    mock_fetch({ [u.issuer]: rsaCa.rawData, [u.crl]: crl });
+    mock_fetch({ [u.issuer]: authority.cert.rawData, [u.crl]: crl });
 
     const heapBefore = heap_used();
     const start = performance.now();
     expect(await check_revocation(revokedLeaf, memory_cache())).toStrictEqual({
       status: "revoked",
-      date: "2026-01-02T03:04:05.000Z",
     });
     expect(await check_revocation(goodLeaf, memory_cache())).toStrictEqual({
       status: "good",

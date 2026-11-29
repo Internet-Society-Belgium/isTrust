@@ -2,7 +2,9 @@ import { RevocationOptions } from "./type";
 
 const DEFAULT_TIMEOUT = 10 * 1000;
 // Large CAs publish CRLs above 10 MB (DigiCert Global G2: 10.5 MB).
-const DEFAULT_MAX_SIZE = 32 * 1024 * 1024;
+export const DEFAULT_MAX_SIZE = 32 * 1024 * 1024;
+// First allocation when Content-Length is missing.
+const INITIAL_SIZE = 1024 * 1024;
 
 // Downloads a CRL or an issuer certificate and parses it. Any failure, from
 // the network or the parser, gives undefined.
@@ -61,32 +63,70 @@ async function fetch_once(
       return;
     }
 
-    // Content-Length can be missing or wrong: count the bytes as they arrive.
+    // The bytes are written in place into one buffer, sized from
+    // Content-Length. It can be missing, wrong or the compressed size: count
+    // the bytes as they arrive and grow the buffer when needed.
+    let raw = allocate(length > 0 ? length : INITIAL_SIZE);
+    if (raw === undefined) {
+      await res.body.cancel();
+      return;
+    }
     const reader = res.body.getReader();
-    const chunks: Uint8Array[] = [];
     let size = 0;
     for (;;) {
       const { done, value } = await reader.read();
       if (done) break;
-      size += value.byteLength;
-      if (size > maxSize) {
+      const end = size + value.byteLength;
+      if (end > maxSize) {
         await reader.cancel();
         return;
       }
-      chunks.push(value);
+      if (end > raw.byteLength) {
+        raw = allocate(
+          Math.min(maxSize, Math.max(end, raw.byteLength * 2)),
+          raw,
+        );
+        if (raw === undefined) {
+          await reader.cancel();
+          return;
+        }
+      }
+      raw.set(value, size);
+      size = end;
     }
-
-    const raw = new Uint8Array(size);
-    let offset = 0;
-    for (const chunk of chunks) {
-      raw.set(chunk, offset);
-      offset += chunk.byteLength;
-    }
-    return raw.buffer;
+    return raw.buffer.transfer(size);
   } catch (error) {
     console.error(error);
     return;
   } finally {
     clearTimeout(timer);
+  }
+}
+
+// Whether the heap has room for `bytes`, plus as much again for parsing.
+// Only Chromium tells the heap limit (performance.memory). Elsewhere the
+// allocation is the check: it throws a RangeError when memory is short.
+function enough_memory(bytes: number) {
+  const { memory } = performance as Performance & {
+    memory?: { jsHeapSizeLimit: number; usedJSHeapSize: number };
+  };
+  if (memory === undefined) return true;
+  return memory.jsHeapSizeLimit - memory.usedJSHeapSize > 2 * bytes;
+}
+
+// A new buffer, or `from` moved into a larger one. Undefined when memory is
+// short.
+function allocate(bytes: number, from?: Uint8Array<ArrayBuffer>) {
+  if (!enough_memory(bytes)) {
+    console.error(`Not enough memory for a ${bytes.toString()} B download`);
+    return;
+  }
+  try {
+    return new Uint8Array(
+      from?.buffer.transfer(bytes) ?? new ArrayBuffer(bytes),
+    );
+  } catch (error) {
+    console.error(error);
+    return;
   }
 }
