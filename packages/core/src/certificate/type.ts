@@ -1,4 +1,3 @@
-import { CountryFinding } from "../country";
 import { Finding } from "../type";
 
 export type CertificateType = "DV" | "IV" | "OV" | "EV";
@@ -13,5 +12,5 @@ export interface CertificateData {
   types: Finding<CertificateType>[];
   individuals: Finding<string>[];
   organizations: Finding<string>[];
-  countries: CountryFinding[];
+  countries: Finding<string>[];
 }

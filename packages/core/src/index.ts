@@ -15,7 +15,6 @@ import * as whois_proxy from "./whois_proxy";
 import * as rdap from "./whois/rdap";
 
 export type { Finding, Cache, ErrorType, Platform };
-export type { CountryFinding, CountryRole } from "./country";
 export type { WHOISData } from "./whois/type";
 
 export { merge_findings };

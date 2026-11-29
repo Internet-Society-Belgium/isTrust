@@ -1,4 +1,4 @@
-import { CountryRole } from "../country";
+import { CountryRole } from "../country/type";
 import { improve_findings } from "../type";
 import * as crtsh from "./crtsh";
 import * as merkelmap from "./merkelmap";
