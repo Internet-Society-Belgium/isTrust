@@ -17,12 +17,7 @@ export async function get_checked_data(
   cache: Cache,
 ): Promise<X509Data> {
   const data = get_data(cert);
-  const result = await check_revocation(cert, cache);
-  if (result.status === "good") data.verified = true;
-  if (result.status === "revoked") {
-    data.verified = false;
-    data.revocation = { reason: result.reason, date: result.date };
-  }
+  data.revocation = await check_revocation(cert, cache);
   return data;
 }
 
@@ -56,6 +51,7 @@ export function get_data(cert: X509Certificate) {
 
   const data: X509Data = {
     type,
+    serialNumber: cert.serialNumber,
   };
 
   let issuer: X509Issuer | undefined;

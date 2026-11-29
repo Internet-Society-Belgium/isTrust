@@ -1,6 +1,6 @@
 import * as blacklist from "./blacklist";
 import * as certificate from "./certificate";
-import type { Revocation } from "./certificate/revocation/type";
+import type { DatedRevocation } from "./certificate/type";
 import * as dnssec from "./dnssec";
 import * as platform from "./platform";
 import * as disposableEmail from "./platform/disposable_email";
@@ -15,7 +15,7 @@ import * as whois_privacy from "./whois_privacy";
 import * as whois_proxy from "./whois_proxy";
 import * as rdap from "./whois/rdap";
 
-export type { Finding, Cache, ErrorType, Platform, Revocation };
+export type { Finding, Cache, ErrorType, Platform, DatedRevocation };
 
 export { merge_findings };
 

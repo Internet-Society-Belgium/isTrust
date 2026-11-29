@@ -8,6 +8,7 @@ import {
   extension_test as test,
   wait_for_results,
 } from "../fixtures/test";
+import { REVOKED_AT } from "../fixtures/variants";
 
 // The popup follows the browser language: en-US in Playwright's Chromium.
 const lang = "en";
@@ -45,6 +46,9 @@ test.describe("a malicious domain", () => {
     await expect(popup.getByTestId("alert-banner")).toContainText([
       i18n("Known to be malicious", lang),
       i18n("Known to redirect to another domain", lang),
+      i18n("Certificate revoked after a security incident on #", lang, [
+        new Date(REVOKED_AT).toLocaleDateString(lang, { timeZone: "UTC" }),
+      ]),
     ]);
   });
 });

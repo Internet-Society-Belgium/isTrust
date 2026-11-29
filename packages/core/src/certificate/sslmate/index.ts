@@ -35,14 +35,19 @@ export async function get_data(domain: string) {
 
       const certData = x509.get_data(cert);
       // Certspotter reports revocation: null when it doesn't know.
-      if (resultSearch.revoked !== null) {
-        certData.verified = !resultSearch.revoked;
-      }
-      const time = resultSearch.revocation?.time;
-      if (resultSearch.revoked === true && typeof time === "string") {
+      const { revoked, revocation } = resultSearch;
+      if (revoked === true) {
+        const time = revocation?.time;
         certData.revocation = {
-          reason: revocation_reason(resultSearch.revocation?.reason),
-          date: new Date(time).toISOString(),
+          status: "revoked",
+          reason: revocation_reason(revocation?.reason),
+          ...(typeof time === "string"
+            ? { date: new Date(time).toISOString() }
+            : {}),
+        };
+      } else {
+        certData.revocation = {
+          status: revoked === false ? "good" : "unknown",
         };
       }
       data.push(certData);

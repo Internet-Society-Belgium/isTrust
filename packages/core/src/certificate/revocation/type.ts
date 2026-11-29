@@ -28,9 +28,10 @@ export function is_revocation_reason(
 
 export interface Revocation {
   reason: RevocationReason;
-  // ISO 8601. The invalidity date when the CA knows it, else the revocation
-  // date: the thesis alerts on the date of the incident.
-  date: string;
+  // ISO 8601, the date the thesis alerts on. From a CRL: the invalidity date
+  // when the CA gives one, else the revocation date. From Certspotter: always
+  // the revocation date, and absent when Certspotter doesn't give it.
+  date?: string;
 }
 
 export type RevocationStatus =

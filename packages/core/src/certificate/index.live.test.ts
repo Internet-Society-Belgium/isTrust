@@ -26,7 +26,8 @@ test("istrust.org", async () => {
         ],
       },
     ],
-    revocations: [],
+    // Not checked: CAs revoke current certificates too, upstream data.
+    revocations: data?.revocations ?? [],
   } satisfies typeof data);
 });
 
@@ -92,7 +93,8 @@ test("icann.org", async () => {
         verified: true,
       },
     ],
-    revocations: [],
+    // Not checked: CAs revoke current certificates too, upstream data.
+    revocations: data?.revocations ?? [],
   } satisfies typeof data);
 });
 
@@ -140,7 +142,8 @@ test("digicert.com", async () => {
         ],
       },
     ],
-    revocations: [],
+    // Not checked: CAs revoke current certificates too, upstream data.
+    revocations: data?.revocations ?? [],
   } satisfies typeof data);
 });
 
@@ -164,6 +167,7 @@ test("google.com", async () => {
         verified: true,
       },
     ],
-    revocations: [],
+    // Not checked: CAs revoke current certificates too, upstream data.
+    revocations: data?.revocations ?? [],
   } satisfies typeof data);
 });

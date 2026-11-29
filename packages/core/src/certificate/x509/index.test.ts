@@ -34,6 +34,7 @@ describe("parse_cert", () => {
 describe("get_data", () => {
   test("EV certificate", () => {
     expect(get_data(parse_cert(EV))).toStrictEqual({
+      serialNumber: "9375af388db4cac5",
       type: "EV",
       issuer: {
         organization: "isTrust Test CA",
@@ -48,6 +49,7 @@ describe("get_data", () => {
 
   test("IV certificate", () => {
     expect(get_data(parse_cert(IV))).toStrictEqual({
+      serialNumber: "1234",
       type: "IV",
       issuer: {
         organization: "isTrust Test CA",
@@ -61,6 +63,7 @@ describe("get_data", () => {
 
   test("certificate with several given names", () => {
     expect(get_data(parse_cert(MULTI_GIVEN_NAME))).toStrictEqual({
+      serialNumber: "275e0e35c838d279825444287b25db25631b4735",
       type: "IV",
       individualNames: [
         "Internet Society Belgium",
@@ -73,6 +76,7 @@ describe("get_data", () => {
 
   test("DV certificate", () => {
     expect(get_data(parse_cert(DV))).toStrictEqual({
+      serialNumber: "ed23eb5d4ed106ee",
       type: "DV",
       issuer: {
         organization: "isTrust Test CA",

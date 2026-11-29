@@ -1,36 +1,25 @@
 import * as x509 from "@peculiar/x509";
 import { afterEach, beforeAll, expect, test, vi } from "vitest";
 import { get_data } from ".";
+import { ECDSA, make_ca } from "../../../vitest.crl";
 
-const ALGORITHM = { name: "ECDSA", namedCurve: "P-256", hash: "SHA-256" };
 const DAY = 24 * 60 * 60 * 1000;
 
 let certDer: string;
 
 beforeAll(async () => {
-  const caKeys = await crypto.subtle.generateKey(ALGORITHM, false, [
-    "sign",
-    "verify",
-  ]);
-  const ca = await x509.X509CertificateGenerator.createSelfSigned({
-    name: "CN=isTrust Test CA, O=isTrust, C=BE",
-    keys: caKeys,
-    signingAlgorithm: ALGORITHM,
-    notBefore: new Date(Date.now() - DAY),
-    notAfter: new Date(Date.now() + 365 * DAY),
-    extensions: [new x509.BasicConstraintsExtension(true, undefined, true)],
-  });
-  const leafKeys = await crypto.subtle.generateKey(ALGORITHM, false, [
+  const ca = await make_ca(ECDSA);
+  const leafKeys = await crypto.subtle.generateKey(ECDSA, false, [
     "sign",
     "verify",
   ]);
   const leaf = await x509.X509CertificateGenerator.create({
     serialNumber: "0a01",
     subject: "CN=example.test",
-    issuer: ca.subjectName,
+    issuer: ca.cert.subjectName,
     publicKey: leafKeys.publicKey,
-    signingKey: caKeys.privateKey,
-    signingAlgorithm: ALGORITHM,
+    signingKey: ca.keys.privateKey,
+    signingAlgorithm: ECDSA,
     notBefore: new Date(Date.now() - DAY),
     notAfter: new Date(Date.now() + 90 * DAY),
     extensions: [
@@ -74,8 +63,8 @@ test("reads the revocation reason and time", async () => {
   const [data] = await get_data("example.test");
 
   expect(String(fetchMock.mock.calls[0])).toContain("expand=revocation");
-  expect(data.verified).toBe(false);
   expect(data.revocation).toStrictEqual({
+    status: "revoked",
     reason: "keyCompromise",
     date: "2026-09-15T21:01:24.000Z",
   });
@@ -86,17 +75,20 @@ test("a revocation without a reason is unspecified", async () => {
 
   const [data] = await get_data("example.test");
 
-  expect(data.revocation?.reason).toBe("unspecified");
+  expect(data.revocation).toStrictEqual({
+    status: "revoked",
+    reason: "unspecified",
+    date: "2026-09-15T21:01:24.000Z",
+  });
 });
 
-test("no revocation for a good or unchecked certificate", async () => {
+test("good, and unknown when Certspotter didn't check", async () => {
   serve([issuance(false, { time: null, reason: null }), issuance(null)]);
 
   const data = await get_data("example.test");
 
-  expect(data.map(({ verified }) => verified)).toStrictEqual([true, undefined]);
   expect(data.map(({ revocation }) => revocation)).toStrictEqual([
-    undefined,
-    undefined,
+    { status: "good" },
+    { status: "unknown" },
   ]);
 });

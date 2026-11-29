@@ -48,24 +48,33 @@ function utc_time(date: Date) {
   return der(0x17, new TextEncoder().encode(text));
 }
 
-export async function make_rsa_ca() {
-  const keys = await crypto.subtle.generateKey(RSA, false, ["sign", "verify"]);
+export const ECDSA = { name: "ECDSA", namedCurve: "P-256", hash: "SHA-256" };
+
+// A self-signed test CA, valid for a year.
+export async function make_ca(
+  algorithm: typeof RSA | typeof ECDSA = RSA,
+  name = "CN=isTrust Test CA, O=isTrust, C=BE",
+) {
+  const keys = await crypto.subtle.generateKey(algorithm, false, [
+    "sign",
+    "verify",
+  ]);
   const cert = await x509.X509CertificateGenerator.createSelfSigned({
-    name: "CN=isTrust RSA Test CA, O=isTrust, C=BE",
+    name,
     keys,
-    signingAlgorithm: RSA,
+    signingAlgorithm: algorithm,
     notBefore: new Date(Date.now() - DAY),
     notAfter: new Date(Date.now() + 365 * DAY),
     extensions: [new x509.BasicConstraintsExtension(true, undefined, true)],
   });
-  return { cert, keys, algorithm: RSA };
+  return { cert, keys, algorithm };
 }
 
 // A CRL as large as a big CA's, built byte by byte: X509CrlGenerator would
 // need the large ASN.1 tree the scanner avoids. `entries` serials, then
 // REVOKED_SERIAL last, so a lookup has to scan them all.
 export async function make_large_crl(
-  ca: Awaited<ReturnType<typeof make_rsa_ca>>,
+  ca: Awaited<ReturnType<typeof make_ca>>,
   entries: number,
 ) {
   const revocationDate = utc_time(REVOKED_AT);

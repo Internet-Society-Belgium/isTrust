@@ -1,6 +1,6 @@
 import { Cache } from "./src/type";
 
-// An Cache kept in a Map, for tests. `data` exposes what was stored.
+// A Cache kept in a Map, for tests. `data` exposes what was stored.
 export function memory_cache(): Cache & {
   data: Map<string, string>;
 } {

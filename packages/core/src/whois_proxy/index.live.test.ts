@@ -1,8 +1,18 @@
 import { expect, test } from "vitest";
 import { is_proxy } from ".";
-import { memory_cache } from "../../vitest.cache";
+import { Cache } from "../type";
 
-const cache = memory_cache();
+/* eslint-disable @typescript-eslint/require-await */
+let store: Record<string, string> = {};
+const cache: Cache = {
+  set: async (key: string, value: string) => {
+    store[key] = value;
+  },
+  get: async (key: string) => store[key],
+  clear: async () => {
+    store = {};
+  },
+};
 
 test(" Domains by Proxy, LLC ", async () => {
   const proxy = await is_proxy(" Domains by Proxy, LLC ", cache);

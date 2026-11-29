@@ -50,21 +50,33 @@ export async function get_data(
     .sort((a, b) => a.sort - b.sort)
     .map(({ value }) => value);
 
+  // A source tried after one with only revoked certificates can report the
+  // same certificates again.
+  const reported = new Set<string>();
+
   for (const dataSource of dataSources) {
     const found = await dataSource.get(domain, cache);
 
     // The certificate authority vouches for why it revoked a certificate.
-    for (const { revocation, issuer } of found) {
-      if (revocation === undefined) continue;
+    for (const { revocation, issuer, serialNumber } of found) {
+      if (revocation?.status !== "revoked") continue;
+      if (revocation.date === undefined) continue;
+      if (serialNumber !== undefined) {
+        const key = `${issuer?.organization ?? ""}/${serialNumber}`;
+        if (reported.has(key)) continue;
+        reported.add(key);
+      }
       certificateData.revocations.push({
-        value: revocation,
+        value: { reason: revocation.reason, date: revocation.date },
         verified: true,
         sources: issuer !== undefined ? [issuer] : [],
       });
     }
 
     // Revoked certificates say nothing about the owner: drop them.
-    const x509sData = found.filter(({ verified }) => verified !== false);
+    const x509sData = found.filter(
+      ({ revocation }) => revocation?.status !== "revoked",
+    );
 
     if (x509sData.length === 0) continue;
 
@@ -73,10 +85,11 @@ export async function get_data(
     );
 
     for (const x509Data of x509sData) {
-      // Whether each value of this certificate is verified, and by whom. A new
-      // array each time: improve_findings adds to it in place.
+      // The certificate authority vouched for every value of a certificate it
+      // didn't revoke, even when its CRL couldn't be checked. A new array each
+      // time: improve_findings adds to it in place.
       const verification = () => ({
-        verified: x509Data.verified === true,
+        verified: true,
         sources: x509Data.issuer !== undefined ? [x509Data.issuer] : [],
       });
 

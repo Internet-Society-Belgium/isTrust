@@ -1,16 +1,12 @@
 import * as x509 from "@peculiar/x509";
 import { beforeAll, describe, expect, test } from "vitest";
-import {
-  make_large_crl,
-  make_rsa_ca,
-  REVOKED_SERIAL,
-} from "../../../vitest.crl";
+import { make_ca, make_large_crl, REVOKED_SERIAL } from "../../../vitest.crl";
 import { find_entry, parse_crl, verify_crl } from "./crl";
 
-let ca: Awaited<ReturnType<typeof make_rsa_ca>>;
+let ca: Awaited<ReturnType<typeof make_ca>>;
 
 beforeAll(async () => {
-  ca = await make_rsa_ca();
+  ca = await make_ca();
 });
 
 // 400k entries make about 10 MB, the size of DigiCert's Global G2 CRL.

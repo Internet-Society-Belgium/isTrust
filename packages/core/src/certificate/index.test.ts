@@ -78,9 +78,11 @@ describe("source order", () => {
     ]);
   });
 
-  test("keeps an OV whose revocation is unknown, as unverified", async () => {
+  test("keeps an OV whose revocation is unknown, as verified", async () => {
+    // The CA vouched for it: only a revocation it published undoes that.
     const OV: X509Data = {
       type: "OV",
+      revocation: { status: "unknown" },
       organization: "Example Org",
       issuer: { organization: "Test CA", links: [] },
     };
@@ -89,14 +91,14 @@ describe("source order", () => {
     expect(data?.types).toStrictEqual([
       {
         value: "OV",
-        verified: false,
+        verified: true,
         sources: [{ organization: "Test CA", links: [] }],
       },
     ]);
     expect(data?.organizations).toStrictEqual([
       {
         value: "Example Org",
-        verified: false,
+        verified: true,
         sources: [{ organization: "Test CA", links: [] }],
       },
     ]);
@@ -105,7 +107,7 @@ describe("source order", () => {
   test("drops a revoked certificate and falls back", async () => {
     const revoked: X509Data = {
       type: "EV",
-      verified: false,
+      revocation: { status: "revoked", reason: "superseded" },
       organization: "Revoked Org",
       issuer: { organization: "Test CA", links: [] },
     };
@@ -113,7 +115,7 @@ describe("source order", () => {
       source("merkelmap", [revoked]),
     );
     vi.mocked(crtsh.get_data).mockImplementation(
-      source("crtsh", [{ ...DV, verified: true }]),
+      source("crtsh", [{ ...DV, revocation: { status: "good" } }]),
     );
     const data = await get_data("example.test", cache, true);
     expect(calls).toStrictEqual([
@@ -125,21 +127,33 @@ describe("source order", () => {
     expect(data?.types.map(({ value }) => value)).toStrictEqual(["DV"]);
   });
 
-  test("reports why a certificate was revoked, across sources", async () => {
+  test("reports why a certificate was revoked, once across sources", async () => {
     const issuer = { organization: "Test CA", links: [] };
     const revocation = {
       reason: "keyCompromise" as const,
       date: "2026-01-02T03:04:05.000Z",
     };
+    const revoked: X509Data = {
+      type: "OV",
+      serialNumber: "0a01",
+      revocation: { status: "revoked", ...revocation },
+      issuer,
+    };
     vi.mocked(merkelmap.get_data).mockImplementation(
       source("merkelmap", [
-        { type: "OV", verified: false, revocation, issuer },
-        // Revoked, but the reason is unknown: nothing to report.
-        { type: "DV", verified: false, issuer },
+        revoked,
+        // Revoked, but without a date: nothing to show.
+        {
+          type: "DV",
+          serialNumber: "0a02",
+          revocation: { status: "revoked", reason: "keyCompromise" },
+          issuer,
+        },
       ]),
     );
+    // crt.sh comes next and reports the same certificate again.
     vi.mocked(crtsh.get_data).mockImplementation(
-      source("crtsh", [{ ...DV, verified: true }]),
+      source("crtsh", [revoked, { ...DV, revocation: { status: "good" } }]),
     );
     const data = await get_data("example.test", cache, true);
     expect(data?.revocations).toStrictEqual([
@@ -154,7 +168,9 @@ describe("source order", () => {
       reason: "privilegeWithdrawn" as const,
       date: "2026-01-02T03:04:05.000Z",
     };
-    certificates = [{ type: "OV", verified: false, revocation, issuer }];
+    certificates = [
+      { type: "OV", revocation: { status: "revoked", ...revocation }, issuer },
+    ];
     const data = await get_data("example.test", cache, false);
     expect(data).toStrictEqual({
       types: [],
@@ -169,8 +185,18 @@ describe("source order", () => {
     const issuerA = { organization: "CA A", links: [] };
     const issuerB = { organization: "CA B", links: [] };
     certificates = [
-      { type: "OV", verified: true, organization: "Org A", issuer: issuerA },
-      { type: "OV", verified: true, organization: "Org B", issuer: issuerB },
+      {
+        type: "OV",
+        revocation: { status: "good" },
+        organization: "Org A",
+        issuer: issuerA,
+      },
+      {
+        type: "OV",
+        revocation: { status: "good" },
+        organization: "Org B",
+        issuer: issuerB,
+      },
     ];
     const data = await get_data("example.test", cache, true);
     expect(data?.types[0]?.sources).toStrictEqual([issuerA, issuerB]);
@@ -195,7 +221,7 @@ describe("individual names", () => {
     certificates = [
       {
         type: "IV",
-        verified: true,
+        revocation: { status: "good" },
         issuer: ISSUER,
         individualNames: ["Internet Society", "ISOC"],
       },
@@ -213,7 +239,7 @@ describe("individual names", () => {
     certificates = [
       {
         type: "IV",
-        verified: true,
+        revocation: { status: "good" },
         issuer: ISSUER,
         individualNames: ["Internet Society"],
       },
@@ -226,7 +252,12 @@ describe("individual names", () => {
 
   test("lists a surname only", async () => {
     certificates = [
-      { type: "IV", verified: true, issuer: ISSUER, individualNames: ["ISOC"] },
+      {
+        type: "IV",
+        revocation: { status: "good" },
+        issuer: ISSUER,
+        individualNames: ["ISOC"],
+      },
     ];
 
     const data = await get_data("iv.example.test", cache, true);
@@ -238,13 +269,13 @@ describe("individual names", () => {
     certificates = [
       {
         type: "IV",
-        verified: true,
+        revocation: { status: "good" },
         issuer: ISSUER,
         individualNames: ["Internet Society", "ISOC"],
       },
       {
         type: "IV",
-        verified: true,
+        revocation: { status: "good" },
         issuer: ISSUER,
         individualNames: ["Internet Society Belgium", "ISOC"],
       },
@@ -263,13 +294,13 @@ describe("individual names", () => {
     certificates = [
       {
         type: "IV",
-        verified: true,
+        revocation: { status: "good" },
         issuer: ISSUER,
         individualNames: ["Internet Society", "ISOC"],
       },
       {
         type: "IV",
-        verified: true,
+        revocation: { status: "good" },
         issuer: ISSUER,
         individualNames: ["Internet Society", "ISOC"],
       },

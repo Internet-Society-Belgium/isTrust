@@ -84,15 +84,15 @@ export function AlertBannerPlatform(props: {
   );
 }
 
-// Certificates of one type whose revocation status was checked and good.
+// Verified certificates of one type.
 function verified_types(types: core.Finding<string>[], value: string) {
   return types.filter((type) => type.value === value && type.verified === true);
 }
 
 // The revocations of one reason, the latest first.
 function revocations_for(
-  revocations: core.Finding<core.Revocation>[],
-  reason: core.Revocation["reason"],
+  revocations: core.Finding<core.DatedRevocation>[],
+  reason: core.DatedRevocation["reason"],
 ) {
   return revocations
     .filter(({ value }) => value.reason === reason)
@@ -102,7 +102,7 @@ function revocations_for(
 export function AlertBannerCertificate(props: {
   lang: string;
   types?: core.Finding<string>[];
-  revocations?: core.Finding<core.Revocation>[];
+  revocations?: core.Finding<core.DatedRevocation>[];
 }) {
   const date = (iso: string) =>
     new Date(iso).toLocaleDateString(props.lang, { timeZone: "UTC" });

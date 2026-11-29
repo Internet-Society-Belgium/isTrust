@@ -9,9 +9,9 @@ import * as x509 from "@peculiar/x509";
 import { afterEach, beforeAll, describe, expect, test, vi } from "vitest";
 import { check_revocation } from ".";
 import { memory_cache } from "../../../vitest.cache";
-import { make_large_crl, make_rsa_ca } from "../../../vitest.crl";
+import { ECDSA, make_ca, make_large_crl } from "../../../vitest.crl";
 
-const ALGORITHM = { name: "ECDSA", namedCurve: "P-256", hash: "SHA-256" };
+const ALGORITHM = ECDSA;
 const DAY = 24 * 60 * 60 * 1000;
 
 type Keys = CryptoKeyPair;
@@ -21,22 +21,11 @@ let otherKeys: Keys;
 let ca: x509.X509Certificate;
 
 beforeAll(async () => {
-  caKeys = await crypto.subtle.generateKey(ALGORITHM, false, [
-    "sign",
-    "verify",
-  ]);
+  ({ cert: ca, keys: caKeys } = await make_ca(ALGORITHM));
   otherKeys = await crypto.subtle.generateKey(ALGORITHM, false, [
     "sign",
     "verify",
   ]);
-  ca = await x509.X509CertificateGenerator.createSelfSigned({
-    name: "CN=isTrust Test CA, O=isTrust, C=BE",
-    keys: caKeys,
-    signingAlgorithm: ALGORITHM,
-    notBefore: new Date(Date.now() - DAY),
-    notAfter: new Date(Date.now() + 365 * DAY),
-    extensions: [new x509.BasicConstraintsExtension(true, undefined, true)],
-  });
 });
 
 afterEach(() => {
@@ -795,7 +784,7 @@ function heap_used() {
 
 describe("check_revocation with a large RSA CRL", () => {
   test("finds a serial among 100k entries in bounded time and memory", async () => {
-    const authority = await make_rsa_ca();
+    const authority = await make_ca();
     const u = urls();
     const revokedLeaf = await make_leaf("0a01", u, authority);
     const goodLeaf = await make_leaf("0a02", u, authority);
