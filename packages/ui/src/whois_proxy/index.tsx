@@ -15,19 +15,21 @@ export function is_whois_proxy_deduped(name: string, cache: core.Cache) {
   return check;
 }
 
-// The whois owner (organization, or name when there is none) is a proxy
-// service. A failed lookup counts as no proxy, so it never hides a row.
+// Every whois owner name (the organizations, or the individuals when there is
+// no organization) is a proxy service. One owner that isn't a proxy is enough
+// to rule it out. A failed lookup counts as no proxy, so it never hides a row.
 export async function is_proxy_owner(
   whois: Pick<core.WHOISData, "organizations" | "individuals">,
   cache: core.Cache,
 ) {
   const owners =
     whois.organizations.length > 0 ? whois.organizations : whois.individuals;
+  if (owners.length === 0) return false;
   try {
     const results = await Promise.all(
       owners.map((owner) => is_whois_proxy_deduped(owner.value, cache)),
     );
-    return results.some((result) => result);
+    return results.every((result) => result);
   } catch {
     return false;
   }

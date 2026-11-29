@@ -98,9 +98,9 @@ export const nl: Translations = {
   Trailer: "Trailer",
   "Try it": "Probeer het",
   "Unexpected error": "Onverwachte fout",
-  "Used for Incorporation": "Gebruikt voor oprichting",
-  "Used for Offices": "Gebruikt voor kantoren",
-  "Used for Offices and Incorporation": "Gebruikt voor kantoren en oprichting",
+  "Used for incorporation": "Gebruikt voor oprichting",
+  "Used for offices": "Gebruikt voor kantoren",
+  "Used for offices and incorporation": "Gebruikt voor kantoren en oprichting",
   "Used to mask the real owner":
     "Gebruikt om de werkelijke eigenaar te maskeren",
   "Verify the trustworthiness of any website":

@@ -43,7 +43,7 @@ An organization that registers a domain in its own name so the real owner stays 
 _Avoid_: Privacy service (one that only redacts the registrant's details)
 
 **Country role**:
-Why a country is tied to the owner: where it has an office (certificate, registration) or where it is incorporated (EV certificate).
+Why a country is tied to the owner: where it has an office (certificate, registration) or where it is incorporated (EV certificate). Stored as the finding's `meta`.
 _Avoid_: Country type
 
 ## Presentation

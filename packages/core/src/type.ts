@@ -8,7 +8,7 @@ export interface Finding<T, M = unknown> {
   value: T;
   sources: Source[];
   verified?: boolean;
-  // Extra facts about the value, such as a country's role.
+  // Extra facts about the value, such as a country's Country role (CONTEXT.md).
   meta?: M[];
 }
 
@@ -28,6 +28,8 @@ export function merge_findings<T, M>(
 
 export function improve_findings<T, M>(
   findings: Finding<T, M>[],
+  // NoInfer: take M from the list, so a literal like meta: ["office"] stays a
+  // CountryRole instead of widening to string.
   finding: NoInfer<Finding<T, M>>,
 ) {
   let match: Finding<T, M> | undefined;

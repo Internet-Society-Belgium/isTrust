@@ -9,6 +9,7 @@ describe("normalize_country", () => {
     ["UK", "GB"],
     ["gb", "GB"],
     ["XK", "XK"],
+    ["Kosovo", "XK"],
     ["United States", "US"],
     ["united states", "US"],
     ["Belgium", "BE"],

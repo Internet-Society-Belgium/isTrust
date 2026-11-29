@@ -98,9 +98,9 @@ export const fr: Translations = {
   Trailer: "Bande-annonce",
   "Try it": "Essayez-le",
   "Unexpected error": "Erreur inattendue",
-  "Used for Incorporation": "Utilisé pour la constitution",
-  "Used for Offices": "Utilisé pour les sièges",
-  "Used for Offices and Incorporation":
+  "Used for incorporation": "Utilisé pour la constitution",
+  "Used for offices": "Utilisé pour les sièges",
+  "Used for offices and incorporation":
     "Utilisé pour les sièges et la constitution",
   "Used to mask the real owner":
     "Utilisé pour masquer le véritable propriétaire",

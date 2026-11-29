@@ -30,13 +30,13 @@ export function Country(props: {
     const hasOffice = props.meta?.includes("office") === true;
     const hasIncorporated = props.meta?.includes("incorporated") === true;
     if (hasOffice && hasIncorporated)
-      return i18n("Used for Offices and Incorporation", props.lang);
-    if (hasOffice) return i18n("Used for Offices", props.lang);
-    if (hasIncorporated) return i18n("Used for Incorporation", props.lang);
+      return i18n("Used for offices and incorporation", props.lang);
+    if (hasOffice) return i18n("Used for offices", props.lang);
+    if (hasIncorporated) return i18n("Used for incorporation", props.lang);
     return undefined;
   };
 
-  // What the name doesn't already say: the proxy warning, then the roles.
+  // What the name doesn't already say: the proxy alert, then the roles.
   const details = () =>
     [
       props.proxy === true
