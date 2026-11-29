@@ -1,8 +1,8 @@
 import { expect, test } from "vitest";
-import { improve_informations, Information, merge_informations } from "./type";
+import { Finding, improve_findings, merge_findings } from "./type";
 
 test("merge_data_array", () => {
-  const array1: Information<string>[] = [
+  const array1: Finding<string>[] = [
     {
       value: "value1",
       verified: true,
@@ -15,7 +15,7 @@ test("merge_data_array", () => {
     },
   ];
 
-  const array2: Information<string>[] = [
+  const array2: Finding<string>[] = [
     {
       value: "value2",
       verified: false,
@@ -28,7 +28,7 @@ test("merge_data_array", () => {
     },
   ];
 
-  expect(merge_informations(array1, array2)).toStrictEqual([
+  expect(merge_findings(array1, array2)).toStrictEqual([
     {
       value: "value1",
       verified: true,
@@ -48,20 +48,20 @@ test("merge_data_array", () => {
 });
 
 test("improve_data_array same", () => {
-  const array: Information<string>[] = [
+  const array: Finding<string>[] = [
     {
       value: "value",
       verified: false,
       sources: [],
     },
   ];
-  const data: Information<string> = {
+  const data: Finding<string> = {
     value: "value",
     verified: false,
     sources: [],
   };
 
-  expect(improve_informations(array, data)).toStrictEqual([
+  expect(improve_findings(array, data)).toStrictEqual([
     {
       value: "value",
       verified: false,
@@ -71,20 +71,20 @@ test("improve_data_array same", () => {
 });
 
 test("improve_data_array better verification", () => {
-  const array: Information<string>[] = [
+  const array: Finding<string>[] = [
     {
       value: "value",
       verified: false,
       sources: [],
     },
   ];
-  const data: Information<string> = {
+  const data: Finding<string> = {
     value: "value",
     verified: true,
     sources: [],
   };
 
-  expect(improve_informations(array, data)).toStrictEqual([
+  expect(improve_findings(array, data)).toStrictEqual([
     {
       value: "value",
       sources: [],
@@ -94,20 +94,20 @@ test("improve_data_array better verification", () => {
 });
 
 test("improve_data_array worst verification", () => {
-  const array: Information<string>[] = [
+  const array: Finding<string>[] = [
     {
       value: "value",
       verified: true,
       sources: [],
     },
   ];
-  const data: Information<string> = {
+  const data: Finding<string> = {
     value: "value",
     verified: false,
     sources: [],
   };
 
-  expect(improve_informations(array, data)).toStrictEqual([
+  expect(improve_findings(array, data)).toStrictEqual([
     {
       value: "value",
       sources: [],
@@ -117,7 +117,7 @@ test("improve_data_array worst verification", () => {
 });
 
 test("improve_data_array add link", () => {
-  const array: Information<string>[] = [
+  const array: Finding<string>[] = [
     {
       value: "value",
       verified: true,
@@ -129,7 +129,7 @@ test("improve_data_array add link", () => {
       ],
     },
   ];
-  const data: Information<string> = {
+  const data: Finding<string> = {
     value: "value",
     verified: true,
     sources: [
@@ -140,7 +140,7 @@ test("improve_data_array add link", () => {
     ],
   };
 
-  expect(improve_informations(array, data)).toStrictEqual([
+  expect(improve_findings(array, data)).toStrictEqual([
     {
       value: "value",
       verified: true,
@@ -155,7 +155,7 @@ test("improve_data_array add link", () => {
 });
 
 test("improve_data_array same link", () => {
-  const array: Information<string>[] = [
+  const array: Finding<string>[] = [
     {
       value: "value",
       verified: true,
@@ -167,7 +167,7 @@ test("improve_data_array same link", () => {
       ],
     },
   ];
-  const data: Information<string> = {
+  const data: Finding<string> = {
     value: "value",
     verified: true,
     sources: [
@@ -178,7 +178,7 @@ test("improve_data_array same link", () => {
     ],
   };
 
-  expect(improve_informations(array, data)).toStrictEqual([
+  expect(improve_findings(array, data)).toStrictEqual([
     {
       value: "value",
       verified: true,
@@ -193,7 +193,7 @@ test("improve_data_array same link", () => {
 });
 
 test("improve_data_array different organisation", () => {
-  const array: Information<string>[] = [
+  const array: Finding<string>[] = [
     {
       value: "value",
       verified: true,
@@ -215,7 +215,7 @@ test("improve_data_array different organisation", () => {
       ],
     },
   ];
-  const data: Information<string> = {
+  const data: Finding<string> = {
     value: "value",
     verified: true,
     sources: [
@@ -226,7 +226,7 @@ test("improve_data_array different organisation", () => {
     ],
   };
 
-  expect(improve_informations(array, data)).toStrictEqual([
+  expect(improve_findings(array, data)).toStrictEqual([
     {
       value: "value",
       verified: true,
@@ -251,7 +251,7 @@ test("improve_data_array different organisation", () => {
 });
 
 test("improve_data_array add country", () => {
-  const array: Information<string>[] = [
+  const array: Finding<string>[] = [
     {
       value: "value",
       verified: true,
@@ -263,7 +263,7 @@ test("improve_data_array add country", () => {
       ],
     },
   ];
-  const data: Information<string> = {
+  const data: Finding<string> = {
     value: "value",
     verified: true,
     sources: [
@@ -275,7 +275,7 @@ test("improve_data_array add country", () => {
     ],
   };
 
-  expect(improve_informations(array, data)).toStrictEqual([
+  expect(improve_findings(array, data)).toStrictEqual([
     {
       value: "value",
       verified: true,
@@ -291,20 +291,20 @@ test("improve_data_array add country", () => {
 });
 
 test("improve_data_array add source from another organization", () => {
-  const array: Information<string>[] = [
+  const array: Finding<string>[] = [
     {
       value: "value",
       verified: true,
       sources: [{ organization: "organization1", links: [] }],
     },
   ];
-  const data: Information<string> = {
+  const data: Finding<string> = {
     value: "value",
     verified: true,
     sources: [{ organization: "organization2", links: [] }],
   };
 
-  expect(improve_informations(array, data)).toStrictEqual([
+  expect(improve_findings(array, data)).toStrictEqual([
     {
       value: "value",
       verified: true,
@@ -317,20 +317,20 @@ test("improve_data_array add source from another organization", () => {
 });
 
 test("improve_data_array add source from another country", () => {
-  const array: Information<string>[] = [
+  const array: Finding<string>[] = [
     {
       value: "value",
       verified: true,
       sources: [{ organization: "org", country: "BE", links: [] }],
     },
   ];
-  const data: Information<string> = {
+  const data: Finding<string> = {
     value: "value",
     verified: true,
     sources: [{ organization: "org", country: "FR", links: [] }],
   };
 
-  expect(improve_informations(array, data)).toStrictEqual([
+  expect(improve_findings(array, data)).toStrictEqual([
     {
       value: "value",
       verified: true,
@@ -343,20 +343,20 @@ test("improve_data_array add source from another country", () => {
 });
 
 test("improve_data_array source without country matches", () => {
-  const array: Information<string>[] = [
+  const array: Finding<string>[] = [
     {
       value: "value",
       verified: true,
       sources: [{ organization: "org", country: "BE", links: [] }],
     },
   ];
-  const data: Information<string> = {
+  const data: Finding<string> = {
     value: "value",
     verified: true,
     sources: [{ organization: "org", links: ["link"] }],
   };
 
-  expect(improve_informations(array, data)).toStrictEqual([
+  expect(improve_findings(array, data)).toStrictEqual([
     {
       value: "value",
       verified: true,

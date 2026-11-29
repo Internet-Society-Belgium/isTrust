@@ -245,12 +245,12 @@ export function App() {
                   title={i18n("Individual name", lang())}
                   description={<>{i18n("Individual name", lang())}</>}
                   prefix={<IconUser />}
-                  informations={common.merge_informations(
+                  findings={common.merge_findings(
                     certificateData()?.individuals,
                     whoisData()?.individuals,
                   )}
                   suffix={(individual) => (
-                    <Source lang={lang()} information={individual} />
+                    <Source lang={lang()} finding={individual} />
                   )}
                 >
                   {(individual, index) => (
@@ -271,12 +271,12 @@ export function App() {
                   title={i18n("Organization name", lang())}
                   description={<>{i18n("Organization name", lang())}</>}
                   prefix={<IconBriefcase />}
-                  informations={common.merge_informations(
+                  findings={common.merge_findings(
                     certificateData()?.organizations,
                     whoisData()?.organizations,
                   )}
                   suffix={(organization) => (
-                    <Source lang={lang()} information={organization} />
+                    <Source lang={lang()} finding={organization} />
                   )}
                 >
                   {(organization, index) => (
@@ -297,12 +297,12 @@ export function App() {
                   title={i18n("Country of residence", lang())}
                   description={<>{i18n("Country of residence", lang())}</>}
                   prefix={<IconMapPin />}
-                  informations={common.merge_informations(
+                  findings={common.merge_findings(
                     certificateData()?.countries,
                     whoisData()?.countries,
                   )}
                   suffix={(country) => (
-                    <Source lang={lang()} information={country} />
+                    <Source lang={lang()} finding={country} />
                   )}
                 >
                   {(country, index) => (
@@ -325,9 +325,9 @@ export function App() {
                   title={i18n("Registration", lang())}
                   description={<>{i18n("Registration", lang())}</>}
                   prefix={<IconCalendar1 />}
-                  informations={whoisData()?.registrations}
+                  findings={whoisData()?.registrations}
                   suffix={(registration) => (
-                    <Source lang={lang()} information={registration} />
+                    <Source lang={lang()} finding={registration} />
                   )}
                 >
                   {(registration, index) => (
@@ -382,10 +382,8 @@ export function App() {
                       </Show>
                     </Suspense>
                   }
-                  informations={dnssecData()?.valid}
-                  suffix={(valid) => (
-                    <Source lang={lang()} information={valid} />
-                  )}
+                  findings={dnssecData()?.valid}
+                  suffix={(valid) => <Source lang={lang()} finding={valid} />}
                 >
                   {(valid) => (
                     <Switch>
@@ -465,9 +463,9 @@ export function App() {
                       title={i18n("First visit", lang())}
                       description={<>{i18n("First visit", lang())}</>}
                       prefix={<IconCalendar1 />}
-                      informations={historyData()?.visits}
+                      findings={historyData()?.visits}
                       suffix={(visits) => (
-                        <Source lang={lang()} information={visits} />
+                        <Source lang={lang()} finding={visits} />
                       )}
                     >
                       {(visits, index) => (
@@ -506,9 +504,9 @@ export function App() {
                       title={i18n("Frequency of visits", lang())}
                       description={<>{i18n("Frequency of visits", lang())}</>}
                       prefix={<IconCalendarCheck />}
-                      informations={historyData()?.visits}
+                      findings={historyData()?.visits}
                       suffix={(visits) => (
-                        <Source lang={lang()} information={visits} />
+                        <Source lang={lang()} finding={visits} />
                       )}
                     >
                       {(visits, index) => (

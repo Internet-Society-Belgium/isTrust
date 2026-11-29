@@ -234,12 +234,12 @@ export function App(props: { lang: string }) {
                   title={i18n("Individual name", props.lang)}
                   description={<>{i18n("Individual name", props.lang)}</>}
                   prefix={<IconUser />}
-                  informations={common.merge_informations(
+                  findings={common.merge_findings(
                     certificateData()?.individuals,
                     whoisData()?.individuals,
                   )}
                   suffix={(individual) => (
-                    <Source lang={props.lang} information={individual} />
+                    <Source lang={props.lang} finding={individual} />
                   )}
                 >
                   {(individual, index) => (
@@ -259,12 +259,12 @@ export function App(props: { lang: string }) {
                   title={i18n("Organization name", props.lang)}
                   description={<>{i18n("Organization name", props.lang)}</>}
                   prefix={<IconBriefcase />}
-                  informations={common.merge_informations(
+                  findings={common.merge_findings(
                     certificateData()?.organizations,
                     whoisData()?.organizations,
                   )}
                   suffix={(organization) => (
-                    <Source lang={props.lang} information={organization} />
+                    <Source lang={props.lang} finding={organization} />
                   )}
                 >
                   {(organization, index) => (
@@ -284,12 +284,12 @@ export function App(props: { lang: string }) {
                   title={i18n("Country of residence", props.lang)}
                   description={<>{i18n("Country of residence", props.lang)}</>}
                   prefix={<IconMapPin />}
-                  informations={common.merge_informations(
+                  findings={common.merge_findings(
                     certificateData()?.countries,
                     whoisData()?.countries,
                   )}
                   suffix={(country) => (
-                    <Source lang={props.lang} information={country} />
+                    <Source lang={props.lang} finding={country} />
                   )}
                 >
                   {(country, index) => (
@@ -311,9 +311,9 @@ export function App(props: { lang: string }) {
                   title={i18n("Registration", props.lang)}
                   description={<>{i18n("Registration", props.lang)}</>}
                   prefix={<IconCalendar1 />}
-                  informations={whoisData()?.registrations}
+                  findings={whoisData()?.registrations}
                   suffix={(registration) => (
-                    <Source lang={props.lang} information={registration} />
+                    <Source lang={props.lang} finding={registration} />
                   )}
                 >
                   {(registration, index) => (
@@ -370,9 +370,9 @@ export function App(props: { lang: string }) {
                       </Show>
                     </Suspense>
                   }
-                  informations={dnssecData()?.valid}
+                  findings={dnssecData()?.valid}
                   suffix={(valid) => (
-                    <Source lang={props.lang} information={valid} />
+                    <Source lang={props.lang} finding={valid} />
                   )}
                 >
                   {(valid) => (

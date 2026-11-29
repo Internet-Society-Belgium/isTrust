@@ -1,4 +1,4 @@
-import { improve_informations } from "../type";
+import { improve_findings } from "../type";
 import * as crtsh from "./crtsh";
 import * as merkelmap from "./merkelmap";
 import * as sslmate from "./sslmate";
@@ -51,7 +51,7 @@ export async function get_data(domain: string, canBypassCORS: boolean) {
     );
 
     for (const x509Data of x509sData) {
-      const improvedTypes = improve_informations(certificateData.types, {
+      const improvedTypes = improve_findings(certificateData.types, {
         value: x509Data.type,
         verified: true,
         sources: x509Data.issuer !== undefined ? [x509Data.issuer] : [],
@@ -61,7 +61,7 @@ export async function get_data(domain: string, canBypassCORS: boolean) {
       }
 
       for (const individualName of x509Data.individualNames ?? []) {
-        const improvedIndividuals = improve_informations(
+        const improvedIndividuals = improve_findings(
           certificateData.individuals,
           {
             value: individualName,
@@ -75,21 +75,18 @@ export async function get_data(domain: string, canBypassCORS: boolean) {
       }
 
       if (x509Data.country !== undefined) {
-        const improvedCountries = improve_informations(
-          certificateData.countries,
-          {
-            value: x509Data.country,
-            verified: true,
-            sources: x509Data.issuer !== undefined ? [x509Data.issuer] : [],
-          },
-        );
+        const improvedCountries = improve_findings(certificateData.countries, {
+          value: x509Data.country,
+          verified: true,
+          sources: x509Data.issuer !== undefined ? [x509Data.issuer] : [],
+        });
         if (improvedCountries.length > 0) {
           certificateData.countries = improvedCountries;
         }
       }
 
       if (x509Data.organization !== undefined) {
-        const improvedOrganizations = improve_informations(
+        const improvedOrganizations = improve_findings(
           certificateData.organizations,
           {
             value: x509Data.organization,
@@ -103,14 +100,11 @@ export async function get_data(domain: string, canBypassCORS: boolean) {
       }
 
       if (x509Data.incCountry !== undefined) {
-        const improvedCountries = improve_informations(
-          certificateData.countries,
-          {
-            value: x509Data.incCountry,
-            verified: true,
-            sources: x509Data.issuer !== undefined ? [x509Data.issuer] : [],
-          },
-        );
+        const improvedCountries = improve_findings(certificateData.countries, {
+          value: x509Data.incCountry,
+          verified: true,
+          sources: x509Data.issuer !== undefined ? [x509Data.issuer] : [],
+        });
         if (improvedCountries.length > 0) {
           certificateData.countries = improvedCountries;
         }

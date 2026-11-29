@@ -6,11 +6,7 @@ import * as disposableEmail from "./platform/disposable_email";
 import { Platform } from "./platform/type";
 import * as urlShortener from "./platform/url_shortener";
 import * as psl from "./psl";
-import {
-  merge_informations,
-  type Information,
-  type InformationCache,
-} from "./type";
+import { merge_findings, type Finding, type InformationCache } from "./type";
 import { parse_domain } from "./utils/domain";
 import { ErrorType } from "./utils/error";
 import * as whois from "./whois";
@@ -18,9 +14,9 @@ import * as whois_privacy from "./whois_privacy";
 import * as whois_proxy from "./whois_proxy";
 import * as rdap from "./whois/rdap";
 
-export type { Information, InformationCache, ErrorType, Platform };
+export type { Finding, InformationCache, ErrorType, Platform };
 
-export { merge_informations };
+export { merge_findings };
 
 export async function get_domain(query: string, cache: InformationCache) {
   const full = parse_domain(query);
