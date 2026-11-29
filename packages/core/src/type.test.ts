@@ -384,17 +384,34 @@ test("improve_findings keeps two distinct sources", () => {
   ]);
 });
 
-test("improve_findings unions meta without duplicates", () => {
+test("improve_findings unions meta values per key", () => {
   // Bank of America: the US is both its office and where it is incorporated.
-  const findings: Finding<string, string>[] = [
-    { value: "US", sources: [], meta: ["office"] },
+  const findings: Finding<string>[] = [
+    { value: "US", sources: [], meta: { role: ["office"] } },
   ];
 
   improve_findings(findings, {
     value: "US",
     sources: [],
-    meta: ["incorporated", "office"],
+    meta: { role: ["incorporated", "office"] },
   });
 
-  expect(findings[0]?.meta).toStrictEqual(["office", "incorporated"]);
+  expect(findings[0]?.meta).toStrictEqual({ role: ["office", "incorporated"] });
+});
+
+test("improve_findings keeps meta keys apart", () => {
+  const findings: Finding<string>[] = [
+    { value: "US", sources: [], meta: { role: ["office"] } },
+  ];
+
+  improve_findings(findings, {
+    value: "US",
+    sources: [],
+    meta: { region: ["north"] },
+  });
+
+  expect(findings[0]?.meta).toStrictEqual({
+    role: ["office"],
+    region: ["north"],
+  });
 });

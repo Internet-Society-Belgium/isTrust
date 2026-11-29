@@ -4,17 +4,18 @@ export interface Source {
   links: string[];
 }
 
-export interface Finding<T, M = unknown> {
+export interface Finding<T> {
   value: T;
   sources: Source[];
   verified?: boolean;
-  // Extra facts about the value, such as a country's Country role (CONTEXT.md).
-  meta?: M[];
+  // Extra facts about the value: values listed under a key, such as a
+  // country's "role" (CONTEXT.md).
+  meta?: Record<string, string[]>;
 }
 
-export function merge_findings<T, M>(
-  array1: Finding<T, M>[] | undefined,
-  array2: Finding<T, M>[] | undefined,
+export function merge_findings<F extends Finding<unknown>>(
+  array1: F[] | undefined,
+  array2: F[] | undefined,
 ) {
   if (array1 === undefined && array2 === undefined) return;
 
@@ -26,13 +27,11 @@ export function merge_findings<T, M>(
   return findings;
 }
 
-export function improve_findings<T, M>(
-  findings: Finding<T, M>[],
-  // NoInfer: take M from the list, so a literal like meta: ["office"] stays a
-  // CountryRole instead of widening to string.
-  finding: NoInfer<Finding<T, M>>,
+export function improve_findings<F extends Finding<unknown>>(
+  findings: F[],
+  finding: F,
 ) {
-  let match: Finding<T, M> | undefined;
+  let match: F | undefined;
   for (const existing of findings) {
     if (normalize(existing.value) === normalize(finding.value)) {
       match = existing;
@@ -45,9 +44,8 @@ export function improve_findings<T, M>(
     return findings;
   }
 
-  // shortcut: Set compares by identity, enough for string meta; compare contents if meta becomes objects.
   if (finding.meta !== undefined) {
-    match.meta = [...new Set([...(match.meta ?? []), ...finding.meta])];
+    match.meta = merge_meta(match.meta, finding.meta);
   }
 
   if (match.verified === true && finding.verified === false) {
@@ -68,6 +66,18 @@ export function improve_findings<T, M>(
   }
 
   return findings;
+}
+
+// Union of the values under each key, without duplicates. Returns a new object.
+function merge_meta(
+  a: Record<string, string[]> | undefined,
+  b: Record<string, string[]>,
+) {
+  const merged: Record<string, string[]> = { ...a };
+  for (const [key, values] of Object.entries(b)) {
+    merged[key] = [...new Set([...(merged[key] ?? []), ...values])];
+  }
+  return merged;
 }
 
 function improve_sources(sources: Source[], source: Source) {

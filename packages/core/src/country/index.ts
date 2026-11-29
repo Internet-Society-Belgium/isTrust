@@ -1,8 +1,14 @@
+import type { Finding } from "../type";
 import { ALIASES } from "./aliases";
 import { EXTRA_CODES, EXTRA_NAMES } from "./extra_codes";
 import { NAME_TO_CODE } from "./names";
 
 export type CountryRole = "office" | "incorporated";
+
+// A country finding: its roles are listed under meta.role.
+export type CountryFinding = Finding<string> & {
+  meta?: { role?: CountryRole[] };
+};
 
 // Every accepted spelling, lowercase: codes, names, alpha-3 codes, aliases and
 // extras. NAME_TO_CODE holds the ISO 3166-1 codes (its values) and names.

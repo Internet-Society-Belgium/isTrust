@@ -39,7 +39,7 @@ test("icann.org", async () => {
           },
         ],
         value: "US",
-        meta: ["office"],
+        meta: { role: ["office"] },
         verified: true,
       },
     ],
@@ -98,7 +98,7 @@ test("digicert.com", async () => {
     countries: [
       {
         value: "US",
-        meta: ["office", "incorporated"],
+        meta: { role: ["office", "incorporated"] },
         verified: true,
         sources: [
           {

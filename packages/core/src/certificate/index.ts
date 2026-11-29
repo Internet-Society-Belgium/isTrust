@@ -57,7 +57,7 @@ export async function get_data(domain: string, canBypassCORS: boolean) {
           value,
           verified: true,
           sources: x509Data.issuer !== undefined ? [x509Data.issuer] : [],
-          meta: [role],
+          meta: { role: [role] },
         });
         if (improvedCountries.length > 0) {
           certificateData.countries = improvedCountries;

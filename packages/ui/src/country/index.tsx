@@ -8,15 +8,16 @@ export function Country(props: {
   lang: string;
   type: "text" | "icon";
   value: string;
-  meta?: core.CountryRole[];
+  meta?: { role?: core.CountryRole[] };
   proxy?: boolean;
 }) {
   const name = () => regionName(props.value, props.lang);
 
   // One line for the roles the country has: office, incorporation, or both.
   const roleLine = () => {
-    const hasOffice = props.meta?.includes("office") === true;
-    const hasIncorporated = props.meta?.includes("incorporated") === true;
+    const roles = props.meta?.role ?? [];
+    const hasOffice = roles.includes("office");
+    const hasIncorporated = roles.includes("incorporated");
     if (hasOffice && hasIncorporated)
       return i18n("Used for offices and incorporation", props.lang);
     if (hasOffice) return i18n("Used for offices", props.lang);
@@ -54,19 +55,17 @@ export function Country(props: {
   );
 }
 
-type CountryFinding = core.Finding<string, core.CountryRole>;
-
 // A country is the proxy's when whois gives it, the whois owner is a proxy
 // service, and no non-proxy source (a certificate) gives it too.
 export function is_proxy_country(
-  country: CountryFinding,
+  country: core.CountryFinding,
   context: {
     ownerIsProxy: boolean;
-    whoisCountries?: CountryFinding[];
-    certificateCountries?: CountryFinding[];
+    whoisCountries?: core.CountryFinding[];
+    certificateCountries?: core.CountryFinding[];
   },
 ) {
-  const listed = (countries?: CountryFinding[]) =>
+  const listed = (countries?: core.CountryFinding[]) =>
     countries?.some((c) => c.value === country.value) === true;
 
   return (
@@ -81,18 +80,18 @@ const ORDER = ["verified", "unverified", "proxy"] as const;
 
 // Stable: verified first, then unverified, then the proxy's.
 export function sort_countries(
-  countries: CountryFinding[] | undefined,
+  countries: core.CountryFinding[] | undefined,
   // eslint-disable-next-line no-unused-vars
-  isProxy: (country: CountryFinding) => boolean,
+  isProxy: (country: core.CountryFinding) => boolean,
 ) {
   if (countries === undefined) return;
 
-  const group = (country: CountryFinding) => {
+  const group = (country: core.CountryFinding) => {
     if (isProxy(country)) return "proxy";
     if (country.verified === true) return "verified";
     return "unverified";
   };
-  const rank = (country: CountryFinding) => ORDER.indexOf(group(country));
+  const rank = (country: core.CountryFinding) => ORDER.indexOf(group(country));
 
   return [...countries].sort((a, b) => rank(a) - rank(b));
 }
