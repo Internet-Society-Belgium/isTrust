@@ -3,7 +3,6 @@ import i18n from "@istrust/i18n";
 import { Match, Switch } from "solid-js";
 import { Flag } from "./flag";
 import { regionName } from "./name";
-import { regionName } from "./name";
 
 export function Country(props: {
   lang: string;
