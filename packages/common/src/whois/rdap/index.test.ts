@@ -22,6 +22,11 @@ test.each([
   ["github, no owner", fixtures.GITHUB, ["US"]],
   ["placeholder cc is dropped", fixtures.CC_REDACTED, []],
   ["country name in the label", fixtures.LABEL_UNITED_STATES, ["US"]],
+  [
+    "placeholder cc falls back to the label",
+    fixtures.CC_REDACTED_LABEL_BELGIUM,
+    ["BE"],
+  ],
 ])("improve_data countries: %s", (_, fixture, expected) => {
   expect(improve_fixture(fixture).countries.map((c) => c.value)).toStrictEqual(
     expected,

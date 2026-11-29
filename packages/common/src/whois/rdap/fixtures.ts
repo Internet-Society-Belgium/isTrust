@@ -1,5 +1,6 @@
 // Registrant entities trimmed from registrar-side RDAP responses to the vCard
-// fields the parser reads. CC_REDACTED and LABEL_UNITED_STATES are synthetic.
+// fields the parser reads. CC_REDACTED, LABEL_UNITED_STATES and
+// CC_REDACTED_LABEL_BELGIUM are synthetic.
 type Property = [string, Record<string, string>, string, string | string[]];
 
 const fn = (value: string): Property => ["fn", {}, "text", value];
@@ -60,4 +61,10 @@ export const LABEL_UNITED_STATES = result(
   "Example Registrar",
   org("Bank of America Corporation"),
   adr({}, "United States"),
+);
+
+export const CC_REDACTED_LABEL_BELGIUM = result(
+  "Example Registrar",
+  org("Example Corporation"),
+  adr({ cc: "REDACTED" }, "Belgium"),
 );

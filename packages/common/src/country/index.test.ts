@@ -30,6 +30,8 @@ describe("normalize_country", () => {
     "",
     "   ",
     "Atlantis",
+    "constructor",
+    "__proto__",
     undefined,
   ])("drops %j", (input) => {
     expect(normalize_country(input)).toBeUndefined();

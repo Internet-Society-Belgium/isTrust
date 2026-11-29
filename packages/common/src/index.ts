@@ -16,6 +16,7 @@ import * as rdap from "./whois/rdap";
 
 export type { Finding, Cache, ErrorType, Platform };
 export type { CountryRole } from "./country/type";
+export type { CertificateData } from "./certificate/type";
 export type { WHOISData } from "./whois/type";
 
 export { merge_findings };

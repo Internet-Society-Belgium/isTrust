@@ -1,7 +1,7 @@
 import { ALIASES } from "./aliases";
 import { EXCEPTIONS } from "./exceptions";
 import { ISO_3166_ALPHA_2 } from "./iso3166";
-import { NAMES } from "./names";
+import { NAME_TO_CODE } from "./names";
 
 const CODES = new Set([...ISO_3166_ALPHA_2, ...EXCEPTIONS]);
 
@@ -17,5 +17,5 @@ export function normalize_country(value: string | undefined) {
   const code = ALIASES[upper] ?? upper;
   if (CODES.has(code)) return code;
 
-  return NAMES[trimmed.toLowerCase()];
+  return NAME_TO_CODE.get(trimmed.toLowerCase());
 }

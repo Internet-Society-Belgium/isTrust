@@ -66,7 +66,6 @@ export const nl: Translations = {
   "Not available in Safari": "Niet beschikbaar in Safari",
   "Not enough history": "Niet genoeg geschiedenis",
   "Not protected with": "Niet beschermd met",
-  // Draft: review.
   "Only available in the extension": "Alleen beschikbaar in de extensie",
   "Organization name": "Naam van organisatie",
   "Organization name should always be public":
@@ -77,7 +76,6 @@ export const nl: Translations = {
   "Our postal address is:": "Ons postadres is:",
   "Our website address is:": "Ons websiteadres is:",
   Owner: "Eigenaar",
-  // Draft: review.
   Platform: "Platform",
   Previous: "Vorige",
   Privacy: "Privacy",
@@ -85,7 +83,6 @@ export const nl: Translations = {
   "Privacy by Design": "Ingebouwde privacy",
   "Protected with": "Beschermd met",
   "Protection with": "Bescherming met",
-  // Draft: review.
   "Proxy country, not owner's": "Land van de proxy, niet van de eigenaar",
   Registered: "Geregistreerd",
   "Registered less than 1 year ago": "Minder dan 1 jaar geleden geregistreerd",

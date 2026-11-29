@@ -10,7 +10,7 @@ import {
   AlertWhoisPrivacyOrganization,
   AlertWhoisProxy,
 } from "@istrust/ui/alert/index";
-import { SectionItemCountry } from "@istrust/ui/country/index";
+import { SectionItemCountry } from "@istrust/ui/country_section/index";
 import { DatePastPeriod } from "@istrust/ui/date/index";
 import { HeaderDomain } from "@istrust/ui/header/index";
 import {
@@ -32,7 +32,7 @@ import {
 } from "@istrust/ui/section/index";
 import { Source } from "@istrust/ui/source/index";
 import { TermDNSSEC } from "@istrust/ui/term/index";
-import { check_whois_proxy } from "@istrust/ui/whois_proxy/index";
+import { is_whois_proxy_deduped } from "@istrust/ui/whois_proxy/index";
 import {
   createResource,
   createSignal,
@@ -280,7 +280,7 @@ export function App(props: { lang: string }) {
 
                 <SectionItemCountry
                   lang={props.lang}
-                  certificate={certificateData()?.countries}
+                  certificate={certificateData}
                   whois={whoisData}
                   cache={cache}
                 />
@@ -461,7 +461,7 @@ export function App(props: { lang: string }) {
 
 function WhoisProxy(props: { lang: string; name: string; domain?: string }) {
   const [proxy] = createResource(async () => {
-    return await check_whois_proxy(props.name, cache);
+    return await is_whois_proxy_deduped(props.name, cache);
   });
 
   return (
@@ -484,7 +484,7 @@ function WhoisPrivacyProxy(props: {
   });
 
   const [proxy] = createResource(async () => {
-    return await check_whois_proxy(props.name, cache);
+    return await is_whois_proxy_deduped(props.name, cache);
   });
 
   return (

@@ -322,11 +322,11 @@ function get_country(vcardArray: JCard) {
 
   const adrParameter = adrProperty[1];
 
+  // A placeholder cc (REDACTED, ZZ) falls through to the address label.
   const cc = adrParameter.cc;
   if (cc !== undefined) {
-    const countryCode = stringify_rdap_value(cc);
-
-    return normalize_country(countryCode);
+    const countryCode = normalize_country(stringify_rdap_value(cc));
+    if (countryCode !== undefined) return countryCode;
   }
 
   const addressValue = adrProperty[3];
