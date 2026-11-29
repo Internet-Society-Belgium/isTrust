@@ -1,10 +1,10 @@
 import { expect, test } from "vitest";
 import { get_data } from ".";
-import { InformationCache } from "../../type";
+import { Cache } from "../../type";
 
 /* eslint-disable @typescript-eslint/require-await */
 let store: Record<string, string> = {};
-const cache: InformationCache = {
+const cache: Cache = {
   set: async (key: string, value: string) => {
     store[key] = value;
   },

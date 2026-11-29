@@ -1,9 +1,4 @@
-import {
-  improve_informations,
-  improve_links,
-  InformationCache,
-  Source,
-} from "../../type";
+import { Cache, improve_findings, improve_links, Source } from "../../type";
 import {
   out_of_date,
   releaseMutex,
@@ -31,7 +26,7 @@ const MUTEX_KEY = "rdap#loading";
 const LAST_UPDATE_KEY = "rdap#lastUpdate";
 const PREFIX = "rdap:";
 
-export async function update(cache: InformationCache) {
+export async function update(cache: Cache) {
   await waitMutex(cache, MUTEX_KEY);
 
   if (await out_of_date(cache, LAST_UPDATE_KEY, CACHING_DAYS)) {
@@ -80,7 +75,7 @@ export async function update(cache: InformationCache) {
   await releaseMutex(cache, MUTEX_KEY);
 }
 
-export async function get_data(domain: string, cache: InformationCache) {
+export async function get_data(domain: string, cache: Cache) {
   await update(cache);
 
   const tld = domain.split(".").at(-1);
@@ -217,7 +212,7 @@ function improve_data(data: WHOISData, result: RdapResult) {
         0,
       );
 
-      const improvedRegistrations = improve_informations(data.registrations, {
+      const improvedRegistrations = improve_findings(data.registrations, {
         value: new Date(registrationDate).toISOString(),
         sources,
       });
@@ -257,7 +252,7 @@ function improve_data(data: WHOISData, result: RdapResult) {
       const fn = get_name(registrantEntity.vcardArray);
 
       if (fn !== undefined) {
-        const improvedIndividuals = improve_informations(data.individuals, {
+        const improvedIndividuals = improve_findings(data.individuals, {
           value: fn,
           verified: false,
           sources,
@@ -271,7 +266,7 @@ function improve_data(data: WHOISData, result: RdapResult) {
     const organization = get_organization(registrantEntity.vcardArray);
 
     if (organization !== undefined) {
-      const improvedOrganizations = improve_informations(data.organizations, {
+      const improvedOrganizations = improve_findings(data.organizations, {
         value: organization,
         verified: false,
         sources,
@@ -284,7 +279,7 @@ function improve_data(data: WHOISData, result: RdapResult) {
     const country = get_country(registrantEntity.vcardArray);
 
     if (country !== undefined) {
-      const improvedCountries = improve_informations(data.countries, {
+      const improvedCountries = improve_findings(data.countries, {
         value: country,
         verified: false,
         sources,

@@ -16,7 +16,8 @@
   "workspaces": [
     "configs/*",
     "packages/*",
-    "apps/*"
+    "apps/*",
+    "tests/*"
   ],
   "scripts": {
     "bundle": "turbo bundle",
@@ -31,8 +32,8 @@
     "format:check": "turbo run format:check",
     "format:check:root": "prettier --check \"*.{js,ts,json}\"",
     "lint": "turbo lint",
-    "record:e2e": "turbo record --filter=e2e",
-    "release": "release-it",
+    "record:e2e": "turbo record --filter=e2e-chrome",
+    "release": "release-it --config scripts/release/.release-it.json",
     "test": "turbo test",
     "test:e2e": "turbo test:e2e",
     "test:e2e:live": "turbo test:e2e:live",

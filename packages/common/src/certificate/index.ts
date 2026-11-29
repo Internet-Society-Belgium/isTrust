@@ -1,4 +1,4 @@
-import { improve_informations, InformationCache } from "../type";
+import { Cache, improve_findings } from "../type";
 import * as crtsh from "./crtsh";
 import * as merkelmap from "./merkelmap";
 import * as sslmate from "./sslmate";
@@ -10,7 +10,7 @@ import { X509Data } from "./x509/type";
 // from the extension. Certspotter reports revoked certificates, the others'
 // are checked against their CRLs (see x509.get_checked_data).
 const DATA_SOURCE: {
-  get: (domain: string, cache: InformationCache) => Promise<X509Data[]>;
+  get: (domain: string, cache: Cache) => Promise<X509Data[]>;
   cors: boolean;
 }[] = [
   {
@@ -29,7 +29,7 @@ const DATA_SOURCE: {
 
 export async function get_data(
   domain: string,
-  cache: InformationCache,
+  cache: Cache,
   canBypassCORS: boolean,
 ) {
   const certificateData: CertificateData = {
@@ -63,13 +63,13 @@ export async function get_data(
 
     for (const x509Data of x509sData) {
       // Whether each value of this certificate is verified, and by whom. A new
-      // array each time: improve_informations adds to it in place.
+      // array each time: improve_findings adds to it in place.
       const verification = () => ({
         verified: x509Data.verified === true,
         sources: x509Data.issuer !== undefined ? [x509Data.issuer] : [],
       });
 
-      const improvedTypes = improve_informations(certificateData.types, {
+      const improvedTypes = improve_findings(certificateData.types, {
         value: x509Data.type,
         ...verification(),
       });
@@ -78,7 +78,7 @@ export async function get_data(
       }
 
       for (const individualName of x509Data.individualNames ?? []) {
-        const improvedIndividuals = improve_informations(
+        const improvedIndividuals = improve_findings(
           certificateData.individuals,
           {
             value: individualName,
@@ -91,20 +91,17 @@ export async function get_data(
       }
 
       if (x509Data.country !== undefined) {
-        const improvedCountries = improve_informations(
-          certificateData.countries,
-          {
-            value: x509Data.country,
-            ...verification(),
-          },
-        );
+        const improvedCountries = improve_findings(certificateData.countries, {
+          value: x509Data.country,
+          ...verification(),
+        });
         if (improvedCountries.length > 0) {
           certificateData.countries = improvedCountries;
         }
       }
 
       if (x509Data.organization !== undefined) {
-        const improvedOrganizations = improve_informations(
+        const improvedOrganizations = improve_findings(
           certificateData.organizations,
           {
             value: x509Data.organization,
@@ -117,13 +114,10 @@ export async function get_data(
       }
 
       if (x509Data.incCountry !== undefined) {
-        const improvedCountries = improve_informations(
-          certificateData.countries,
-          {
-            value: x509Data.incCountry,
-            ...verification(),
-          },
-        );
+        const improvedCountries = improve_findings(certificateData.countries, {
+          value: x509Data.incCountry,
+          ...verification(),
+        });
         if (improvedCountries.length > 0) {
           certificateData.countries = improvedCountries;
         }

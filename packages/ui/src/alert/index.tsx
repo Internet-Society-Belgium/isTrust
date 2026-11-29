@@ -6,7 +6,7 @@ import { Source } from "../source";
 
 export function AlertBannerBlacklist(props: {
   lang: string;
-  blocked?: common.Information<boolean>;
+  blocked?: common.Finding<boolean>;
 }) {
   return (
     <Suspense>
@@ -15,7 +15,7 @@ export function AlertBannerBlacklist(props: {
           <Show when={blocked().value}>
             <AlertBanner type="bad">
               {i18n("Known to be malicious", props.lang)}
-              <Source lang={props.lang} information={blocked()} type="bad" />
+              <Source lang={props.lang} finding={blocked()} type="bad" />
             </AlertBanner>
           </Show>
         )}
@@ -26,7 +26,7 @@ export function AlertBannerBlacklist(props: {
 
 export function AlertBannerPlatform(props: {
   lang: string;
-  platforms?: common.Information<common.Platform>[];
+  platforms?: common.Finding<common.Platform>[];
 }) {
   return (
     <Suspense>
@@ -46,7 +46,7 @@ export function AlertBannerPlatform(props: {
                       {(disposableEmailPlatform) => (
                         <Source
                           lang={props.lang}
-                          information={disposableEmailPlatform}
+                          finding={disposableEmailPlatform}
                           type="warning"
                         />
                       )}
@@ -68,7 +68,7 @@ export function AlertBannerPlatform(props: {
                       {(urlShortenerPlatform) => (
                         <Source
                           lang={props.lang}
-                          information={urlShortenerPlatform}
+                          finding={urlShortenerPlatform}
                           type="warning"
                         />
                       )}
@@ -85,13 +85,13 @@ export function AlertBannerPlatform(props: {
 }
 
 // Certificates of one type whose revocation status was checked and good.
-function verified_types(types: common.Information<string>[], value: string) {
+function verified_types(types: common.Finding<string>[], value: string) {
   return types.filter((type) => type.value === value && type.verified === true);
 }
 
 export function AlertBannerCertificate(props: {
   lang: string;
-  types?: common.Information<string>[];
+  types?: common.Finding<string>[];
 }) {
   return (
     <Suspense>
@@ -121,7 +121,7 @@ export function AlertBannerCertificate(props: {
                           {(certificate) => (
                             <Source
                               lang={props.lang}
-                              information={certificate}
+                              finding={certificate}
                               type="good"
                             />
                           )}

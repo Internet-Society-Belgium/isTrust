@@ -1,7 +1,7 @@
 import { AsnConvert } from "@peculiar/asn1-schema";
 import { Certificate } from "@peculiar/asn1-x509";
 import * as x509 from "@peculiar/x509";
-import { InformationCache } from "../../type";
+import { Cache } from "../../type";
 import { Crl, find_entry, parse_crl } from "./crl";
 import { DEFAULT_MAX_SIZE, fetch_parsed } from "./fetch";
 import { RevocationOptions, RevocationStatus } from "./type";
@@ -14,7 +14,7 @@ const MAX_CACHE_DURATION = 24 * 60 * 60 * 1000;
 const UNKNOWN_CACHE_DURATION = 60 * 60 * 1000;
 
 // Fetched CRLs and issuer certificates are only kept in memory for the
-// session: CRLs are too large for the InformationCache (localStorage). Only the
+// session: CRLs are too large for the Cache (localStorage). Only the
 // most recent ones are kept: CRLs up to maxSize bytes in all, issuers up to
 // MAX_ISSUER_BYTES.
 const MAX_ISSUER_BYTES = 1024 * 1024;
@@ -25,7 +25,7 @@ const issuers = new Map<string, Memo<x509.X509Certificate[]>>();
 // a certificate without a CRL distribution point is "unknown".
 export async function check_revocation(
   cert: x509.X509Certificate,
-  cache: InformationCache,
+  cache: Cache,
   options: RevocationOptions = {},
 ): Promise<RevocationStatus> {
   const key = `${CACHE_PREFIX}${cert.issuer}_${cert.serialNumber}`;
@@ -131,7 +131,7 @@ function serial_of(cert: x509.X509Certificate) {
   return new Uint8Array(tbsCertificate.serialNumber);
 }
 
-async function get_cached(cache: InformationCache, key: string) {
+async function get_cached(cache: Cache, key: string) {
   const value = await cache.get(key);
   if (value === undefined) return;
 

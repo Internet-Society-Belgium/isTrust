@@ -1,4 +1,4 @@
-import { InformationCache } from "../type";
+import { Cache } from "../type";
 import { out_of_date, releaseMutex, updated, waitMutex } from "../utils/cache";
 import { parse_tld } from "../utils/domain";
 import { source_error } from "../utils/error";
@@ -10,7 +10,7 @@ const MUTEX_KEY = "psl#loading";
 const LAST_UPDATE_KEY = "psl#lastUpdate";
 const PREFIX = "psl:";
 
-export async function update(cache: InformationCache) {
+export async function update(cache: Cache) {
   await waitMutex(cache, MUTEX_KEY);
 
   if (await out_of_date(cache, LAST_UPDATE_KEY, CACHING_DAYS)) {
@@ -66,35 +66,32 @@ export async function update(cache: InformationCache) {
 }
 
 // https://github.com/publicsuffix/list/wiki/Format#algorithm
-export async function get_effective_domain(
-  domain: string,
-  cache: InformationCache,
-) {
+export async function get_effective_domain(domain: string, cache: Cache) {
   await update(cache);
 
   const labels = domain.split(".");
 
   for (let l = 0; l < labels.length; l++) {
-    const eDomain = labels.slice(l === 0 ? 0 : l - 1).join(".");
+    const effectiveDomain = labels.slice(l === 0 ? 0 : l - 1).join(".");
 
     const exceptionRule = `!${labels.slice(l).join(".")}`;
     const exceptionRuleMatch = await cache.get(`${PREFIX}${exceptionRule}`);
     if (exceptionRuleMatch !== undefined) {
-      return eDomain;
+      return effectiveDomain;
     }
 
     if (l < labels.length - 1) {
       const wildcardRule = `*.${labels.slice(l + 1).join(".")}`;
       const wildcardRuleMatch = await cache.get(`${PREFIX}${wildcardRule}`);
       if (wildcardRuleMatch !== undefined) {
-        return eDomain;
+        return effectiveDomain;
       }
     }
 
     const rule = labels.slice(l).join(".");
     const ruleMatch = await cache.get(`${PREFIX}${rule}`);
     if (ruleMatch !== undefined) {
-      return eDomain;
+      return effectiveDomain;
     }
   }
 

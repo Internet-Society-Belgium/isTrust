@@ -13,20 +13,20 @@ import { List } from "../list";
 import { Popover } from "../popover";
 
 export function Source(props: {
-  information: common.Information<unknown>;
+  finding: common.Finding<unknown>;
   lang: string;
   type?: "good" | "warning" | "bad";
 }) {
   return (
     <Switch>
-      <Match when={props.information.verified !== undefined}>
+      <Match when={props.finding.verified !== undefined}>
         <Popover
           trigger={
             <Switch>
-              <Match when={props.information.verified === true}>
+              <Match when={props.finding.verified === true}>
                 <IconBadgeCheck />
               </Match>
-              <Match when={props.information.verified === false}>
+              <Match when={props.finding.verified === false}>
                 <IconBadgeQuestion />
               </Match>
             </Switch>
@@ -42,13 +42,13 @@ export function Source(props: {
           }
         >
           <Switch>
-            <Match when={props.information.verified === false}>
+            <Match when={props.finding.verified === false}>
               <div class="flex items-center gap-1">
                 <IconAlert />{" "}
                 {i18n("Information without verification", props.lang)}
               </div>
-              <Show when={props.information.sources.length > 0}>
-                <Show when={props.information.sources}>
+              <Show when={props.finding.sources.length > 0}>
+                <Show when={props.finding.sources}>
                   {(sources) => (
                     <div class="flex items-center gap-1">
                       <span>{i18n("by", props.lang)}</span>
@@ -58,10 +58,10 @@ export function Source(props: {
                 </Show>
               </Show>
             </Match>
-            <Match when={props.information.verified}>
+            <Match when={props.finding.verified}>
               {i18n("Information have been verified", props.lang)}
-              <Show when={props.information.sources.length > 0}>
-                <Show when={props.information.sources}>
+              <Show when={props.finding.sources.length > 0}>
+                <Show when={props.finding.sources}>
                   {(sources) => (
                     <div class="flex items-center gap-1">
                       <span>{i18n("by", props.lang)}</span>
@@ -76,7 +76,7 @@ export function Source(props: {
       </Match>
 
       <Match when={true}>
-        <Show when={props.information.sources.length > 0}>
+        <Show when={props.finding.sources.length > 0}>
           <Popover
             trigger={<IconInfo />}
             triggerClass={
@@ -89,7 +89,7 @@ export function Source(props: {
                     : "hover:bg-container-darker"
             }
           >
-            <Show when={props.information.sources}>
+            <Show when={props.finding.sources}>
               {(sources) => (
                 <>
                   <span>{i18n("Information provided", props.lang)}</span>
@@ -108,7 +108,7 @@ export function Source(props: {
 }
 
 function Sources(props: {
-  sources: common.Information<unknown>["sources"];
+  sources: common.Finding<unknown>["sources"];
   lang: string;
 }) {
   return (

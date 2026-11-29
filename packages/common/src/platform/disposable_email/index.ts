@@ -1,4 +1,4 @@
-import { InformationCache } from "../../type";
+import { Cache } from "../../type";
 import {
   out_of_date,
   releaseMutex,
@@ -16,7 +16,7 @@ const MUTEX_KEY = "disposable_email#loading";
 const LAST_UPDATE_KEY = "disposable_email#lastUpdate";
 const PREFIX = "disposable_email:";
 
-export async function update(cache: InformationCache) {
+export async function update(cache: Cache) {
   await waitMutex(cache, MUTEX_KEY);
 
   if (await out_of_date(cache, LAST_UPDATE_KEY, CACHING_DAYS)) {
@@ -49,7 +49,7 @@ export async function update(cache: InformationCache) {
   await releaseMutex(cache, MUTEX_KEY);
 }
 
-export async function get_data(domain: string, cache: InformationCache) {
+export async function get_data(domain: string, cache: Cache) {
   await update(cache);
 
   const data: PlatformData = {

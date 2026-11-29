@@ -30,21 +30,21 @@ export function Section(props: {
 
 // `testid` and the `data-state` markers (loading, error, unavailable, empty,
 // ready, and not-available on SectionItemNotAvailable) are hooks for the E2E
-// tests in apps/e2e: they don't depend on the language, unlike the text.
+// tests in tests/e2e-chrome: they don't depend on the language, unlike the text.
 export function SectionItem<T>(props: {
   testid?: string;
   base?: string;
   lang: string;
   title: string;
   description: JSX.Element;
-  informations?: common.Information<T> | common.Information<T>[];
+  findings?: common.Finding<T> | common.Finding<T>[];
   prefix: JSX.Element;
   // eslint-disable-next-line no-unused-vars
-  children: (item: common.Information<T>, index: number) => JSX.Element;
+  children: (item: common.Finding<T>, index: number) => JSX.Element;
   // eslint-disable-next-line no-unused-vars
-  suffix?: (item: common.Information<T>) => JSX.Element;
+  suffix?: (item: common.Finding<T>) => JSX.Element;
 }) {
-  const toArray = (data: common.Information<T> | common.Information<T>[]) => {
+  const toArray = (data: common.Finding<T> | common.Finding<T>[]) => {
     if (Array.isArray(data)) {
       return data;
     }
@@ -74,18 +74,18 @@ export function SectionItem<T>(props: {
           }
         >
           <Show
-            when={props.informations}
+            when={props.findings}
             fallback={
               <p data-state="unavailable" class="text-muted">
                 {props.description}
               </p>
             }
           >
-            {(informations) => (
-              <Show when={toArray(informations())}>
-                {(information) => (
+            {(findings) => (
+              <Show when={toArray(findings())}>
+                {(findings) => (
                   <Show
-                    when={information().length > 0}
+                    when={findings().length > 0}
                     fallback={
                       <p data-state="empty" class="text-muted">
                         {i18n("No information available", props.lang)}
@@ -93,7 +93,7 @@ export function SectionItem<T>(props: {
                     }
                   >
                     <div data-state="ready" class="contents">
-                      <List each={information()} suffix={props.suffix}>
+                      <List each={findings()} suffix={props.suffix}>
                         {(item, index) => <>{props.children(item, index)}</>}
                       </List>
                     </div>

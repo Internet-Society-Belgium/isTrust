@@ -1,7 +1,7 @@
-import { InformationCache } from "./src/type";
+import { Cache } from "./src/type";
 
-// An InformationCache kept in a Map, for tests. `data` exposes what was stored.
-export function memory_cache(): InformationCache & {
+// An Cache kept in a Map, for tests. `data` exposes what was stored.
+export function memory_cache(): Cache & {
   data: Map<string, string>;
 } {
   const data = new Map<string, string>();

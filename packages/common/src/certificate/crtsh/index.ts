@@ -1,10 +1,10 @@
-import { InformationCache } from "../../type";
+import { Cache } from "../../type";
 import { source_error } from "../../utils/error";
 import * as x509 from "../x509";
 import { X509Data } from "../x509/type";
 import { validate_crtsh_search } from "./type";
 
-export async function get_data(domain: string, cache: InformationCache) {
+export async function get_data(domain: string, cache: Cache) {
   const data: X509Data[] = [];
 
   try {
