@@ -17,7 +17,7 @@ export async function get_checked_data(
   cache: InformationCache,
 ): Promise<X509Data> {
   const data = get_data(cert);
-  const { status } = await check_revocation(cert, cache);
+  const status = await check_revocation(cert, cache);
   if (status !== "unknown") data.verified = status === "good";
   return data;
 }

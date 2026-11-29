@@ -3,6 +3,7 @@ import { defineConfig } from "vitest/config";
 // Two projects, selected by file name:
 // - `unit`: `*.test.ts`, offline. `vitest.offline.ts` makes any network access
 //   throw, so a test that reaches the network fails instead of passing by luck.
+//   `vitest bench` runs its `*.bench.ts` files as `unit (bench)`, also offline.
 // - `live`: `*.live.test.ts`, calls the real services.
 export default defineConfig({
   test: {

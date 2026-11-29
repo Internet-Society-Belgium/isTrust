@@ -1,17 +1,11 @@
 import { AsnConvert } from "@peculiar/asn1-schema";
-import {
-  Certificate,
-  DistributionPointName,
-  id_ce_issuingDistributionPoint,
-  IssuingDistributionPoint,
-} from "@peculiar/asn1-x509";
+import { Certificate } from "@peculiar/asn1-x509";
 import * as x509 from "@peculiar/x509";
 import { InformationCache } from "../../type";
-import { bytes_equal, Crl, find_entry, parse_crl, verify_crl } from "./crl";
+import { Crl, find_entry, parse_crl } from "./crl";
 import { DEFAULT_MAX_SIZE, fetch_parsed } from "./fetch";
 import { RevocationOptions, RevocationStatus } from "./type";
-
-export type { RevocationStatus } from "./type";
+import { find_issuer, get_full_name_urls, is_valid_crl } from "./validate";
 
 const CACHE_PREFIX = "certificate_revocation_";
 const MAX_CACHE_DURATION = 24 * 60 * 60 * 1000;
@@ -19,22 +13,13 @@ const MAX_CACHE_DURATION = 24 * 60 * 60 * 1000;
 // can be 10 MB, too large to fetch again on every check.
 const UNKNOWN_CACHE_DURATION = 60 * 60 * 1000;
 
-// CRL extensions this check understands. A CRL with any other critical
-// extension must not be used (RFC 5280, section 5.2).
-const KNOWN_CRL_EXTENSIONS = [
-  id_ce_issuingDistributionPoint,
-  "2.5.29.20", // CRL number
-  "2.5.29.35", // Authority key identifier
-];
-
 // Fetched CRLs and issuer certificates are only kept in memory for the
 // session: CRLs are too large for the InformationCache (localStorage). Only the
-// most recent ones are kept, up to maxSize bytes in all.
-const crls = new Map<string, Promise<Crl | undefined>>();
-const crlSizes = new Map<string, number>();
-const issuers = new Map<string, Promise<x509.X509Certificate[] | undefined>>();
-
-const UNKNOWN: RevocationStatus = { status: "unknown" };
+// most recent ones are kept: CRLs up to maxSize bytes in all, issuers up to
+// MAX_ISSUER_BYTES.
+const MAX_ISSUER_BYTES = 1024 * 1024;
+const crls = new Map<string, Memo<Crl>>();
+const issuers = new Map<string, Memo<x509.X509Certificate[]>>();
 
 // Checks a certificate against the CRL of its issuer. OCSP is not supported:
 // a certificate without a CRL distribution point is "unknown".
@@ -51,12 +36,12 @@ export async function check_revocation(
 
     const { result, expires } = await evaluate(cert, options);
     if (expires > Date.now()) {
-      await cache.set(key, JSON.stringify({ ...result, expires }));
+      await cache.set(key, JSON.stringify({ status: result, expires }));
     }
     return result;
   } catch (error) {
     console.error(error);
-    return UNKNOWN;
+    return "unknown";
   }
 }
 
@@ -66,7 +51,7 @@ async function evaluate(
 ): Promise<{ result: RevocationStatus; expires: number }> {
   const now = new Date();
   const unknown = {
-    result: UNKNOWN,
+    result: "unknown" as const,
     expires: now.getTime() + UNKNOWN_CACHE_DURATION,
   };
 
@@ -78,8 +63,12 @@ async function evaluate(
     if (issuerUrl === undefined) return unknown;
 
     const [candidates, found] = await Promise.all([
-      memoize(issuers, issuerUrl, () =>
-        fetch_parsed(issuerUrl, options, parse_issuers),
+      memoize(
+        issuers,
+        issuerUrl,
+        () => fetch_parsed(issuerUrl, options, parse_issuers),
+        (certs) => certs.reduce((total, c) => total + c.rawData.byteLength, 0),
+        MAX_ISSUER_BYTES,
       ),
       find_crl(crlUrls, options),
     ]);
@@ -92,15 +81,13 @@ async function evaluate(
     if (crl.thisUpdate > now || (crl.nextUpdate ?? now) <= now) {
       // The CA may have published a fresh CRL since: fetch it again on the
       // next check, and don't cache the verdict.
-      forget_crl(url);
-      return { result: UNKNOWN, expires: now.getTime() };
+      crls.delete(url);
+      return { result: "unknown", expires: now.getTime() };
     }
     if (!(await is_valid_crl(crl, issuer, cert, crlUrls))) return unknown;
 
-    const result: RevocationStatus = {
-      status:
-        find_entry(crl, serial_of(cert)) === undefined ? "good" : "revoked",
-    };
+    const result =
+      find_entry(crl, serial_of(cert)) === undefined ? "good" : "revoked";
 
     // A verdict holds until the CRL is replaced, at most 24 hours.
     // nextUpdate is defined: a CRL without it is rejected as stale above.
@@ -116,35 +103,15 @@ async function evaluate(
 // CAs often list mirrors (DigiCert: crl3 and crl4): use the first that works.
 async function find_crl(urls: string[], options: RevocationOptions) {
   for (const url of urls) {
-    const crl = await memoize(crls, url, async () => {
-      const loaded = await fetch_parsed(url, options, (raw) =>
-        parse_crl(new Uint8Array(raw)),
-      );
-      if (loaded !== undefined) {
-        crlSizes.set(url, loaded.raw.byteLength);
-        evict_crls(url, options.maxSize ?? DEFAULT_MAX_SIZE);
-      }
-      return loaded;
-    });
+    const crl = await memoize(
+      crls,
+      url,
+      () => fetch_parsed(url, options, (raw) => parse_crl(new Uint8Array(raw))),
+      (loaded) => loaded.raw.byteLength,
+      options.maxSize ?? DEFAULT_MAX_SIZE,
+    );
     if (crl !== undefined) return { crl, url };
   }
-}
-
-// Drops the oldest CRLs until the others fit in the budget.
-function evict_crls(keep: string, budget: number) {
-  let total = 0;
-  for (const size of crlSizes.values()) total += size;
-  for (const [url, size] of crlSizes) {
-    if (total <= budget) break;
-    if (url === keep) continue;
-    forget_crl(url);
-    total -= size;
-  }
-}
-
-function forget_crl(url: string) {
-  crls.delete(url);
-  crlSizes.delete(url);
 }
 
 // Some CAs (IdenTrust) serve a PKCS#7 bundle with the issuer and its root
@@ -169,34 +136,62 @@ async function get_cached(cache: InformationCache, key: string) {
   if (value === undefined) return;
 
   try {
-    const cached = JSON.parse(value) as RevocationStatus & { expires: number };
+    const cached = JSON.parse(value) as {
+      status: RevocationStatus;
+      expires: number;
+    };
     if (typeof cached.expires !== "number" || cached.expires <= Date.now()) {
       return;
     }
     if (!["good", "revoked", "unknown"].includes(cached.status)) return;
 
-    return { status: cached.status } satisfies RevocationStatus;
+    return cached.status;
   } catch {
     return;
   }
 }
 
-// Shares one load per key.
+interface Memo<T> {
+  promise: Promise<T | undefined>;
+  // Bytes held once loaded.
+  size: number;
+}
+
+// Shares one load per key. Once a value is loaded, the oldest others are
+// dropped until all fit in `budget` bytes.
 function memoize<T>(
-  map: Map<string, Promise<T | undefined>>,
+  map: Map<string, Memo<T>>,
   key: string,
   load: () => Promise<T | undefined>,
+  size: (value: T) => number,
+  budget: number,
 ) {
-  let promise = map.get(key);
-  if (promise === undefined) {
-    promise = load().then((value) => {
+  const memo = map.get(key);
+  if (memo !== undefined) return memo.promise;
+
+  const created: Memo<T> = {
+    size: 0,
+    promise: load().then((value) => {
+      if (map.get(key) !== created) return value;
       // Don't keep failures: the next check retries.
-      if (value === undefined) map.delete(key);
+      if (value === undefined) {
+        map.delete(key);
+        return value;
+      }
+      created.size = size(value);
+      let total = 0;
+      for (const { size } of map.values()) total += size;
+      for (const [other, { size }] of map) {
+        if (total <= budget) break;
+        if (other === key) continue;
+        map.delete(other);
+        total -= size;
+      }
       return value;
-    });
-    map.set(key, promise);
-  }
-  return promise;
+    }),
+  };
+  map.set(key, created);
+  return created.promise;
 }
 
 // Full-name URLs of the distribution points that cover every revocation
@@ -227,101 +222,4 @@ function get_issuer_url(cert: x509.X509Certificate) {
 
 function is_http_url(url: string) {
   return url.startsWith("http://") || url.startsWith("https://");
-}
-
-// A PKCS#7 bundle can hold several certificates with the same subject
-// (cross-signed): use the one that signed the leaf.
-async function find_issuer(
-  candidates: x509.X509Certificate[],
-  cert: x509.X509Certificate,
-) {
-  for (const candidate of candidates) {
-    if (await is_issuer_of(candidate, cert)) return candidate;
-  }
-}
-
-async function is_issuer_of(
-  issuer: x509.X509Certificate,
-  cert: x509.X509Certificate,
-) {
-  if (!same_name(issuer.subjectName, cert.issuerName)) return false;
-
-  return await cert.verify({
-    publicKey: issuer.publicKey,
-    signatureOnly: true,
-  });
-}
-
-async function is_valid_crl(
-  crl: Crl,
-  issuer: x509.X509Certificate,
-  cert: x509.X509Certificate,
-  crlUrls: string[],
-) {
-  if (!same_name(new x509.Name(crl.issuer.slice()), cert.issuerName)) {
-    return false;
-  }
-
-  for (const extension of crl.extensions) {
-    if (
-      extension.critical &&
-      !KNOWN_CRL_EXTENSIONS.includes(extension.extnID)
-    ) {
-      return false;
-    }
-  }
-
-  const idpExtension = crl.extensions.find(
-    (extension) => extension.extnID === id_ce_issuingDistributionPoint,
-  );
-  if (idpExtension !== undefined) {
-    const idp = AsnConvert.parse(
-      idpExtension.extnValue.buffer,
-      IssuingDistributionPoint,
-    );
-    if (!is_matching_idp(idp, crlUrls)) return false;
-  }
-
-  return await verify_crl(crl, issuer);
-}
-
-// A sharded CRL only covers the certificates that point to its own URL. An
-// IDP without a distribution point covers every certificate of the CA.
-function is_matching_idp(idp: IssuingDistributionPoint, crlUrls: string[]) {
-  if (idp.onlyContainsCACerts || idp.onlyContainsAttributeCerts) return false;
-  if (idp.indirectCRL) return false;
-  if (idp.onlySomeReasons !== undefined) return false;
-
-  if (idp.distributionPoint === undefined) return true;
-
-  const urls = crlUrls.map(normalize_url);
-  return get_full_name_urls(idp.distributionPoint).some((idpUrl) =>
-    urls.includes(normalize_url(idpUrl)),
-  );
-}
-
-// Scheme and host are case-insensitive, and a default port is optional.
-function normalize_url(url: string) {
-  try {
-    return new URL(url).href;
-  } catch {
-    return url;
-  }
-}
-
-function get_full_name_urls(name: DistributionPointName) {
-  const urls: string[] = [];
-  for (const generalName of name.fullName ?? []) {
-    if (generalName.uniformResourceIdentifier !== undefined) {
-      urls.push(generalName.uniformResourceIdentifier);
-    }
-  }
-  return urls;
-}
-
-function same_name(a: x509.Name, b: x509.Name) {
-  return bytes_equal(
-    new Uint8Array(a.toArrayBuffer()),
-    new Uint8Array(b.toArrayBuffer()),
-  );
 }

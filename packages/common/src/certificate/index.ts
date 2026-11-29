@@ -62,16 +62,16 @@ export async function get_data(
     );
 
     for (const x509Data of x509sData) {
-      // How every value of this certificate is shown: checked, and by whom.
-      // A new array each time: improve_informations adds to it in place.
-      const origin = () => ({
+      // Whether each value of this certificate is verified, and by whom. A new
+      // array each time: improve_informations adds to it in place.
+      const verification = () => ({
         verified: x509Data.verified === true,
         sources: x509Data.issuer !== undefined ? [x509Data.issuer] : [],
       });
 
       const improvedTypes = improve_informations(certificateData.types, {
         value: x509Data.type,
-        ...origin(),
+        ...verification(),
       });
       if (improvedTypes.length > 0) {
         certificateData.types = improvedTypes;
@@ -82,7 +82,7 @@ export async function get_data(
           certificateData.individuals,
           {
             value: individualName,
-            ...origin(),
+            ...verification(),
           },
         );
         if (improvedIndividuals.length > 0) {
@@ -95,7 +95,7 @@ export async function get_data(
           certificateData.countries,
           {
             value: x509Data.country,
-            ...origin(),
+            ...verification(),
           },
         );
         if (improvedCountries.length > 0) {
@@ -108,7 +108,7 @@ export async function get_data(
           certificateData.organizations,
           {
             value: x509Data.organization,
-            ...origin(),
+            ...verification(),
           },
         );
         if (improvedOrganizations.length > 0) {
@@ -121,7 +121,7 @@ export async function get_data(
           certificateData.countries,
           {
             value: x509Data.incCountry,
-            ...origin(),
+            ...verification(),
           },
         );
         if (improvedCountries.length > 0) {

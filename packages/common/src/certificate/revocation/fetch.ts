@@ -104,8 +104,11 @@ async function fetch_once(
 }
 
 // Whether the heap has room for `bytes`, plus as much again for parsing.
-// Only Chromium tells the heap limit (performance.memory). Elsewhere the
-// allocation is the check: it throws a RangeError when memory is short.
+// Checked before the body is read, with the size from Content-Length.
+// shortcut: only Chromium tells the heap limit (performance.memory), and only
+// roughly: ArrayBuffers live outside the JS heap. Firefox and Safari have no
+// such API: there, the allocation is the check, it throws a RangeError when
+// memory is short. Upgrade if a standard memory API ships.
 function enough_memory(bytes: number) {
   const { memory } = performance as Performance & {
     memory?: { jsHeapSizeLimit: number; usedJSHeapSize: number };
