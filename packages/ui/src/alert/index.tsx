@@ -98,62 +98,40 @@ export function AlertBannerCertificate(props: {
       <Show when={props.types}>
         {(types) => (
           <>
-            <Show when={verified_types(types(), "EV")}>
-              {(evCertificates) => (
-                <Show when={evCertificates().length > 0}>
-                  <AlertBanner type="good">
-                    {i18n("Legitimacy formally verified", props.lang)}
-                    <For each={evCertificates()}>
-                      {(evCertificate) => (
-                        <Source
-                          lang={props.lang}
-                          information={evCertificate}
-                          type="good"
-                        />
-                      )}
-                    </For>
-                  </AlertBanner>
+            <For
+              each={[
+                {
+                  value: "EV",
+                  text: i18n("Legitimacy formally verified", props.lang),
+                },
+                {
+                  value: "OV",
+                  text: i18n("Organization verified", props.lang),
+                },
+                { value: "IV", text: i18n("Individual verified", props.lang) },
+              ]}
+            >
+              {(banner) => (
+                <Show when={verified_types(types(), banner.value)}>
+                  {(certificates) => (
+                    <Show when={certificates().length > 0}>
+                      <AlertBanner type="good">
+                        {banner.text}
+                        <For each={certificates()}>
+                          {(certificate) => (
+                            <Source
+                              lang={props.lang}
+                              information={certificate}
+                              type="good"
+                            />
+                          )}
+                        </For>
+                      </AlertBanner>
+                    </Show>
+                  )}
                 </Show>
               )}
-            </Show>
-
-            <Show when={verified_types(types(), "OV")}>
-              {(ovCertificates) => (
-                <Show when={ovCertificates().length > 0}>
-                  <AlertBanner type="good">
-                    {i18n("Organization verified", props.lang)}
-                    <For each={ovCertificates()}>
-                      {(ovCertificate) => (
-                        <Source
-                          lang={props.lang}
-                          information={ovCertificate}
-                          type="good"
-                        />
-                      )}
-                    </For>
-                  </AlertBanner>
-                </Show>
-              )}
-            </Show>
-
-            <Show when={verified_types(types(), "IV")}>
-              {(ivCertificates) => (
-                <Show when={ivCertificates().length > 0}>
-                  <AlertBanner type="good">
-                    {i18n("Individual verified", props.lang)}
-                    <For each={ivCertificates()}>
-                      {(ivCertificate) => (
-                        <Source
-                          lang={props.lang}
-                          information={ivCertificate}
-                          type="good"
-                        />
-                      )}
-                    </For>
-                  </AlertBanner>
-                </Show>
-              )}
-            </Show>
+            </For>
           </>
         )}
       </Show>
