@@ -20,6 +20,7 @@ import * as rdap from "./whois/rdap";
 
 export type { Information, InformationCache, ErrorType, Platform };
 export type { CountryRole } from "./country/type";
+export type { WHOISData } from "./whois/type";
 
 export { merge_informations };
 

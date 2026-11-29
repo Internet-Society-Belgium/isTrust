@@ -10,19 +10,13 @@ import {
   AlertWhoisPrivacyOrganization,
   AlertWhoisProxy,
 } from "@istrust/ui/alert/index";
-import {
-  check_whois_proxy,
-  Country,
-  create_is_proxy_country,
-  sort_countries,
-} from "@istrust/ui/country/index";
+import { SectionItemCountry } from "@istrust/ui/country/index";
 import { DatePastPeriod } from "@istrust/ui/date/index";
 import { HeaderDomain } from "@istrust/ui/header/index";
 import {
   IconBriefcase,
   IconCalendar1,
   IconCalendarCheck,
-  IconMapPin,
   IconShield,
   IconShieldCheck,
   IconShieldX,
@@ -38,6 +32,7 @@ import {
 } from "@istrust/ui/section/index";
 import { Source } from "@istrust/ui/source/index";
 import { TermDNSSEC } from "@istrust/ui/term/index";
+import { check_whois_proxy } from "@istrust/ui/whois_proxy/index";
 import {
   createResource,
   createSignal,
@@ -147,8 +142,6 @@ export function App(props: { lang: string }) {
       return await common.get_certificate_data(domain.effective, false);
     },
   );
-
-  const isProxyCountry = create_is_proxy_country(whoisData, cache);
 
   const [dnssecData, { mutate: mutateDnssecData }] = createResource(
     () => (domain.state === "ready" ? domain() : undefined),
@@ -285,35 +278,12 @@ export function App(props: { lang: string }) {
                   )}
                 </SectionItem>
 
-                <SectionItem
-                  testid="country"
+                <SectionItemCountry
                   lang={props.lang}
-                  title={i18n("Country of residence", props.lang)}
-                  description={<>{i18n("Country of residence", props.lang)}</>}
-                  prefix={<IconMapPin />}
-                  informations={sort_countries(
-                    common.merge_informations(
-                      certificateData()?.countries,
-                      whoisData()?.countries,
-                    ),
-                    isProxyCountry,
-                  )}
-                  suffix={(country) => (
-                    <Source lang={props.lang} information={country} />
-                  )}
-                >
-                  {(country, index) => (
-                    <ListAdditionalItem index={index}>
-                      <Country
-                        lang={props.lang}
-                        value={country.value}
-                        meta={country.meta}
-                        proxy={isProxyCountry(country)}
-                        type="text"
-                      />
-                    </ListAdditionalItem>
-                  )}
-                </SectionItem>
+                  certificate={certificateData()?.countries}
+                  whois={whoisData}
+                  cache={cache}
+                />
               </Section>
 
               <Section title={i18n("Domain", props.lang)}>

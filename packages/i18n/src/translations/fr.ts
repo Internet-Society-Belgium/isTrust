@@ -29,7 +29,6 @@ export const fr: Translations = {
     "Comme nous souhaitons protéger votre vie privée, AUCUNE donnée personnelle n'est traitée ni stockée sur ce site web. De même, AUCUN cookie n'est utilisé à des fins de suivi",
   Configuring: "Configuration",
   "Country of residence": "Pays de résidence",
-  "Proxy country, not owner's": "Pays du proxy, pas du propriétaire",
   Domain: "Domaine",
   "Domain name": "Nom de domaine",
   "Feature not available": "Fonctionnalité non disponible",
@@ -68,6 +67,7 @@ export const fr: Translations = {
   "Not available in Safari": "Non disponible dans Safari",
   "Not enough history": "Pas assez d'historique",
   "Not protected with": "Pas protégé par",
+  Office: "Siège",
   "Only available in the extension": "Disponible uniquement dans l'extension",
   "Organization name": "Nom de l'organisation",
   "Organization name should always be public":
@@ -78,6 +78,7 @@ export const fr: Translations = {
   "Our postal address is:": "Notre adresse postale est :",
   "Our website address is:": "L'adresse de notre site web est :",
   Owner: "Propriétaire",
+  "Place of incorporation": "Lieu de constitution",
   Platform: "Plateforme",
   Previous: "Précédent",
   Privacy: "Vie privée",
@@ -85,6 +86,7 @@ export const fr: Translations = {
   "Privacy by Design": "Respect de la vie privée",
   "Protected with": "Protégé par",
   "Protection with": "Protection avec",
+  "Proxy country, not owner's": "Pays du proxy, pas du propriétaire",
   Registered: "Enregistré",
   "Registered less than 1 year ago": "Enregistré il y a moins de 1 an",
   "Registered less than 6 months ago": "Enregistré il y a moins de 6 mois",
@@ -122,6 +124,4 @@ export const fr: Translations = {
     "est géré par Internet Society Chapter Belgium vzw/asbl (association sans but lucratif)",
   "less than 1 day a year": "moins d'un jour par an",
   now: "maintenant",
-  Office: "Siège",
-  "Place of incorporation": "Lieu de constitution",
 };

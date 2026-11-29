@@ -4,7 +4,7 @@ import * as fixtures from "./fixtures";
 import { improve_data } from "./index";
 import { validate_rdap_result } from "./type";
 
-function run(fixture: unknown) {
+function improve_fixture(fixture: unknown) {
   const data: WHOISData = {
     registrations: [],
     individuals: [],
@@ -23,9 +23,13 @@ test.each([
   ["placeholder cc is dropped", fixtures.CC_REDACTED, []],
   ["country name in the label", fixtures.LABEL_UNITED_STATES, ["US"]],
 ])("improve_data countries: %s", (_, fixture, expected) => {
-  expect(run(fixture).countries.map((c) => c.value)).toStrictEqual(expected);
+  expect(improve_fixture(fixture).countries.map((c) => c.value)).toStrictEqual(
+    expected,
+  );
 });
 
 test("improve_data countries: registrant country is an office", () => {
-  expect(run(fixtures.GITHUB).countries[0]?.meta).toStrictEqual(["office"]);
+  expect(improve_fixture(fixtures.GITHUB).countries[0]?.meta).toStrictEqual([
+    "office",
+  ]);
 });

@@ -1,17 +1,9 @@
 import { ALIASES } from "./aliases";
 import { EXCEPTIONS } from "./exceptions";
 import { ISO_3166_ALPHA_2 } from "./iso3166";
+import { NAMES } from "./names";
 
 const CODES = new Set([...ISO_3166_ALPHA_2, ...EXCEPTIONS]);
-
-const NAMES = new Map<string, string>();
-const names = new Intl.DisplayNames(["en"], { type: "region" });
-for (const code of ISO_3166_ALPHA_2) {
-  const name = names.of(code);
-  if (name !== undefined && name !== code) {
-    NAMES.set(name.toLowerCase(), code);
-  }
-}
 
 // Returns an ISO alpha-2 code, or undefined for anything else
 // (REDACTED, ZZ, EU, A1, empty, ...).
@@ -25,5 +17,5 @@ export function normalize_country(value: string | undefined) {
   const code = ALIASES[upper] ?? upper;
   if (CODES.has(code)) return code;
 
-  return NAMES.get(trimmed.toLowerCase());
+  return NAMES[trimmed.toLowerCase()];
 }

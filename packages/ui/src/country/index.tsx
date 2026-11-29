@@ -1,64 +1,19 @@
 import * as common from "@istrust/common";
 import i18n from "@istrust/i18n";
-import { createResource, Match, Resource, Switch } from "solid-js";
+import { Match, Resource, Switch } from "solid-js";
+import { IconMapPin } from "../icon";
+import { ListAdditionalItem } from "../list";
+import { SectionItem } from "../section";
+import { Source } from "../source";
 import { Flag } from "./flag";
+import { create_is_proxy_country, sort_countries } from "./proxy";
 
-type Whois = Awaited<ReturnType<typeof common.get_whois_data>>;
-
-const proxy_checks = new Map<string, Promise<boolean>>();
-
-// One whois-proxy lookup per name, shared by the rows and the country check.
-export function check_whois_proxy(
-  name: string,
-  cache: common.InformationCache,
-) {
-  let check = proxy_checks.get(name);
-  if (check === undefined) {
-    check = common.is_whois_proxy(name, cache);
-    proxy_checks.set(name, check);
-  }
-  return check;
-}
-
-// Country of the proxy: whois gives it and the whois owner (organization, or
-// name when there is none) is a proxy service.
-export function create_is_proxy_country(
-  whois: Resource<Whois | undefined>,
-  cache: common.InformationCache,
-) {
-  const ready = () => (whois.state === "ready" ? whois() : undefined);
-
-  const [proxyOwner] = createResource(ready, async (data) => {
-    const owners =
-      data.organizations.length > 0 ? data.organizations : data.individuals;
-    const results = await Promise.all(
-      owners.map((owner) => check_whois_proxy(owner.value, cache)),
-    );
-    return results.some((result) => result);
-  });
-
-  return (country: common.Information<string>) =>
-    proxyOwner.state === "ready" &&
-    proxyOwner() &&
-    ready()?.countries.some((c) => c.value === country.value) === true;
-}
-
-// Stable: verified first, then unverified, then the proxy's.
-export function sort_countries<M>(
-  countries: common.Information<string, M>[] | undefined,
-  // eslint-disable-next-line no-unused-vars
-  is_proxy: (country: common.Information<string, M>) => boolean,
-) {
-  if (countries === undefined) return;
-
-  const rank = (country: common.Information<string, M>) => {
-    if (is_proxy(country)) return 2;
-    if (country.verified === true) return 0;
-    return 1;
-  };
-
-  return [...countries].sort((a, b) => rank(a) - rank(b));
-}
+// A Record, so a new CountryRole without a label fails the type check.
+// eslint-disable-next-line no-unused-vars
+const ROLE_LABELS: Record<common.CountryRole, (lang: string) => string> = {
+  office: (lang) => i18n("Office", lang),
+  incorporated: (lang) => i18n("Place of incorporation", lang),
+};
 
 export function Country(props: {
   lang: string;
@@ -87,11 +42,7 @@ export function Country(props: {
         ? [i18n("Proxy country, not owner's", props.lang)]
         : []),
       getRegionName(props.value, props.lang),
-      ...(props.meta ?? []).map((role) =>
-        role === "office"
-          ? i18n("Office", props.lang)
-          : i18n("Place of incorporation", props.lang),
-      ),
+      ...(props.meta ?? []).map((role) => ROLE_LABELS[role](props.lang)),
     ].join("\n");
 
   return (
@@ -110,5 +61,46 @@ export function Country(props: {
         </div>
       </Match>
     </Switch>
+  );
+}
+
+// The "Country of residence" row, shared by the website and the extension.
+export function SectionItemCountry(props: {
+  base?: string;
+  lang: string;
+  certificate?: common.Information<string, common.CountryRole>[];
+  whois: Resource<common.WHOISData | undefined>;
+  cache: common.InformationCache;
+}) {
+  // The resource object is stable; only its value changes.
+  // eslint-disable-next-line solid/reactivity
+  const isProxyCountry = create_is_proxy_country(props.whois, props.cache);
+
+  return (
+    <SectionItem
+      testid="country"
+      base={props.base}
+      lang={props.lang}
+      title={i18n("Country of residence", props.lang)}
+      description={<>{i18n("Country of residence", props.lang)}</>}
+      prefix={<IconMapPin />}
+      informations={sort_countries(
+        common.merge_informations(props.certificate, props.whois()?.countries),
+        isProxyCountry,
+      )}
+      suffix={(country) => <Source lang={props.lang} information={country} />}
+    >
+      {(country, index) => (
+        <ListAdditionalItem index={index}>
+          <Country
+            lang={props.lang}
+            value={country.value}
+            meta={country.meta}
+            proxy={isProxyCountry(country)}
+            type="text"
+          />
+        </ListAdditionalItem>
+      )}
+    </SectionItem>
   );
 }
