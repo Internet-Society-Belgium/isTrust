@@ -18,6 +18,7 @@ jobs:
     name: Format
     timeout-minutes: 1
     runs-on: ubuntu-latest
+    if: github.event_name == 'pull_request' && github.event.pull_request.draft == false
 
     steps:
       - name: Check out code
@@ -51,6 +52,7 @@ jobs:
     name: Lint
     timeout-minutes: 3
     runs-on: ubuntu-latest
+    if: github.event_name == 'pull_request' && github.event.pull_request.draft == false
     env:
       TURBO_SCM_BASE: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
 
@@ -76,6 +78,7 @@ jobs:
     name: Check types
     timeout-minutes: 3
     runs-on: ubuntu-latest
+    if: github.event_name == 'pull_request' && github.event.pull_request.draft == false
     env:
       TURBO_SCM_BASE: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
 
@@ -110,6 +113,7 @@ jobs:
     needs: [lint, check_types]
     timeout-minutes: 5
     runs-on: ubuntu-latest
+    if: github.event_name == 'pull_request' && github.event.pull_request.draft == false
     env:
       TURBO_SCM_BASE: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
 
