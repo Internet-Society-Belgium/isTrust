@@ -98,6 +98,8 @@ export const fr: Translations = {
   Trailer: "Bande-annonce",
   "Try it": "Essayez-le",
   "Unexpected error": "Erreur inattendue",
+  "Used for Incorporation": "Utilisé pour la constitution",
+  "Used for Offices": "Utilisé pour les sièges",
   "Used for Offices and Incorporation":
     "Utilisé pour les sièges et la constitution",
   "Used to mask the real owner":

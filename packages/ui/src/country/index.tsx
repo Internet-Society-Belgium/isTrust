@@ -26,14 +26,23 @@ export function Country(props: {
   const name = () => getRegionName(props.value, props.lang);
 
   // What the name doesn't already say: the proxy warning, then the roles.
+  // One line for the roles the country has: office, incorporation, or both.
+  const roleLine = () => {
+    const hasOffice = props.meta?.includes("office") === true;
+    const hasIncorporated = props.meta?.includes("incorporated") === true;
+    if (hasOffice && hasIncorporated)
+      return i18n("Used for Offices and Incorporation", props.lang);
+    if (hasOffice) return i18n("Used for Offices", props.lang);
+    if (hasIncorporated) return i18n("Used for Incorporation", props.lang);
+    return undefined;
+  };
+
   const details = () =>
     [
       ...(props.proxy === true
         ? [i18n("Proxy country, not owner's", props.lang)]
         : []),
-      ...((props.meta ?? []).length > 0
-        ? [i18n("Used for Offices and Incorporation", props.lang)]
-        : []),
+      ...(roleLine() === undefined ? [] : [roleLine()]),
     ].join(" · ");
 
   return (

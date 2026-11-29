@@ -88,6 +88,8 @@ export type Translated =
   | "Trailer"
   | "Try it"
   | "Unexpected error"
+  | "Used for Incorporation"
+  | "Used for Offices"
   | "Used for Offices and Incorporation"
   | "Used to mask the real owner"
   | "Verify the trustworthiness of any website"
