@@ -1,4 +1,4 @@
-import { CountryRole } from "../country/type";
+import { CountryRole } from "../country";
 import { Finding } from "../type";
 
 export interface WHOISData {

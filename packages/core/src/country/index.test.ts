@@ -17,6 +17,7 @@ describe("normalize_country", () => {
     ["Korea, Republic of", "KR"],
     ["USA", "US"],
     ["bel", "BE"],
+    ["Bel", "BE"],
   ])("%j -> %j", (input, expected) => {
     expect(normalize_country(input)).toBe(expected);
   });
