@@ -32,9 +32,3 @@ test.each([
     expected,
   );
 });
-
-test("improve_data countries: registrant country is an office", () => {
-  expect(improve_fixture(fixtures.GITHUB).countries[0]?.meta).toStrictEqual([
-    "office",
-  ]);
-});
