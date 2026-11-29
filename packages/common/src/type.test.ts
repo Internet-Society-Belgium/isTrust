@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { improve_findings, Finding, merge_findings } from "./type";
+import { Finding, improve_findings, merge_findings } from "./type";
 
 test("merge_data_array", () => {
   const array1: Finding<string>[] = [

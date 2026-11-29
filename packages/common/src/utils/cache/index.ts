@@ -1,10 +1,6 @@
 import { Cache } from "../../type";
 
-export async function out_of_date(
-  cache: Cache,
-  key: string,
-  days: number,
-) {
+export async function out_of_date(cache: Cache, key: string, days: number) {
   const lastUpdate = await cache.get(key);
 
   const cachingOutdated = new Date().setDate(new Date().getDate() - days);

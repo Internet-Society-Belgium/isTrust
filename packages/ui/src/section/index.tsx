@@ -85,9 +85,9 @@ export function SectionItem<T, M = unknown>(props: {
           >
             {(findings) => (
               <Show when={toArray(findings())}>
-                {(finding) => (
+                {(findings) => (
                   <Show
-                    when={finding().length > 0}
+                    when={findings().length > 0}
                     fallback={
                       <p data-state="empty" class="text-muted">
                         {i18n("No information available", props.lang)}
@@ -95,7 +95,7 @@ export function SectionItem<T, M = unknown>(props: {
                     }
                   >
                     <div data-state="ready" class="contents">
-                      <List each={finding()} suffix={props.suffix}>
+                      <List each={findings()} suffix={props.suffix}>
                         {(item, index) => <>{props.children(item, index)}</>}
                       </List>
                     </div>

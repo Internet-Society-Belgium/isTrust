@@ -31,9 +31,9 @@ export function improve_findings<T, M>(
   finding: NoInfer<Finding<T, M>>,
 ) {
   let match: Finding<T, M> | undefined;
-  for (const info of findings) {
-    if (normalize(info.value) === normalize(finding.value)) {
-      match = info;
+  for (const existing of findings) {
+    if (normalize(existing.value) === normalize(finding.value)) {
+      match = existing;
       break;
     }
   }

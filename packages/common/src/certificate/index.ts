@@ -75,15 +75,12 @@ export async function get_data(domain: string, canBypassCORS: boolean) {
       }
 
       if (x509Data.country !== undefined) {
-        const improvedCountries = improve_findings(
-          certificateData.countries,
-          {
-            value: x509Data.country,
-            verified: true,
-            sources: x509Data.issuer !== undefined ? [x509Data.issuer] : [],
-            meta: ["office"],
-          },
-        );
+        const improvedCountries = improve_findings(certificateData.countries, {
+          value: x509Data.country,
+          verified: true,
+          sources: x509Data.issuer !== undefined ? [x509Data.issuer] : [],
+          meta: ["office"],
+        });
         if (improvedCountries.length > 0) {
           certificateData.countries = improvedCountries;
         }
@@ -104,15 +101,12 @@ export async function get_data(domain: string, canBypassCORS: boolean) {
       }
 
       if (x509Data.incCountry !== undefined) {
-        const improvedCountries = improve_findings(
-          certificateData.countries,
-          {
-            value: x509Data.incCountry,
-            verified: true,
-            sources: x509Data.issuer !== undefined ? [x509Data.issuer] : [],
-            meta: ["incorporated"],
-          },
-        );
+        const improvedCountries = improve_findings(certificateData.countries, {
+          value: x509Data.incCountry,
+          verified: true,
+          sources: x509Data.issuer !== undefined ? [x509Data.issuer] : [],
+          meta: ["incorporated"],
+        });
         if (improvedCountries.length > 0) {
           certificateData.countries = improvedCountries;
         }

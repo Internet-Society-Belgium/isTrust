@@ -6,11 +6,7 @@ import * as disposableEmail from "./platform/disposable_email";
 import { Platform } from "./platform/type";
 import * as urlShortener from "./platform/url_shortener";
 import * as psl from "./psl";
-import {
-  merge_findings,
-  type Finding,
-  type Cache,
-} from "./type";
+import { merge_findings, type Cache, type Finding } from "./type";
 import { parse_domain } from "./utils/domain";
 import { ErrorType } from "./utils/error";
 import * as whois from "./whois";
@@ -25,12 +21,12 @@ export type { WHOISData } from "./whois/type";
 export { merge_findings };
 
 export async function get_domain(query: string, cache: Cache) {
-  const full = parse_domain(query);
+  const absolute = parse_domain(query);
 
-  const effective = await psl.get_effective_domain(full, cache);
+  const effective = await psl.get_effective_domain(absolute, cache);
 
   return {
-    full,
+    absolute,
     effective,
   };
 }
@@ -39,10 +35,7 @@ export async function get_blacklist_data(domain: string) {
   return await blacklist.get_data(domain);
 }
 
-export async function get_platform_data(
-  domain: string,
-  cache: Cache,
-) {
+export async function get_platform_data(domain: string, cache: Cache) {
   return await platform.get_data(domain, cache);
 }
 

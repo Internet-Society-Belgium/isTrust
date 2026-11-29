@@ -365,9 +365,7 @@ export function App() {
                     </Suspense>
                   }
                   findings={dnssecData()?.valid}
-                  suffix={(valid) => (
-                    <Source lang={lang()} finding={valid} />
-                  )}
+                  suffix={(valid) => <Source lang={lang()} finding={valid} />}
                 >
                   {(valid) => (
                     <Switch>

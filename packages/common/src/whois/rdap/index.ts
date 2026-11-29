@@ -1,10 +1,5 @@
 import { normalize_country } from "../../country";
-import {
-  improve_findings,
-  improve_links,
-  Cache,
-  Source,
-} from "../../type";
+import { Cache, improve_findings, improve_links, Source } from "../../type";
 import {
   out_of_date,
   releaseMutex,

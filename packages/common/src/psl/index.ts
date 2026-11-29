@@ -66,10 +66,7 @@ export async function update(cache: Cache) {
 }
 
 // https://github.com/publicsuffix/list/wiki/Format#algorithm
-export async function get_effective_domain(
-  domain: string,
-  cache: Cache,
-) {
+export async function get_effective_domain(domain: string, cache: Cache) {
   await update(cache);
 
   const labels = domain.split(".");
