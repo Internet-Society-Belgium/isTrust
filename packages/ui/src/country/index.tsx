@@ -35,28 +35,29 @@ export function Country(props: {
     }
   };
 
-  // Native tooltip: proxy warning, country name, then one line per role.
-  const title = () =>
+  const name = () => getRegionName(props.value, props.lang);
+
+  // What the name doesn't already say: the proxy warning, then the roles.
+  const details = () =>
     [
       ...(props.proxy === true
         ? [i18n("Proxy country, not owner's", props.lang)]
         : []),
-      getRegionName(props.value, props.lang),
       ...(props.meta ?? []).map((role) => ROLE_LABELS[role](props.lang)),
-    ].join("\n");
+    ].join(" · ");
 
   return (
     <Switch>
       <Match when={props.type === "text"}>
         <span
-          class={props.proxy === true ? "text-bad" : undefined}
-          title={title()}
+          class={props.proxy === true ? "text-warning" : undefined}
+          title={details() === "" ? undefined : details()}
         >
-          {getRegionName(props.value, props.lang)}
+          {name()}
         </span>
       </Match>
       <Match when={props.type === "icon"}>
-        <div title={title()}>
+        <div title={name()}>
           <Flag code={props.value} />
         </div>
       </Match>
@@ -74,7 +75,14 @@ export function SectionItemCountry(props: {
 }) {
   // The resource object is stable; only its value changes.
   // eslint-disable-next-line solid/reactivity
-  const isProxyCountry = create_is_proxy_country(props.whois, props.cache);
+  const isProxyOwnerCountry = create_is_proxy_country(props.whois, props.cache);
+
+  // A country that a non-proxy source (a certificate) also gives is the owner's.
+  const isProxyCountry = (
+    country: common.Information<string, common.CountryRole>,
+  ) =>
+    isProxyOwnerCountry(country) &&
+    props.certificate?.some((c) => c.value === country.value) !== true;
 
   return (
     <SectionItem
