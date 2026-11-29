@@ -9,6 +9,9 @@
     },
     "lint": {
       "dependsOn": ["build"]
+    },
+    "test": {
+      "dependsOn": ["@istrust/core#build", "@istrust/i18n#build"]
     }
   }
 }

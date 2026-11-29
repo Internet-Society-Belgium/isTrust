@@ -3,6 +3,7 @@ import i18n from "@istrust/i18n";
 import { For, JSX, Match, Show, Suspense, Switch } from "solid-js";
 import { IconAlert, IconThumbsDown, IconThumbsUp } from "../icon";
 import { Source } from "../source";
+import { isFirstVisitToday, registrationAge } from "./age";
 
 export function AlertBannerBlacklist(props: {
   lang: string;
@@ -238,12 +239,11 @@ export function AlertRegistration(props: {
   date: string;
   children: JSX.Element;
 }) {
-  const previousYear = new Date().setFullYear(new Date().getFullYear() - 1);
-  const previousSixMonth = new Date().setMonth(new Date().getMonth() - 6);
+  const age = () => registrationAge(props.date, new Date());
 
   return (
     <Switch>
-      <Match when={new Date(props.date).getTime() > previousSixMonth}>
+      <Match when={age() === "bad"}>
         <div
           class="text-bad"
           title={i18n("Registered less than 6 months ago", props.lang)}
@@ -251,7 +251,7 @@ export function AlertRegistration(props: {
           {props.children}
         </div>
       </Match>
-      <Match when={new Date(props.date).getTime() > previousYear}>
+      <Match when={age() === "warning"}>
         <div
           class="text-warning"
           title={i18n("Registered less than 1 year ago", props.lang)}
@@ -276,12 +276,7 @@ export function AlertFirstVisit(props: {
       <Match when={props.firstVisit === undefined}>
         <div class="text-warning">{i18n("Never visited", props.lang)}</div>
       </Match>
-      <Match
-        when={
-          props.firstVisit === undefined ||
-          new Date(props.firstVisit).toDateString() === today.toDateString()
-        }
-      >
+      <Match when={isFirstVisitToday(props.firstVisit, today)}>
         <div
           class="text-warning"
           title={i18n("First visited less than 1 day ago", props.lang)}
@@ -303,12 +298,7 @@ export function AlertVisitFrequency(props: {
 
   return (
     <Switch>
-      <Match
-        when={
-          props.firstVisit === undefined ||
-          new Date(props.firstVisit).toDateString() === today.toDateString()
-        }
-      >
+      <Match when={isFirstVisitToday(props.firstVisit, today)}>
         <div title={i18n("First visited less than 1 day ago", props.lang)}>
           {i18n("Not enough history", props.lang)}
         </div>
