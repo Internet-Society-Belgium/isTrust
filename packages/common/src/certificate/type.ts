@@ -1,4 +1,4 @@
-import { CountryInformation } from "../country/type";
+import { CountryRole } from "../country/type";
 import { Information } from "../type";
 
 export type CertificateType = "DV" | "IV" | "OV" | "EV";
@@ -13,5 +13,5 @@ export interface CertificateData {
   types: Information<CertificateType>[];
   individuals: Information<string>[];
   organizations: Information<string>[];
-  countries: CountryInformation[];
+  countries: Information<string, CountryRole>[];
 }

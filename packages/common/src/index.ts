@@ -19,7 +19,7 @@ import * as whois_proxy from "./whois_proxy";
 import * as rdap from "./whois/rdap";
 
 export type { Information, InformationCache, ErrorType, Platform };
-export type { CountryInformation, CountryRole } from "./country/type";
+export type { CountryRole } from "./country/type";
 
 export { merge_informations };
 
