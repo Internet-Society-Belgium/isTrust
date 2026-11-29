@@ -37,7 +37,11 @@ Before finishing a change, run `npm run verify`. It must pass.
 
 ## Tests
 
-Unit tests live in `packages/core` (vitest), E2E tests in `tests/e2e-chrome` (Playwright, see [E2E tests](#e2e-tests)). The unit tests come in two kinds:
+Unit tests live in `packages/core` and `packages/ui` (vitest), E2E tests in `tests/e2e-chrome` (Playwright, see [E2E tests](#e2e-tests)).
+
+`packages/ui` tests run in Node, without a DOM: they test the logic its components use (`date/text.ts`, `issue/url.ts`, `alert/age.ts`, `country/name.ts`), not the components. Keep new logic in such a `.ts` file next to the component so it can be tested the same way. Pass the current date as a parameter instead of calling `new Date()` inside.
+
+The `packages/core` unit tests come in two kinds:
 
 - **`*.test.ts`: offline tests.** They don't touch the network, give the same result every time, and are what `npm test`, `npm run verify`, and CI run.
 - **`*.live.test.ts`: live tests.** They call the real services the checks use (DNS-over-HTTPS, RDAP, the `.be` whois API, Certspotter, Quad9, the public lists). Run them with `npm run test:live`. They need network access, and can fail because of a transient network error or because upstream data changed. Rerun before suspecting your change, and compare against the real response before changing a parser or an expectation.
