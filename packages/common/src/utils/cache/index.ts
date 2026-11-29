@@ -1,7 +1,7 @@
-import { InformationCache } from "../../type";
+import { Cache } from "../../type";
 
 export async function out_of_date(
-  cache: InformationCache,
+  cache: Cache,
   key: string,
   days: number,
 ) {
@@ -14,11 +14,11 @@ export async function out_of_date(
   );
 }
 
-export async function updated(cache: InformationCache, key: string) {
+export async function updated(cache: Cache, key: string) {
   await cache.set(key, new Date().toISOString());
 }
 
-export async function waitMutex(cache: InformationCache, key: string) {
+export async function waitMutex(cache: Cache, key: string) {
   let loading = await cache.get(key);
 
   let retry = 500;
@@ -31,6 +31,6 @@ export async function waitMutex(cache: InformationCache, key: string) {
   await cache.set(key, "true");
 }
 
-export async function releaseMutex(cache: InformationCache, key: string) {
+export async function releaseMutex(cache: Cache, key: string) {
   await cache.set(key, "false");
 }

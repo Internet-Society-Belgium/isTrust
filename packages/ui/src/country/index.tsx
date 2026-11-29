@@ -69,9 +69,9 @@ export function Country(props: {
 export function SectionItemCountry(props: {
   base?: string;
   lang: string;
-  certificate?: common.Information<string, common.CountryRole>[];
+  certificate?: common.Finding<string, common.CountryRole>[];
   whois: Resource<common.WHOISData | undefined>;
-  cache: common.InformationCache;
+  cache: common.Cache;
 }) {
   // The resource object is stable; only its value changes.
   // eslint-disable-next-line solid/reactivity
@@ -79,7 +79,7 @@ export function SectionItemCountry(props: {
 
   // A country that a non-proxy source (a certificate) also gives is the owner's.
   const isProxyCountry = (
-    country: common.Information<string, common.CountryRole>,
+    country: common.Finding<string, common.CountryRole>,
   ) =>
     isProxyOwnerCountry(country) &&
     props.certificate?.some((c) => c.value === country.value) !== true;
@@ -92,11 +92,11 @@ export function SectionItemCountry(props: {
       title={i18n("Country of residence", props.lang)}
       description={<>{i18n("Country of residence", props.lang)}</>}
       prefix={<IconMapPin />}
-      informations={sort_countries(
-        common.merge_informations(props.certificate, props.whois()?.countries),
+      findings={sort_countries(
+        common.merge_findings(props.certificate, props.whois()?.countries),
         isProxyCountry,
       )}
-      suffix={(country) => <Source lang={props.lang} information={country} />}
+      suffix={(country) => <Source lang={props.lang} finding={country} />}
     >
       {(country, index) => (
         <ListAdditionalItem index={index}>

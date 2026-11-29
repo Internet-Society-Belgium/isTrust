@@ -1,10 +1,10 @@
 import { expect, test } from "vitest";
 import { get_effective_domain } from ".";
-import { InformationCache } from "../type";
+import { Cache } from "../type";
 
 /* eslint-disable @typescript-eslint/require-await */
 let store: Record<string, string> = {};
-const cache: InformationCache = {
+const cache: Cache = {
   set: async (key: string, value: string) => {
     store[key] = value;
   },
@@ -15,18 +15,18 @@ const cache: InformationCache = {
 };
 
 test("en.wikipedia.org", async () => {
-  const eDomain = await get_effective_domain("en.wikipedia.org", cache);
+  const effectiveDomain = await get_effective_domain("en.wikipedia.org", cache);
 
-  expect(eDomain).toStrictEqual("wikipedia.org");
+  expect(effectiveDomain).toStrictEqual("wikipedia.org");
 });
 
 test("d-5bnjadnof8.execute-api.eu-west-3.amazonaws.com", async () => {
-  const eDomain = await get_effective_domain(
+  const effectiveDomain = await get_effective_domain(
     "d-5bnjadnof8.execute-api.eu-west-3.amazonaws.com",
     cache,
   );
 
-  expect(eDomain).toStrictEqual(
+  expect(effectiveDomain).toStrictEqual(
     "d-5bnjadnof8.execute-api.eu-west-3.amazonaws.com",
   );
 });

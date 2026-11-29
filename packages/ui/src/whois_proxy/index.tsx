@@ -6,7 +6,7 @@ const pending = new Map<string, Promise<boolean>>();
 // rows and the country check don't fetch the proxy list twice in parallel.
 export function check_whois_proxy(
   name: string,
-  cache: common.InformationCache,
+  cache: common.Cache,
 ) {
   let check = pending.get(name);
   if (check === undefined) {

@@ -37,15 +37,15 @@ export function SectionItem<T, M = unknown>(props: {
   lang: string;
   title: string;
   description: JSX.Element;
-  informations?: common.Information<T, M> | common.Information<T, M>[];
+  findings?: common.Finding<T, M> | common.Finding<T, M>[];
   prefix: JSX.Element;
   // eslint-disable-next-line no-unused-vars
-  children: (item: common.Information<T, M>, index: number) => JSX.Element;
+  children: (item: common.Finding<T, M>, index: number) => JSX.Element;
   // eslint-disable-next-line no-unused-vars
-  suffix?: (item: common.Information<T, M>) => JSX.Element;
+  suffix?: (item: common.Finding<T, M>) => JSX.Element;
 }) {
   const toArray = (
-    data: common.Information<T, M> | common.Information<T, M>[],
+    data: common.Finding<T, M> | common.Finding<T, M>[],
   ) => {
     if (Array.isArray(data)) {
       return data;
@@ -76,18 +76,18 @@ export function SectionItem<T, M = unknown>(props: {
           }
         >
           <Show
-            when={props.informations}
+            when={props.findings}
             fallback={
               <p data-state="unavailable" class="text-muted">
                 {props.description}
               </p>
             }
           >
-            {(informations) => (
-              <Show when={toArray(informations())}>
-                {(information) => (
+            {(findings) => (
+              <Show when={toArray(findings())}>
+                {(finding) => (
                   <Show
-                    when={information().length > 0}
+                    when={finding().length > 0}
                     fallback={
                       <p data-state="empty" class="text-muted">
                         {i18n("No information available", props.lang)}
@@ -95,7 +95,7 @@ export function SectionItem<T, M = unknown>(props: {
                     }
                   >
                     <div data-state="ready" class="contents">
-                      <List each={information()} suffix={props.suffix}>
+                      <List each={finding()} suffix={props.suffix}>
                         {(item, index) => <>{props.children(item, index)}</>}
                       </List>
                     </div>

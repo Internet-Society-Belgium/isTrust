@@ -6,7 +6,7 @@ import { check_whois_proxy } from "../whois_proxy";
 // name when there is none) is a proxy service.
 export function create_is_proxy_country(
   whois: Resource<common.WHOISData | undefined>,
-  cache: common.InformationCache,
+  cache: common.Cache,
 ) {
   const ready = () => (whois.state === "ready" ? whois() : undefined);
 
@@ -19,7 +19,7 @@ export function create_is_proxy_country(
     return results.some((result) => result);
   });
 
-  return (country: common.Information<string, common.CountryRole>) =>
+  return (country: common.Finding<string, common.CountryRole>) =>
     proxyOwner.state === "ready" &&
     proxyOwner() &&
     ready()?.countries.some((c) => c.value === country.value) === true;
@@ -27,13 +27,13 @@ export function create_is_proxy_country(
 
 // Stable: verified first, then unverified, then the proxy's.
 export function sort_countries<M>(
-  countries: common.Information<string, M>[] | undefined,
+  countries: common.Finding<string, M>[] | undefined,
   // eslint-disable-next-line no-unused-vars
-  isProxy: (country: common.Information<string, M>) => boolean,
+  isProxy: (country: common.Finding<string, M>) => boolean,
 ) {
   if (countries === undefined) return;
 
-  const rank = (country: common.Information<string, M>) => {
+  const rank = (country: common.Finding<string, M>) => {
     if (isProxy(country)) return 2;
     if (country.verified === true) return 0;
     return 1;

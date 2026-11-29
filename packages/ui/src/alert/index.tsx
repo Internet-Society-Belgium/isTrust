@@ -6,7 +6,7 @@ import { Source } from "../source";
 
 export function AlertBannerBlacklist(props: {
   lang: string;
-  blocked?: common.Information<boolean>;
+  blocked?: common.Finding<boolean>;
 }) {
   return (
     <Suspense>
@@ -15,7 +15,7 @@ export function AlertBannerBlacklist(props: {
           <Show when={blocked().value}>
             <AlertBanner type="bad">
               {i18n("Known to be malicious", props.lang)}
-              <Source lang={props.lang} information={blocked()} type="bad" />
+              <Source lang={props.lang} finding={blocked()} type="bad" />
             </AlertBanner>
           </Show>
         )}
@@ -26,7 +26,7 @@ export function AlertBannerBlacklist(props: {
 
 export function AlertBannerPlatform(props: {
   lang: string;
-  platforms?: common.Information<common.Platform>[];
+  platforms?: common.Finding<common.Platform>[];
 }) {
   return (
     <Suspense>
@@ -46,7 +46,7 @@ export function AlertBannerPlatform(props: {
                       {(disposableEmailPlatform) => (
                         <Source
                           lang={props.lang}
-                          information={disposableEmailPlatform}
+                          finding={disposableEmailPlatform}
                           type="warning"
                         />
                       )}
@@ -68,7 +68,7 @@ export function AlertBannerPlatform(props: {
                       {(urlShortenerPlatform) => (
                         <Source
                           lang={props.lang}
-                          information={urlShortenerPlatform}
+                          finding={urlShortenerPlatform}
                           type="warning"
                         />
                       )}
@@ -86,7 +86,7 @@ export function AlertBannerPlatform(props: {
 
 export function AlertBannerCertificate(props: {
   lang: string;
-  types?: common.Information<string>[];
+  types?: common.Finding<string>[];
 }) {
   return (
     <Suspense>
@@ -102,7 +102,7 @@ export function AlertBannerCertificate(props: {
                       {(evCertificate) => (
                         <Source
                           lang={props.lang}
-                          information={evCertificate}
+                          finding={evCertificate}
                           type="good"
                         />
                       )}
@@ -121,7 +121,7 @@ export function AlertBannerCertificate(props: {
                       {(ovCertificate) => (
                         <Source
                           lang={props.lang}
-                          information={ovCertificate}
+                          finding={ovCertificate}
                           type="good"
                         />
                       )}
@@ -140,7 +140,7 @@ export function AlertBannerCertificate(props: {
                       {(ivCertificate) => (
                         <Source
                           lang={props.lang}
-                          information={ivCertificate}
+                          finding={ivCertificate}
                           type="good"
                         />
                       )}

@@ -4,7 +4,7 @@ export interface Source {
   links: string[];
 }
 
-export interface Information<T, M = unknown> {
+export interface Finding<T, M = unknown> {
   value: T;
   sources: Source[];
   verified?: boolean;
@@ -12,60 +12,60 @@ export interface Information<T, M = unknown> {
   meta?: M[];
 }
 
-export function merge_informations<T, M>(
-  array1: Information<T, M>[] | undefined,
-  array2: Information<T, M>[] | undefined,
+export function merge_findings<T, M>(
+  array1: Finding<T, M>[] | undefined,
+  array2: Finding<T, M>[] | undefined,
 ) {
   if (array1 === undefined && array2 === undefined) return;
 
-  let informations = [...(array1 || [])];
+  let findings = [...(array1 || [])];
   for (const a2 of array2 || []) {
-    informations = improve_informations(informations, a2);
+    findings = improve_findings(findings, a2);
   }
 
-  return informations;
+  return findings;
 }
 
-export function improve_informations<T, M>(
-  informations: Information<T, M>[],
-  information: NoInfer<Information<T, M>>,
+export function improve_findings<T, M>(
+  findings: Finding<T, M>[],
+  finding: NoInfer<Finding<T, M>>,
 ) {
-  let match: Information<T, M> | undefined;
-  for (const info of informations) {
-    if (normalize(info.value) === normalize(information.value)) {
+  let match: Finding<T, M> | undefined;
+  for (const info of findings) {
+    if (normalize(info.value) === normalize(finding.value)) {
       match = info;
       break;
     }
   }
 
   if (match === undefined) {
-    informations.push(information);
-    return informations;
+    findings.push(finding);
+    return findings;
   }
 
   // shortcut: Set compares by identity, enough for string meta; compare contents if meta becomes objects.
-  if (information.meta !== undefined) {
-    match.meta = [...new Set([...(match.meta ?? []), ...information.meta])];
+  if (finding.meta !== undefined) {
+    match.meta = [...new Set([...(match.meta ?? []), ...finding.meta])];
   }
 
-  if (match.verified === true && information.verified === false) {
-    return informations;
+  if (match.verified === true && finding.verified === false) {
+    return findings;
   }
 
-  if (match.verified === false && information.verified === true) {
+  if (match.verified === false && finding.verified === true) {
     match.verified = true;
-    match.sources = information.sources;
-    return informations;
+    match.sources = finding.sources;
+    return findings;
   }
 
-  for (const source of information.sources) {
+  for (const source of finding.sources) {
     const improvedSources = improve_sources(match.sources, source);
     if (improvedSources.length > 0) {
       match.sources = improvedSources;
     }
   }
 
-  return informations;
+  return findings;
 }
 
 function improve_sources(sources: Source[], source: Source) {
@@ -142,7 +142,7 @@ function normalize(value: unknown) {
   return value;
 }
 
-export interface InformationCache {
+export interface Cache {
   set(key: string, value: string): Promise<void>;
   get(key: string): Promise<string | undefined>;
   clear(prefix: string): Promise<void>;

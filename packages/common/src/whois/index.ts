@@ -1,11 +1,11 @@
-import { InformationCache } from "../type";
+import { Cache } from "../type";
 import { user_error } from "../utils/error";
 import * as api from "./api";
 import * as rdap from "./rdap";
 
 export async function get_data(
   domain: string,
-  cache: InformationCache,
+  cache: Cache,
   canBypassCORS: boolean,
 ) {
   const tld = domain.split(".").at(-1);

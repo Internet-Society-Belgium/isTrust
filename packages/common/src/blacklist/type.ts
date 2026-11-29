@@ -1,5 +1,5 @@
-import { Information } from "../type";
+import { Finding } from "../type";
 
 export interface BlacklistData {
-  blocked?: Information<boolean>;
+  blocked?: Finding<boolean>;
 }

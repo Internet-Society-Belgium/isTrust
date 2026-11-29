@@ -1,5 +1,5 @@
 import { CountryRole } from "../country/type";
-import { Information } from "../type";
+import { Finding } from "../type";
 
 export type CertificateType = "DV" | "IV" | "OV" | "EV";
 
@@ -10,8 +10,8 @@ export type BusinessCategory =
   | "Non-Commercial Entity";
 
 export interface CertificateData {
-  types: Information<CertificateType>[];
-  individuals: Information<string>[];
-  organizations: Information<string>[];
-  countries: Information<string, CountryRole>[];
+  types: Finding<CertificateType>[];
+  individuals: Finding<string>[];
+  organizations: Finding<string>[];
+  countries: Finding<string, CountryRole>[];
 }
