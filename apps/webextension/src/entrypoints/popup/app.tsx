@@ -195,9 +195,7 @@ export function App() {
     },
   );
 
-  const isProxyCountry = (
-    country: core.Finding<string, core.CountryRole>,
-  ) =>
+  const isProxyCountry = (country: core.Finding<string, core.CountryRole>) =>
     is_proxy_country(country, {
       ownerIsProxy: ownerIsProxy() === true,
       whoisCountries: whoisData()?.countries,
