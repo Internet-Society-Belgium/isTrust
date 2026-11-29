@@ -44,9 +44,7 @@ export function SectionItem<T, M = unknown>(props: {
   // eslint-disable-next-line no-unused-vars
   suffix?: (item: common.Finding<T, M>) => JSX.Element;
 }) {
-  const toArray = (
-    data: common.Finding<T, M> | common.Finding<T, M>[],
-  ) => {
+  const toArray = (data: common.Finding<T, M> | common.Finding<T, M>[]) => {
     if (Array.isArray(data)) {
       return data;
     }
