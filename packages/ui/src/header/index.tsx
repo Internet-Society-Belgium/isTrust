@@ -19,7 +19,7 @@ export function HeaderDomain(props: {
   base?: string;
   lang: string;
   domain?: {
-    full: string;
+    absolute: string;
     effective: string;
   };
 }) {
@@ -53,7 +53,7 @@ export function HeaderDomain(props: {
               <Overflow direction="rtl">
                 <h1>
                   <Show
-                    when={domain().full.replace(
+                    when={domain().absolute.replace(
                       new RegExp(`${domain().effective}$`),
                       "",
                     )}

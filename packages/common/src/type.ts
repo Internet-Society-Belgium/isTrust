@@ -4,61 +4,61 @@ export interface Source {
   links: string[];
 }
 
-export interface Information<T> {
+export interface Finding<T> {
   value: T;
   sources: Source[];
   verified?: boolean;
 }
 
-export function merge_informations<T>(
-  array1: Information<T>[] | undefined,
-  array2: Information<T>[] | undefined,
+export function merge_findings<T>(
+  array1: Finding<T>[] | undefined,
+  array2: Finding<T>[] | undefined,
 ) {
   if (array1 === undefined && array2 === undefined) return;
 
-  let informations = [...(array1 || [])];
+  let findings = [...(array1 || [])];
   for (const a2 of array2 || []) {
-    informations = improve_informations(informations, a2);
+    findings = improve_findings(findings, a2);
   }
 
-  return informations;
+  return findings;
 }
 
-export function improve_informations<T>(
-  informations: Information<T>[],
-  information: Information<T>,
+export function improve_findings<T>(
+  findings: Finding<T>[],
+  finding: Finding<T>,
 ) {
-  let match: Information<T> | undefined;
-  for (const info of informations) {
-    if (normalize(info.value) === normalize(information.value)) {
-      match = info;
+  let match: Finding<T> | undefined;
+  for (const existing of findings) {
+    if (normalize(existing.value) === normalize(finding.value)) {
+      match = existing;
       break;
     }
   }
 
   if (match === undefined) {
-    informations.push(information);
-    return informations;
+    findings.push(finding);
+    return findings;
   }
 
-  if (match.verified === true && information.verified === false) {
-    return informations;
+  if (match.verified === true && finding.verified === false) {
+    return findings;
   }
 
-  if (match.verified === false && information.verified === true) {
+  if (match.verified === false && finding.verified === true) {
     match.verified = true;
-    match.sources = information.sources;
-    return informations;
+    match.sources = finding.sources;
+    return findings;
   }
 
-  for (const source of information.sources) {
+  for (const source of finding.sources) {
     const improvedSources = improve_sources(match.sources, source);
     if (improvedSources.length > 0) {
       match.sources = improvedSources;
     }
   }
 
-  return informations;
+  return findings;
 }
 
 function improve_sources(sources: Source[], source: Source) {
@@ -135,7 +135,7 @@ function normalize(value: unknown) {
   return value;
 }
 
-export interface InformationCache {
+export interface Cache {
   set(key: string, value: string): Promise<void>;
   get(key: string): Promise<string | undefined>;
   clear(prefix: string): Promise<void>;

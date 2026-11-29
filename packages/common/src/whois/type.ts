@@ -1,8 +1,8 @@
-import { Information } from "../type";
+import { Finding } from "../type";
 
 export interface WHOISData {
-  registrations: Information<string>[];
-  organizations: Information<string>[];
-  individuals: Information<string>[];
-  countries: Information<string>[];
+  registrations: Finding<string>[];
+  organizations: Finding<string>[];
+  individuals: Finding<string>[];
+  countries: Finding<string>[];
 }

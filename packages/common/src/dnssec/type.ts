@@ -1,5 +1,5 @@
-import { Information } from "../type";
+import { Finding } from "../type";
 
 export interface DNSSECData {
-  valid?: Information<boolean>;
+  valid?: Finding<boolean>;
 }
