@@ -1,8 +1,9 @@
 import * as common from "@istrust/common";
 import i18n from "@istrust/i18n";
-import { Match, Resource, Switch } from "solid-js";
+import { Match, Resource, Show, Switch } from "solid-js";
 import { IconMapPin } from "../icon";
 import { ListAdditionalItem } from "../list";
+import { Popover } from "../popover";
 import { SectionItem } from "../section";
 import { Source } from "../source";
 import { Flag } from "./flag";
@@ -49,12 +50,25 @@ export function Country(props: {
   return (
     <Switch>
       <Match when={props.type === "text"}>
-        <span
-          class={props.proxy === true ? "text-warning" : undefined}
-          title={details() === "" ? undefined : details()}
+        <Show
+          when={details() !== ""}
+          fallback={
+            <span class={props.proxy === true ? "text-warning" : undefined}>
+              {name()}
+            </span>
+          }
         >
-          {name()}
-        </span>
+          <Popover
+            trigger={name()}
+            triggerClass={
+              props.proxy === true
+                ? "-m-1 text-warning hover:bg-warning/10"
+                : "-m-1 hover:bg-container-darker"
+            }
+          >
+            {details()}
+          </Popover>
+        </Show>
       </Match>
       <Match when={props.type === "icon"}>
         <div title={name()}>
