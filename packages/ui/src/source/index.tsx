@@ -1,4 +1,4 @@
-import * as common from "@istrust/common";
+import * as core from "@istrust/core";
 import i18n from "@istrust/i18n";
 import { For, Match, Show, Switch } from "solid-js";
 import { Country } from "../country";
@@ -13,7 +13,7 @@ import { List } from "../list";
 import { Popover } from "../popover";
 
 export function Source(props: {
-  finding: common.Finding<unknown>;
+  finding: core.Finding<unknown>;
   lang: string;
   type?: "good" | "warning" | "bad";
 }) {
@@ -108,7 +108,7 @@ export function Source(props: {
 }
 
 function Sources(props: {
-  sources: common.Finding<unknown>["sources"];
+  sources: core.Finding<unknown>["sources"];
   lang: string;
 }) {
   return (
