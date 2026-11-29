@@ -5,6 +5,13 @@ import { response_key, type Scenario } from "./scenario";
 
 const quad9 = (domain: string) =>
   response_key("GET", `https://api.quad9.net/search/${domain}`);
+const certspotter = (domain: string) =>
+  response_key(
+    "GET",
+    `https://api.certspotter.com/v1/issuances?domain=${domain}&match_wildcards=true&expand=dns_names&expand=cert_der&expand=revocation`,
+  );
+// When the alerts variant says a certificate was revoked.
+export const REVOKED_AT = "2026-01-02T03:04:05Z";
 const url_shorteners = response_key(
   "GET",
   "https://raw.githubusercontent.com/hagezi/dns-blocklists/main/wildcard/urlshortener-onlydomains.txt",
@@ -44,12 +51,21 @@ export const variants = {
     dnssec: { authenticated: true },
   }),
 
-  // Listed as malicious by Quad9, listed as a URL shortener, and without
-  // DNSSEC validation.
+  // Listed as malicious by Quad9, listed as a URL shortener, without DNSSEC
+  // validation, and with a certificate revoked for a key compromise.
   alerts: (scenario: Scenario): Scenario => {
     let changed = with_response(scenario, quad9(scenario.domain), (body) =>
       JSON.stringify({ ...(JSON.parse(body) as object), blocked: true }),
     );
+    changed = with_response(changed, certspotter(scenario.domain), (body) => {
+      const issuances = JSON.parse(body) as object[];
+      const revoked = {
+        ...issuances[0],
+        revoked: true,
+        revocation: { time: REVOKED_AT, reason: 1, checked_at: REVOKED_AT },
+      };
+      return JSON.stringify([...issuances, revoked]);
+    });
     changed = with_response(
       changed,
       url_shorteners,

@@ -89,12 +89,77 @@ function verified_types(types: common.Finding<string>[], value: string) {
   return types.filter((type) => type.value === value && type.verified === true);
 }
 
+// The revocations of one reason, the latest first.
+function revocations_for(
+  revocations: common.Finding<common.Revocation>[],
+  reason: common.Revocation["reason"],
+) {
+  return revocations
+    .filter(({ value }) => value.reason === reason)
+    .sort((a, b) => b.value.date.localeCompare(a.value.date));
+}
+
 export function AlertBannerCertificate(props: {
   lang: string;
   types?: common.Finding<string>[];
+  revocations?: common.Finding<common.Revocation>[];
 }) {
+  const date = (iso: string) =>
+    new Date(iso).toLocaleDateString(props.lang, { timeZone: "UTC" });
+
   return (
     <Suspense>
+      <Show when={props.revocations}>
+        {(revocations) => (
+          // The revocation reasons the thesis lists as alerts: the others
+          // (superseded, cessationOfOperation...) are routine.
+          <For
+            each={[
+              {
+                reason: "keyCompromise" as const,
+                text: (on: string) =>
+                  i18n(
+                    "Certificate revoked after a security incident on #",
+                    props.lang,
+                    [on],
+                  ),
+              },
+              {
+                reason: "privilegeWithdrawn" as const,
+                text: (on: string) =>
+                  i18n(
+                    "Certificate revoked for an infraction on #",
+                    props.lang,
+                    [on],
+                  ),
+              },
+            ]}
+          >
+            {(banner) => (
+              <Show when={revocations_for(revocations(), banner.reason)}>
+                {(matches) => (
+                  <Show when={matches()[0]}>
+                    {(latest) => (
+                      <AlertBanner type="warning">
+                        {banner.text(date(latest().value.date))}
+                        <For each={matches()}>
+                          {(revocation) => (
+                            <Source
+                              lang={props.lang}
+                              finding={revocation}
+                              type="warning"
+                            />
+                          )}
+                        </For>
+                      </AlertBanner>
+                    )}
+                  </Show>
+                )}
+              </Show>
+            )}
+          </For>
+        )}
+      </Show>
       <Show when={props.types}>
         {(types) => (
           <>

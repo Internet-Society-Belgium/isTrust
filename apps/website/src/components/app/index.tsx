@@ -224,6 +224,7 @@ export function App(props: { lang: string }) {
             <AlertBannerCertificate
               lang={props.lang}
               types={certificateData()?.types}
+              revocations={certificateData()?.revocations}
             />
 
             <div class="flex flex-col gap-1">

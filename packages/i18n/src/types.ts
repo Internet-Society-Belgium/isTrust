@@ -26,6 +26,8 @@ export type Translated =
   | "Analyze selection"
   | "Analyze video"
   | "As we want to protect your privacy, NO personal data is processed nor stored on this website. Similarly, NO cookie is used for tracking purposes"
+  | "Certificate revoked after a security incident on #"
+  | "Certificate revoked for an infraction on #"
   | "Configuring"
   | "Country of residence"
   | "Domain"

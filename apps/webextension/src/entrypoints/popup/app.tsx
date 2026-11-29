@@ -234,6 +234,7 @@ export function App() {
             <AlertBannerCertificate
               lang={lang()}
               types={certificateData()?.types}
+              revocations={certificateData()?.revocations}
             />
 
             <div class="flex flex-col gap-1">

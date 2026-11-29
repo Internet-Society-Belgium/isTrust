@@ -9,6 +9,7 @@ import {
   test,
   wait_for_results,
 } from "../fixtures/test";
+import { REVOKED_AT } from "../fixtures/variants";
 
 for (const lang of translatedLangs) {
   test.describe(lang, () => {
@@ -77,6 +78,9 @@ test.describe("a malicious domain", () => {
     await expect(banners).toContainText([
       i18n("Known to be malicious", "en"),
       i18n("Known to redirect to another domain", "en"),
+      i18n("Certificate revoked after a security incident on #", "en", [
+        new Date(REVOKED_AT).toLocaleDateString("en", { timeZone: "UTC" }),
+      ]),
     ]);
   });
 });
