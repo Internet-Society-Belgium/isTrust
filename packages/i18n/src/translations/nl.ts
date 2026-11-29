@@ -67,7 +67,6 @@ export const nl: Translations = {
   "Not enough history": "Niet genoeg geschiedenis",
   "Not protected with": "Niet beschermd met",
   // Draft: review.
-  Office: "Kantoor",
   "Only available in the extension": "Alleen beschikbaar in de extensie",
   "Organization name": "Naam van organisatie",
   "Organization name should always be public":
@@ -79,7 +78,6 @@ export const nl: Translations = {
   "Our website address is:": "Ons websiteadres is:",
   Owner: "Eigenaar",
   // Draft: review.
-  "Place of incorporation": "Plaats van oprichting",
   Platform: "Platform",
   Previous: "Vorige",
   Privacy: "Privacy",
@@ -103,6 +101,7 @@ export const nl: Translations = {
   Trailer: "Trailer",
   "Try it": "Probeer het",
   "Unexpected error": "Onverwachte fout",
+  "Used for Offices and Incorporation": "Gebruikt voor kantoren en oprichting",
   "Used to mask the real owner":
     "Gebruikt om de werkelijke eigenaar te maskeren",
   "Verify the trustworthiness of any website":

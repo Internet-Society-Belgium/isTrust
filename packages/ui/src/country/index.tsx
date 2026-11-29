@@ -8,13 +8,6 @@ import { Source } from "../source";
 import { Flag } from "./flag";
 import { create_is_proxy_country, sort_countries } from "./proxy";
 
-// A Record, so a new CountryRole without a label fails the type check.
-// eslint-disable-next-line no-unused-vars
-const ROLE_LABELS: Record<common.CountryRole, (lang: string) => string> = {
-  office: (lang) => i18n("Office", lang),
-  incorporated: (lang) => i18n("Place of incorporation", lang),
-};
-
 export function Country(props: {
   lang: string;
   type: "text" | "icon";
@@ -43,7 +36,9 @@ export function Country(props: {
       ...(props.proxy === true
         ? [i18n("Proxy country, not owner's", props.lang)]
         : []),
-      ...(props.meta ?? []).map((role) => ROLE_LABELS[role](props.lang)),
+      ...((props.meta ?? []).length > 0
+        ? [i18n("Used for Offices and Incorporation", props.lang)]
+        : []),
     ].join(" · ");
 
   return (

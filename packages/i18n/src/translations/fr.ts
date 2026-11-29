@@ -67,7 +67,6 @@ export const fr: Translations = {
   "Not available in Safari": "Non disponible dans Safari",
   "Not enough history": "Pas assez d'historique",
   "Not protected with": "Pas protégé par",
-  Office: "Siège",
   "Only available in the extension": "Disponible uniquement dans l'extension",
   "Organization name": "Nom de l'organisation",
   "Organization name should always be public":
@@ -78,7 +77,6 @@ export const fr: Translations = {
   "Our postal address is:": "Notre adresse postale est :",
   "Our website address is:": "L'adresse de notre site web est :",
   Owner: "Propriétaire",
-  "Place of incorporation": "Lieu de constitution",
   Platform: "Plateforme",
   Previous: "Précédent",
   Privacy: "Vie privée",
@@ -100,6 +98,8 @@ export const fr: Translations = {
   Trailer: "Bande-annonce",
   "Try it": "Essayez-le",
   "Unexpected error": "Erreur inattendue",
+  "Used for Offices and Incorporation":
+    "Utilisé pour les sièges et la constitution",
   "Used to mask the real owner":
     "Utilisé pour masquer le véritable propriétaire",
   "Verify the trustworthiness of any website":
