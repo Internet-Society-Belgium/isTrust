@@ -25,7 +25,6 @@ export function Country(props: {
 
   const name = () => getRegionName(props.value, props.lang);
 
-  // What the name doesn't already say: the proxy warning, then the roles.
   // One line for the roles the country has: office, incorporation, or both.
   const roleLine = () => {
     const hasOffice = props.meta?.includes("office") === true;
@@ -37,13 +36,16 @@ export function Country(props: {
     return undefined;
   };
 
+  // What the name doesn't already say: the proxy warning, then the roles.
   const details = () =>
     [
-      ...(props.proxy === true
-        ? [i18n("Proxy country, not owner's", props.lang)]
-        : []),
-      ...(roleLine() === undefined ? [] : [roleLine()]),
-    ].join(" · ");
+      props.proxy === true
+        ? i18n("Proxy country, not owner's", props.lang)
+        : undefined,
+      roleLine(),
+    ]
+      .filter((line) => line !== undefined)
+      .join(" · ");
 
   return (
     <Switch>

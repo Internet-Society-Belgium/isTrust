@@ -365,7 +365,7 @@ test("improve_data_array source without country matches", () => {
   ] satisfies typeof array);
 });
 
-test("improve_informations keeps two distinct sources", () => {
+test("improve_findings keeps two distinct sources", () => {
   const findings: Finding<string>[] = [
     {
       value: "BE",
@@ -384,7 +384,7 @@ test("improve_informations keeps two distinct sources", () => {
   ]);
 });
 
-test("improve_informations unions meta without duplicates", () => {
+test("improve_findings unions meta without duplicates", () => {
   // Bank of America: the US is both its office and where it is incorporated.
   const findings: Finding<string, string>[] = [
     { value: "US", sources: [], meta: ["office"] },
