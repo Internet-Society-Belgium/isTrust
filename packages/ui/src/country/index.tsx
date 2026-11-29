@@ -54,3 +54,46 @@ export function Country(props: {
     </Switch>
   );
 }
+
+type CountryFinding = common.Finding<string, common.CountryRole>;
+
+// A country is the proxy's when whois gives it, the whois owner is a proxy
+// service, and no non-proxy source (a certificate) gives it too.
+export function is_proxy_country(
+  country: CountryFinding,
+  context: {
+    ownerIsProxy: boolean;
+    whoisCountries?: CountryFinding[];
+    certificateCountries?: CountryFinding[];
+  },
+) {
+  const listed = (countries?: CountryFinding[]) =>
+    countries?.some((c) => c.value === country.value) === true;
+
+  return (
+    context.ownerIsProxy &&
+    listed(context.whoisCountries) &&
+    !listed(context.certificateCountries)
+  );
+}
+
+// Display order, first to last.
+const ORDER = ["verified", "unverified", "proxy"] as const;
+
+// Stable: verified first, then unverified, then the proxy's.
+export function sort_countries(
+  countries: CountryFinding[] | undefined,
+  // eslint-disable-next-line no-unused-vars
+  isProxy: (country: CountryFinding) => boolean,
+) {
+  if (countries === undefined) return;
+
+  const group = (country: CountryFinding) => {
+    if (isProxy(country)) return "proxy";
+    if (country.verified === true) return "verified";
+    return "unverified";
+  };
+  const rank = (country: CountryFinding) => ORDER.indexOf(group(country));
+
+  return [...countries].sort((a, b) => rank(a) - rank(b));
+}

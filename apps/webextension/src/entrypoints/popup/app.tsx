@@ -12,7 +12,11 @@ import {
   AlertWhoisPrivacyOrganization,
   AlertWhoisProxy,
 } from "@istrust/ui/alert/index";
-import { SectionItemCountry } from "@istrust/ui/country_section/index";
+import {
+  Country,
+  is_proxy_country,
+  sort_countries,
+} from "@istrust/ui/country/index";
 import { DateFrequency, DatePastPeriod } from "@istrust/ui/date/index";
 import { FooterWebsiteAvailability } from "@istrust/ui/footer/index";
 import { HeaderDomain, HeaderLogo } from "@istrust/ui/header/index";
@@ -20,6 +24,7 @@ import {
   IconBriefcase,
   IconCalendar1,
   IconCalendarCheck,
+  IconMapPin,
   IconShield,
   IconShieldCheck,
   IconShieldX,
@@ -34,7 +39,10 @@ import {
 } from "@istrust/ui/section/index";
 import { Source } from "@istrust/ui/source/index";
 import { TermDNSSEC } from "@istrust/ui/term/index";
-import { is_whois_proxy_deduped } from "@istrust/ui/whois_proxy/index";
+import {
+  is_proxy_owner,
+  is_whois_proxy_deduped,
+} from "@istrust/ui/whois_proxy/index";
 import { browser } from "#imports";
 import {
   createResource,
@@ -179,6 +187,23 @@ export function App() {
     },
   );
 
+  // The country check's own lookup, read inside its row's Suspense (ADR-0002).
+  const [ownerIsProxy] = createResource(
+    () => (whoisData.state === "ready" ? whoisData() : undefined),
+    async (whois) => {
+      return await is_proxy_owner(whois, cache);
+    },
+  );
+
+  const isProxyCountry = (
+    country: common.Finding<string, common.CountryRole>,
+  ) =>
+    is_proxy_country(country, {
+      ownerIsProxy: ownerIsProxy() === true,
+      whoisCountries: whoisData()?.countries,
+      certificateCountries: certificateData()?.countries,
+    });
+
   const [dnssecData] = createResource(
     () => (domain.state === "ready" ? domain() : undefined),
     async (domain) => {
@@ -290,13 +315,36 @@ export function App() {
                   )}
                 </SectionItem>
 
-                <SectionItemCountry
+                <SectionItem
+                  testid="country"
                   base={base}
                   lang={lang()}
-                  certificate={certificateData}
-                  whois={whoisData}
-                  cache={cache}
-                />
+                  title={i18n("Country of residence", lang())}
+                  description={<>{i18n("Country of residence", lang())}</>}
+                  prefix={<IconMapPin />}
+                  findings={sort_countries(
+                    common.merge_findings(
+                      certificateData()?.countries,
+                      whoisData()?.countries,
+                    ),
+                    isProxyCountry,
+                  )}
+                  suffix={(country) => (
+                    <Source lang={lang()} finding={country} />
+                  )}
+                >
+                  {(country, index) => (
+                    <ListAdditionalItem index={index}>
+                      <Country
+                        lang={lang()}
+                        value={country.value}
+                        meta={country.meta}
+                        proxy={isProxyCountry(country)}
+                        type="text"
+                      />
+                    </ListAdditionalItem>
+                  )}
+                </SectionItem>
               </Section>
 
               <Section title={i18n("Domain", lang())}>
