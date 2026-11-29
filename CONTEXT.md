@@ -16,7 +16,7 @@ _Avoid_: Automatic detection, classifier
 
 **Check**:
 One kind of evidence gathered about a domain: DNSSEC, certificate, registration (whois/RDAP), blacklist, or platform.
-_Avoid_: Test, scan, probe
+_Avoid_: Test, scan, probe, whois (in the UI)
 
 **Source**:
 The organization that provided a piece of evidence, with the links where it can be seen.
