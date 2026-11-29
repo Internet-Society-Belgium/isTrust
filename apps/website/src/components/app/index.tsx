@@ -10,11 +10,7 @@ import {
   AlertWhoisPrivacyOrganization,
   AlertWhoisProxy,
 } from "@istrust/ui/alert/index";
-import {
-  Country,
-  is_proxy_country,
-  sort_countries,
-} from "@istrust/ui/country/index";
+import { Country, sort_countries } from "@istrust/ui/country/index";
 import { DatePastPeriod } from "@istrust/ui/date/index";
 import { HeaderDomain } from "@istrust/ui/header/index";
 import {
@@ -38,8 +34,8 @@ import {
 import { Source } from "@istrust/ui/source/index";
 import { TermDNSSEC } from "@istrust/ui/term/index";
 import {
-  is_proxy_owner,
   is_whois_proxy_deduped,
+  proxy_country_codes,
 } from "@istrust/ui/whois_proxy/index";
 import {
   createResource,
@@ -152,19 +148,20 @@ export function App(props: { lang: string }) {
   );
 
   // The country check's own lookup, read inside its row's Suspense (ADR-0002).
-  const [ownerIsProxy] = createResource(
-    () => (whoisData.state === "ready" ? whoisData() : undefined),
-    async (whois) => {
-      return await is_proxy_owner(whois, cache);
+  const [proxyCountryCodes] = createResource(
+    () =>
+      whoisData.state === "ready" && certificateData.state === "ready"
+        ? { whois: whoisData(), certificate: certificateData() }
+        : undefined,
+    async (source) => {
+      return await proxy_country_codes(
+        source.whois,
+        source.certificate?.countries,
+        cache,
+      );
     },
   );
-
-  const isProxyCountry = (country: core.Finding<string>) =>
-    is_proxy_country(country, {
-      ownerIsProxy: ownerIsProxy() === true,
-      whoisCountries: whoisData()?.countries,
-      certificateCountries: certificateData()?.countries,
-    });
+  const proxyCodes = () => proxyCountryCodes() ?? [];
 
   const [dnssecData, { mutate: mutateDnssecData }] = createResource(
     () => (domain.state === "ready" ? domain() : undefined),
@@ -312,7 +309,7 @@ export function App(props: { lang: string }) {
                       certificateData()?.countries,
                       whoisData()?.countries,
                     ),
-                    isProxyCountry,
+                    proxyCodes(),
                   )}
                   suffix={(country) => (
                     <Source lang={props.lang} finding={country} />
@@ -324,7 +321,7 @@ export function App(props: { lang: string }) {
                         lang={props.lang}
                         value={country.value}
                         meta={country.meta}
-                        proxy={isProxyCountry(country)}
+                        proxy={proxyCodes().includes(country.value)}
                         type="text"
                       />
                     </ListAdditionalItem>

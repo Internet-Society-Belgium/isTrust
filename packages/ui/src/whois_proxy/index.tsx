@@ -15,22 +15,27 @@ export function is_whois_proxy_deduped(name: string, cache: core.Cache) {
   return check;
 }
 
-// Every whois owner name (the organizations, or the individuals when there is
-// no organization) is a proxy service. One owner that isn't a proxy is enough
-// to rule it out. A failed lookup counts as no proxy, so it never hides a row.
-export async function is_proxy_owner(
-  whois: Pick<core.WHOISData, "organizations" | "individuals">,
+// Codes of the countries a proxy service gives: every whois owner (the
+// organizations, or the individuals when there is none) is a proxy, and no
+// certificate gives the same country. A failed lookup counts as no proxy.
+export async function proxy_country_codes(
+  whois: core.WHOISData,
+  certificateCountries: core.Finding<string>[] | undefined,
   cache: core.Cache,
 ) {
   const owners =
     whois.organizations.length > 0 ? whois.organizations : whois.individuals;
-  if (owners.length === 0) return false;
-  try {
-    const results = await Promise.all(
-      owners.map((owner) => is_whois_proxy_deduped(owner.value, cache)),
-    );
-    return results.every((result) => result);
-  } catch {
-    return false;
-  }
+  if (owners.length === 0) return [];
+
+  const results = await Promise.all(
+    owners.map((owner) =>
+      is_whois_proxy_deduped(owner.value, cache).catch(() => false),
+    ),
+  );
+  if (!results.every((result) => result)) return [];
+
+  const certified = new Set(certificateCountries?.map((c) => c.value));
+  return whois.countries
+    .map((country) => country.value)
+    .filter((code) => !certified.has(code));
 }
