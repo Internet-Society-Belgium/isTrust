@@ -2,6 +2,8 @@ import * as core from "@istrust/core";
 import i18n from "@istrust/i18n";
 import { Match, Switch } from "solid-js";
 import { Flag } from "./flag";
+import { regionName } from "./name";
+import { regionName } from "./name";
 
 export function Country(props: {
   lang: string;
@@ -10,20 +12,7 @@ export function Country(props: {
   meta?: core.CountryRole[];
   proxy?: boolean;
 }) {
-  const getRegionName = (code: string, lang: string) => {
-    try {
-      const regionNames = new Intl.DisplayNames(lang, { type: "region" });
-
-      const name = regionNames.of(code);
-      if (name === undefined) return code;
-
-      return name;
-    } catch {
-      return code;
-    }
-  };
-
-  const name = () => getRegionName(props.value, props.lang);
+  const name = () => regionName(props.value, props.lang);
 
   // One line for the roles the country has: office, incorporation, or both.
   const roleLine = () => {
