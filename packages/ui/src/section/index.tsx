@@ -1,4 +1,4 @@
-import * as common from "@istrust/common";
+import * as core from "@istrust/core";
 import i18n from "@istrust/i18n";
 import { ErrorBoundary, JSX, Show, Suspense } from "solid-js";
 import { Issue } from "../issue";
@@ -37,14 +37,14 @@ export function SectionItem<T, M = unknown>(props: {
   lang: string;
   title: string;
   description: JSX.Element;
-  findings?: common.Finding<T, M> | common.Finding<T, M>[];
+  findings?: core.Finding<T, M> | core.Finding<T, M>[];
   prefix: JSX.Element;
   // eslint-disable-next-line no-unused-vars
-  children: (item: common.Finding<T, M>, index: number) => JSX.Element;
+  children: (item: core.Finding<T, M>, index: number) => JSX.Element;
   // eslint-disable-next-line no-unused-vars
-  suffix?: (item: common.Finding<T, M>) => JSX.Element;
+  suffix?: (item: core.Finding<T, M>) => JSX.Element;
 }) {
-  const toArray = (data: common.Finding<T, M> | common.Finding<T, M>[]) => {
+  const toArray = (data: core.Finding<T, M> | core.Finding<T, M>[]) => {
     if (Array.isArray(data)) {
       return data;
     }

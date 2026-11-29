@@ -1,13 +1,13 @@
-import * as common from "@istrust/common";
+import * as core from "@istrust/core";
 
 const pending = new Map<string, Promise<boolean>>();
 
 // Shares one whois-proxy lookup per name while it is running, so the owner
 // rows and the country check don't fetch the proxy list twice in parallel.
-export function is_whois_proxy_deduped(name: string, cache: common.Cache) {
+export function is_whois_proxy_deduped(name: string, cache: core.Cache) {
   let check = pending.get(name);
   if (check === undefined) {
-    check = common.is_whois_proxy(name, cache).finally(() => {
+    check = core.is_whois_proxy(name, cache).finally(() => {
       pending.delete(name);
     });
     pending.set(name, check);
@@ -18,8 +18,8 @@ export function is_whois_proxy_deduped(name: string, cache: common.Cache) {
 // The whois owner (organization, or name when there is none) is a proxy
 // service. A failed lookup counts as no proxy, so it never hides a row.
 export async function is_proxy_owner(
-  whois: Pick<common.WHOISData, "organizations" | "individuals">,
-  cache: common.Cache,
+  whois: Pick<core.WHOISData, "organizations" | "individuals">,
+  cache: core.Cache,
 ) {
   const owners =
     whois.organizations.length > 0 ? whois.organizations : whois.individuals;

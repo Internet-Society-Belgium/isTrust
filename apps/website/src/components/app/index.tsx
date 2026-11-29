@@ -1,6 +1,6 @@
 // https://github.com/PeculiarVentures/x509#%EF%B8%8F-reflect-polyfill-required
 import "reflect-metadata";
-import * as common from "@istrust/common";
+import * as core from "@istrust/core";
 import i18n from "@istrust/i18n";
 import {
   AlertBannerBlacklist,
@@ -53,7 +53,7 @@ import {
   Switch,
 } from "solid-js";
 
-const cache: common.Cache = {
+const cache: core.Cache = {
   set: async (key: string, value: string) => {
     return new Promise<void>((resolve) => {
       localStorage.setItem(key, value);
@@ -115,7 +115,7 @@ export function App(props: { lang: string }) {
       }
 
       try {
-        return await common.get_domain(query.text, cache);
+        return await core.get_domain(query.text, cache);
       } catch (error) {
         reset();
         throw error;
@@ -126,28 +126,28 @@ export function App(props: { lang: string }) {
   const [blacklistData, { mutate: mutateBlacklistData }] = createResource(
     () => (domain.state === "ready" ? domain() : undefined),
     async (domain) => {
-      return await common.get_blacklist_data(domain.absolute);
+      return await core.get_blacklist_data(domain.absolute);
     },
   );
 
   const [platformData, { mutate: mutatePlatformData }] = createResource(
     () => (domain.state === "ready" ? domain() : undefined),
     async (domain) => {
-      return await common.get_platform_data(domain.absolute, cache);
+      return await core.get_platform_data(domain.absolute, cache);
     },
   );
 
   const [whoisData, { mutate: mutateWhoisData }] = createResource(
     () => (domain.state === "ready" ? domain() : undefined),
     async (domain) => {
-      return await common.get_whois_data(domain.effective, cache, false);
+      return await core.get_whois_data(domain.effective, cache, false);
     },
   );
 
   const [certificateData, { mutate: mutateCertificateData }] = createResource(
     () => (domain.state === "ready" ? domain() : undefined),
     async (domain) => {
-      return await common.get_certificate_data(domain.effective, false);
+      return await core.get_certificate_data(domain.effective, false);
     },
   );
 
@@ -160,7 +160,7 @@ export function App(props: { lang: string }) {
   );
 
   const isProxyCountry = (
-    country: common.Finding<string, common.CountryRole>,
+    country: core.Finding<string, core.CountryRole>,
   ) =>
     is_proxy_country(country, {
       ownerIsProxy: ownerIsProxy() === true,
@@ -171,7 +171,7 @@ export function App(props: { lang: string }) {
   const [dnssecData, { mutate: mutateDnssecData }] = createResource(
     () => (domain.state === "ready" ? domain() : undefined),
     async (domain) => {
-      return await common.get_dnssec_data(domain.absolute, false);
+      return await core.get_dnssec_data(domain.absolute, false);
     },
   );
 
@@ -259,7 +259,7 @@ export function App(props: { lang: string }) {
                   title={i18n("Individual name", props.lang)}
                   description={<>{i18n("Individual name", props.lang)}</>}
                   prefix={<IconUser />}
-                  findings={common.merge_findings(
+                  findings={core.merge_findings(
                     certificateData()?.individuals,
                     whoisData()?.individuals,
                   )}
@@ -284,7 +284,7 @@ export function App(props: { lang: string }) {
                   title={i18n("Organization name", props.lang)}
                   description={<>{i18n("Organization name", props.lang)}</>}
                   prefix={<IconBriefcase />}
-                  findings={common.merge_findings(
+                  findings={core.merge_findings(
                     certificateData()?.organizations,
                     whoisData()?.organizations,
                   )}
@@ -310,7 +310,7 @@ export function App(props: { lang: string }) {
                   description={<>{i18n("Country of residence", props.lang)}</>}
                   prefix={<IconMapPin />}
                   findings={sort_countries(
-                    common.merge_findings(
+                    core.merge_findings(
                       certificateData()?.countries,
                       whoisData()?.countries,
                     ),
@@ -528,7 +528,7 @@ function WhoisPrivacyProxy(props: {
   domain?: string;
 }) {
   const [privacy] = createResource(async () => {
-    return await common.is_whois_privacy(props.name);
+    return await core.is_whois_privacy(props.name);
   });
 
   const [proxy] = createResource(async () => {

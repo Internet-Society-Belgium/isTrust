@@ -1,4 +1,4 @@
-import * as common from "@istrust/common";
+import * as core from "@istrust/core";
 import i18n from "@istrust/i18n";
 import { Match, Switch } from "solid-js";
 import { Flag } from "./flag";
@@ -7,7 +7,7 @@ export function Country(props: {
   lang: string;
   type: "text" | "icon";
   value: string;
-  meta?: common.CountryRole[];
+  meta?: core.CountryRole[];
   proxy?: boolean;
 }) {
   const getRegionName = (code: string, lang: string) => {
@@ -55,7 +55,7 @@ export function Country(props: {
   );
 }
 
-type CountryFinding = common.Finding<string, common.CountryRole>;
+type CountryFinding = core.Finding<string, core.CountryRole>;
 
 // A country is the proxy's when whois gives it, the whois owner is a proxy
 // service, and no non-proxy source (a certificate) gives it too.
