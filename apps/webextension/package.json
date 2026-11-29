@@ -22,7 +22,7 @@
     "lint": "npm run generate:locales && wxt prepare && eslint src --max-warnings 0"
   },
   "dependencies": {
-    "@istrust/common": "*",
+    "@istrust/core": "*",
     "@istrust/i18n": "*",
     "@istrust/ui": "*",
     "reflect-metadata": "^0.2.2",

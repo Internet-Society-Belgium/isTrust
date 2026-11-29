@@ -34,7 +34,7 @@
     "@istrust/i18n": "*"
   },
   "devDependencies": {
-    "@istrust/common": "*",
+    "@istrust/core": "*",
     "@istrust/eslint-config": "*",
     "@istrust/prettier-config": "*",
     "@istrust/tailwind-config": "*",

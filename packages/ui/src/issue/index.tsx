@@ -1,4 +1,4 @@
-import * as common from "@istrust/common";
+import * as core from "@istrust/core";
 import i18n from "@istrust/i18n";
 import { JSX, Match, onMount, Switch } from "solid-js";
 import { isServer } from "solid-js/web";
@@ -58,7 +58,7 @@ export function Issue(props: { base?: string; lang: string; error: Error }) {
 
   return (
     <Switch>
-      <Match when={(props.error.name as common.ErrorType) === "UserError"}>
+      <Match when={(props.error.name as core.ErrorType) === "UserError"}>
         <div class="text-bad flex items-center gap-2">
           <svg
             xmlns="http://www.w3.org/2000/svg"
@@ -82,7 +82,7 @@ export function Issue(props: { base?: string; lang: string; error: Error }) {
       </Match>
       <Match
         when={
-          (props.error.name as common.ErrorType) ===
+          (props.error.name as core.ErrorType) ===
           "FeatureRequireWebextensionError"
         }
       >
@@ -91,7 +91,7 @@ export function Issue(props: { base?: string; lang: string; error: Error }) {
         </IssueLink>
       </Match>
       <Match
-        when={(props.error.name as common.ErrorType) === "FeatureMissingError"}
+        when={(props.error.name as core.ErrorType) === "FeatureMissingError"}
       >
         <IssueFeatureMissing lang={props.lang} message={props.error.message} />
       </Match>

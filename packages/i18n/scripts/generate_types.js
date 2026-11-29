@@ -12,7 +12,7 @@ const apps_tsx = globSync(join(dirPath, "../../../apps/*/src/**/*.tsx"));
 const website_astro = globSync(
   join(dirPath, "../../../apps/website/src/**/*.astro"),
 );
-const common_ts = globSync(join(dirPath, "../../common/**/*.ts"));
+const core_ts = globSync(join(dirPath, "../../core/**/*.ts"));
 const ui_tsx = globSync(join(dirPath, "../../ui/**/*.tsx"));
 
 /** @type {Set<string>} */
@@ -23,7 +23,7 @@ for (const file of [
   ...apps_ts,
   ...apps_tsx,
   ...website_astro,
-  ...common_ts,
+  ...core_ts,
   ...ui_tsx,
 ]) {
   if (file.endsWith(".test.ts") || file.endsWith(".d.ts")) {

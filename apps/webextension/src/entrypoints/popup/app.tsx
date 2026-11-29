@@ -1,6 +1,6 @@
 // https://github.com/PeculiarVentures/x509#%EF%B8%8F-reflect-polyfill-required
 import "reflect-metadata";
-import * as common from "@istrust/common";
+import * as core from "@istrust/core";
 import i18n from "@istrust/i18n";
 import {
   AlertBannerBlacklist,
@@ -68,7 +68,7 @@ export async function get_active_tab() {
   return tab;
 }
 
-const cache: common.Cache = {
+const cache: core.Cache = {
   set: async (key: string, value: string) => {
     return new Promise<void>((resolve) => {
       localStorage.setItem(key, value);
@@ -148,41 +148,41 @@ export function App() {
   });
 
   const [domain] = createResource(searchQuery, async (query) => {
-    return await common.get_domain(query, cache);
+    return await core.get_domain(query, cache);
   });
 
   const [blacklistData] = createResource(
     () => (domain.state === "ready" ? domain() : undefined),
     async (domain) => {
-      return await common.get_blacklist_data(domain.absolute);
+      return await core.get_blacklist_data(domain.absolute);
     },
   );
 
   const [platformData] = createResource(
     () => (domain.state === "ready" ? domain() : undefined),
     async (domain) => {
-      return await common.get_platform_data(domain.absolute, cache);
+      return await core.get_platform_data(domain.absolute, cache);
     },
   );
 
   const [whoisData] = createResource(
     () => (domain.state === "ready" ? domain() : undefined),
     async (domain) => {
-      return await common.get_whois_data(domain.effective, cache, true);
+      return await core.get_whois_data(domain.effective, cache, true);
     },
   );
 
   const [certificateData] = createResource(
     () => (domain.state === "ready" ? domain() : undefined),
     async (domain) => {
-      return await common.get_certificate_data(domain.effective, cache, true);
+      return await core.get_certificate_data(domain.effective, cache, true);
     },
   );
 
   const [dnssecData] = createResource(
     () => (domain.state === "ready" ? domain() : undefined),
     async (domain) => {
-      return await common.get_dnssec_data(domain.absolute, true);
+      return await core.get_dnssec_data(domain.absolute, true);
     },
   );
 
@@ -246,7 +246,7 @@ export function App() {
                   title={i18n("Individual name", lang())}
                   description={<>{i18n("Individual name", lang())}</>}
                   prefix={<IconUser />}
-                  findings={common.merge_findings(
+                  findings={core.merge_findings(
                     certificateData()?.individuals,
                     whoisData()?.individuals,
                   )}
@@ -272,7 +272,7 @@ export function App() {
                   title={i18n("Organization name", lang())}
                   description={<>{i18n("Organization name", lang())}</>}
                   prefix={<IconBriefcase />}
-                  findings={common.merge_findings(
+                  findings={core.merge_findings(
                     certificateData()?.organizations,
                     whoisData()?.organizations,
                   )}
@@ -298,7 +298,7 @@ export function App() {
                   title={i18n("Country of residence", lang())}
                   description={<>{i18n("Country of residence", lang())}</>}
                   prefix={<IconMapPin />}
-                  findings={common.merge_findings(
+                  findings={core.merge_findings(
                     certificateData()?.countries,
                     whoisData()?.countries,
                   )}
@@ -623,7 +623,7 @@ export function App() {
 
 function WhoisProxy(props: { lang: string; name: string; domain?: string }) {
   const [proxy] = createResource(async () => {
-    return await common.is_whois_proxy(props.name, cache);
+    return await core.is_whois_proxy(props.name, cache);
   });
 
   return (
@@ -642,11 +642,11 @@ function WhoisPrivacyProxy(props: {
   domain?: string;
 }) {
   const [privacy] = createResource(async () => {
-    return await common.is_whois_privacy(props.name);
+    return await core.is_whois_privacy(props.name);
   });
 
   const [proxy] = createResource(async () => {
-    return await common.is_whois_proxy(props.name, cache);
+    return await core.is_whois_proxy(props.name, cache);
   });
 
   return (

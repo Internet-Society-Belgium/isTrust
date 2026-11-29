@@ -11,7 +11,7 @@ npm workspaces orchestrated by Turborepo. Node `>=24` (see `.nvmrc`), npm 11.
 | `apps/webextension` | `webextension`      | Browser extension, built with [WXT](https://wxt.dev/) and Solid. Entrypoints in `src/entrypoints/` (`background`, `popup`).                                      |
 | `apps/website`      | `website`           | Marketing/app website, built with Astro and Solid. Pages under `src/pages/[lang]/`.                                                                              |
 | `tests/e2e-chrome`          | `e2e`               | Playwright E2E tests of the website and the Chrome extension, against their builds.                                                                              |
-| `packages/common`   | `@istrust/common`   | Trust checks: `dnssec`, `certificate`, `whois` (RDAP + `.be` API), `whois_privacy`, `whois_proxy`, `blacklist`, `psl`, `platform`. Unit and live tests (vitest). |
+| `packages/core`   | `@istrust/core`   | Trust checks: `dnssec`, `certificate`, `whois` (RDAP + `.be` API), `whois_privacy`, `whois_proxy`, `blacklist`, `psl`, `platform`. Unit and live tests (vitest). |
 | `packages/ui`       | `@istrust/ui`       | Shared Solid components and Tailwind styles.                                                                                                                     |
 | `packages/i18n`     | `@istrust/i18n`     | Translations (`en` source strings, `fr`, `nl`).                                                                                                                  |
 | `configs/*`         | `@istrust/*-config` | Shared ESLint, Prettier, Tailwind, and TypeScript configs.                                                                                                       |
@@ -31,18 +31,18 @@ Run from the repo root.
 - Fix formatting: `npm run format`
 - Build release bundles: `npm run bundle`
 
-Scope any Turbo task to one workspace with a filter, e.g. `npx turbo test --filter=@istrust/common` or `npx turbo lint --filter=website`.
+Scope any Turbo task to one workspace with a filter, e.g. `npx turbo test --filter=@istrust/core` or `npx turbo lint --filter=website`.
 
 Before finishing a change, run `npm run verify`. It must pass.
 
 ## Tests
 
-Unit tests live in `packages/common` (vitest), E2E tests in `tests/e2e-chrome` (Playwright, see [E2E tests](#e2e-tests)). The unit tests come in two kinds:
+Unit tests live in `packages/core` (vitest), E2E tests in `tests/e2e-chrome` (Playwright, see [E2E tests](#e2e-tests)). The unit tests come in two kinds:
 
 - **`*.test.ts`: offline tests.** They don't touch the network, give the same result every time, and are what `npm test`, `npm run verify`, and CI run.
 - **`*.live.test.ts`: live tests.** They call the real services the checks use (DNS-over-HTTPS, RDAP, the `.be` whois API, Certspotter, Quad9, the public lists, the CRLs and issuer certificates of certificate authorities). Run them with `npm run test:live`. They need network access, and can fail because of a transient network error or because upstream data changed. Rerun before suspecting your change, and compare against the real response before changing a parser or an expectation.
 
-Name a new test `*.live.test.ts` if it reaches the network, and `*.test.ts` otherwise. Benchmarks are `*.bench.ts`, offline like the unit tests, and run only with `npm -w @istrust/common run bench`, not in `verify`. The two kinds are separate vitest projects (`unit` and `live`, see `packages/common/vitest.config.js`). In the `unit` project, `vitest.offline.ts` blocks `fetch`, `WebSocket`, TCP and UDP sockets, and every `node:dns` query, and fails the test even if the code catches the error. Stub the call, or move the test to a `*.live.test.ts` file. The guard records calls per test, so a call made with `test.concurrent` can be blamed on the wrong test, and a call made after the file's last hook (for example from a retry timer) is not reported.
+Name a new test `*.live.test.ts` if it reaches the network, and `*.test.ts` otherwise. The two kinds are separate vitest projects (`unit` and `live`, see `packages/core/vitest.config.js`). Benchmarks are `*.bench.ts`, offline like the unit tests, and run only with `npm -w @istrust/core run bench`, not in `verify`. In the `unit` project, `vitest.offline.ts` blocks `fetch`, `WebSocket`, TCP and UDP sockets, and every `node:dns` query, and fails the test even if the code catches the error. Stub the call, or move the test to a `*.live.test.ts` file. The guard records calls per test, so a call made with `test.concurrent` can be blamed on the wrong test, and a call made after the file's last hook (for example from a retry timer) is not reported.
 
 ### Which commands need the network
 
@@ -58,7 +58,7 @@ Apart from these, only `npm ci` and `npx -w e2e-chrome playwright install chromi
 
 ### When a live test fails
 
-1. Rerun it alone: `npx vitest run --project live <path>` in `packages/common`. Timeouts, DNS errors, HTTP 429 or 5xx, and a failure that passes on rerun are the network or the service, not your change.
+1. Rerun it alone: `npx vitest run --project live <path>` in `packages/core`. Timeouts, DNS errors, HTTP 429 or 5xx, and a failure that passes on rerun are the network or the service, not your change.
 2. If it fails the same way twice, fetch the real response (`curl` the URL the check calls) and compare it with what the test expects. When the data changed upstream (for example, a registrar now redacts the registrant), update the expectation. When the format changed, fix the parser.
 3. A live failure only points to your change if it involves the code you touched. Confirm that by running the same test on `v2`, in a separate worktree: `git fetch && git worktree add ../isTrust-v2 origin/v2`, then `npm ci` and the same `vitest` command there.
 
