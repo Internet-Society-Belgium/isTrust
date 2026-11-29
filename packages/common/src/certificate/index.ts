@@ -5,10 +5,10 @@ import * as sslmate from "./sslmate";
 import { CertificateData, CertificateType } from "./type";
 import { X509Data } from "./x509/type";
 
-// Queried in this order, the first source with results wins. Certspotter comes
-// first: it works without bypassing CORS and it reports revoked certificates.
-// crt.sh and MerkleMap are only reachable from the extension, and their
-// certificates are checked against their CRLs (see x509.get_checked_data).
+// Queried in a random order, so no single source sees every domain looked up.
+// The first source with results wins. crt.sh and MerkleMap are only reachable
+// from the extension. Certspotter reports revoked certificates, the others'
+// are checked against their CRLs (see x509.get_checked_data).
 const DATA_SOURCE: {
   get: (domain: string, cache: InformationCache) => Promise<X509Data[]>;
   cors: boolean;
@@ -18,11 +18,11 @@ const DATA_SOURCE: {
     cors: false,
   },
   {
-    get: crtsh.get_data,
+    get: merkelmap.get_data,
     cors: true,
   },
   {
-    get: merkelmap.get_data,
+    get: crtsh.get_data,
     cors: true,
   },
 ];
@@ -41,7 +41,13 @@ export async function get_data(
 
   const dataSources = DATA_SOURCE.filter(({ cors }) =>
     canBypassCORS ? true : !cors,
-  );
+  )
+    .map((value) => ({
+      value,
+      sort: Math.random(),
+    }))
+    .sort((a, b) => a.sort - b.sort)
+    .map(({ value }) => value);
 
   for (const dataSource of dataSources) {
     // Revoked certificates say nothing about the owner: drop them.
@@ -56,10 +62,16 @@ export async function get_data(
     );
 
     for (const x509Data of x509sData) {
-      const improvedTypes = improve_informations(certificateData.types, {
-        value: x509Data.type,
+      // How every value of this certificate is shown: checked, and by whom.
+      // A new array each time: improve_informations adds to it in place.
+      const origin = () => ({
         verified: x509Data.verified === true,
         sources: x509Data.issuer !== undefined ? [x509Data.issuer] : [],
+      });
+
+      const improvedTypes = improve_informations(certificateData.types, {
+        value: x509Data.type,
+        ...origin(),
       });
       if (improvedTypes.length > 0) {
         certificateData.types = improvedTypes;
@@ -70,8 +82,7 @@ export async function get_data(
           certificateData.individuals,
           {
             value: individualName,
-            verified: x509Data.verified === true,
-            sources: x509Data.issuer !== undefined ? [x509Data.issuer] : [],
+            ...origin(),
           },
         );
         if (improvedIndividuals.length > 0) {
@@ -84,8 +95,7 @@ export async function get_data(
           certificateData.countries,
           {
             value: x509Data.country,
-            verified: x509Data.verified === true,
-            sources: x509Data.issuer !== undefined ? [x509Data.issuer] : [],
+            ...origin(),
           },
         );
         if (improvedCountries.length > 0) {
@@ -98,8 +108,7 @@ export async function get_data(
           certificateData.organizations,
           {
             value: x509Data.organization,
-            verified: x509Data.verified === true,
-            sources: x509Data.issuer !== undefined ? [x509Data.issuer] : [],
+            ...origin(),
           },
         );
         if (improvedOrganizations.length > 0) {
@@ -112,8 +121,7 @@ export async function get_data(
           certificateData.countries,
           {
             value: x509Data.incCountry,
-            verified: x509Data.verified === true,
-            sources: x509Data.issuer !== undefined ? [x509Data.issuer] : [],
+            ...origin(),
           },
         );
         if (improvedCountries.length > 0) {

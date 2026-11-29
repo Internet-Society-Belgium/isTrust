@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, test, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { get_data } from ".";
 import { memory_cache } from "../../vitest.cache";
 import * as crtsh from "./crtsh";
@@ -40,31 +40,41 @@ beforeEach(() => {
   });
   vi.mocked(crtsh.get_data).mockImplementation(source("crtsh", []));
   vi.mocked(merkelmap.get_data).mockImplementation(source("merkelmap", []));
+  // Equal keys keep the list order: Certspotter, MerkleMap, crt.sh.
+  vi.spyOn(Math, "random").mockReturnValue(0.5);
+});
+
+afterEach(() => {
+  vi.restoreAllMocks();
 });
 
 describe("source order", () => {
-  test("queries Certspotter, then crt.sh, then MerkleMap", async () => {
+  test("queries the sources in a random order", async () => {
+    vi.mocked(Math.random)
+      .mockReturnValueOnce(0.9)
+      .mockReturnValueOnce(0.1)
+      .mockReturnValueOnce(0.5);
     await get_data("example.test", cache, true);
     expect(calls).toStrictEqual([
-      "certspotter:example.test",
-      "crtsh:example.test",
       "merkelmap:example.test",
+      "crtsh:example.test",
+      "certspotter:example.test",
     ]);
   });
 
-  test("stops at Certspotter when it has results", async () => {
+  test("stops at the first source with results", async () => {
     vi.mocked(sslmate.get_data).mockImplementation(source("certspotter", [DV]));
     const data = await get_data("example.test", cache, true);
     expect(calls).toStrictEqual(["certspotter:example.test"]);
     expect(data?.types.map(({ value }) => value)).toStrictEqual(["DV"]);
   });
 
-  test("falls back to crt.sh before MerkleMap", async () => {
-    vi.mocked(crtsh.get_data).mockImplementation(source("crtsh", [DV]));
+  test("falls back to the next source", async () => {
+    vi.mocked(merkelmap.get_data).mockImplementation(source("merkelmap", [DV]));
     await get_data("example.test", cache, true);
     expect(calls).toStrictEqual([
       "certspotter:example.test",
-      "crtsh:example.test",
+      "merkelmap:example.test",
     ]);
   });
 
@@ -99,18 +109,35 @@ describe("source order", () => {
       organization: "Revoked Org",
       issuer: { organization: "Test CA", links: [] },
     };
-    vi.mocked(crtsh.get_data).mockImplementation(source("crtsh", [revoked]));
     vi.mocked(merkelmap.get_data).mockImplementation(
-      source("merkelmap", [{ ...DV, verified: true }]),
+      source("merkelmap", [revoked]),
+    );
+    vi.mocked(crtsh.get_data).mockImplementation(
+      source("crtsh", [{ ...DV, verified: true }]),
     );
     const data = await get_data("example.test", cache, true);
     expect(calls).toStrictEqual([
       "certspotter:example.test",
-      "crtsh:example.test",
       "merkelmap:example.test",
+      "crtsh:example.test",
     ]);
     expect(data?.organizations).toStrictEqual([]);
     expect(data?.types.map(({ value }) => value)).toStrictEqual(["DV"]);
+  });
+
+  test("keeps the sources of each value apart", async () => {
+    const issuerA = { organization: "CA A", links: [] };
+    const issuerB = { organization: "CA B", links: [] };
+    certificates = [
+      { type: "OV", verified: true, organization: "Org A", issuer: issuerA },
+      { type: "OV", verified: true, organization: "Org B", issuer: issuerB },
+    ];
+    const data = await get_data("example.test", cache, true);
+    expect(data?.types[0]?.sources).toStrictEqual([issuerA, issuerB]);
+    expect(data?.organizations).toStrictEqual([
+      { value: "Org A", verified: true, sources: [issuerA] },
+      { value: "Org B", verified: true, sources: [issuerB] },
+    ]);
   });
 
   test("only queries Certspotter without CORS bypass", async () => {
