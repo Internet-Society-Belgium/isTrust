@@ -4,10 +4,10 @@ import { role_line } from "./role";
 
 test.each([
   [["office"], "Has an office in this country"],
-  [["incorporated"], "Is registered in this country"],
+  [["incorporated"], "Is incorporated in this country"],
   [
     ["incorporated", "office"],
-    "Has an office and is registered in this country",
+    "Has an office and is incorporated in this country",
   ],
 ] as const)("names the roles %j", (roles, line) => {
   expect(role_line([...roles], "en")).toBe(i18n(line, "en"));
