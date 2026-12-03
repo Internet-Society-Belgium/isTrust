@@ -10,8 +10,9 @@ npm workspaces orchestrated by Turborepo. Node `>=24` (see `.nvmrc`), npm 11.
 | ------------------- | ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `apps/webextension` | `webextension`      | Browser extension, built with [WXT](https://wxt.dev/) and Solid. Entrypoints in `src/entrypoints/` (`background`, `popup`).                                      |
 | `apps/website`      | `website`           | Marketing/app website, built with Astro and Solid. Pages under `src/pages/[lang]/`.                                                                              |
-| `tests/e2e-chrome`          | `e2e`               | Playwright E2E tests of the website and the Chrome extension, against their builds.                                                                              |
-| `packages/core`   | `@istrust/core`   | Trust checks: `dnssec`, `certificate`, `whois` (RDAP + `.be` API), `whois_privacy`, `whois_proxy`, `blacklist`, `psl`, `platform`. Unit and live tests (vitest). |
+| `tests/e2e-chrome`  | `e2e-chrome`        | Playwright E2E tests of the website and the Chrome extension, against their builds.                                                                              |
+| `tests/e2e-firefox` | `e2e-firefox`       | Playwright E2E tests of the Firefox extension, against its build, in a pinned Firefox.                                                                           |
+| `packages/core`     | `@istrust/core`     | Trust checks: `dnssec`, `certificate`, `whois` (RDAP + `.be` API), `whois_privacy`, `whois_proxy`, `blacklist`, `psl`, `platform`. Unit and live tests (vitest). |
 | `packages/ui`       | `@istrust/ui`       | Shared Solid components and Tailwind styles.                                                                                                                     |
 | `packages/i18n`     | `@istrust/i18n`     | Translations (`en` source strings, `fr`, `nl`).                                                                                                                  |
 | `configs/*`         | `@istrust/*-config` | Shared ESLint, Prettier, Tailwind, and TypeScript configs.                                                                                                       |
@@ -37,7 +38,7 @@ Before finishing a change, run `npm run verify`. It must pass.
 
 ## Tests
 
-Unit tests live in `packages/core` and `packages/ui` (vitest), E2E tests in `tests/e2e-chrome` (Playwright, see [E2E tests](#e2e-tests)).
+Unit tests live in `packages/core` and `packages/ui` (vitest), E2E tests in `tests/e2e-chrome` and `tests/e2e-firefox` (Playwright, see [E2E tests](#e2e-tests)).
 
 `packages/ui` tests run in Node, without a DOM: they test the logic its components use (`date/text.ts`, `issue/url.ts`, `alert/age.ts`, `country/name.ts`), not the components. Keep new logic in such a `.ts` file next to the component so it can be tested the same way. Pass the current date as a parameter instead of calling `new Date()` inside.
 
@@ -58,7 +59,7 @@ Name a new test `*.live.test.ts` if it reaches the network, and `*.test.ts` othe
 | `npm run test:live`, `npm run test:e2e:live`          | Yes     | No            |
 | `npm run record:e2e`                                  | Yes     | No            |
 
-Apart from these, only `npm ci` and `npx -w e2e-chrome playwright install chromium` need the network, to install dependencies and the browser.
+Apart from these, only `npm ci`, `npx -w e2e-chrome playwright install chromium` and `npm run -w e2e-firefox install:firefox` need the network, to install dependencies and the browsers.
 
 ### When a live test fails
 
@@ -68,11 +69,11 @@ Apart from these, only `npm ci` and `npx -w e2e-chrome playwright install chromi
 
 ### E2E tests
 
-`tests/e2e-chrome` runs the built website and the built Chrome extension (MV3, which also covers Edge) in Chromium. Turbo builds both first. Firefox and Safari aren't covered.
+`tests/e2e-chrome` runs the built website and the built Chrome extension (MV3, which also covers Edge) in Chromium. `tests/e2e-firefox` runs the built Firefox extension (MV2) in Firefox, see [Firefox](#firefox). Turbo builds them first. Safari isn't covered.
 
-- Once per machine: `npx -w e2e-chrome playwright install chromium`.
-- `npm run test:e2e`: offline. `tests/*.spec.ts` check `istrust.org` in the website (`en`, `fr`, `nl`) and in the extension popup, for the active tab and for a domain from the context menu.
-- `npm run test:e2e:live`: `tests/*.live.spec.ts`, against the real services, with loose assertions. CI runs it on pull requests, before merge (job `e2e_live` in `ci.yml`), not on pushes to `v2`. The offline E2E job (`e2e`) runs on pushes to `v2` and on non-draft pull requests. Treat a failure like a [failing live test](#when-a-live-test-fails).
+- Once per machine: `npx -w e2e-chrome playwright install chromium` and `npm run -w e2e-firefox install:firefox`.
+- `npm run test:e2e`: offline, both workspaces. `tests/*.spec.ts` check `istrust.org` in the website (`en`, `fr`, `nl`) and in the extension popup, for the active tab and for a domain from a query (`popup.html?q=`, what the context menu opens). Neither suite clicks the real context menu or toolbar button.
+- `npm run test:e2e:live`: `tests/*.live.spec.ts`, against the real services, with loose assertions. CI runs it on pull requests, before merge (job `e2e_live` in `ci.yml`), not on pushes to `v2`. The offline E2E job (`e2e`) runs on pushes to `v2` and on non-draft pull requests. The Firefox job (`e2e_firefox`) runs on non-draft pull requests, and only warns on failure for now. Treat a failure like a [failing live test](#when-a-live-test-fails).
 - After a failure: `npx -w e2e-chrome playwright show-report`, or open the trace it lists (`npx -w e2e-chrome playwright show-trace <trace.zip>`).
 
 How the offline run works (`tests/e2e-chrome/fixtures/`):
@@ -81,6 +82,15 @@ How the offline run works (`tests/e2e-chrome/fixtures/`):
 - The browser clock is frozen to the recording date, and `Math.random` is seeded (`random.ts`), so the checks shuffle their sources the same way in every run.
 - `npm run record:e2e` rebuilds the website and the extension, then rewrites the scenario from the real services. Run it through this command, not `-w e2e`: the builds it needs come from Turbo. `tests/record.spec.ts` is the one spec outside `*.live.spec.ts` that reaches the network: it runs only in the `record` project. Review the diff, and update the test expectations if the data changed. Don't edit the scenario by hand: for a state `istrust.org` doesn't have (DNSSEC, a blocked domain), add a variant in `fixtures/variants.ts` and select it with `test.use({ variant: "…" })`.
 - Tests find elements by `data-testid` (`header-domain`, `alert-banner`, and the result items such as `dnssec` and `registration`) and `data-state` (`loading`, `unavailable`, `empty`, `error`, `ready`, `not-available`), set in `packages/ui`. They compare text through `@istrust/i18n`, so the same assertion works in every language.
+
+#### Firefox
+
+`tests/e2e-firefox` replays the same scenario through the same `network.ts`, but Firefox needs workarounds (`fixtures/test.ts`, `fixtures/rdp.ts`):
+
+- It runs a pinned Firefox (`firefox.ts`, downloaded into `tests/e2e-firefox/.firefox`) through Playwright's WebDriver BiDi channel (`moz-firefox`). Bump the version in its own pull request.
+- BiDi can't install an add-on, open an extension page (`page.goto` is refused), or run scripts in one (`evaluate` and locators hang). Firefox also starts its remote debugging protocol, the one `about:debugging` uses. Over it, the build is installed as a temporary add-on, the background page opens the popup with `tabs.create`, and the tests read the popup's DOM. Assert with `expect.poll` and the `Popup` helpers, not with locators. On a timeout, the error lists the items' states.
+- Playwright's init scripts don't reach extension pages: the clock isn't frozen and `Math.random` isn't seeded. Don't assert text that depends on the date (`Registered 5 years ago`: assert `Registered`). The certificate check tries its sources in random order, so a source the recording never reached fails (`unseeded` in `network.ts`), and the check moves on to the recorded one.
+- BiDi gives no DoH request body, so `doh.ts` answers the A query for the scenario's domain.
 
 ### Check caveats
 
