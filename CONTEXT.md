@@ -38,6 +38,14 @@ _Avoid_: Self-reported data
 What a trusted third party asserts about the website, for example a blacklist entry or a certificate authority's validation.
 _Avoid_: Reputation score
 
+**Proxy service**:
+An organization that registers a domain in its own name so the real owner stays hidden. The registrant's country is then the proxy's, not the owner's.
+_Avoid_: Privacy service (one that only redacts the registrant's details)
+
+**Country role**:
+Why a country is tied to the owner: where its place of business is (certificate subject country) or where it is incorporated (certificate jurisdiction). Stored in the finding's `meta` under the key `role`; only certificates set it, because only they state either fact.
+_Avoid_: Country type
+
 ## Presentation
 
 **Category**:

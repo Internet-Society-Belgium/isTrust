@@ -39,6 +39,9 @@ export const nl: Translations = {
   "Frequency of visits": "Bezoekfrequentie",
   "Fully Transparent": "Volledig transparant",
   "Get the extension": "Download de extensie",
+  "Has an office and is incorporated in this country":
+    "Heeft een kantoor en is opgericht in dit land",
+  "Has an office in this country": "Heeft een kantoor in dit land",
   "In case of question related to privacy or data protection, please contact":
     "Voor vragen over privacy of gegevensbescherming kunt u contact opnemen met",
   "Individual name": "Naam van individu",
@@ -46,6 +49,7 @@ export const nl: Translations = {
   "Information have been verified": "Informatie geverifieerd",
   "Information provided": "Informatie verstrekt",
   "Information without verification": "Informatie zonder verificatie",
+  "Is incorporated in this country": "Is opgericht in dit land",
   "Known to be malicious": "Bekend als schadelijk",
   "Known to provide disposable email":
     "Bekend om wegwerp-e-mailadressen aan te bieden",
@@ -83,6 +87,7 @@ export const nl: Translations = {
   "Privacy by Design": "Ingebouwde privacy",
   "Protected with": "Beschermd met",
   "Protection with": "Bescherming met",
+  "Proxy's country, not the owner's": "Land van de proxy, niet van de eigenaar",
   Registered: "Geregistreerd",
   "Registered less than 1 year ago": "Minder dan 1 jaar geleden geregistreerd",
   "Registered less than 6 months ago":

@@ -1,3 +1,4 @@
+import { CountryRole } from "../country/type";
 import { improve_findings } from "../type";
 import * as crtsh from "./crtsh";
 import * as merkelmap from "./merkelmap";
@@ -51,6 +52,18 @@ export async function get_data(domain: string, canBypassCORS: boolean) {
     );
 
     for (const x509Data of x509sData) {
+      const add_country = (value: string, role: CountryRole) => {
+        const improvedCountries = improve_findings(certificateData.countries, {
+          value,
+          verified: true,
+          sources: x509Data.issuer !== undefined ? [x509Data.issuer] : [],
+          meta: { role: [role] },
+        });
+        if (improvedCountries.length > 0) {
+          certificateData.countries = improvedCountries;
+        }
+      };
+
       const improvedTypes = improve_findings(certificateData.types, {
         value: x509Data.type,
         verified: true,
@@ -75,14 +88,7 @@ export async function get_data(domain: string, canBypassCORS: boolean) {
       }
 
       if (x509Data.country !== undefined) {
-        const improvedCountries = improve_findings(certificateData.countries, {
-          value: x509Data.country,
-          verified: true,
-          sources: x509Data.issuer !== undefined ? [x509Data.issuer] : [],
-        });
-        if (improvedCountries.length > 0) {
-          certificateData.countries = improvedCountries;
-        }
+        add_country(x509Data.country, "office");
       }
 
       if (x509Data.organization !== undefined) {
@@ -100,14 +106,7 @@ export async function get_data(domain: string, canBypassCORS: boolean) {
       }
 
       if (x509Data.incCountry !== undefined) {
-        const improvedCountries = improve_findings(certificateData.countries, {
-          value: x509Data.incCountry,
-          verified: true,
-          sources: x509Data.issuer !== undefined ? [x509Data.issuer] : [],
-        });
-        if (improvedCountries.length > 0) {
-          certificateData.countries = improvedCountries;
-        }
+        add_country(x509Data.incCountry, "incorporated");
       }
     }
 

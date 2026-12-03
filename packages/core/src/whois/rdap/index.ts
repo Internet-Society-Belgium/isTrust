@@ -1,3 +1,4 @@
+import { normalize_country } from "../../country";
 import { Cache, improve_findings, improve_links, Source } from "../../type";
 import {
   out_of_date,
@@ -144,7 +145,7 @@ export async function get_data(domain: string, cache: Cache) {
   return data;
 }
 
-function improve_data(data: WHOISData, result: RdapResult) {
+export function improve_data(data: WHOISData, result: RdapResult) {
   let organization: string | undefined;
 
   const registrarEntity = result.entities.find((e) => {
@@ -320,11 +321,11 @@ function get_country(vcardArray: JCard) {
 
   const adrParameter = adrProperty[1];
 
+  // A placeholder cc (REDACTED, ZZ) falls through to the address label.
   const cc = adrParameter.cc;
   if (cc !== undefined) {
-    const countryCode = stringify_rdap_value(cc);
-
-    return countryCode;
+    const countryCode = normalize_country(stringify_rdap_value(cc));
+    if (countryCode !== undefined) return countryCode;
   }
 
   const addressValue = adrProperty[3];
@@ -334,7 +335,7 @@ function get_country(vcardArray: JCard) {
 
     const countryName = stringify_rdap_value(countryValue);
 
-    return countryName;
+    return normalize_country(countryName);
   }
 
   return;

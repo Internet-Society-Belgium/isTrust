@@ -364,3 +364,54 @@ test("improve_data_array source without country matches", () => {
     },
   ] satisfies typeof array);
 });
+
+test("improve_findings keeps two distinct sources", () => {
+  const findings: Finding<string>[] = [
+    {
+      value: "BE",
+      sources: [{ organization: "A", links: [] }],
+    },
+  ];
+
+  const merged = improve_findings(findings, {
+    value: "BE",
+    sources: [{ organization: "B", links: [] }],
+  });
+
+  expect(merged[0]?.sources.map((s) => s.organization)).toStrictEqual([
+    "A",
+    "B",
+  ]);
+});
+
+test("improve_findings unions meta values per key", () => {
+  // Bank of America: the US is both its office and where it is incorporated.
+  const findings: Finding<string>[] = [
+    { value: "US", sources: [], meta: { role: ["office"] } },
+  ];
+
+  improve_findings(findings, {
+    value: "US",
+    sources: [],
+    meta: { role: ["incorporated", "office"] },
+  });
+
+  expect(findings[0]?.meta).toStrictEqual({ role: ["office", "incorporated"] });
+});
+
+test("improve_findings keeps meta keys apart", () => {
+  const findings: Finding<string>[] = [
+    { value: "US", sources: [], meta: { role: ["office"] } },
+  ];
+
+  improve_findings(findings, {
+    value: "US",
+    sources: [],
+    meta: { region: ["north"] },
+  });
+
+  expect(findings[0]?.meta).toStrictEqual({
+    role: ["office"],
+    region: ["north"],
+  });
+});

@@ -12,7 +12,7 @@ import {
   AlertWhoisPrivacyOrganization,
   AlertWhoisProxy,
 } from "@istrust/ui/alert/index";
-import { Country } from "@istrust/ui/country/index";
+import { Country, sort_countries } from "@istrust/ui/country/index";
 import { DateFrequency, DatePastPeriod } from "@istrust/ui/date/index";
 import { FooterWebsiteAvailability } from "@istrust/ui/footer/index";
 import { HeaderDomain, HeaderLogo } from "@istrust/ui/header/index";
@@ -35,6 +35,10 @@ import {
 } from "@istrust/ui/section/index";
 import { Source } from "@istrust/ui/source/index";
 import { TermDNSSEC } from "@istrust/ui/term/index";
+import {
+  is_whois_proxy_deduped,
+  proxy_country_codes,
+} from "@istrust/ui/whois_proxy/index";
 import { browser } from "#imports";
 import {
   createResource,
@@ -179,6 +183,22 @@ export function App() {
     },
   );
 
+  // The country check's own lookup, read inside its row's Suspense (ADR-0002).
+  const [proxyCountryCodes] = createResource(
+    () =>
+      whoisData.state === "ready" && certificateData.state === "ready"
+        ? { whois: whoisData(), certificate: certificateData() }
+        : undefined,
+    async (source) => {
+      return await proxy_country_codes(
+        source.whois,
+        source.certificate?.countries,
+        (name) => is_whois_proxy_deduped(name, cache),
+      );
+    },
+  );
+  const proxyCodes = () => proxyCountryCodes() ?? [];
+
   const [dnssecData] = createResource(
     () => (domain.state === "ready" ? domain() : undefined),
     async (domain) => {
@@ -297,9 +317,12 @@ export function App() {
                   title={i18n("Country of residence", lang())}
                   description={<>{i18n("Country of residence", lang())}</>}
                   prefix={<IconMapPin />}
-                  findings={core.merge_findings(
-                    certificateData()?.countries,
-                    whoisData()?.countries,
+                  findings={sort_countries(
+                    core.merge_findings(
+                      certificateData()?.countries,
+                      whoisData()?.countries,
+                    ),
+                    proxyCodes(),
                   )}
                   suffix={(country) => (
                     <Source lang={lang()} finding={country} />
@@ -310,6 +333,8 @@ export function App() {
                       <Country
                         lang={lang()}
                         value={country.value}
+                        meta={country.meta}
+                        proxy={proxyCodes().includes(country.value)}
                         type="text"
                       />
                     </ListAdditionalItem>
@@ -622,7 +647,7 @@ export function App() {
 
 function WhoisProxy(props: { lang: string; name: string; domain?: string }) {
   const [proxy] = createResource(async () => {
-    return await core.is_whois_proxy(props.name, cache);
+    return await is_whois_proxy_deduped(props.name, cache);
   });
 
   return (
@@ -645,7 +670,7 @@ function WhoisPrivacyProxy(props: {
   });
 
   const [proxy] = createResource(async () => {
-    return await core.is_whois_proxy(props.name, cache);
+    return await is_whois_proxy_deduped(props.name, cache);
   });
 
   return (

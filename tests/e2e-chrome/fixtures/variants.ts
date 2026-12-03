@@ -9,6 +9,13 @@ const url_shorteners = response_key(
   "GET",
   "https://raw.githubusercontent.com/hagezi/dns-blocklists/main/wildcard/urlshortener-onlydomains.txt",
 );
+const whois_proxies = response_key(
+  "GET",
+  "https://raw.githubusercontent.com/Internet-Society-Belgium/whois-proxy/main/proxy.json",
+);
+
+// The registrant organization in scenarios/istrust.org.json.
+export const registrant = "Internet Society Chapter Belgium vzw/asbl";
 
 function with_response(
   scenario: Scenario,
@@ -57,6 +64,19 @@ export const variants = {
     );
     return { ...changed, dnssec: { authenticated: false } };
   },
+
+  // The registrant is on the whois-proxy list, so its country is the proxy's.
+  proxy: (scenario: Scenario): Scenario =>
+    with_response(scenario, whois_proxies, (body) =>
+      JSON.stringify([
+        ...(JSON.parse(body) as object[]),
+        {
+          // No regex metacharacters in the name, so it needs no escaping.
+          pattern: [`^${registrant}$`],
+          provider: "https://example.org/",
+        },
+      ]),
+    ),
 } satisfies Record<string, (scenario: Scenario) => Scenario>;
 
 export type Variant = keyof typeof variants;

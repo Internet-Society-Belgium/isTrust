@@ -40,6 +40,9 @@ export const fr: Translations = {
   "Frequency of visits": "Fréquence des visites",
   "Fully Transparent": "Totalement transparent",
   "Get the extension": "Obtenir l'extension",
+  "Has an office and is incorporated in this country":
+    "Dispose d'un bureau et est constituée dans ce pays",
+  "Has an office in this country": "Dispose d'un bureau dans ce pays",
   "In case of question related to privacy or data protection, please contact":
     "Pour toute question relative à la confidentialité ou à la protection des données, veuillez contacter",
   "Individual name": "Nom de l'individu",
@@ -47,6 +50,7 @@ export const fr: Translations = {
   "Information have been verified": "Information vérifiée",
   "Information provided": "Information fournie",
   "Information without verification": "Information sans vérification",
+  "Is incorporated in this country": "Est constituée dans ce pays",
   "Known to be malicious": "Connu pour être malveillant",
   "Known to provide disposable email":
     "Connu pour fournir des e-mails jetables",
@@ -84,6 +88,7 @@ export const fr: Translations = {
   "Privacy by Design": "Respect de la vie privée",
   "Protected with": "Protégé par",
   "Protection with": "Protection avec",
+  "Proxy's country, not the owner's": "Pays du proxy, pas du propriétaire",
   Registered: "Enregistré",
   "Registered less than 1 year ago": "Enregistré il y a moins de 1 an",
   "Registered less than 6 months ago": "Enregistré il y a moins de 6 mois",

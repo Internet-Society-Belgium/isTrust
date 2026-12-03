@@ -80,3 +80,36 @@ test.describe("a malicious domain", () => {
     ]);
   });
 });
+
+test.describe("a domain registered through a proxy service", () => {
+  test.use({ variant: "proxy" });
+
+  test("flags the proxy's country as soon as the row shows", async ({
+    page,
+  }) => {
+    await page.goto(`/en/#${domain}`);
+
+    // Checked on the first frame the row is ready: the countries must not show
+    // first and turn into the proxy's afterwards (ADR-0002).
+    const first = await page.waitForFunction(
+      () => {
+        const row = document.querySelector(
+          '[data-testid="country"] [data-state="ready"]',
+        );
+        if (row === null) return false;
+        return { proxy: row.querySelector(".text-warning") !== null };
+      },
+      undefined,
+      { polling: "raf" },
+    );
+    expect(await first.jsonValue()).toEqual({ proxy: true });
+
+    await wait_for_results(page);
+    await expect(
+      ready(page, "country").locator(".text-warning"),
+    ).toHaveAttribute(
+      "title",
+      new RegExp(i18n("Proxy's country, not the owner's", "en")),
+    );
+  });
+});

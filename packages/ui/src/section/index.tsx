@@ -31,20 +31,20 @@ export function Section(props: {
 // `testid` and the `data-state` markers (loading, error, unavailable, empty,
 // ready, and not-available on SectionItemNotAvailable) are hooks for the E2E
 // tests in tests/e2e-chrome: they don't depend on the language, unlike the text.
-export function SectionItem<T>(props: {
+export function SectionItem<F extends core.Finding<unknown>>(props: {
   testid?: string;
   base?: string;
   lang: string;
   title: string;
   description: JSX.Element;
-  findings?: core.Finding<T> | core.Finding<T>[];
+  findings?: F | F[];
   prefix: JSX.Element;
   // eslint-disable-next-line no-unused-vars
-  children: (item: core.Finding<T>, index: number) => JSX.Element;
+  children: (item: F, index: number) => JSX.Element;
   // eslint-disable-next-line no-unused-vars
-  suffix?: (item: core.Finding<T>) => JSX.Element;
+  suffix?: (item: F) => JSX.Element;
 }) {
-  const toArray = (data: core.Finding<T> | core.Finding<T>[]) => {
+  const toArray = (data: F | F[]) => {
     if (Array.isArray(data)) {
       return data;
     }
