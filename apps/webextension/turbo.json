@@ -9,6 +9,14 @@
       ],
       "outputs": ["dist/chrome-mv3/**"]
     },
+    "build:firefox": {
+      "dependsOn": [
+        "@istrust/core#build",
+        "@istrust/ui#build",
+        "@istrust/i18n#build"
+      ],
+      "outputs": ["dist/firefox-mv2/**"]
+    },
     "bundle": {
       "dependsOn": [
         "@istrust/core#build",
