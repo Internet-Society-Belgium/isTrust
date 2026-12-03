@@ -6,9 +6,9 @@ import type { Options } from "./fixtures/test";
 // first: run through `npm run test:e2e` from the repo root.
 //
 // - website, extension: offline. Every request is answered from
-//   scenarios/*.json (see fixtures/network.ts).
+//   tests/e2e-shared/scenarios/*.json (see tests/e2e-shared/offline.ts).
 // - website-live, extension-live: the real services, on a schedule.
-// - record: rewrites scenarios/*.json from the real services.
+// - record: rewrites tests/e2e-shared/scenarios/*.json from the real services.
 
 const port = 4321;
 const base_url = `http://127.0.0.1:${String(port)}`;
@@ -38,10 +38,6 @@ export default defineConfig<Options>({
     {
       name: "extension",
       testMatch: /(^|\/)extension\.spec\.ts$/,
-    },
-    {
-      name: "unit",
-      testMatch: /(^|\/)scenario\.spec\.ts$/,
     },
     {
       name: "website-live",

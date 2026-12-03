@@ -4,7 +4,7 @@ import type { Options } from "./fixtures/test";
 // E2E tests of the Firefox extension, run against its build
 // (`apps/webextension/dist/firefox-mv2`) in a pinned Firefox (firefox.ts).
 // Turbo builds it first: run through `npm run test:e2e` from the repo root.
-// Offline: every request is answered from tests/e2e-chrome/scenarios.
+// Offline: every request is answered from tests/e2e-shared/scenarios.
 
 const is_ci = process.env.CI !== undefined;
 

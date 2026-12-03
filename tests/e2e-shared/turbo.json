@@ -1,0 +1,11 @@
+{
+  "extends": ["//"],
+  "tasks": {
+    "check-types": {
+      "dependsOn": ["@istrust/i18n#build"]
+    },
+    "lint": {
+      "dependsOn": ["@istrust/i18n#build"]
+    }
+  }
+}

@@ -2,10 +2,20 @@
   "extends": ["//"],
   "tasks": {
     "check-types": {
-      "dependsOn": ["@istrust/i18n#build"]
+      "dependsOn": ["@istrust/i18n#build"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/tests/e2e-shared/**",
+        "!$TURBO_ROOT$/tests/e2e-shared/node_modules/**"
+      ]
     },
     "lint": {
-      "dependsOn": ["@istrust/i18n#build"]
+      "dependsOn": ["@istrust/i18n#build"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/tests/e2e-shared/**",
+        "!$TURBO_ROOT$/tests/e2e-shared/node_modules/**"
+      ]
     },
     "record": {
       "cache": false,
@@ -20,6 +30,11 @@
         "@istrust/i18n#build",
         "website#build",
         "webextension#build:chrome"
+      ],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/tests/e2e-shared/**",
+        "!$TURBO_ROOT$/tests/e2e-shared/node_modules/**"
       ],
       "outputs": ["playwright-report/**", "test-results/**"],
       "passThroughEnv": ["CI", "PLAYWRIGHT_BROWSERS_PATH"]

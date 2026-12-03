@@ -13,7 +13,6 @@
     "test:e2e": "playwright test"
   },
   "devDependencies": {
-    "@dnsquery/dns-packet": "^6.1.1",
     "@istrust/eslint-config": "*",
     "@istrust/i18n": "*",
     "@istrust/prettier-config": "*",
@@ -21,6 +20,7 @@
     "@playwright/test": "1.65.1",
     "@puppeteer/browsers": "3.2.7",
     "@types/node": "^24.19.4",
+    "e2e-shared": "*",
     "eslint": "^10.13.0",
     "prettier": "^3.9.10",
     "typescript": "^7.0.2",

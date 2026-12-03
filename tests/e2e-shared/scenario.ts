@@ -4,7 +4,7 @@ import path from "node:path";
 // A scenario is everything the checks see from the network for one domain:
 // the recorded responses of every service they call, plus the DNSSEC answer.
 // `npm run record:e2e` writes it from the real services
-// (scenarios/<domain>.json); variants change parts of it (fixtures/variants.ts).
+// (scenarios/<domain>.json); variants change parts of it (variants.ts).
 
 export interface RecordedResponse {
   status: number;
@@ -26,7 +26,7 @@ export interface Scenario {
   responses: Partial<Record<string, RecordedResponse>>;
 }
 
-const directory = path.join(import.meta.dirname, "../scenarios");
+const directory = path.join(import.meta.dirname, "scenarios");
 
 export function scenario_path(domain: string): string {
   return path.join(directory, `${domain}.json`);

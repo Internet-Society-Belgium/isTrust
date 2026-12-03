@@ -2,13 +2,28 @@
   "extends": ["//"],
   "tasks": {
     "check-types": {
-      "dependsOn": ["@istrust/i18n#build"]
+      "dependsOn": ["@istrust/i18n#build"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/tests/e2e-shared/**",
+        "!$TURBO_ROOT$/tests/e2e-shared/node_modules/**"
+      ]
     },
     "lint": {
-      "dependsOn": ["@istrust/i18n#build"]
+      "dependsOn": ["@istrust/i18n#build"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/tests/e2e-shared/**",
+        "!$TURBO_ROOT$/tests/e2e-shared/node_modules/**"
+      ]
     },
     "test:e2e": {
       "dependsOn": ["@istrust/i18n#build", "webextension#build:firefox"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/tests/e2e-shared/**",
+        "!$TURBO_ROOT$/tests/e2e-shared/node_modules/**"
+      ],
       "outputs": ["playwright-report/**", "test-results/**"],
       "passThroughEnv": ["CI"]
     }

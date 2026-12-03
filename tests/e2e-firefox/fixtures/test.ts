@@ -1,30 +1,22 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
-import { test as base, expect, firefox, type Page } from "@playwright/test";
-import {
-  replay_network,
-  type Network,
-} from "../../e2e-chrome/fixtures/network";
-import { load_scenario } from "../../e2e-chrome/fixtures/scenario";
-import { variants, type Variant } from "../../e2e-chrome/fixtures/variants";
+import { test as base, firefox } from "@playwright/test";
+import type { ExtensionFixtures } from "e2e-shared/extension-tests";
+import { go_offline, type Network, type Variant } from "e2e-shared/offline";
+import { Popup } from "e2e-shared/popup";
 import { firefox_path } from "../firefox";
-import { Addon, RemoteDebugger, type Console } from "./rdp";
-
-export { expect };
+import { Addon, RemoteDebugger } from "./rdp";
 
 // The Firefox extension (apps/webextension, MV2 build), offline: every request
-// is answered from tests/e2e-chrome/scenarios (see its fixtures/network.ts).
+// is answered from tests/e2e-shared/scenarios (see tests/e2e-shared/offline.ts).
 //
 // Playwright runs Firefox over WebDriver BiDi, which can't install an add-on,
 // open an extension page (`page.goto` is refused), or run scripts in one. So
 // Firefox also listens on its remote debugging protocol (fixtures/rdp.ts): it
 // installs the build as a temporary add-on, opens the popup from the
-// background page, and reads the popup's DOM. Playwright still routes the
+// background page, and evaluates the `Popup` reads in it. Playwright still routes the
 // popup's requests. Its init scripts don't reach extension pages, so the
 // clock isn't frozen and Math.random isn't seeded.
-
-/** The domain of the recorded scenario (tests/e2e-chrome/scenarios/istrust.org.json). */
-export const domain = "istrust.org";
 
 const extension_path = path.join(
   import.meta.dirname,
@@ -41,71 +33,15 @@ function extension_id(): string {
   return manifest.browser_specific_settings.gecko.id;
 }
 
-/** The popup, read over the remote debugging protocol. */
-export class Popup {
-  readonly page: Page;
-  readonly #console: Console;
-
-  constructor(page: Page, page_console: Console) {
-    this.page = page;
-    this.#console = page_console;
-  }
-
-  /** The text of the first element matching `selector`, or "". */
-  async text(selector: string): Promise<string> {
-    return await this.#console.evaluate<string>(
-      `document.querySelector(${JSON.stringify(selector)})?.textContent ?? ""`,
-    );
-  }
-
-  /** The texts of every element matching `selector`. */
-  async texts(selector: string): Promise<string[]> {
-    return await this.#console.evaluate<string[]>(
-      `[...document.querySelectorAll(${JSON.stringify(selector)})].map((element) => element.textContent)`,
-    );
-  }
-
-  /** The content of a result item once its data arrived, e.g. `ready("dnssec")`. */
-  async ready(testid: string): Promise<string> {
-    return await this.text(`[data-testid="${testid}"] [data-state="ready"]`);
-  }
-
-  /** Every result item's state, e.g. `dnssec=ready registration=loading`. */
-  async states(): Promise<string> {
-    return await this.#console.evaluate<string>(
-      `[...document.querySelectorAll("[data-state]")].map((element) => (element.closest("[data-testid]")?.dataset.testid ?? "?") + "=" + element.dataset.state).join(" ")`,
-    );
-  }
-
-  /**
-   * Waits until the checks have finished, the same way as
-   * tests/e2e-chrome's `wait_for_results`: the DNSSEC and registration items
-   * settle, then nothing is loading. On a timeout, the error shows the states.
-   */
-  async wait_for_results(timeout = 60_000): Promise<void> {
-    const settled = `["dnssec", "registration"].every((testid) => document.querySelector('[data-testid="' + testid + '"] :is([data-state="ready"], [data-state="empty"], [data-state="error"])')) && document.querySelector('[data-state="loading"]') === null`;
-    await expect
-      .poll(
-        async () =>
-          (await this.#console.evaluate<boolean>(settled))
-            ? "finished"
-            : await this.states(),
-        { message: "the checks finish", timeout },
-      )
-      .toBe("finished");
-  }
-}
-
 export interface Options {
-  /** A change to the recorded scenario, see tests/e2e-chrome/fixtures/variants.ts. */
+  /** A change to the recorded scenario, see tests/e2e-shared/variants.ts. */
   variant: Variant;
 }
 
 interface Fixtures {
   network: Network;
   addon: Addon;
-  /** Opens the popup in a background tab, like the context menu (`?q=`) or the toolbar button. */
-  open_popup: (query?: string) => Promise<Popup>;
+  open_popup: ExtensionFixtures["open_popup"];
 }
 
 interface WorkerFixtures {
@@ -148,15 +84,9 @@ export const test = base.extend<Options & Fixtures, WorkerFixtures>({
   // Auto: every test runs offline.
   network: [
     async ({ context, variant }, use) => {
-      const scenario = variants[variant](load_scenario(domain));
-      const network = await replay_network(context, scenario, {
-        unseeded: true,
-      });
+      const network = await go_offline(context, { variant, seedable: false });
       await use(network);
-      expect(
-        network.unexpected,
-        "requests with no recorded response (run `npm run record:e2e`, or stub them)",
-      ).toEqual([]);
+      network.verify();
     },
     { auto: true },
   ],
@@ -182,7 +112,9 @@ export const test = base.extend<Options & Fixtures, WorkerFixtures>({
       await background.evaluate(
         `void browser.tabs.create({ url: ${JSON.stringify(url)}, active: false })`,
       );
-      return new Popup(await opened, await loaded);
+      await opened;
+      const popup_console = await loaded;
+      return new Popup((expression) => popup_console.evaluate(expression));
     });
   },
 });

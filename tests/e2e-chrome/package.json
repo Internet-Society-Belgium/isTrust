@@ -10,11 +10,10 @@
     "format:check": "prettier --check \"*.{js,ts,json}\" && prettier ./fixtures ./tests --check",
     "lint": "eslint . --max-warnings 0",
     "record": "playwright test --project=record",
-    "test:e2e": "playwright test --project=website --project=extension --project=unit",
+    "test:e2e": "playwright test --project=website --project=extension",
     "test:e2e:live": "playwright test --project=website-live --project=extension-live"
   },
   "devDependencies": {
-    "@dnsquery/dns-packet": "^6.1.1",
     "@istrust/eslint-config": "*",
     "@istrust/i18n": "*",
     "@istrust/prettier-config": "*",
@@ -22,6 +21,7 @@
     "@playwright/test": "1.65.1",
     "@types/chrome": "^0.3.5",
     "@types/node": "^24.19.4",
+    "e2e-shared": "*",
     "eslint": "^10.13.0",
     "prettier": "^3.9.10",
     "typescript": "^7.0.2",

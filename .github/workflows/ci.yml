@@ -181,7 +181,7 @@ jobs:
         run: npx -w e2e-chrome playwright install --with-deps chromium
 
       # Offline: every service the checks call answers from
-      # tests/e2e-chrome/scenarios, so a failure is a real one. Firefox runs in
+      # tests/e2e-shared/scenarios, so a failure is a real one. Firefox runs in
       # its own job (e2e_firefox).
       - name: E2E tests
         run: npm run test:e2e -- --affected --filter=e2e-chrome
