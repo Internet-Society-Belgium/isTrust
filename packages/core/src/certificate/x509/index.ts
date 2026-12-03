@@ -1,6 +1,6 @@
 import * as x509 from "@peculiar/x509";
 import { Cache } from "../../type";
-import { check_revocation } from "../revocation";
+import { get_revocation } from "../revocation";
 import { CertificateType } from "../type";
 import * as oid from "./oid";
 import { X509Data, X509Issuer } from "./type";
@@ -17,7 +17,7 @@ export async function get_checked_data(
   cache: Cache,
 ): Promise<X509Data> {
   const data = get_data(cert);
-  data.revocation = await check_revocation(cert, cache);
+  data.revocation = await get_revocation(cert, cache);
   return data;
 }
 

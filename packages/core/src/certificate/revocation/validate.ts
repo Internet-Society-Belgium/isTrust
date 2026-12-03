@@ -10,7 +10,7 @@ import { bytes_equal, Crl, verify_crl } from "./crl";
 // The RFC 5280 checks: which issuer signed the certificate, and whether a CRL
 // is the one to use for it.
 
-// CRL extensions this check understands. A CRL with any other critical
+// CRL extensions this module understands. A CRL with any other critical
 // extension must not be used (RFC 5280, section 5.2).
 const KNOWN_CRL_EXTENSIONS = [
   id_ce_issuingDistributionPoint,

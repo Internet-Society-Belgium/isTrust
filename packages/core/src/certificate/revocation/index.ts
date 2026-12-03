@@ -11,6 +11,7 @@ import * as x509 from "@peculiar/x509";
 import { Cache } from "../../type";
 import { Crl, find_entry, parse_crl } from "./crl";
 import { DEFAULT_MAX_SIZE, fetch_parsed } from "./fetch";
+import { Memo, memoize } from "./memoize";
 import {
   is_revocation_reason,
   revocation_reason,
@@ -22,7 +23,7 @@ import { find_issuer, get_full_name_urls, is_valid_crl } from "./validate";
 const CACHE_PREFIX = "certificate_revocation_";
 const MAX_CACHE_DURATION = 24 * 60 * 60 * 1000;
 // Unknown is retried after an hour: the failure may be transient, but a CRL
-// can be 10 MB, too large to fetch again on every check.
+// can be 10 MB, too large to fetch again on every lookup.
 const UNKNOWN_CACHE_DURATION = 60 * 60 * 1000;
 
 // Fetched CRLs and issuer certificates are only kept in memory for the
@@ -37,7 +38,7 @@ const issuers = new Map<string, Memo<x509.X509Certificate[]>>();
 
 // Checks a certificate against the CRL of its issuer. OCSP is not supported:
 // a certificate without a CRL distribution point is "unknown".
-export async function check_revocation(
+export async function get_revocation(
   cert: x509.X509Certificate,
   cache: Cache,
   options: RevocationOptions = {},
@@ -48,24 +49,24 @@ export async function check_revocation(
     const cached = await get_cached(cache, key);
     if (cached !== undefined) return cached;
 
-    const { result, expires } = await evaluate(cert, options);
+    const { status, expires } = await status_from_crl(cert, options);
     if (expires > Date.now()) {
-      await cache.set(key, JSON.stringify({ ...result, expires }));
+      await cache.set(key, JSON.stringify({ ...status, expires }));
     }
-    return result;
+    return status;
   } catch (error) {
     console.error(error);
     return UNKNOWN;
   }
 }
 
-async function evaluate(
+async function status_from_crl(
   cert: x509.X509Certificate,
   options: RevocationOptions,
-): Promise<{ result: RevocationStatus; expires: number }> {
+): Promise<{ status: RevocationStatus; expires: number }> {
   const now = new Date();
   const unknown = {
-    result: UNKNOWN,
+    status: UNKNOWN,
     expires: now.getTime() + UNKNOWN_CACHE_DURATION,
   };
 
@@ -94,21 +95,21 @@ async function evaluate(
 
     if (crl.thisUpdate > now || (crl.nextUpdate ?? now) <= now) {
       // The CA may have published a fresh CRL since: fetch it again on the
-      // next check, and don't cache the verdict.
+      // next lookup, and don't cache the verdict.
       crls.delete(url);
-      return { result: UNKNOWN, expires: now.getTime() };
+      return { status: UNKNOWN, expires: now.getTime() };
     }
     if (!(await is_valid_crl(crl, issuer, cert, crlUrls))) return unknown;
 
     const entry = find_entry(crl, serial_of(cert));
-    const result: RevocationStatus =
+    const status: RevocationStatus =
       entry === undefined ? { status: "good" } : revoked(entry);
 
     // A verdict holds until the CRL is replaced, at most 24 hours.
     // nextUpdate is defined: a CRL without it is rejected as stale above.
     const nextUpdate = crl.nextUpdate?.getTime() ?? now.getTime();
     const expires = Math.min(nextUpdate, now.getTime() + MAX_CACHE_DURATION);
-    return { result, expires };
+    return { status, expires };
   } catch (error) {
     console.error(error);
     return unknown;
@@ -199,49 +200,6 @@ async function get_cached(cache: Cache, key: string) {
   } catch {
     return;
   }
-}
-
-interface Memo<T> {
-  promise: Promise<T | undefined>;
-  // Bytes held once loaded.
-  size: number;
-}
-
-// Shares one load per key. Once a value is loaded, the oldest others are
-// dropped until all fit in `budget` bytes.
-function memoize<T>(
-  map: Map<string, Memo<T>>,
-  key: string,
-  load: () => Promise<T | undefined>,
-  size: (value: T) => number,
-  budget: number,
-) {
-  const memo = map.get(key);
-  if (memo !== undefined) return memo.promise;
-
-  const created: Memo<T> = {
-    size: 0,
-    promise: load().then((value) => {
-      if (map.get(key) !== created) return value;
-      // Don't keep failures: the next check retries.
-      if (value === undefined) {
-        map.delete(key);
-        return value;
-      }
-      created.size = size(value);
-      let total = 0;
-      for (const { size } of map.values()) total += size;
-      for (const [other, { size }] of map) {
-        if (total <= budget) break;
-        if (other === key) continue;
-        map.delete(other);
-        total -= size;
-      }
-      return value;
-    }),
-  };
-  map.set(key, created);
-  return created.promise;
 }
 
 // Full-name URLs of the distribution points that cover every revocation
