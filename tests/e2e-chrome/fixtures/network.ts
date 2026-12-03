@@ -11,7 +11,7 @@ import { response_key, type Scenario } from "./scenario";
 // Nothing reaches the real network.
 
 export const local_url =
-  /^(chrome-extension|data|blob):|^https?:\/\/(127\.0\.0\.1|localhost)(:\d+)?\//;
+  /^(chrome-extension|moz-extension|data|blob):|^https?:\/\/(127\.0\.0\.1|localhost)(:\d+)?\//;
 
 /** A page of the scenario's domain, opened as the active tab. */
 export const stub_page = (domain: string) =>
@@ -40,6 +40,21 @@ export async function handle_common_request(
   return false;
 }
 
+// The certificate check tries its sources in random order and stops at the
+// first one with data. Without a seeded Math.random (Firefox extension pages),
+// it can call one the recording never reached: that one fails, and the check
+// moves on to the recorded source.
+const certificate_sources = new Set([
+  "crt.sh",
+  "api.merklemap.com",
+  "api.certspotter.com",
+]);
+
+export interface ReplayOptions {
+  /** Math.random isn't seeded: an unrecorded certificate source fails instead of being reported. */
+  unseeded?: boolean;
+}
+
 export interface Network {
   /** Requests that matched nothing: each one is a test failure. */
   unexpected: string[];
@@ -48,6 +63,7 @@ export interface Network {
 export async function replay_network(
   context: BrowserContext,
   scenario: Scenario,
+  { unseeded = false }: ReplayOptions = {},
 ): Promise<Network> {
   const network: Network = { unexpected: [] };
 
@@ -58,7 +74,7 @@ export async function replay_network(
 
     // A query the stub can't answer falls through, and is reported below.
     const answer = is_doh_request(request)
-      ? doh_answer(request, scenario.dnssec.authenticated)
+      ? doh_answer(request, scenario.dnssec.authenticated, scenario.domain)
       : undefined;
     if (answer !== undefined) {
       await route.fulfill({
@@ -83,6 +99,11 @@ export async function replay_network(
             : recorded.body,
         headers: { "access-control-allow-origin": "*" },
       });
+      return;
+    }
+
+    if (unseeded && certificate_sources.has(new URL(url).hostname)) {
+      await route.abort("failed");
       return;
     }
 

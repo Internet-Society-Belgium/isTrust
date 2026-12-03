@@ -13,14 +13,21 @@ export function is_doh_request(request: Request): boolean {
   );
 }
 
-/** The answer to a DoH query, or undefined when it asks for more than A records. */
+/**
+ * The answer to a DoH query, or undefined when it asks for more than A records.
+ * Playwright's Firefox (WebDriver BiDi) gives no request body: the check asks
+ * for the A record of the domain, and reads only the AD flag, so answer that.
+ */
 export function doh_answer(
   request: Request,
   authenticated: boolean,
+  domain: string,
 ): Buffer | undefined {
   const body = request.postDataBuffer();
-  if (body === null) throw new Error("DoH request without a body");
-  const query = dns_packet.decode(body);
+  const query =
+    body === null
+      ? { id: 0, questions: [{ type: "A" as const, name: domain }] }
+      : dns_packet.decode(body);
   if ((query.questions ?? []).some((question) => question.type !== "A")) {
     return undefined;
   }
