@@ -198,6 +198,9 @@ sketch
 # Custom rules (everything added below won't be overriden by 'Generate .gitignore File' if you use 'Update' option)
 
 
-# Playwright (tests/e2e-chrome)
+# Playwright (tests/e2e-chrome, tests/e2e-firefox)
 playwright-report
 test-results
+
+# Pinned Firefox, downloaded by `npm run -w e2e-firefox install:firefox`
+tests/e2e-firefox/.firefox

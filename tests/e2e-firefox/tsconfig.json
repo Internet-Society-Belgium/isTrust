@@ -1,0 +1,8 @@
+{
+  "compilerOptions": {
+    "types": ["node"]
+  },
+  "exclude": ["node_modules", "playwright-report", "test-results", ".firefox"],
+  "extends": "@istrust/typescript-config",
+  "include": ["."]
+}
