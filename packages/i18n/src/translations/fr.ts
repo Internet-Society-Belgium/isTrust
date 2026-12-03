@@ -98,10 +98,10 @@ export const fr: Translations = {
   Trailer: "Bande-annonce",
   "Try it": "Essayez-le",
   "Unexpected error": "Erreur inattendue",
-  "Used for incorporation": "Utilisé pour la constitution",
-  "Used for offices": "Utilisé pour les sièges",
-  "Used for offices and incorporation":
-    "Utilisé pour les sièges et la constitution",
+  "Is registered in this country": "Enregistrement dans ce pays",
+  "Has an office in this country": "Dispose d'un bureau dans ce pays",
+  "Has an office and is registered in this country":
+    "Dispose d'un bureau et d'un enregistrement dans ce pays",
   "Used to mask the real owner":
     "Utilisé pour masquer le véritable propriétaire",
   "Verify the trustworthiness of any website":

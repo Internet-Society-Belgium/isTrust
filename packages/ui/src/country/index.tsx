@@ -19,9 +19,13 @@ export function Country(props: {
     const hasOffice = roles.includes("office");
     const hasIncorporated = roles.includes("incorporated");
     if (hasOffice && hasIncorporated)
-      return i18n("Used for offices and incorporation", props.lang);
-    if (hasOffice) return i18n("Used for offices", props.lang);
-    if (hasIncorporated) return i18n("Used for incorporation", props.lang);
+      return i18n(
+        "Has an office and is registered in this country",
+        props.lang,
+      );
+    if (hasOffice) return i18n("Has an office in this country", props.lang);
+    if (hasIncorporated)
+      return i18n("Is registered in this country", props.lang);
     return undefined;
   };
 
