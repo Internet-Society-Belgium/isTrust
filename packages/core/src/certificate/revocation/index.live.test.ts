@@ -1,3 +1,4 @@
+import tls from "node:tls";
 import * as x509 from "@peculiar/x509";
 import { describe, expect, test } from "vitest";
 import { check_revocation } from ".";
@@ -35,6 +36,33 @@ describe("check_revocation (live)", () => {
 
       const cert = new x509.X509Certificate(candidate?.cert_der ?? "");
 
+      expect(await check_revocation(cert, memory_cache())).toStrictEqual({
+        status: "good",
+      });
+    },
+    60_000,
+  );
+});
+
+// The certificate a server presents, read over TLS: no Certspotter rate limit.
+function served_certificate(host: string) {
+  return new Promise<x509.X509Certificate>((resolve, reject) => {
+    const socket = tls.connect({ host, port: 443, servername: host }, () => {
+      resolve(new x509.X509Certificate(socket.getPeerCertificate().raw));
+      socket.end();
+    });
+    socket.on("error", reject);
+  });
+}
+
+// CRLs signed with ECDSA: Google Trust Services WE1/WE2 (P-256), Let's
+// Encrypt YE2 (P-384). Fails if a site moves to an RSA CA: check the issuer.
+describe("check_revocation (live, ECDSA)", () => {
+  test.each(["google.com", "cloudflare.com", "letsencrypt.org"])(
+    "current %s certificate is good",
+    async (host) => {
+      const cert = await served_certificate(host);
+      expect(cert.signatureAlgorithm.name).toBe("ECDSA");
       expect(await check_revocation(cert, memory_cache())).toStrictEqual({
         status: "good",
       });
