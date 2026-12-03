@@ -193,7 +193,7 @@ export function App() {
       return await proxy_country_codes(
         source.whois,
         source.certificate?.countries,
-        cache,
+        (name) => is_whois_proxy_deduped(name, cache),
       );
     },
   );

@@ -157,7 +157,7 @@ export function App(props: { lang: string }) {
       return await proxy_country_codes(
         source.whois,
         source.certificate?.countries,
-        cache,
+        (name) => is_whois_proxy_deduped(name, cache),
       );
     },
   );
