@@ -181,9 +181,10 @@ jobs:
         run: npx -w e2e-chrome playwright install --with-deps chromium
 
       # Offline: every service the checks call answers from
-      # tests/e2e-chrome/scenarios, so a failure is a real one.
+      # tests/e2e-chrome/scenarios, so a failure is a real one. Firefox runs in
+      # its own job (e2e_firefox).
       - name: E2E tests
-        run: npm run test:e2e -- --affected
+        run: npm run test:e2e -- --affected --filter=e2e-chrome
 
       - name: Upload Playwright report
         if: failure()
@@ -247,6 +248,62 @@ jobs:
           path: |
             tests/e2e-chrome/playwright-report
             tests/e2e-chrome/test-results
+          retention-days: 14
+
+  e2e_firefox:
+    name: Firefox E2E tests
+    needs: [lint, check_types]
+    timeout-minutes: 15
+    runs-on: ubuntu-latest
+    if: github.event_name == 'pull_request' && github.event.pull_request.draft == false
+    env:
+      TURBO_SCM_BASE: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
+
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node.js environment
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Cache Firefox
+        uses: actions/cache@v6
+        with:
+          path: tests/e2e-firefox/.firefox
+          key: ${{ runner.os }}-firefox-${{ hashFiles('tests/e2e-firefox/firefox.ts') }}
+
+      - name: Install Firefox
+        run: |
+          npm run -w e2e-firefox install:firefox
+          npx -w e2e-firefox playwright install-deps firefox
+
+      # Offline, like the e2e job. New, and it relies on Firefox's remote
+      # debugging protocol: report a failure, but don't fail CI yet.
+      - name: Firefox E2E tests
+        id: firefox
+        continue-on-error: true
+        run: npm run test:e2e -- --affected --filter=e2e-firefox
+
+      - name: Warn on Firefox E2E test failure
+        if: steps.firefox.outcome == 'failure'
+        run: echo "::warning title=Firefox E2E tests failed::Firefox E2E tests failed. They don't block the merge yet. Check the Firefox E2E tests step log and the report."
+
+      - name: Upload Playwright report
+        if: steps.firefox.outcome == 'failure'
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-report-firefox
+          path: |
+            tests/e2e-firefox/playwright-report
+            tests/e2e-firefox/test-results
           retention-days: 14
 
   test_live:
