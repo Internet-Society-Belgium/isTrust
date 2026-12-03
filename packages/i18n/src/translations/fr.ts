@@ -84,7 +84,7 @@ export const fr: Translations = {
   "Privacy by Design": "Respect de la vie privée",
   "Protected with": "Protégé par",
   "Protection with": "Protection avec",
-  "Proxy country, not owner's": "Pays du proxy, pas du propriétaire",
+  "Proxy's country, not the owner's": "Pays du proxy, pas du propriétaire",
   Registered: "Enregistré",
   "Registered less than 1 year ago": "Enregistré il y a moins de 1 an",
   "Registered less than 6 months ago": "Enregistré il y a moins de 6 mois",

@@ -83,7 +83,7 @@ export const nl: Translations = {
   "Privacy by Design": "Ingebouwde privacy",
   "Protected with": "Beschermd met",
   "Protection with": "Bescherming met",
-  "Proxy country, not owner's": "Land van de proxy, niet van de eigenaar",
+  "Proxy's country, not the owner's": "Land van de proxy, niet van de eigenaar",
   Registered: "Geregistreerd",
   "Registered less than 1 year ago": "Minder dan 1 jaar geleden geregistreerd",
   "Registered less than 6 months ago":

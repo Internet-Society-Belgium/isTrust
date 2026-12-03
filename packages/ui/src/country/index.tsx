@@ -29,7 +29,7 @@ export function Country(props: {
   const details = () =>
     [
       props.proxy === true
-        ? i18n("Proxy country, not owner's", props.lang)
+        ? i18n("Proxy's country, not the owner's", props.lang)
         : undefined,
       roleLine(),
     ]
