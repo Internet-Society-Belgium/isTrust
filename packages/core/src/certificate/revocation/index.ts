@@ -141,19 +141,27 @@ function parse_issuers(raw: ArrayBuffer) {
 
 function revoked(entry: RevokedCertificate): RevocationStatus {
   let code: number | undefined;
-  let date = entry.revocationDate.getTime();
+  let invalidity: Date | undefined;
   for (const extension of entry.crlEntryExtensions ?? []) {
     if (extension.extnID === id_ce_cRLReasons) {
       code = AsnConvert.parse(extension.extnValue.buffer, CRLReason).reason;
     } else if (extension.extnID === id_ce_invalidityDate) {
-      date = AsnConvert.parse(extension.extnValue.buffer, InvalidityDate).value;
+      invalidity = AsnConvert.parse(
+        extension.extnValue.buffer,
+        InvalidityDate,
+      ).value;
     }
   }
-  return {
-    status: "revoked",
-    reason: revocation_reason(code),
-    date: date.toISOString(),
-  };
+  const reason = revocation_reason(code);
+  // A hold is a suspension the CA can lift: not a revocation.
+  if (reason === "certificateHold") return UNKNOWN;
+  // The invalidity date is when the key was compromised. For any other
+  // reason, the revocation date is when the CA acted.
+  const date =
+    reason === "keyCompromise" && invalidity !== undefined
+      ? invalidity
+      : entry.revocationDate.getTime();
+  return { status: "revoked", reason, date: date.toISOString() };
 }
 
 // The serial number as it is encoded in the certificate, the same bytes as in

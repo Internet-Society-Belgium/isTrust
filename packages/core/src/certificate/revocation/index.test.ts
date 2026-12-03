@@ -208,7 +208,12 @@ describe("check_revocation", () => {
     });
   });
 
-  test("revoked uses the invalidity date when present", async () => {
+  // The invalidity date dates a key compromise, the revocation date an
+  // infraction: when the CA sanctioned it.
+  test.each([
+    ["keyCompromise", "2025-12-25T00:00:00.000Z"],
+    ["privilegeWithdrawn", "2026-01-02T00:00:00.000Z"],
+  ] as const)("%s is dated %s", async (reason, date) => {
     const u = urls();
     const leaf = await make_leaf("0a01", u);
     const crl = await make_crl({
@@ -217,7 +222,7 @@ describe("check_revocation", () => {
           serialNumber: "0a01",
           revocationDate: new Date("2026-01-02T00:00:00.000Z"),
           invalidity: new Date("2025-12-25T00:00:00.000Z"),
-          reason: x509.X509CrlReason.privilegeWithdrawn,
+          reason: x509.X509CrlReason[reason],
         },
       ],
     });
@@ -225,8 +230,27 @@ describe("check_revocation", () => {
 
     expect(await check_revocation(leaf, memory_cache())).toStrictEqual({
       status: "revoked",
-      reason: "privilegeWithdrawn",
-      date: "2025-12-25T00:00:00.000Z",
+      reason,
+      date,
+    });
+  });
+
+  test("a certificate on hold is unknown", async () => {
+    const u = urls();
+    const leaf = await make_leaf("0a01", u);
+    const crl = await make_crl({
+      entries: [
+        {
+          serialNumber: "0a01",
+          revocationDate: new Date("2026-01-02T00:00:00.000Z"),
+          reason: x509.X509CrlReason.certificateHold,
+        },
+      ],
+    });
+    mock_fetch({ [u.issuer]: ca.rawData, [u.crl]: crl.rawData });
+
+    expect(await check_revocation(leaf, memory_cache())).toStrictEqual({
+      status: "unknown",
     });
   });
 

@@ -82,6 +82,14 @@ test("a revocation without a reason is unspecified", async () => {
   });
 });
 
+test("a certificate on hold is unknown", async () => {
+  serve([issuance(true, { time: "2026-09-15T21:01:24Z", reason: 6 })]);
+
+  const [data] = await get_data("example.test");
+
+  expect(data.revocation).toStrictEqual({ status: "unknown" });
+});
+
 test("good, and unknown when Certspotter didn't check", async () => {
   serve([issuance(false, { time: null, reason: null }), issuance(null)]);
 

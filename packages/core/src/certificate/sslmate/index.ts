@@ -36,11 +36,13 @@ export async function get_data(domain: string) {
       const certData = x509.get_data(cert);
       // Certspotter reports revocation: null when it doesn't know.
       const { revoked, revocation } = resultSearch;
-      if (revoked === true) {
+      const reason = revocation_reason(revocation?.reason);
+      // A hold is a suspension the CA can lift: not a revocation.
+      if (revoked === true && reason !== "certificateHold") {
         const time = revocation?.time;
         certData.revocation = {
           status: "revoked",
-          reason: revocation_reason(revocation?.reason),
+          reason,
           ...(typeof time === "string"
             ? { date: new Date(time).toISOString() }
             : {}),
