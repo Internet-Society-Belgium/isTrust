@@ -47,6 +47,10 @@ export const fr: Translations = {
   "Information have been verified": "Information vérifiée",
   "Information provided": "Information fournie",
   "Information without verification": "Information sans vérification",
+  "Certificate revoked after a security incident":
+    "Certificat révoqué après un incident de sécurité",
+  "Certificate revoked for an infraction":
+    "Certificat révoqué pour une infraction",
   "Certificate revoked after a security incident on #":
     "Certificat révoqué après un incident de sécurité le #",
   "Certificate revoked for an infraction on #":

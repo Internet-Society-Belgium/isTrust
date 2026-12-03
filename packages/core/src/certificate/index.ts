@@ -1,6 +1,7 @@
-import { Cache, improve_findings } from "../type";
+import { Cache, Finding, improve_findings, Source } from "../type";
 import * as crtsh from "./crtsh";
 import * as merkelmap from "./merkelmap";
+import { Revocation } from "./revocation/type";
 import * as sslmate from "./sslmate";
 import { CertificateData, CertificateType } from "./type";
 import { X509Data } from "./x509/type";
@@ -8,14 +9,17 @@ import { X509Data } from "./x509/type";
 // Queried in a random order, so no single source sees every domain looked up.
 // The first source with results wins. crt.sh and MerkleMap are only reachable
 // from the extension. Certspotter reports revoked certificates, the others'
-// are checked against their CRLs (see x509.get_checked_data).
+// are checked against the CRL of their CA (see x509.get_checked_data), which
+// is then the source of the revocation.
 const DATA_SOURCE: {
   get: (domain: string, cache: Cache) => Promise<X509Data[]>;
   cors: boolean;
+  revocationSource?: Source;
 }[] = [
   {
     get: sslmate.get_data,
     cors: false,
+    revocationSource: sslmate.SOURCE,
   },
   {
     get: merkelmap.get_data,
@@ -54,24 +58,19 @@ export async function get_data(
   // same certificates again.
   const reported = new Set<string>();
 
+  // shortcut: the first source with a certificate the CA didn't revoke ends the
+  // loop, so a revocation only another source reports can show on one lookup
+  // and not the next. Querying every source would undo the random order's
+  // privacy; upgrade if revocations need to be complete.
   for (const dataSource of dataSources) {
     const found = await dataSource.get(domain, cache);
 
-    // The certificate authority vouches for why it revoked a certificate.
-    for (const { revocation, issuer, serialNumber } of found) {
-      if (revocation?.status !== "revoked") continue;
-      if (revocation.date === undefined) continue;
-      if (serialNumber !== undefined) {
-        const key = `${issuer?.organization ?? ""}/${serialNumber}`;
-        if (reported.has(key)) continue;
-        reported.add(key);
-      }
-      certificateData.revocations.push({
-        value: { reason: revocation.reason, date: revocation.date },
-        verified: true,
-        sources: issuer !== undefined ? [issuer] : [],
-      });
-    }
+    report_revocations(
+      found,
+      dataSource.revocationSource,
+      reported,
+      certificateData.revocations,
+    );
 
     // Revoked certificates say nothing about the owner: drop them.
     const x509sData = found.filter(
@@ -152,6 +151,32 @@ export async function get_data(
   }
 
   if (certificateData.revocations.length > 0) return certificateData;
+}
+
+// Adds the certificates their CA revoked to revocations, once each.
+function report_revocations(
+  found: X509Data[],
+  revocationSource: Source | undefined,
+  reported: Set<string>,
+  revocations: Finding<Revocation>[],
+) {
+  for (const { revocation, issuer, serialNumber } of found) {
+    if (revocation?.status !== "revoked") continue;
+    const source = revocationSource ?? issuer;
+    if (source === undefined) continue;
+    if (serialNumber !== undefined) {
+      const key = `${issuer?.organization ?? ""}/${serialNumber}`;
+      if (reported.has(key)) continue;
+      reported.add(key);
+    }
+    const { reason, date } = revocation;
+    revocations.push({
+      value: date === undefined ? { reason } : { reason, date },
+      // The CA vouches for why it revoked a certificate.
+      verified: true,
+      sources: [source],
+    });
+  }
 }
 
 function certificate_type_score(type?: CertificateType) {

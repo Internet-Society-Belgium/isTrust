@@ -84,25 +84,20 @@ export function AlertBannerPlatform(props: {
   );
 }
 
-// Verified certificates of one type.
-function verified_types(types: core.Finding<string>[], value: string) {
-  return types.filter((type) => type.value === value && type.verified === true);
-}
-
-// The revocations of one reason, the latest first.
+// The revocations of one reason, the latest first, undated last.
 function revocations_for(
-  revocations: core.Finding<core.DatedRevocation>[],
-  reason: core.DatedRevocation["reason"],
+  revocations: core.Finding<core.Revocation>[],
+  reason: core.Revocation["reason"],
 ) {
   return revocations
     .filter(({ value }) => value.reason === reason)
-    .sort((a, b) => b.value.date.localeCompare(a.value.date));
+    .sort((a, b) => (b.value.date ?? "").localeCompare(a.value.date ?? ""));
 }
 
 export function AlertBannerCertificate(props: {
   lang: string;
   types?: core.Finding<string>[];
-  revocations?: core.Finding<core.DatedRevocation>[];
+  revocations?: core.Finding<core.Revocation>[];
 }) {
   const date = (iso: string) =>
     new Date(iso).toLocaleDateString(props.lang, { timeZone: "UTC" });
@@ -115,23 +110,31 @@ export function AlertBannerCertificate(props: {
           // (superseded, cessationOfOperation...) are routine.
           <For
             each={[
+              // Certspotter may not say when a certificate was revoked.
               {
                 reason: "keyCompromise" as const,
-                text: (on: string) =>
-                  i18n(
-                    "Certificate revoked after a security incident on #",
-                    props.lang,
-                    [on],
-                  ),
+                text: (iso?: string) =>
+                  iso === undefined
+                    ? i18n(
+                        "Certificate revoked after a security incident",
+                        props.lang,
+                      )
+                    : i18n(
+                        "Certificate revoked after a security incident on #",
+                        props.lang,
+                        [date(iso)],
+                      ),
               },
               {
                 reason: "privilegeWithdrawn" as const,
-                text: (on: string) =>
-                  i18n(
-                    "Certificate revoked for an infraction on #",
-                    props.lang,
-                    [on],
-                  ),
+                text: (iso?: string) =>
+                  iso === undefined
+                    ? i18n("Certificate revoked for an infraction", props.lang)
+                    : i18n(
+                        "Certificate revoked for an infraction on #",
+                        props.lang,
+                        [date(iso)],
+                      ),
               },
             ]}
           >
@@ -141,7 +144,7 @@ export function AlertBannerCertificate(props: {
                   <Show when={matches()[0]}>
                     {(latest) => (
                       <AlertBanner type="warning">
-                        {banner.text(date(latest().value.date))}
+                        {banner.text(latest().value.date)}
                         <For each={matches()}>
                           {(revocation) => (
                             <Source
@@ -177,7 +180,9 @@ export function AlertBannerCertificate(props: {
               ]}
             >
               {(banner) => (
-                <Show when={verified_types(types(), banner.value)}>
+                <Show
+                  when={types().filter((type) => type.value === banner.value)}
+                >
                   {(certificates) => (
                     <Show when={certificates().length > 0}>
                       <AlertBanner type="good">

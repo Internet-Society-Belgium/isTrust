@@ -1,8 +1,16 @@
+import { Source } from "../../type";
 import { source_error } from "../../utils/error";
 import { revocation_reason } from "../revocation/type";
 import * as x509 from "../x509";
 import { X509Data } from "../x509/type";
 import { validate_sslmate_search } from "./type";
+
+// Reports which certificates their CA revoked, and why.
+export const SOURCE: Source = {
+  organization: "SSLMate",
+  country: "US",
+  links: ["https://sslmate.com/certspotter/"],
+};
 
 export async function get_data(domain: string) {
   const data: X509Data[] = [];

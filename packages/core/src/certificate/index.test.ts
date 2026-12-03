@@ -6,7 +6,10 @@ import * as merkelmap from "./merkelmap";
 import * as sslmate from "./sslmate";
 import { X509Data } from "./x509/type";
 
-vi.mock("./sslmate", () => ({ get_data: vi.fn() }));
+vi.mock("./sslmate", () => ({
+  get_data: vi.fn(),
+  SOURCE: { organization: "SSLMate", links: [] },
+}));
 vi.mock("./crtsh", () => ({ get_data: vi.fn() }));
 vi.mock("./merkelmap", () => ({ get_data: vi.fn() }));
 
@@ -142,12 +145,18 @@ describe("source order", () => {
     vi.mocked(merkelmap.get_data).mockImplementation(
       source("merkelmap", [
         revoked,
-        // Revoked, but without a date: nothing to show.
+        // Revoked, but without a date: reported without one.
         {
           type: "DV",
           serialNumber: "0a02",
           revocation: { status: "revoked", reason: "keyCompromise" },
           issuer,
+        },
+        // No issuer to vouch for it: not reported.
+        {
+          type: "DV",
+          serialNumber: "0a03",
+          revocation: { status: "revoked", reason: "keyCompromise" },
         },
       ]),
     );
@@ -158,6 +167,7 @@ describe("source order", () => {
     const data = await get_data("example.test", cache, true);
     expect(data?.revocations).toStrictEqual([
       { value: revocation, verified: true, sources: [issuer] },
+      { value: { reason: "keyCompromise" }, verified: true, sources: [issuer] },
     ]);
     expect(data?.types.map(({ value }) => value)).toStrictEqual(["DV"]);
   });
@@ -177,7 +187,10 @@ describe("source order", () => {
       individuals: [],
       organizations: [],
       countries: [],
-      revocations: [{ value: revocation, verified: true, sources: [issuer] }],
+      // Certspotter reported it, not the CA's CRL.
+      revocations: [
+        { value: revocation, verified: true, sources: [sslmate.SOURCE] },
+      ],
     });
   });
 
