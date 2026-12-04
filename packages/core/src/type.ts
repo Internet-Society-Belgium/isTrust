@@ -16,8 +16,10 @@ export function merge_findings<T>(
 ) {
   if (array1 === undefined && array2 === undefined) return;
 
-  let findings = [...(array1 || [])];
-  for (const a2 of array2 || []) {
+  // Clone: improve_findings updates findings in place, and the inputs belong
+  // to the caller (the UI merges the same check results more than once).
+  let findings = structuredClone(array1 || []);
+  for (const a2 of structuredClone(array2 || [])) {
     findings = improve_findings(findings, a2);
   }
 
