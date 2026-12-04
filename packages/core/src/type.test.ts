@@ -364,3 +364,41 @@ test("improve_data_array source without country matches", () => {
     },
   ] satisfies typeof array);
 });
+
+test("merge_findings leaves its inputs unchanged", () => {
+  const array1: Finding<string>[] = [
+    {
+      value: "value1",
+      verified: false,
+      sources: [{ organization: "Org", links: ["https://a.example/1"] }],
+    },
+  ];
+
+  const array2: Finding<string>[] = [
+    {
+      value: "value1",
+      verified: false,
+      sources: [
+        {
+          organization: "Org",
+          country: "BE",
+          links: ["https://b.example/1"],
+        },
+        { organization: "Other", links: [] },
+      ],
+    },
+    {
+      value: "value1",
+      verified: true,
+      sources: [{ organization: "Registry", links: [] }],
+    },
+  ];
+
+  const before1 = structuredClone(array1);
+  const before2 = structuredClone(array2);
+
+  merge_findings(array1, array2);
+
+  expect(array1).toStrictEqual(before1);
+  expect(array2).toStrictEqual(before2);
+});
