@@ -14,33 +14,23 @@ _Avoid_: Automatic detection, classifier
 
 ## The ladder
 
-isTrust works like an intelligence staff that informs a commander: it collects, evaluates, and briefs, and the user decides. Each step refines the previous one (ADR-0006):
+Tasking → Check → **Finding** → evaluation → **Evidence** → **Brief** → the user decides (ADR-0001).
 
-Tasking → Check → Record → **Finding** → evaluation → **Evidence** → **Brief** → the user decides.
-
-A finding says what a source found. Evidence says what the user can do with it. A brief puts all the evidence about one subject in front of the user.
+A finding says what a source found. Evidence says what the user can act on. A brief shows all the evidence about one domain.
 
 ## Collection
-
-**Subject**:
-The domain a brief is about, known by its absolute and effective domain names.
-_Avoid_: Target, site
 
 **Tasking**:
 What asks for a brief: a search, the active tab, or the context menu. Reloading a brief tasks the checks again.
 _Avoid_: Request, job
 
 **Check**:
-One kind of collection about a subject: DNSSEC, certificate, registration (whois/RDAP), blacklist, or platform.
+One kind of collection about a domain: DNSSEC, certificate, registration (whois/RDAP), blacklist, or platform.
 _Avoid_: Test, scan, probe, whois (in the UI)
 
 **Source**:
 The organization that provided a finding, with the links where it can be seen.
 _Avoid_: Provider, origin
-
-**Record**:
-A raw response from a source (an RDAP document, a DNS answer, a certificate), before a check parses it. Records stay inside the checks.
-_Avoid_: Data, payload
 
 **Finding**:
 A single value found by a check, together with the sources that back it. A finding is not judged yet.
@@ -49,16 +39,12 @@ _Avoid_: Result, data point
 ## Evaluation
 
 **Grade**:
-How much weight a finding can bear: Verified or Unverified.
+How much weight a finding can bear: verified or unverified. A finding is unverified unless an authority vouched for it.
 _Avoid_: Score, trust level, confidence
 
 **Verified**:
 The grade of a finding that an authority vouched for, such as a certificate authority or a registry that approved the registrant, rather than one the owner only declared.
 _Avoid_: Confirmed, trusted
-
-**Unverified**:
-The grade of a finding no authority vouched for. First-party information is unverified unless an authority checked it.
-_Avoid_: Unconfirmed, untrusted
 
 **Corroborated**:
 Said of a finding that two or more independent sources gave, such as the same organization in the certificate and in the registration.
@@ -83,7 +69,7 @@ _Avoid_: Intelligence (in the UI), result
 ## Presentation
 
 **Brief**:
-All the evidence about one subject, ordered for the user. The extension popup and the website each show one brief.
+All the evidence about one domain, ordered for the user. The extension popup and the website each show one brief.
 _Avoid_: Report, result, assessment
 
 **Category**:

@@ -10,8 +10,8 @@ npm workspaces orchestrated by Turborepo. Node `>=24` (see `.nvmrc`), npm 11.
 | ------------------- | ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `apps/webextension` | `webextension`      | Browser extension, built with [WXT](https://wxt.dev/) and Solid. Entrypoints in `src/entrypoints/` (`background`, `popup`).                                      |
 | `apps/website`      | `website`           | Marketing/app website, built with Astro and Solid. Pages under `src/pages/[lang]/`.                                                                              |
-| `tests/e2e-chrome`          | `e2e`               | Playwright E2E tests of the website and the Chrome extension, against their builds.                                                                              |
-| `packages/core`   | `@istrust/core`   | Trust checks: `dnssec`, `certificate`, `whois` (RDAP + `.be` API), `whois_privacy`, `whois_proxy`, `blacklist`, `psl`, `platform`. Unit and live tests (vitest). |
+| `tests/e2e-chrome`  | `e2e-chrome`        | Playwright E2E tests of the website and the Chrome extension, against their builds.                                                                              |
+| `packages/core`     | `@istrust/core`     | Trust checks: `dnssec`, `certificate`, `whois` (RDAP + `.be` API), `whois_privacy`, `whois_proxy`, `blacklist`, `psl`, `platform`. Unit and live tests (vitest). |
 | `packages/ui`       | `@istrust/ui`       | Shared Solid components and Tailwind styles.                                                                                                                     |
 | `packages/i18n`     | `@istrust/i18n`     | Translations (`en` source strings, `fr`, `nl`).                                                                                                                  |
 | `configs/*`         | `@istrust/*-config` | Shared ESLint, Prettier, Tailwind, and TypeScript configs.                                                                                                       |
@@ -39,7 +39,7 @@ Before finishing a change, run `npm run verify`. It must pass.
 
 Unit tests live in `packages/core` and `packages/ui` (vitest), E2E tests in `tests/e2e-chrome` (Playwright, see [E2E tests](#e2e-tests)).
 
-`packages/ui` tests run in Node, without a DOM: they test the logic its components use (`date/text.ts`, `issue/url.ts`, `alert/age.ts`, `country/name.ts`), not the components. Keep new logic in such a `.ts` file next to the component so it can be tested the same way. Pass the current date as a parameter instead of calling `new Date()` inside.
+`packages/ui` tests run in Node, without a DOM: they test pure logic in `.ts` files (such as `alert/age.ts`), not the components. Keep new logic in such a file so it can be tested the same way (the `evaluate/` layer, ADR-0006). Pass the current date as a parameter instead of calling `new Date()` inside.
 
 The `packages/core` unit tests come in two kinds:
 
@@ -62,9 +62,7 @@ Apart from these, only `npm ci` and `npx -w e2e-chrome playwright install chromi
 
 ### When a live test fails
 
-1. Rerun it alone: `npx vitest run --project live <path>` in `packages/core`. Timeouts, DNS errors, HTTP 429 or 5xx, and a failure that passes on rerun are the network or the service, not your change.
-2. If it fails the same way twice, fetch the real response (`curl` the URL the check calls) and compare it with what the test expects. When the data changed upstream (for example, a registrar now redacts the registrant), update the expectation. When the format changed, fix the parser.
-3. A live failure only points to your change if it involves the code you touched. Confirm that by running the same test on `v2`, in a separate worktree: `git fetch && git worktree add ../isTrust-v2 origin/v2`, then `npm ci` and the same `vitest` command there.
+Rerun it alone before suspecting your change: a timeout, a DNS error, or HTTP 429 or 5xx is the network or the service. For a failure that repeats, follow `packages/core/README.md`.
 
 ### E2E tests
 
@@ -75,12 +73,7 @@ Apart from these, only `npm ci` and `npx -w e2e-chrome playwright install chromi
 - `npm run test:e2e:live`: `tests/*.live.spec.ts`, against the real services, with loose assertions. CI runs it on pull requests, before merge (job `e2e_live` in `ci.yml`), not on pushes to `v2`. The offline E2E job (`e2e`) runs on pushes to `v2` and on non-draft pull requests. Treat a failure like a [failing live test](#when-a-live-test-fails).
 - After a failure: `npx -w e2e-chrome playwright show-report`, or open the trace it lists (`npx -w e2e-chrome playwright show-trace <trace.zip>`).
 
-How the offline run works (`tests/e2e-chrome/fixtures/`):
-
-- Every request goes through `network.ts`. DoH queries get an answer built from the scenario (`doh.ts`). Other requests replay `scenarios/istrust.org.json`. Anything else is aborted, and the test fails with the list of unexpected requests. A new endpoint in a check therefore fails the E2E tests until the scenario is recorded again.
-- The browser clock is frozen to the recording date, and `Math.random` is seeded (`random.ts`), so the checks shuffle their sources the same way in every run.
-- `npm run record:e2e` rebuilds the website and the extension, then rewrites the scenario from the real services. Run it through this command, not `-w e2e`: the builds it needs come from Turbo. `tests/record.spec.ts` is the one spec outside `*.live.spec.ts` that reaches the network: it runs only in the `record` project. Review the diff, and update the test expectations if the data changed. Don't edit the scenario by hand: for a state `istrust.org` doesn't have (DNSSEC, a blocked domain), add a variant in `fixtures/variants.ts` and select it with `test.use({ variant: "…" })`.
-- Tests find elements by `data-testid` (`header-domain`, `alert-banner`, and the result items such as `dnssec` and `registration`) and `data-state` (`loading`, `unavailable`, `empty`, `error`, `ready`, `not-available`), set in `packages/ui`. They compare text through `@istrust/i18n`, so the same assertion works in every language.
+How the offline run replays the network, how to record a new scenario (`npm run record:e2e`), and how to add a variant: see `tests/e2e-chrome/README.md`. A new endpoint in a check fails the E2E tests until the scenario is recorded again. Tests find elements by `data-testid` and `data-state`, set in `packages/ui`.
 
 ### Check caveats
 
@@ -104,14 +97,6 @@ How the offline run works (`tests/e2e-chrome/fixtures/`):
 
 ## Agent skills
 
-### Issue tracker
-
-GitHub Issues in `Internet-Society-Belgium/isTrust`, via the `gh` CLI. See `docs/agents/issue-tracker.md`.
-
-### Triage labels
-
-Triage labels live in the `triage:` family: `triage:needs-triage`, `triage:needs-info`, `triage:ready-for-agent`, `triage:ready-for-human`, `triage:wontfix`. Issue types use the `type:` family (`type:bug`, `type:enhancement`, `type:question`, `type:docs`, `type:dependencies`). See `docs/agents/triage-labels.md`.
-
-### Domain docs
-
-Single-context: one `CONTEXT.md` and `docs/adr/` at the repo root. See `docs/agents/domain.md`.
+- Issue tracker: GitHub Issues via the `gh` CLI. See `docs/agents/issue-tracker.md`.
+- Labels: `triage:*` and `type:*`. See `docs/agents/triage-labels.md`.
+- Domain docs: `CONTEXT.md` and `docs/adr/`. See `docs/agents/domain.md`.
