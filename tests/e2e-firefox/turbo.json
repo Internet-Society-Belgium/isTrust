@@ -1,0 +1,20 @@
+{
+  "extends": ["//"],
+  "tasks": {
+    "check-types": {
+      "dependsOn": ["@istrust/i18n#build", "e2e-shared#check-types"]
+    },
+    "lint": {
+      "dependsOn": ["@istrust/i18n#build", "e2e-shared#check-types"]
+    },
+    "test:e2e": {
+      "dependsOn": [
+        "@istrust/i18n#build",
+        "webextension#build:firefox",
+        "e2e-shared#check-types"
+      ],
+      "outputs": ["playwright-report/**", "test-results/**"],
+      "passThroughEnv": ["CI"]
+    }
+  }
+}

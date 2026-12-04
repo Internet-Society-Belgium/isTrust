@@ -1,0 +1,29 @@
+{
+  "name": "e2e-shared",
+  "version": "4.5.3",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./*": "./src/*.ts"
+  },
+  "scripts": {
+    "check-types": "tsc --noEmit",
+    "clean": "rm -rf .turbo node_modules",
+    "format": "prettier --write \"*.{js,ts,json}\" && prettier ./src --write",
+    "format:check": "prettier --check \"*.{js,ts,json}\" && prettier ./src --check",
+    "lint": "eslint . --max-warnings 0",
+    "test": "node --test"
+  },
+  "devDependencies": {
+    "@dnsquery/dns-packet": "^6.1.1",
+    "@istrust/eslint-config": "*",
+    "@istrust/i18n": "*",
+    "@istrust/prettier-config": "*",
+    "@istrust/typescript-config": "*",
+    "@playwright/test": "1.65.1",
+    "@types/node": "^24.19.4",
+    "eslint": "^10.13.0",
+    "prettier": "^3.9.10",
+    "typescript": "^7.0.2"
+  }
+}

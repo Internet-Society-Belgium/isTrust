@@ -1,9 +1,6 @@
-import { expect, test } from "@playwright/test";
-import {
-  record_failure,
-  response_key,
-  type Scenario,
-} from "../fixtures/scenario";
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { record_failure, response_key, type Scenario } from "./scenario.ts";
 
 const key = response_key("GET", "https://api.quad9.net/search/istrust.org");
 
@@ -14,13 +11,13 @@ const empty_scenario = (): Scenario => ({
   responses: {},
 });
 
-test("records a failure when nothing is recorded yet", () => {
+await test("records a failure when nothing is recorded yet", () => {
   const scenario = empty_scenario();
   record_failure(scenario, key);
-  expect(scenario.responses[key]?.failed).toBe(true);
+  assert.equal(scenario.responses[key]?.failed, true);
 });
 
-test("keeps a response an earlier pass recorded", () => {
+await test("keeps a response an earlier pass recorded", () => {
   const scenario = empty_scenario();
   const recorded = {
     status: 200,
@@ -29,5 +26,5 @@ test("keeps a response an earlier pass recorded", () => {
   };
   scenario.responses[key] = recorded;
   record_failure(scenario, key);
-  expect(scenario.responses[key]).toEqual(recorded);
+  assert.deepEqual(scenario.responses[key], recorded);
 });

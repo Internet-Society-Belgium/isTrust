@@ -1,24 +1,22 @@
-// `npm run record:e2e`: rewrites scenarios/<domain>.json from the real
+// `npm run record:e2e`: rewrites tests/e2e-shared/scenarios/<domain>.json from the real
 // services. It runs the same flows as the tests (the website, and the
 // extension, which calls more services because it can bypass CORS) and saves
 // every response, trimmed so the file stays small. Review the diff before
 // committing it: the expectations in the tests may need to follow.
 import type { BrowserContext, Route } from "@playwright/test";
-import { doh_authenticated, is_doh_request } from "../fixtures/doh";
-import { handle_common_request } from "../fixtures/network";
-import { seed_random } from "../fixtures/random";
+import { doh_authenticated, is_doh_request } from "e2e-shared/doh";
+import { domain, handle_common_request } from "e2e-shared/offline";
+import { seed_random } from "e2e-shared/random";
 import {
   record_failure,
   response_key,
   save_scenario,
   type RecordedResponse,
   type Scenario,
-} from "../fixtures/scenario";
+} from "e2e-shared/scenario";
 import {
-  domain,
+  chrome_extension,
   expect,
-  extension_id_of,
-  launch_extension,
   live_timeout,
   test,
   wait_for_results,
@@ -159,17 +157,15 @@ test("record the scenario", async ({ page, context }) => {
   await network_quiet(recording);
   await context.unrouteAll({ behavior: "ignoreErrors" });
 
-  const extension = await launch_extension();
+  const extension = await chrome_extension();
   try {
-    await record(extension, recording);
-    const id = await extension_id_of(extension);
-    const popup = await extension.newPage();
-    await popup.goto(`chrome-extension://${id}/popup.html?q=${domain}`);
-    await wait_for_results(popup, live_timeout);
+    await record(extension.context, recording);
+    const popup = await extension.open_popup(domain);
+    await popup.wait_for_results(live_timeout);
     await network_quiet(recording);
-    await extension.unrouteAll({ behavior: "ignoreErrors" });
+    await extension.context.unrouteAll({ behavior: "ignoreErrors" });
   } finally {
-    await extension.close();
+    await extension.context.close();
   }
 
   const failed = Object.entries(scenario.responses)

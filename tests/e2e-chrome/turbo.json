@@ -2,10 +2,10 @@
   "extends": ["//"],
   "tasks": {
     "check-types": {
-      "dependsOn": ["@istrust/i18n#build"]
+      "dependsOn": ["@istrust/i18n#build", "e2e-shared#check-types"]
     },
     "lint": {
-      "dependsOn": ["@istrust/i18n#build"]
+      "dependsOn": ["@istrust/i18n#build", "e2e-shared#check-types"]
     },
     "record": {
       "cache": false,
@@ -19,7 +19,8 @@
       "dependsOn": [
         "@istrust/i18n#build",
         "website#build",
-        "webextension#build:chrome"
+        "webextension#build:chrome",
+        "e2e-shared#check-types"
       ],
       "outputs": ["playwright-report/**", "test-results/**"],
       "passThroughEnv": ["CI", "PLAYWRIGHT_BROWSERS_PATH"]
