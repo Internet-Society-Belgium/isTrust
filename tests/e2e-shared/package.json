@@ -4,16 +4,13 @@
   "private": true,
   "type": "module",
   "exports": {
-    "./extension-tests": "./extension-tests.ts",
-    "./offline": "./offline.ts",
-    "./popup": "./popup.ts",
-    "./record": "./record.ts"
+    "./*": "./src/*.ts"
   },
   "scripts": {
     "check-types": "tsc --noEmit",
     "clean": "rm -rf .turbo node_modules",
-    "format": "prettier --write \"*.{js,ts,json}\"",
-    "format:check": "prettier --check \"*.{js,ts,json}\"",
+    "format": "prettier --write \"*.{js,ts,json}\" && prettier ./src --write",
+    "format:check": "prettier --check \"*.{js,ts,json}\" && prettier ./src --check",
     "lint": "eslint . --max-warnings 0",
     "test": "node --test"
   },

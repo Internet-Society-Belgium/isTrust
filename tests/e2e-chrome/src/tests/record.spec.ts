@@ -4,18 +4,16 @@
 // every response, trimmed so the file stays small. Review the diff before
 // committing it: the expectations in the tests may need to follow.
 import type { BrowserContext, Route } from "@playwright/test";
+import { doh_authenticated, is_doh_request } from "e2e-shared/doh";
+import { domain, handle_common_request } from "e2e-shared/offline";
+import { seed_random } from "e2e-shared/random";
 import {
-  doh_authenticated,
-  domain,
-  handle_common_request,
-  is_doh_request,
   record_failure,
   response_key,
   save_scenario,
-  seed_random,
   type RecordedResponse,
   type Scenario,
-} from "e2e-shared/record";
+} from "e2e-shared/scenario";
 import {
   chrome_extension,
   expect,

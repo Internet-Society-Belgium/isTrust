@@ -6,7 +6,7 @@ export type Evaluate = <T>(expression: string) => Promise<T>;
 /**
  * The extension popup, read through the expressions it evaluates in the page:
  * Chrome evaluates them with Playwright, Firefox over its remote debugging
- * protocol (tests/e2e-firefox/fixtures/rdp.ts), where Playwright can't reach.
+ * protocol (tests/e2e-firefox/src/fixtures/rdp.ts), where Playwright can't reach.
  */
 export class Popup {
   readonly #evaluate: Evaluate;

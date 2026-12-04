@@ -6,8 +6,8 @@
   "scripts": {
     "check-types": "tsc --noEmit",
     "clean": "rm -rf .turbo node_modules playwright-report test-results",
-    "format": "prettier --write \"*.{js,ts,json}\" && prettier ./fixtures ./tests --write",
-    "format:check": "prettier --check \"*.{js,ts,json}\" && prettier ./fixtures ./tests --check",
+    "format": "prettier --write \"*.{js,ts,json}\" && prettier ./src --write",
+    "format:check": "prettier --check \"*.{js,ts,json}\" && prettier ./src --check",
     "lint": "eslint . --max-warnings 0",
     "record": "playwright test --project=record",
     "test:e2e": "playwright test --project=website --project=extension",

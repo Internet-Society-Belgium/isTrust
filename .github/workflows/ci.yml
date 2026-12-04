@@ -278,7 +278,7 @@ jobs:
         uses: actions/cache@v6
         with:
           path: tests/e2e-firefox/.firefox
-          key: ${{ runner.os }}-firefox-${{ hashFiles('tests/e2e-firefox/firefox.ts') }}
+          key: ${{ runner.os }}-firefox-${{ hashFiles('tests/e2e-firefox/src/firefox.ts') }}
 
       - name: Install Firefox
         run: |

@@ -8,11 +8,11 @@ import { firefox_path } from "../firefox";
 import { Addon, RemoteDebugger } from "./rdp";
 
 // The Firefox extension (apps/webextension, MV2 build), offline: every request
-// is answered from tests/e2e-shared/scenarios (see tests/e2e-shared/offline.ts).
+// is answered from tests/e2e-shared/scenarios (see tests/e2e-shared/src/offline.ts).
 //
 // Playwright runs Firefox over WebDriver BiDi, which can't install an add-on,
 // open an extension page (`page.goto` is refused), or run scripts in one. So
-// Firefox also listens on its remote debugging protocol (fixtures/rdp.ts): it
+// Firefox also listens on its remote debugging protocol (src/fixtures/rdp.ts): it
 // installs the build as a temporary add-on, opens the popup from the
 // background page, and evaluates the `Popup` reads in it. Playwright still routes the
 // popup's requests. Its init scripts don't reach extension pages, so the
@@ -20,7 +20,7 @@ import { Addon, RemoteDebugger } from "./rdp";
 
 const extension_path = path.join(
   import.meta.dirname,
-  "../../../apps/webextension/dist/firefox-mv2",
+  "../../../../apps/webextension/dist/firefox-mv2",
 );
 
 /** A fixed UUID, so the extension's pages have known moz-extension:// URLs. */
@@ -34,7 +34,7 @@ function extension_id(): string {
 }
 
 export interface Options {
-  /** A change to the recorded scenario, see tests/e2e-shared/variants.ts. */
+  /** A change to the recorded scenario, see tests/e2e-shared/src/variants.ts. */
   variant: Variant;
 }
 

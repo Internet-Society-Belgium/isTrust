@@ -8,7 +8,7 @@ import { Browser, computeExecutablePath, install } from "@puppeteer/browsers";
 const firefox = {
   browser: Browser.FIREFOX,
   buildId: "stable_161.0",
-  cacheDir: path.join(import.meta.dirname, ".firefox"),
+  cacheDir: path.join(import.meta.dirname, "../.firefox"),
 };
 
 export const firefox_path = computeExecutablePath(firefox);

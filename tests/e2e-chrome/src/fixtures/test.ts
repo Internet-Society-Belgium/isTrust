@@ -19,11 +19,11 @@ export const live_timeout = 4 * 60_000;
 
 const extension_path = path.join(
   import.meta.dirname,
-  "../../../apps/webextension/dist/chrome-mv3",
+  "../../../../apps/webextension/dist/chrome-mv3",
 );
 
 export interface Options {
-  /** A change to the recorded scenario, see tests/e2e-shared/variants.ts. */
+  /** A change to the recorded scenario, see tests/e2e-shared/src/variants.ts. */
   variant: Variant;
   /** Live projects: no stubs, no frozen clock, real services. */
   live: boolean;
@@ -38,7 +38,7 @@ export const test = base.extend<Options & Fixtures>({
   live: [false, { option: true }],
 
   // Auto: every test runs offline unless its project is live (see
-  // tests/e2e-shared/offline.ts).
+  // tests/e2e-shared/src/offline.ts).
   network: [
     async ({ context, variant, live }, use) => {
       if (live) {

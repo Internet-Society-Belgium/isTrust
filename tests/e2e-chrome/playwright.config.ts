@@ -1,12 +1,12 @@
 import { defineConfig, devices } from "@playwright/test";
-import type { Options } from "./fixtures/test";
+import type { Options } from "./src/fixtures/test";
 
 // E2E tests of the website and the Chrome extension, run against their builds
 // (`apps/website/dist`, `apps/webextension/dist/chrome-mv3`). Turbo builds them
 // first: run through `npm run test:e2e` from the repo root.
 //
 // - website, extension: offline. Every request is answered from
-//   tests/e2e-shared/scenarios/*.json (see tests/e2e-shared/offline.ts).
+//   tests/e2e-shared/scenarios/*.json (see tests/e2e-shared/src/offline.ts).
 // - website-live, extension-live: the real services, on a schedule.
 // - record: rewrites tests/e2e-shared/scenarios/*.json from the real services.
 
@@ -15,7 +15,7 @@ const base_url = `http://127.0.0.1:${String(port)}`;
 const is_ci = process.env.CI !== undefined;
 
 export default defineConfig<Options>({
-  testDir: "./tests",
+  testDir: "./src/tests",
   fullyParallel: true,
   forbidOnly: is_ci,
   retries: is_ci ? 1 : 0,
@@ -25,7 +25,7 @@ export default defineConfig<Options>({
     trace: "retain-on-failure",
   },
   webServer: {
-    command: `node serve.ts ${String(port)}`,
+    command: `node src/serve.ts ${String(port)}`,
     url: `${base_url}/en/`,
     reuseExistingServer: !is_ci,
   },

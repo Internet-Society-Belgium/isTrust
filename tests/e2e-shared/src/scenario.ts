@@ -26,7 +26,7 @@ export interface Scenario {
   responses: Partial<Record<string, RecordedResponse>>;
 }
 
-const directory = path.join(import.meta.dirname, "scenarios");
+const directory = path.join(import.meta.dirname, "../scenarios");
 
 export function scenario_path(domain: string): string {
   return path.join(directory, `${domain}.json`);

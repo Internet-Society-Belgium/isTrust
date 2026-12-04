@@ -6,7 +6,7 @@ import {
 } from "@playwright/test";
 import { doh_answer, is_doh_request } from "./doh";
 import { seed_random } from "./random";
-import { load_scenario, response_key, type Scenario } from "./scenario";
+import { load_scenario, response_key } from "./scenario";
 import { variants, type Variant } from "./variants";
 
 export type { Variant };
@@ -74,15 +74,13 @@ export interface OfflineOptions {
 }
 
 export interface Network {
-  /** Requests that matched nothing: each one is a test failure. */
-  unexpected: string[];
   /** Fails the test if any request matched nothing. Call it after the test. */
   verify: () => void;
 }
 
 /**
  * Takes `context` offline: every request is answered from the scenario of
- * `domain`, or aborted and listed in `unexpected`.
+ * `domain`, or aborted and reported by `verify`.
  */
 export async function go_offline(
   context: BrowserContext,
@@ -93,24 +91,9 @@ export async function go_offline(
     await context.clock.setFixedTime(new Date(scenario.recorded_at));
     await seed_random(context);
   }
-  return await replay_network(context, scenario, !seedable);
-}
 
-async function replay_network(
-  context: BrowserContext,
-  scenario: Scenario,
-  unseeded: boolean,
-): Promise<Network> {
+  /** Requests that matched nothing: each one is a test failure. */
   const unexpected: string[] = [];
-  const network: Network = {
-    unexpected,
-    verify: () => {
-      expect(
-        unexpected,
-        "requests with no recorded response (run `npm run record:e2e`, or stub them)",
-      ).toEqual([]);
-    },
-  };
 
   await context.route("**/*", async (route: Route) => {
     if (await handle_common_request(route, scenario.domain)) return;
@@ -147,7 +130,7 @@ async function replay_network(
       return;
     }
 
-    if (unseeded && certificate_sources.has(new URL(url).hostname)) {
+    if (!seedable && certificate_sources.has(new URL(url).hostname)) {
       await route.abort("failed");
       return;
     }
@@ -156,5 +139,12 @@ async function replay_network(
     await route.abort("blockedbyclient");
   });
 
-  return network;
+  return {
+    verify: () => {
+      expect(
+        unexpected,
+        "requests with no recorded response (run `npm run record:e2e`, or stub them)",
+      ).toEqual([]);
+    },
+  };
 }
