@@ -1,4 +1,6 @@
 import * as x509 from "@peculiar/x509";
+import { Cache } from "../../type";
+import { get_revocation } from "../revocation";
 import { CertificateType } from "../type";
 import * as oid from "./oid";
 import { X509Data, X509Issuer } from "./type";
@@ -7,6 +9,16 @@ export type X509Certificate = x509.X509Certificate;
 
 export function parse_cert(raw: string) {
   return new x509.X509Certificate(raw);
+}
+
+// Data for a certificate, with its revocation status from its CRL.
+export async function get_checked_data(
+  cert: X509Certificate,
+  cache: Cache,
+): Promise<X509Data> {
+  const data = get_data(cert);
+  data.revocation = await get_revocation(cert, cache);
+  return data;
 }
 
 // https://cabforum.org/working-groups/server/baseline-requirements/documents/
@@ -39,6 +51,7 @@ export function get_data(cert: X509Certificate) {
 
   const data: X509Data = {
     type,
+    serialNumber: cert.serialNumber,
   };
 
   let issuer: X509Issuer | undefined;

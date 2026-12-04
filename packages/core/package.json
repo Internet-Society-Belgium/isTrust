@@ -8,6 +8,7 @@
     "dist"
   ],
   "scripts": {
+    "bench": "vitest bench --run --project \"unit (bench)\" --reporter=verbose",
     "build": "tsup",
     "check-types": "tsc --noEmit",
     "clean": "rm -rf .turbo dist node_modules",
@@ -21,6 +22,8 @@
   "dependencies": {
     "@dnsquery/dns-packet": "^6.1.1",
     "@istrust/i18n": "*",
+    "@peculiar/asn1-schema": "^3.1.0",
+    "@peculiar/asn1-x509": "^3.1.0",
     "@peculiar/x509": "^3.1.0",
     "zod": "^4.6.7"
   },

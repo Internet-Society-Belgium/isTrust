@@ -1,5 +1,6 @@
 import * as blacklist from "./blacklist";
 import * as certificate from "./certificate";
+import type { Revocation } from "./certificate/revocation/type";
 import * as dnssec from "./dnssec";
 import * as platform from "./platform";
 import * as disposableEmail from "./platform/disposable_email";
@@ -14,7 +15,7 @@ import * as whois_privacy from "./whois_privacy";
 import * as whois_proxy from "./whois_proxy";
 import * as rdap from "./whois/rdap";
 
-export type { Finding, Cache, ErrorType, Platform };
+export type { Finding, Cache, ErrorType, Platform, Revocation };
 
 export { merge_findings };
 
@@ -47,9 +48,10 @@ export async function get_whois_data(
 
 export async function get_certificate_data(
   effectiveDomain: string,
+  cache: Cache,
   canBypassCORS: boolean = false,
 ) {
-  return await certificate.get_data(effectiveDomain, canBypassCORS);
+  return await certificate.get_data(effectiveDomain, cache, canBypassCORS);
 }
 
 export async function get_dnssec_data(

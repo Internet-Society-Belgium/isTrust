@@ -7,6 +7,12 @@ const sslMateSearchSchema = z.object({
   not_before: z.iso.datetime(),
   not_after: z.iso.datetime(),
   revoked: z.nullable(z.boolean()),
+  revocation: z.optional(
+    z.object({
+      time: z.nullable(z.iso.datetime()),
+      reason: z.nullable(z.number()),
+    }),
+  ),
   cert_der: z.string(),
 });
 const sslMateSearchListSchema = z.array(sslMateSearchSchema);

@@ -85,71 +85,124 @@ export function AlertBannerPlatform(props: {
   );
 }
 
+// The revocations of one reason, the latest first, undated last.
+function revocations_for(
+  revocations: core.Finding<core.Revocation>[],
+  reason: core.Revocation["reason"],
+) {
+  return revocations
+    .filter(({ value }) => value.reason === reason)
+    .sort((a, b) => (b.value.date ?? "").localeCompare(a.value.date ?? ""));
+}
+
 export function AlertBannerCertificate(props: {
   lang: string;
   types?: core.Finding<string>[];
+  revocations?: core.Finding<core.Revocation>[];
 }) {
+  const date = (iso: string) =>
+    new Date(iso).toLocaleDateString(props.lang, { timeZone: "UTC" });
+
   return (
     <Suspense>
+      <Show when={props.revocations}>
+        {(revocations) => (
+          // The revocation reasons the thesis lists as alerts: the others
+          // (superseded, cessationOfOperation...) are routine.
+          <For
+            each={[
+              // Certspotter may not say when a certificate was revoked.
+              {
+                reason: "keyCompromise" as const,
+                text: (iso?: string) =>
+                  iso === undefined
+                    ? i18n(
+                        "Certificate revoked after a security incident",
+                        props.lang,
+                      )
+                    : i18n(
+                        "Certificate revoked after a security incident on #",
+                        props.lang,
+                        [date(iso)],
+                      ),
+              },
+              {
+                reason: "privilegeWithdrawn" as const,
+                text: (iso?: string) =>
+                  iso === undefined
+                    ? i18n("Certificate revoked for an infraction", props.lang)
+                    : i18n(
+                        "Certificate revoked for an infraction on #",
+                        props.lang,
+                        [date(iso)],
+                      ),
+              },
+            ]}
+          >
+            {(banner) => (
+              <Show when={revocations_for(revocations(), banner.reason)}>
+                {(matches) => (
+                  <Show when={matches()[0]}>
+                    {(latest) => (
+                      <AlertBanner type="warning">
+                        {banner.text(latest().value.date)}
+                        <For each={matches()}>
+                          {(revocation) => (
+                            <Source
+                              lang={props.lang}
+                              finding={revocation}
+                              type="warning"
+                            />
+                          )}
+                        </For>
+                      </AlertBanner>
+                    )}
+                  </Show>
+                )}
+              </Show>
+            )}
+          </For>
+        )}
+      </Show>
       <Show when={props.types}>
         {(types) => (
           <>
-            <Show when={types().filter((type) => type.value === "EV")}>
-              {(evCertificates) => (
-                <Show when={evCertificates().length > 0}>
-                  <AlertBanner type="good">
-                    {i18n("Legitimacy formally verified", props.lang)}
-                    <For each={evCertificates()}>
-                      {(evCertificate) => (
-                        <Source
-                          lang={props.lang}
-                          finding={evCertificate}
-                          type="good"
-                        />
-                      )}
-                    </For>
-                  </AlertBanner>
+            <For
+              each={[
+                {
+                  value: "EV",
+                  text: i18n("Legitimacy formally verified", props.lang),
+                },
+                {
+                  value: "OV",
+                  text: i18n("Organization verified", props.lang),
+                },
+                { value: "IV", text: i18n("Individual verified", props.lang) },
+              ]}
+            >
+              {(banner) => (
+                <Show
+                  when={types().filter((type) => type.value === banner.value)}
+                >
+                  {(certificates) => (
+                    <Show when={certificates().length > 0}>
+                      <AlertBanner type="good">
+                        {banner.text}
+                        <For each={certificates()}>
+                          {(certificate) => (
+                            <Source
+                              lang={props.lang}
+                              finding={certificate}
+                              type="good"
+                            />
+                          )}
+                        </For>
+                      </AlertBanner>
+                    </Show>
+                  )}
                 </Show>
               )}
-            </Show>
-
-            <Show when={types().filter((type) => type.value === "OV")}>
-              {(ovCertificates) => (
-                <Show when={ovCertificates().length > 0}>
-                  <AlertBanner type="good">
-                    {i18n("Organization verified", props.lang)}
-                    <For each={ovCertificates()}>
-                      {(ovCertificate) => (
-                        <Source
-                          lang={props.lang}
-                          finding={ovCertificate}
-                          type="good"
-                        />
-                      )}
-                    </For>
-                  </AlertBanner>
-                </Show>
-              )}
-            </Show>
-
-            <Show when={types().filter((type) => type.value === "IV")}>
-              {(ivCertificates) => (
-                <Show when={ivCertificates().length > 0}>
-                  <AlertBanner type="good">
-                    {i18n("Individual verified", props.lang)}
-                    <For each={ivCertificates()}>
-                      {(ivCertificate) => (
-                        <Source
-                          lang={props.lang}
-                          finding={ivCertificate}
-                          type="good"
-                        />
-                      )}
-                    </For>
-                  </AlertBanner>
-                </Show>
-              )}
-            </Show>
+            </For>
           </>
         )}
       </Show>

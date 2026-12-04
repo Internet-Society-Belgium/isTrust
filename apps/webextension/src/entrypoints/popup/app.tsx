@@ -175,7 +175,7 @@ export function App() {
   const [certificateData] = createResource(
     () => (domain.state === "ready" ? domain() : undefined),
     async (domain) => {
-      return await core.get_certificate_data(domain.effective, true);
+      return await core.get_certificate_data(domain.effective, cache, true);
     },
   );
 
@@ -234,6 +234,7 @@ export function App() {
             <AlertBannerCertificate
               lang={lang()}
               types={certificateData()?.types}
+              revocations={certificateData()?.revocations}
             />
 
             <div class="flex flex-col gap-1">

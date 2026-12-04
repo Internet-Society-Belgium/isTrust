@@ -46,6 +46,14 @@ export const nl: Translations = {
   "Information have been verified": "Informatie geverifieerd",
   "Information provided": "Informatie verstrekt",
   "Information without verification": "Informatie zonder verificatie",
+  "Certificate revoked after a security incident":
+    "Certificaat ingetrokken na een beveiligingsincident",
+  "Certificate revoked for an infraction":
+    "Certificaat ingetrokken wegens een overtreding",
+  "Certificate revoked after a security incident on #":
+    "Certificaat ingetrokken na een beveiligingsincident op #",
+  "Certificate revoked for an infraction on #":
+    "Certificaat ingetrokken wegens een overtreding op #",
   "Known to be malicious": "Bekend als schadelijk",
   "Known to provide disposable email":
     "Bekend om wegwerp-e-mailadressen aan te bieden",
