@@ -11,4 +11,4 @@ The UI never waits for every check before showing anything. Each check (DNSSEC, 
 
 - Decisions and Alerts take the most prominent place (the alert banners at the top), so the most important information is seen first, as the thesis asks (§6.1.1.1.3). A check that resolves late fills its own place and doesn't push those aside.
 - A check that fails or times out shows its own state (`error`, `unavailable`) and never blocks the others.
-- Each check is its own async resource with its own loading boundary (one `createResource` and `Suspense` per check today). A new check must follow the same pattern.
+- Each check is its own async resource with its own loading boundary (one `createResource` and `Suspense` per check today). A new check must follow the same pattern. The resources live in the brief model and the boundaries in the `async/` layer of `packages/ui` (ADR-0007).
