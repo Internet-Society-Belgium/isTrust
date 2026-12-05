@@ -28,12 +28,9 @@ npm workspaces orchestrated by Turborepo. Node `>=24` (see `.nvmrc`), npm 11.
 
 ## Docs
 
-| Doc                                              | Read it for                                                              |
-| ------------------------------------------------ | ------------------------------------------------------------------------ |
-| [`docs/development.md`](docs/development.md)     | Commands, `verify` output, Turbo caveats, generated files, conventions   |
-| [`docs/testing.md`](docs/testing.md)             | Unit, live, and E2E tests; network use; failing live tests; E2E fixtures |
-| [`CONTEXT.md`](CONTEXT.md)                       | The domain glossary                                                      |
-| [`docs/adr/`](docs/adr/)                         | Design decisions                                                         |
-| [`docs/domain.md`](docs/domain.md)               | How to use the glossary and the ADRs                                     |
-| [`docs/issue-tracker.md`](docs/issue-tracker.md) | GitHub Issues through the `gh` CLI                                       |
-| [`docs/triage-labels.md`](docs/triage-labels.md) | The `triage:*` and `type:*` labels                                       |
+| Doc                                          | Read it for                                                              |
+| -------------------------------------------- | ------------------------------------------------------------------------ |
+| [`docs/development.md`](docs/development.md) | Commands, `verify` output, Turbo caveats, generated files, conventions   |
+| [`docs/testing.md`](docs/testing.md)         | Unit, live, and E2E tests; network use; failing live tests; E2E fixtures |
+| [`CONTEXT.md`](CONTEXT.md)                   | The domain glossary                                                      |
+| [`docs/adr/`](docs/adr/)                     | Design decisions                                                         |
