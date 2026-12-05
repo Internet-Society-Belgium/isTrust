@@ -22,6 +22,12 @@ export async function get_data(domain: string, canBypassCORS: boolean) {
     },
   ];
 
+  // The API doesn't allow CORS: from a web page the request would still reach
+  // DNS Belgium, with the domain, but the browser would block the answer.
+  if (!canBypassCORS) {
+    throw feature_require_webextension_error("Source require webextension");
+  }
+
   try {
     const resRegistration = await fetch(
       `https://api.dnsbelgium.be/whois/registration/${domain}`,
@@ -70,11 +76,7 @@ export async function get_data(domain: string, canBypassCORS: boolean) {
     const error = e as Error;
     console.error(error);
 
-    if (canBypassCORS) {
-      throw source_error("api.dnsbelgium.be not available");
-    } else {
-      throw feature_require_webextension_error("Source require webextension");
-    }
+    throw source_error("api.dnsbelgium.be not available");
   }
 
   return data;
