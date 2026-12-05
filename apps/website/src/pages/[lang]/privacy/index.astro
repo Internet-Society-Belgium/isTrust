@@ -19,9 +19,25 @@ const { lang } = Astro.params;
 
     <p class="m-6">
       {i18n(
-        "As we want to protect your privacy, NO personal data is processed nor stored on this website. Similarly, NO cookie is used for tracking purposes",
+        "isTrust has no server of its own. When you check a domain name, your browser sends it to the services that hold the information: DNS resolvers, domain registries, certificate logs and Quad9. Like any website, they also see your IP address.",
         lang,
       )}
+    </p>
+
+    <p class="m-6">
+      {i18n(
+        "This website uses no cookies and no analytics. It keeps public lists in the local storage of your browser, never the domain names you check.",
+        lang,
+      )}
+    </p>
+
+    <p class="m-6">
+      <a
+        href="https://github.com/Internet-Society-Belgium/isTrust/blob/v2/PRIVACY.md"
+        class="text-primary underline"
+      >
+        {i18n("Read the full privacy policy", lang)}
+      </a>
     </p>
 
     <p class="m-6">

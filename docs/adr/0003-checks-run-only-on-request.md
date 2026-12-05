@@ -9,4 +9,4 @@ isTrust never checks a website on its own. Checks run when the user opens the po
 ## Consequences
 
 - The extension asks for `activeTab` and `contextMenus`, not for access to every tab's navigation. A feature that needs to run on page load needs a new decision, not just a new permission.
-- Some checks contact the website itself (certificate, DNSSEC). That tells an attacker the link was opened (§7.1.3.3), one more reason not to run them unasked.
+- The DNSSEC check reaches the domain's own name servers, through the DNS-over-HTTPS resolver, and those may be run by the website owner. That can tell an attacker the link was opened (§7.1.3.3), one more reason not to run checks unasked. No check fetches the website itself: the certificate check queries Certificate Transparency search services only.

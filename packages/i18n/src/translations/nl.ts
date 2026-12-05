@@ -25,8 +25,6 @@ export const nl: Translations = {
   "Analyze page": "Pagina analyseren",
   "Analyze selection": "Selectie analyseren",
   "Analyze video": "Video analyseren",
-  "As we want to protect your privacy, NO personal data is processed nor stored on this website. Similarly, NO cookie is used for tracking purposes":
-    "Omdat wij uw privacy willen beschermen, worden er GEEN persoonlijke gegevens verwerkt of opgeslagen op deze website. Evenzo worden er GEEN cookies gebruikt voor trackingdoeleinden",
   Configuring: "Configureren",
   "Country of residence": "Land van verblijf",
   Domain: "Domein",
@@ -121,4 +119,9 @@ export const nl: Translations = {
     "wordt beheerd door Internet Society Chapter Belgium vzw/asbl (vereniging zonder winstoogmerk)",
   "less than 1 day a year": "minder dan 1 dag per jaar",
   now: "nu",
+  "isTrust has no server of its own. When you check a domain name, your browser sends it to the services that hold the information: DNS resolvers, domain registries, certificate logs and Quad9. Like any website, they also see your IP address.":
+    "isTrust heeft geen eigen server. Wanneer u een domeinnaam controleert, stuurt uw browser die naar de diensten die de informatie bezitten: DNS-resolvers, domeinnaamregisters, certificaatlogs en Quad9. Zoals elke website zien zij ook uw IP-adres.",
+  "This website uses no cookies and no analytics. It keeps public lists in the local storage of your browser, never the domain names you check.":
+    "Deze website gebruikt geen cookies en geen analysetools. Ze bewaart openbare lijsten in de lokale opslag van uw browser, nooit de domeinnamen die u controleert.",
+  "Read the full privacy policy": "Lees het volledige privacybeleid",
 };
