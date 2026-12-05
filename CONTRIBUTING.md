@@ -1,21 +1,63 @@
-# Contributing
+# Bugs
 
-Report a bug or request a feature with an [issue](https://github.com/Internet-Society-Belgium/isTrust/issues/new/choose).
+Please create an [issue](https://github.com/Internet-Society-Belgium/isTrust/issues/new/choose).
 
-## Propose changes
+# Feature request
 
-You need [git](https://git-scm.com/) and [Node.js](https://nodejs.org/en/) (version in `.nvmrc`). In VS Code, the ESLint, Prettier, and Tailwind CSS IntelliSense extensions help.
+Please create an [issue](https://github.com/Internet-Society-Belgium/isTrust/issues/new/choose).
 
-1. [Fork the repository](https://github.com/Internet-Society-Belgium/isTrust/fork) and clone your fork:
+# [Propose changes](https://github.com/Internet-Society-Belgium/isTrust/wiki)
 
-   ```bash
-   git clone https://github.com/<YOUR_USERNAME>/isTrust.git
-   cd isTrust
-   npm ci
-   ```
+## Prerequisites
 
-2. Create a branch from `v2`: `git checkout -b <FEATURE> origin/v2`.
-3. For each commit, run `npm run verify` (it must pass), then `npm run commit` for a [Conventional Commits](https://www.conventionalcommits.org/) message.
-4. Push and open a pull request against `v2`. Keep committing to it until it's approved.
+- [git](https://git-scm.com/)
+- [Node.js](https://nodejs.org/en/)
+  - npm
+- [VSCode](https://code.visualstudio.com/)
+  - [ESLint](https://marketplace.visualstudio.com/items?itemName=dbaeumer.vscode-eslint)
+  - [Prettier](https://marketplace.visualstudio.com/items?itemName=esbenp.prettier-vscode)
+  - [Tailwind CSS IntelliSense](https://marketplace.visualstudio.com/items?itemName=bradlc.vscode-tailwindcss)
 
-The other commands, the tests, and the project layout are in [AGENTS.md](AGENTS.md). The domain terms are in [CONTEXT.md](CONTEXT.md), and the design decisions in [docs/adr/](docs/adr/).
+## Development Workflow
+
+#### 1. Fork the repository
+
+Go to the [repository](https://github.com/Internet-Society-Belgium/isTrust) and fork it with your GitHub account.
+
+#### 2. Clone your fork on your local machine
+
+```bash
+git clone https://github.com/<YOUR_USERNAME>/isTrust.git
+```
+
+#### 3. Install the dependencies
+
+```bash
+npm install
+```
+
+#### 4. Create a branch per feature
+
+```bash
+git checkout -b <FEATURE>
+git push -u origin <FEATURE>
+```
+
+#### 5. Commit modifications
+
+Split modifications into separate commits. And for each :
+
+```bash
+npm run verify
+git add <FILES_TO_STAGE>
+npm run commit
+git push
+```
+
+#### 6. Propose changes to the v2 project
+
+Go to your repo on [github](https://github.com) and make a pull request from the desired branch to `v2`
+
+#### 7. Wait for review
+
+Don't hesitate to make more commits to improve and fix your code before the approval.
