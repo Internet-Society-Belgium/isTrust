@@ -24,7 +24,7 @@ During a check, the software calls several services to gather information about 
 
 4. BLACKLIST. To check whether the domain name is known as malicious, the software consults the Quad9 threat-blocking service (https://api.quad9.net). It receives the domain name.
 
-5. PUBLIC LISTS. The software downloads complete public lists and compares the domain name with them on your device: the Public Suffix List (https://publicsuffix.org), a list of disposable email domains (https://github.com/disposable/disposable-email-domains), a list of URL shorteners (https://github.com/hagezi/dns-blocklists) and a list of privacy and proxy registration services maintained by ISOC.be (https://github.com/Internet-Society-Belgium/whois-proxy). These downloads do not include the domain name you check. The lists are hosted by GitHub, except the Public Suffix List.
+5. PUBLIC LISTS. The software downloads complete public lists and compares the domain name with them on your device: the Public Suffix List (https://publicsuffix.org), a list of disposable email domains (https://disposable.github.io), a list of URL shorteners (https://raw.githubusercontent.com/hagezi/dns-blocklists) and a list of privacy and proxy registration services maintained by ISOC.be (https://raw.githubusercontent.com/Internet-Society-Belgium/whois-proxy). These downloads do not include the domain name you check. The lists are hosted by GitHub, except the Public Suffix List.
 
 The collection and processing of your data by the services above will be done under their sole responsibility (as separate data controllers). We invite you to read the privacy notices and other documents published on their websites for that purpose.
 
