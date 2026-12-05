@@ -1,0 +1,18 @@
+# Core retrieves findings, the UI evaluates them into evidence, the user decides
+
+isTrust is a _human firewall_: the user, not the tool, decides whether a website is trustworthy, because risk, degree of trust, and culture depend on the person, and a fully automated verdict only reflects the tool's point of view (thesis §5.1.3.3, §6.1.1). isTrust works like an intelligence staff that informs a commander: it collects and evaluates, the user decides. `@istrust/core` retrieves **findings** about a domain and returns them as `Finding<T>`, always with their sources and whether they are verified. The UI (`packages/ui`) evaluates each finding into **evidence**: its grade, whether independent sources corroborate it, its category (Information, Hint, Decision, or Alert, thesis §6.1.1.2), and its indicators. A **brief** shows the evidence, labelled by meaning rather than by technology. The checks stay reusable and testable without presentation, and the extension and the website can change how evidence is shown without touching them.
+
+## Considered Options
+
+- **Compute a trust score in core.** Rejected: the thesis leaves aggregation "in the user's head" (§6.1.2.3), and a score hides which source said what.
+- **Detect phishing with similarity or machine learning.** Rejected: it decides for the user, evasion techniques can defeat it, and it only reflects the model's view of risk (§3.5.1, §5.1.3.1).
+- **Grade with the full Admiralty code** (source reliability × information credibility). Rejected: isTrust only knows whether an authority vouched for a finding and how many sources agree. Verified or unverified, plus corroborated, says that without inventing precision.
+
+## Consequences
+
+- Core never returns a finding without its sources. If the UI needs a value that no source backs, the check is missing, not the UI.
+- Core may classify what the data says (a certificate is `EV`, a registrant is a privacy or proxy service, a domain is a URL shortener). Classification is not evaluation: the grade, category, and indicators are decided in the UI only. Thresholds such as "registered less than a year ago" are an example.
+- Evaluation is a set of pure functions from a finding to evidence, tested without rendering. It grades a finding and its sources, never the website.
+- Only a third party can produce a Decision (a blacklist entry, an EV validation). isTrust itself never issues one.
+- An indicator is always shown as an alert, and an alert always comes from an indicator.
+- Owner checks (registration, certificate) run on the effective domain name. Server checks (DNSSEC, blacklist, platform) run on the absolute domain name (§6.1.2.1).

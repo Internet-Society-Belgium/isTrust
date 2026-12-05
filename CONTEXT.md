@@ -12,23 +12,43 @@ _Avoid_: Safety, security score
 The principle that the user, not isTrust, makes the decision on whether a website is trustworthy. isTrust gives them the situation awareness to make it.
 _Avoid_: Automatic detection, classifier
 
-## Evidence
+## The ladder
+
+Tasking → Check → **Finding** → evaluation → **Evidence** → **Brief** → the user decides (ADR-0001).
+
+A finding says what a source found. Evidence says what the user can act on. A brief shows all the evidence about one domain.
+
+## Collection
+
+**Tasking**:
+What asks for a brief: a search, the active tab, or the context menu. Reloading a brief tasks the checks again.
+_Avoid_: Request, job
 
 **Check**:
-One kind of evidence gathered about a domain: DNSSEC, certificate, registration (whois/RDAP), blacklist, or platform.
+One kind of collection about a domain: DNSSEC, certificate, registration (whois/RDAP), blacklist, or platform.
 _Avoid_: Test, scan, probe, whois (in the UI)
 
 **Source**:
-The organization that provided a piece of evidence, with the links where it can be seen.
+The organization that provided a finding, with the links where it can be seen.
 _Avoid_: Provider, origin
 
 **Finding**:
-A single value found by a check, together with the sources that back it.
+A single value found by a check, together with the sources that back it. A finding is not judged yet.
 _Avoid_: Result, data point
 
+## Evaluation
+
+**Grade**:
+How much weight a finding can bear: verified or unverified. A finding is unverified unless an authority vouched for it.
+_Avoid_: Score, trust level, confidence
+
 **Verified**:
-Said of a finding that an authority vouched for, such as a certificate authority or a registry that approved the registrant, rather than one the owner only declared.
+The grade of a finding that an authority vouched for, such as a certificate authority or a registry that approved the registrant, rather than one the owner only declared.
 _Avoid_: Confirmed, trusted
+
+**Corroborated**:
+Said of a finding that two or more independent sources gave, such as the same organization in the certificate and in the registration.
+_Avoid_: Confirmed, duplicated
 
 **First-party information**:
 What the website's owner says about themselves, for example registrant details in whois.
@@ -38,10 +58,22 @@ _Avoid_: Self-reported data
 What a trusted third party asserts about the website, for example a blacklist entry or a certificate authority's validation.
 _Avoid_: Reputation score
 
+**Indicator**:
+A condition in a finding that attackers are known to exploit, for example a domain registered less than a year ago, a privacy or proxy registrant, or a disposable email platform. An indicator is always shown as an alert.
+_Avoid_: Red flag, threat, risk
+
+**Evidence**:
+A finding the user can act on: the finding, with its grade, whether it is corroborated, its category, and its indicators. Evaluation grades the finding and its sources, never the website.
+_Avoid_: Intelligence (in the UI), result
+
 ## Presentation
 
+**Brief**:
+All the evidence about one domain, ordered for the user. The extension popup and the website each show one brief.
+_Avoid_: Report, result, assessment
+
 **Category**:
-The place a finding takes in front of the user, by the level of situation awareness it serves: Information, Hint, Decision, or Alert.
+The place a piece of evidence takes in front of the user, by the level of situation awareness it serves: Information, Hint, Decision, or Alert.
 _Avoid_: Severity, status
 
 **Information**:
@@ -57,7 +89,7 @@ A trustworthiness verdict already reached by the user or a trusted third party (
 _Avoid_: Score, rating, verdict
 
 **Alert**:
-A finding or hint that attackers are known to exploit, highlighted so the user notices it (for example, a domain registered less than a year ago).
+How an indicator is shown: highlighted so the user notices it (for example, "registered less than a year ago").
 _Avoid_: Warning, error
 
 ## Domain
