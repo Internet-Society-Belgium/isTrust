@@ -25,5 +25,5 @@ Where a statement shows is decided in `ui`, not in the rule. The banner view lis
 ## Consequences
 
 - A new check changes `lookup`, one rule in the registry, one renderer, and one view. The apps don't change.
-- Loading and error states, and the E2E contract (`data-testid`, `data-state`), change in `async/` only.
+- Loading and error states, and the E2E contract (`data-state`), change in `async/` only. `Slot` shows one item's state with `Pending` (still on its way), `Fault` (failed, with a link to report it) and `Quiet` (nothing to show). The state comes from the checks that declare the item's key, with one rule: `ready` if any check found data, `loading` while checks still run and none found data, `empty` when they are done without data, `error` or `unavailable` when every check failed, and `not-available` when no check declares the key. While some, but not all, of the checks are pending, a ready item also shows `Pending`.
 - ESLint `no-restricted-imports` rules per folder enforce the direction. An import that goes up the layers fails lint. `kit` may not import `@istrust/lookup`, `@istrust/rules`, or anything outside `kit`: a primitive such as `Source` takes its own plain type, not a finding.

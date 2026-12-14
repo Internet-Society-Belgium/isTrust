@@ -1,7 +1,6 @@
-import i18n from "@istrust/i18n";
 import * as lookup from "@istrust/lookup";
-import { ErrorBoundary, JSX, Show, Suspense } from "solid-js";
-import { Issue } from "../kit/issue";
+import { JSX } from "solid-js";
+import { Slot } from "../async";
 import { List } from "../kit/list";
 
 export function Section(props: {
@@ -28,9 +27,9 @@ export function Section(props: {
   );
 }
 
-// `testid` and the `data-state` markers (loading, error, unavailable, empty,
-// ready, and not-available on SectionItemNotAvailable) are hooks for the E2E
-// tests in tests/e2e-chrome: they don't depend on the language, unlike the text.
+// `testid` is a hook for the E2E tests in tests/e2e-chrome. The `data-state`
+// markers come from `Slot` (async/), and not-available from
+// SectionItemNotAvailable.
 export function SectionItem<T>(props: {
   testid?: string;
   base?: string;
@@ -55,55 +54,20 @@ export function SectionItem<T>(props: {
   return (
     <div data-testid={props.testid} class="relative flex items-center gap-2">
       <div title={props.title}>{props.prefix}</div>
-      <ErrorBoundary
-        fallback={(error: Error) => (
-          <div data-state="error">
-            <p class="text-muted">{props.description}</p>
-            <Issue base={props.base} lang={props.lang} error={error} />
-          </div>
-        )}
+      <Slot
+        base={props.base}
+        lang={props.lang}
+        description={props.description}
+        value={
+          props.findings === undefined ? undefined : toArray(props.findings)
+        }
       >
-        <Suspense
-          fallback={
-            <div data-state="loading" class="flex items-center gap-0.5">
-              <p class="text-muted">{props.description}</p>
-              <div class="p-1">
-                <div class="border-muted/75 size-4 animate-spin rounded-full border-2 border-t-transparent" />
-              </div>
-            </div>
-          }
-        >
-          <Show
-            when={props.findings}
-            fallback={
-              <p data-state="unavailable" class="text-muted">
-                {props.description}
-              </p>
-            }
-          >
-            {(findings) => (
-              <Show when={toArray(findings())}>
-                {(findings) => (
-                  <Show
-                    when={findings().length > 0}
-                    fallback={
-                      <p data-state="empty" class="text-muted">
-                        {i18n("No information available", props.lang)}
-                      </p>
-                    }
-                  >
-                    <div data-state="ready" class="contents">
-                      <List each={findings()} suffix={props.suffix}>
-                        {(item, index) => <>{props.children(item, index)}</>}
-                      </List>
-                    </div>
-                  </Show>
-                )}
-              </Show>
-            )}
-          </Show>
-        </Suspense>
-      </ErrorBoundary>
+        {(findings) => (
+          <List each={findings} suffix={props.suffix}>
+            {(item, index) => <>{props.children(item, index)}</>}
+          </List>
+        )}
+      </Slot>
     </div>
   );
 }
