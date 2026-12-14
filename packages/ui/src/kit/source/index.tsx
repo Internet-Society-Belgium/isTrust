@@ -1,5 +1,4 @@
 import i18n from "@istrust/i18n";
-import * as lookup from "@istrust/lookup";
 import { For, Match, Show, Switch } from "solid-js";
 import { Country } from "../country";
 import {
@@ -12,15 +11,24 @@ import {
 import { List } from "../list";
 import { Popover } from "../popover";
 
+// Where a finding comes from, and how far that source verified it.
+export interface SourceItem {
+  organization: string;
+  country?: string;
+  links: string[];
+  verification?: "identity" | "legitimacy";
+  verifier?: "ca" | "registry";
+}
+
 export function Source(props: {
-  finding: lookup.Finding<unknown, lookup.OwnerSource>;
+  sources: SourceItem[];
   lang: string;
   // A claim about the owner: shows whether any source verified it.
   owner?: boolean;
   type?: "good" | "warning" | "bad";
 }) {
   const verified = () =>
-    props.finding.sources.some((source) => source.verification !== undefined);
+    props.sources.some((source) => source.verification !== undefined);
 
   return (
     <Switch>
@@ -52,8 +60,8 @@ export function Source(props: {
                 <IconAlert />{" "}
                 {i18n("Information without verification", props.lang)}
               </div>
-              <Show when={props.finding.sources.length > 0}>
-                <Show when={props.finding.sources}>
+              <Show when={props.sources.length > 0}>
+                <Show when={props.sources}>
                   {(sources) => (
                     <div class="flex items-center gap-1">
                       <span>{i18n("by", props.lang)}</span>
@@ -65,8 +73,8 @@ export function Source(props: {
             </Match>
             <Match when={verified()}>
               {i18n("Information have been verified", props.lang)}
-              <Show when={props.finding.sources.length > 0}>
-                <Show when={props.finding.sources}>
+              <Show when={props.sources.length > 0}>
+                <Show when={props.sources}>
                   {(sources) => (
                     <div class="flex items-center gap-1">
                       <span>{i18n("by", props.lang)}</span>
@@ -81,7 +89,7 @@ export function Source(props: {
       </Match>
 
       <Match when={true}>
-        <Show when={props.finding.sources.length > 0}>
+        <Show when={props.sources.length > 0}>
           <Popover
             trigger={<IconInfo />}
             triggerClass={
@@ -94,7 +102,7 @@ export function Source(props: {
                     : "hover:bg-container-darker"
             }
           >
-            <Show when={props.finding.sources}>
+            <Show when={props.sources}>
               {(sources) => (
                 <>
                   <span>{i18n("Information provided", props.lang)}</span>
@@ -112,10 +120,7 @@ export function Source(props: {
   );
 }
 
-function Sources(props: {
-  sources: lookup.Finding<unknown>["sources"];
-  lang: string;
-}) {
+function Sources(props: { sources: SourceItem[]; lang: string }) {
   return (
     <List each={props.sources}>
       {(source) => (

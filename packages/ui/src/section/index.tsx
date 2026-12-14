@@ -1,8 +1,8 @@
 import i18n from "@istrust/i18n";
 import * as lookup from "@istrust/lookup";
 import { ErrorBoundary, JSX, Show, Suspense } from "solid-js";
-import { Issue } from "../issue";
-import { List } from "../list";
+import { Issue } from "../kit/issue";
+import { List } from "../kit/list";
 
 export function Section(props: {
   title: string;

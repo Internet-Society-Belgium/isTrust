@@ -14,7 +14,7 @@ function generateConfig(jsx) {
     format: "esm",
     clean: true,
     dts: !jsx,
-    entry: ["src/*/index.tsx"],
+    entry: ["src/*/index.tsx", "src/kit/*/index.tsx"],
     outDir: "dist/",
     treeshake: { preset: "smallest" },
     replaceNodeEnv: true,

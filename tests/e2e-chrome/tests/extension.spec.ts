@@ -33,7 +33,7 @@ test("checks a domain from the context menu", async ({ open_popup }) => {
   const popup = await open_popup(domain);
   await expect(popup.getByTestId("header-domain")).toContainText(domain);
   await wait_for_results(popup);
-  await expect(popup.getByTestId("alert-banner")).toHaveCount(0);
+  await expect(popup.getByTestId("banner")).toHaveCount(0);
 });
 
 test.describe("a malicious domain", () => {
@@ -42,7 +42,7 @@ test.describe("a malicious domain", () => {
   test("shows the alerts", async ({ open_popup }) => {
     const popup = await open_popup(domain);
     await wait_for_results(popup);
-    await expect(popup.getByTestId("alert-banner")).toContainText([
+    await expect(popup.getByTestId("banner")).toContainText([
       i18n("Known to be malicious", lang),
       i18n("Known to redirect to another domain", lang),
     ]);

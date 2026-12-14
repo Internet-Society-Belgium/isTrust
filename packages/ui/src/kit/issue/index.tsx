@@ -1,5 +1,4 @@
 import i18n from "@istrust/i18n";
-import * as lookup from "@istrust/lookup";
 import { JSX, Match, onMount, Switch } from "solid-js";
 import { IconGitHub } from "../icon";
 import { issueBug, issueFeature, issueURL } from "./url";
@@ -11,7 +10,7 @@ export function Issue(props: { base?: string; lang: string; error: Error }) {
 
   return (
     <Switch>
-      <Match when={(props.error.name as lookup.ErrorType) === "UserError"}>
+      <Match when={props.error.name === "UserError"}>
         <div class="text-bad flex items-center gap-2">
           <svg
             xmlns="http://www.w3.org/2000/svg"
@@ -33,19 +32,12 @@ export function Issue(props: { base?: string; lang: string; error: Error }) {
           <p>{props.error.message}</p>
         </div>
       </Match>
-      <Match
-        when={
-          (props.error.name as lookup.ErrorType) ===
-          "FeatureRequireWebextensionError"
-        }
-      >
+      <Match when={props.error.name === "FeatureRequireWebextensionError"}>
         <IssueLink href={`${props.base !== undefined ? props.base : ""}#_get`}>
           {i18n("Only available in the extension", props.lang)}
         </IssueLink>
       </Match>
-      <Match
-        when={(props.error.name as lookup.ErrorType) === "FeatureMissingError"}
-      >
+      <Match when={props.error.name === "FeatureMissingError"}>
         <IssueFeatureMissing lang={props.lang} message={props.error.message} />
       </Match>
       <Match when={true}>
