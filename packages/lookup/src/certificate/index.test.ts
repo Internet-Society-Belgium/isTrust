@@ -20,14 +20,16 @@ beforeEach(() => {
   certificates = [];
 });
 
+const CA_IDENTITY = { ...ISSUER, verification: "identity", verifier: "ca" };
+
 function individual(value: string) {
-  return { value, verified: true, sources: [ISSUER] };
+  return { value, sources: [CA_IDENTITY] };
 }
 
 test("lists the given name and the surname separately", async () => {
   certificates = [
     {
-      type: "IV",
+      verification: "identity",
       issuer: ISSUER,
       individualNames: ["Internet Society", "ISOC"],
     },
@@ -43,7 +45,11 @@ test("lists the given name and the surname separately", async () => {
 
 test("lists a given name only", async () => {
   certificates = [
-    { type: "IV", issuer: ISSUER, individualNames: ["Internet Society"] },
+    {
+      verification: "identity",
+      issuer: ISSUER,
+      individualNames: ["Internet Society"],
+    },
   ];
 
   const data = await get_data("iv.example.test", true);
@@ -52,7 +58,9 @@ test("lists a given name only", async () => {
 });
 
 test("lists a surname only", async () => {
-  certificates = [{ type: "IV", issuer: ISSUER, individualNames: ["ISOC"] }];
+  certificates = [
+    { verification: "identity", issuer: ISSUER, individualNames: ["ISOC"] },
+  ];
 
   const data = await get_data("iv.example.test", true);
 
@@ -62,12 +70,12 @@ test("lists a surname only", async () => {
 test("lists a shared name once", async () => {
   certificates = [
     {
-      type: "IV",
+      verification: "identity",
       issuer: ISSUER,
       individualNames: ["Internet Society", "ISOC"],
     },
     {
-      type: "IV",
+      verification: "identity",
       issuer: ISSUER,
       individualNames: ["Internet Society Belgium", "ISOC"],
     },
@@ -85,12 +93,12 @@ test("lists a shared name once", async () => {
 test("lists the same person once", async () => {
   certificates = [
     {
-      type: "IV",
+      verification: "identity",
       issuer: ISSUER,
       individualNames: ["Internet Society", "ISOC"],
     },
     {
-      type: "IV",
+      verification: "identity",
       issuer: ISSUER,
       individualNames: ["Internet Society", "ISOC"],
     },
@@ -101,5 +109,40 @@ test("lists the same person once", async () => {
   expect(data?.individuals).toStrictEqual([
     individual("Internet Society"),
     individual("ISOC"),
+  ]);
+});
+
+test("maps the policy to the CA's owner verification", async () => {
+  certificates = [
+    { issuer: ISSUER, organization: "Declared" },
+    { verification: "identity", issuer: ISSUER, organization: "Identity" },
+    { verification: "legitimacy", issuer: ISSUER, organization: "Legit" },
+  ];
+
+  const data = await get_data("ev.example.test", true);
+
+  expect(data?.organizations).toStrictEqual([
+    {
+      value: "Legit",
+      sources: [{ ...ISSUER, verification: "legitimacy", verifier: "ca" }],
+    },
+    { value: "Identity", sources: [CA_IDENTITY] },
+    { value: "Declared", sources: [ISSUER] },
+  ]);
+});
+
+test("keeps the strictest verification of a name in several certificates", async () => {
+  certificates = [
+    { verification: "identity", issuer: ISSUER, organization: "Org" },
+    { verification: "legitimacy", issuer: ISSUER, organization: "Org" },
+  ];
+
+  const data = await get_data("ev.example.test", true);
+
+  expect(data?.organizations).toStrictEqual([
+    {
+      value: "Org",
+      sources: [{ ...ISSUER, verification: "legitimacy", verifier: "ca" }],
+    },
   ]);
 });

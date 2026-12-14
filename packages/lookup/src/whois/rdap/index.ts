@@ -254,7 +254,6 @@ function improve_data(data: WHOISData, result: RdapResult) {
       if (fn !== undefined) {
         const improvedIndividuals = improve_findings(data.individuals, {
           value: fn,
-          verified: false,
           sources,
         });
         if (improvedIndividuals.length > 0) {
@@ -268,7 +267,6 @@ function improve_data(data: WHOISData, result: RdapResult) {
     if (organization !== undefined) {
       const improvedOrganizations = improve_findings(data.organizations, {
         value: organization,
-        verified: false,
         sources,
       });
       if (improvedOrganizations.length > 0) {
@@ -281,7 +279,6 @@ function improve_data(data: WHOISData, result: RdapResult) {
     if (country !== undefined) {
       const improvedCountries = improve_findings(data.countries, {
         value: country,
-        verified: false,
         sources,
       });
       if (improvedCountries.length > 0) {

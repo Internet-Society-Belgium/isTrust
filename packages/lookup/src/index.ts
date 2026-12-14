@@ -6,7 +6,18 @@ import * as disposableEmail from "./provider/disposable_email";
 import { ProviderType } from "./provider/type";
 import * as urlShortener from "./provider/url_shortener";
 import * as psl from "./psl";
-import { merge_findings, type Cache, type Finding } from "./type";
+import {
+  merge_findings,
+  type Cache,
+  type Finding,
+  type Label,
+  type LabelId,
+  type OwnerFinding,
+  type OwnerSource,
+  type OwnerVerification,
+  type OwnerVerifier,
+  type Source,
+} from "./type";
 import { parse_domain } from "./utils/domain";
 import { ErrorType } from "./utils/error";
 import * as whois from "./whois";
@@ -14,7 +25,19 @@ import * as whois_privacy from "./whois_privacy";
 import * as whois_proxy from "./whois_proxy";
 import * as rdap from "./whois/rdap";
 
-export type { Finding, Cache, ErrorType, ProviderType };
+export type {
+  Finding,
+  OwnerFinding,
+  Source,
+  OwnerSource,
+  OwnerVerification,
+  OwnerVerifier,
+  Label,
+  LabelId,
+  Cache,
+  ErrorType,
+  ProviderType,
+};
 
 export { merge_findings };
 

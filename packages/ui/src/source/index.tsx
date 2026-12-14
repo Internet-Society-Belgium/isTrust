@@ -13,20 +13,25 @@ import { List } from "../list";
 import { Popover } from "../popover";
 
 export function Source(props: {
-  finding: lookup.Finding<unknown>;
+  finding: lookup.Finding<unknown, lookup.OwnerSource>;
   lang: string;
+  // A claim about the owner: shows whether any source verified it.
+  owner?: boolean;
   type?: "good" | "warning" | "bad";
 }) {
+  const verified = () =>
+    props.finding.sources.some((source) => source.verification !== undefined);
+
   return (
     <Switch>
-      <Match when={props.finding.verified !== undefined}>
+      <Match when={props.owner === true || verified()}>
         <Popover
           trigger={
             <Switch>
-              <Match when={props.finding.verified === true}>
+              <Match when={verified()}>
                 <IconBadgeCheck />
               </Match>
-              <Match when={props.finding.verified === false}>
+              <Match when={true}>
                 <IconBadgeQuestion />
               </Match>
             </Switch>
@@ -42,7 +47,7 @@ export function Source(props: {
           }
         >
           <Switch>
-            <Match when={props.finding.verified === false}>
+            <Match when={!verified()}>
               <div class="flex items-center gap-1">
                 <IconAlert />{" "}
                 {i18n("Information without verification", props.lang)}
@@ -58,7 +63,7 @@ export function Source(props: {
                 </Show>
               </Show>
             </Match>
-            <Match when={props.finding.verified}>
+            <Match when={verified()}>
               {i18n("Information have been verified", props.lang)}
               <Show when={props.finding.sources.length > 0}>
                 <Show when={props.finding.sources}>
