@@ -1,6 +1,11 @@
 import { Translations } from "../types";
 
 export const fr: Translations = {
+  "Privacy service": "Service de confidentialité",
+  "Proxy service": "Service proxy",
+  declared: "déclaré",
+  "identity verified": "identité vérifiée",
+  "legitimacy verified": "légitimité vérifiée",
   "# day ago": "il y a # jour",
   "# day per month": "# jour par mois",
   "# day per week": "# jour par semaine",
@@ -44,9 +49,7 @@ export const fr: Translations = {
     "Pour toute question relative à la confidentialité ou à la protection des données, veuillez contacter",
   "Individual name": "Nom de l'individu",
   "Individual verified": "Individu vérifié",
-  "Information have been verified": "Information vérifiée",
   "Information provided": "Information fournie",
-  "Information without verification": "Information sans vérification",
   "Known to be malicious": "Connu pour être malveillant",
   "Known to provide disposable email":
     "Connu pour fournir des e-mails jetables",

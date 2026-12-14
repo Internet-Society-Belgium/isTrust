@@ -1,6 +1,11 @@
 import { Translations } from "../types";
 
 export const nl: Translations = {
+  "Privacy service": "Privacydienst",
+  "Proxy service": "Proxydienst",
+  declared: "opgegeven",
+  "identity verified": "identiteit geverifieerd",
+  "legitimacy verified": "legitimiteit geverifieerd",
   "# day ago": "# dag geleden",
   "# day per month": "# dag per maand",
   "# day per week": "# dag per week",
@@ -43,9 +48,7 @@ export const nl: Translations = {
     "Voor vragen over privacy of gegevensbescherming kunt u contact opnemen met",
   "Individual name": "Naam van individu",
   "Individual verified": "Individu geverifieerd",
-  "Information have been verified": "Informatie geverifieerd",
   "Information provided": "Informatie verstrekt",
-  "Information without verification": "Informatie zonder verificatie",
   "Known to be malicious": "Bekend als schadelijk",
   "Known to provide disposable email":
     "Bekend om wegwerp-e-mailadressen aan te bieden",
