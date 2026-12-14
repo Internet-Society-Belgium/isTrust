@@ -32,7 +32,7 @@ for (const lang of translatedLangs) {
       await expect(ready(page, "dnssec")).toContainText(
         i18n("Not protected with", lang),
       );
-      await expect(page.getByTestId("alert-banner")).toHaveCount(0);
+      await expect(page.getByTestId("banner")).toHaveCount(0);
       await expect(page.getByTestId("first-visit")).toHaveAttribute(
         "data-state",
         "not-available",
@@ -70,7 +70,7 @@ test.describe("a malicious domain", () => {
     await page.goto(`/en/#${domain}`);
     await wait_for_results(page);
 
-    const banners = page.getByTestId("alert-banner");
+    const banners = page.getByTestId("banner");
     await expect(banners.and(page.locator('[data-type="bad"]'))).toContainText(
       i18n("Known to be malicious", "en"),
     );

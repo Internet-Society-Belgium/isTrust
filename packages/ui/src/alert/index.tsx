@@ -1,8 +1,8 @@
 import * as lookup from "@istrust/lookup";
 import * as rules from "@istrust/rules";
-import { For, JSX, Match, Show, Suspense, Switch } from "solid-js";
-import { IconAlert, IconThumbsDown, IconThumbsUp } from "../icon";
-import { Source } from "../source";
+import { For, JSX, Show, Suspense } from "solid-js";
+import { Banner } from "../kit/banner";
+import { Source } from "../kit/source";
 import { banners, BANNERS, RowRuleId, ROWS, Tone } from "./placement";
 
 // The banners for one check's findings.
@@ -18,72 +18,23 @@ export function AlertBanners(props: { lang: string; found?: lookup.Findings }) {
         {(banner) => {
           const style = BANNERS[banner.rule];
           return (
-            <AlertBanner type={style.type}>
+            <Banner type={style.type}>
               {style.text(props.lang)}
               <For each={banner.statements}>
                 {(statement) => (
                   <Source
                     lang={props.lang}
-                    finding={statement.finding}
+                    sources={statement.finding.sources}
                     owner={rules.rules[banner.rule].reads.subject === "owner"}
                     type={style.type}
                   />
                 )}
               </For>
-            </AlertBanner>
+            </Banner>
           );
         }}
       </For>
     </Suspense>
-  );
-}
-
-function AlertBanner(props: {
-  type: "good" | "warning" | "bad";
-  children: JSX.Element;
-}) {
-  return (
-    <div
-      data-testid="alert-banner"
-      data-type={props.type}
-      class="mb-2 flex items-center justify-center"
-    >
-      <Switch>
-        <Match when={props.type === "good"}>
-          <div class="bg-good/10 border-good/25 text-good rounded-lg border px-2.5 py-1.5">
-            <div class="flex items-center justify-center gap-0.5">
-              <div class="p-1">
-                <IconThumbsUp />
-              </div>
-
-              {props.children}
-            </div>
-          </div>
-        </Match>
-        <Match when={props.type === "warning"}>
-          <div class="bg-warning/10 border-warning/25 text-warning rounded-lg border px-2.5 py-1.5">
-            <div class="flex items-center justify-center gap-0.5">
-              <div class="p-1">
-                <IconAlert />
-              </div>
-
-              {props.children}
-            </div>
-          </div>
-        </Match>
-        <Match when={props.type === "bad"}>
-          <div class="bg-bad/10 border-bad/25 text-bad rounded-lg border px-2.5 py-1.5">
-            <div class="flex items-center justify-center gap-0.5">
-              <div class="p-1">
-                <IconThumbsDown />
-              </div>
-
-              {props.children}
-            </div>
-          </div>
-        </Match>
-      </Switch>
-    </div>
   );
 }
 

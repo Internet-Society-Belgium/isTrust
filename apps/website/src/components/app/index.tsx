@@ -3,9 +3,9 @@ import "reflect-metadata";
 import i18n from "@istrust/i18n";
 import * as lookup from "@istrust/lookup";
 import { AlertBanners, AlertRow } from "@istrust/ui/alert/index";
-import { Country } from "@istrust/ui/country/index";
-import { DatePastPeriod } from "@istrust/ui/date/index";
-import { HeaderDomain } from "@istrust/ui/header/index";
+import { Country } from "@istrust/ui/kit/country/index";
+import { DatePastPeriod } from "@istrust/ui/kit/date/index";
+import { HeaderDomain } from "@istrust/ui/kit/header/index";
 import {
   IconBriefcase,
   IconCalendar1,
@@ -15,17 +15,17 @@ import {
   IconShieldCheck,
   IconShieldX,
   IconUser,
-} from "@istrust/ui/icon/index";
-import { Issue, IssueLink } from "@istrust/ui/issue/index";
-import { ListAdditionalItem } from "@istrust/ui/list/index";
-import { SearchBar } from "@istrust/ui/search/index";
+} from "@istrust/ui/kit/icon/index";
+import { Issue, IssueLink } from "@istrust/ui/kit/issue/index";
+import { ListAdditionalItem } from "@istrust/ui/kit/list/index";
+import { SearchBar } from "@istrust/ui/kit/search/index";
+import { Source } from "@istrust/ui/kit/source/index";
+import { TermDNSSEC } from "@istrust/ui/kit/term/index";
 import {
   Section,
   SectionItem,
   SectionItemNotAvailable,
 } from "@istrust/ui/section/index";
-import { Source } from "@istrust/ui/source/index";
-import { TermDNSSEC } from "@istrust/ui/term/index";
 import {
   createResource,
   createSignal,
@@ -240,7 +240,11 @@ export function App(props: { lang: string }) {
                   prefix={<IconUser />}
                   findings={owner(lookup.keys.owner.individual)}
                   suffix={(individual) => (
-                    <Source lang={props.lang} finding={individual} owner />
+                    <Source
+                      lang={props.lang}
+                      sources={individual.sources}
+                      owner
+                    />
                   )}
                 >
                   {(individual, index) => (
@@ -264,7 +268,11 @@ export function App(props: { lang: string }) {
                   prefix={<IconBriefcase />}
                   findings={owner(lookup.keys.owner.organization)}
                   suffix={(organization) => (
-                    <Source lang={props.lang} finding={organization} owner />
+                    <Source
+                      lang={props.lang}
+                      sources={organization.sources}
+                      owner
+                    />
                   )}
                 >
                   {(organization, index) => (
@@ -291,7 +299,7 @@ export function App(props: { lang: string }) {
                   prefix={<IconMapPin />}
                   findings={owner(lookup.keys.owner.country)}
                   suffix={(country) => (
-                    <Source lang={props.lang} finding={country} owner />
+                    <Source lang={props.lang} sources={country.sources} owner />
                   )}
                 >
                   {(country, index) => (
@@ -315,7 +323,7 @@ export function App(props: { lang: string }) {
                   prefix={<IconCalendar1 />}
                   findings={whoisData()?.get(lookup.keys.domain.registration)}
                   suffix={(registration) => (
-                    <Source lang={props.lang} finding={registration} />
+                    <Source lang={props.lang} sources={registration.sources} />
                   )}
                 >
                   {(registration, index) => (
@@ -380,7 +388,7 @@ export function App(props: { lang: string }) {
                   }
                   findings={dnssecData()?.get(lookup.keys.server.dnssec).at(0)}
                   suffix={(valid) => (
-                    <Source lang={props.lang} finding={valid} />
+                    <Source lang={props.lang} sources={valid.sources} />
                   )}
                 >
                   {(valid) => (

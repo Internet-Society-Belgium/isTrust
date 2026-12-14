@@ -1,15 +1,15 @@
 # The UI package is split into layers that depend in one direction
 
-`packages/ui` held components that each did several jobs: an alert banner waited for its check, interpreted the finding, translated its text, and drew the banner. The extension popup and the website each built the whole brief again. The UI package is split into layers, and each layer only imports the layers below it:
+`packages/ui` held components that each did several jobs: an alert banner waited for its check, interpreted the finding, translated its text, and drew the banner. The extension popup and the website each built the whole brief again. The UI package is split into layers, and each layer only imports the layers below it. Each layer is a folder of `packages/ui/src`:
 
 | Layer       | Rule                                                                               |
 | ----------- | ---------------------------------------------------------------------------------- |
-| `kit/`      | Presentational primitives. No core types, no async.                                |
+| `kit/`      | Presentational primitives such as `Banner` and `Source`. Plain props, no async.    |
 | `async/`    | The only loading and error boundaries, and the `data-state` markers E2E tests use. |
 | `evidence/` | Renders evidence. Synchronous.                                                     |
 | `brief/`    | One resource per check, one view per check, and the `Brief` that orders them.      |
 
-`kit` ← `evidence` ← `brief`, and `brief` also uses `async`, `@istrust/lookup` and `@istrust/rules`. The apps import `brief` and `kit` only: they supply the tasking, the cache, the language, and what the platform can do (visit history), and lay out the page around the brief.
+`kit` ← `evidence` ← `brief`, and `brief` also uses `async`, `@istrust/lookup` and `@istrust/rules`. The apps import `brief` and `kit` only: they supply the query, the cache, the language, and what the platform can do (visit history), and lay out the page around the brief.
 
 Evaluation (ADR-0001) is not a layer of `ui` but its own package, `@istrust/rules`: plain TypeScript, no Solid, depending only on `@istrust/lookup`. Its rules are a registry, `rules`. Each rule reads one key, has a category (alert, hint or decision), and has one outcome: when it fires on a finding, it gives a statement `{ rule, finding }`. Two outcomes are two rules. A rule is pure and synchronous: the current date comes in its context.
 
@@ -26,4 +26,4 @@ Where a statement shows is decided in `ui`, not in the rule. The banner view lis
 
 - A new check changes `lookup`, one rule in the registry, one renderer, and one view. The apps don't change.
 - Loading and error states, and the E2E contract (`data-testid`, `data-state`), change in `async/` only.
-- ESLint `no-restricted-imports` rules per folder enforce the direction. An import that goes up the layers fails lint.
+- ESLint `no-restricted-imports` rules per folder enforce the direction. An import that goes up the layers fails lint. `kit` may not import `@istrust/lookup`, `@istrust/rules`, or anything outside `kit`: a primitive such as `Source` takes its own plain type, not a finding.

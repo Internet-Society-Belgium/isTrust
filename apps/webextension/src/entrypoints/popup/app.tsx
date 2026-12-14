@@ -3,10 +3,10 @@ import "reflect-metadata";
 import i18n from "@istrust/i18n";
 import * as lookup from "@istrust/lookup";
 import { AlertBanners, AlertRow } from "@istrust/ui/alert/index";
-import { Country } from "@istrust/ui/country/index";
-import { DateFrequency, DatePastPeriod } from "@istrust/ui/date/index";
-import { FooterWebsiteAvailability } from "@istrust/ui/footer/index";
-import { HeaderDomain, HeaderLogo } from "@istrust/ui/header/index";
+import { Country } from "@istrust/ui/kit/country/index";
+import { DateFrequency, DatePastPeriod } from "@istrust/ui/kit/date/index";
+import { FooterWebsiteAvailability } from "@istrust/ui/kit/footer/index";
+import { HeaderDomain, HeaderLogo } from "@istrust/ui/kit/header/index";
 import {
   IconBriefcase,
   IconCalendar1,
@@ -16,16 +16,16 @@ import {
   IconShieldCheck,
   IconShieldX,
   IconUser,
-} from "@istrust/ui/icon/index";
-import { Issue, IssueLink } from "@istrust/ui/issue/index";
-import { ListAdditionalItem } from "@istrust/ui/list/index";
+} from "@istrust/ui/kit/icon/index";
+import { Issue, IssueLink } from "@istrust/ui/kit/issue/index";
+import { ListAdditionalItem } from "@istrust/ui/kit/list/index";
+import { Source } from "@istrust/ui/kit/source/index";
+import { TermDNSSEC } from "@istrust/ui/kit/term/index";
 import {
   Section,
   SectionItem,
   SectionItemNotAvailable,
 } from "@istrust/ui/section/index";
-import { Source } from "@istrust/ui/source/index";
-import { TermDNSSEC } from "@istrust/ui/term/index";
 import { browser } from "#imports";
 import {
   createResource,
@@ -254,7 +254,7 @@ export function App() {
                   prefix={<IconUser />}
                   findings={owner(lookup.keys.owner.individual)}
                   suffix={(individual) => (
-                    <Source lang={lang()} finding={individual} owner />
+                    <Source lang={lang()} sources={individual.sources} owner />
                   )}
                 >
                   {(individual, index) => (
@@ -279,7 +279,11 @@ export function App() {
                   prefix={<IconBriefcase />}
                   findings={owner(lookup.keys.owner.organization)}
                   suffix={(organization) => (
-                    <Source lang={lang()} finding={organization} owner />
+                    <Source
+                      lang={lang()}
+                      sources={organization.sources}
+                      owner
+                    />
                   )}
                 >
                   {(organization, index) => (
@@ -307,7 +311,7 @@ export function App() {
                   prefix={<IconMapPin />}
                   findings={owner(lookup.keys.owner.country)}
                   suffix={(country) => (
-                    <Source lang={lang()} finding={country} owner />
+                    <Source lang={lang()} sources={country.sources} owner />
                   )}
                 >
                   {(country, index) => (
@@ -332,7 +336,7 @@ export function App() {
                   prefix={<IconCalendar1 />}
                   findings={whoisData()?.get(lookup.keys.domain.registration)}
                   suffix={(registration) => (
-                    <Source lang={lang()} finding={registration} />
+                    <Source lang={lang()} sources={registration.sources} />
                   )}
                 >
                   {(registration, index) => (
@@ -397,7 +401,9 @@ export function App() {
                     </Suspense>
                   }
                   findings={dnssecData()?.get(lookup.keys.server.dnssec).at(0)}
-                  suffix={(valid) => <Source lang={lang()} finding={valid} />}
+                  suffix={(valid) => (
+                    <Source lang={lang()} sources={valid.sources} />
+                  )}
                 >
                   {(valid) => (
                     <Switch>
@@ -452,7 +458,7 @@ export function App() {
                         ?.get(lookup.keys.domain.history)
                         .at(0)}
                       suffix={(visits) => (
-                        <Source lang={lang()} finding={visits} />
+                        <Source lang={lang()} sources={visits.sources} />
                       )}
                     >
                       {(visits, index) => (
@@ -499,7 +505,7 @@ export function App() {
                         ?.get(lookup.keys.domain.history)
                         .at(0)}
                       suffix={(visits) => (
-                        <Source lang={lang()} finding={visits} />
+                        <Source lang={lang()} sources={visits.sources} />
                       )}
                     >
                       {(visits, index) => (
