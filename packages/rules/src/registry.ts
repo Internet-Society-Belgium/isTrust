@@ -24,6 +24,11 @@ function verified(finding: lookup.OwnerFinding<string>) {
   return level === undefined ? false : { level };
 }
 
+// A CA verifies an individual's identity, never their legitimacy.
+function verified_individual(finding: lookup.OwnerFinding<string>) {
+  return ca_verification(finding) === undefined ? false : {};
+}
+
 function labelled(id: lookup.LabelId) {
   return (finding: lookup.Finding<unknown>) =>
     finding.labels?.some((label) => label.id === id) === true ? {} : false;
@@ -66,7 +71,7 @@ export const RULES = {
   "owner.verified-individual": defineRule({
     reads: OWNER.individual,
     category: "decision",
-    test: verified,
+    test: verified_individual,
     cases: {
       fires: owner("Jane", { ...CA, verification: "identity", verifier: "ca" }),
       quiet: owner("Jane", REGISTRY),

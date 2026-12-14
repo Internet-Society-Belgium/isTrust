@@ -40,6 +40,22 @@ test("a decision reads only a source's verdict or a CA's owner verification", ()
   ).toBe(false);
 });
 
+test("a verified individual has no level, so one banner shows them all", () => {
+  const rule = RULES["owner.verified-individual"];
+  const at = (verification: "identity" | "legitimacy") =>
+    rule.test(
+      {
+        value: "Jane",
+        sources: [
+          { organization: "CA", links: [], verification, verifier: "ca" },
+        ],
+      },
+      CASES_CONTEXT,
+    );
+  expect(at("legitimacy")).toStrictEqual({});
+  expect(at("identity")).toStrictEqual({});
+});
+
 test("every key a rule reads is declared by a check", () => {
   const declared = [
     ...Object.values(lookup.CHECKS).flatMap((check) =>

@@ -13,12 +13,12 @@
 
 Evaluation (ADR-0001) is not a layer of `ui` but its own package, `@istrust/rules`: plain TypeScript, no Solid, depending only on `@istrust/lookup`. Its rules are a registry, `RULES`. Each rule reads one key, has a category (alert, hint or decision), and turns a finding into a statement `{ id, rule, params, key, value }`. A rule is pure and synchronous: the current date comes in its context.
 
-Where a statement shows is decided in `ui`, not in the rule. The banner view lists the rule IDs it shows (`BANNER_RULES`). Every other statement shows on the row of the finding it is about, matched by `key` and `value`. A test checks that every rule shows in one of the two.
+Where a statement shows is decided in `ui`, not in the rule. The banner view lists the rule IDs it shows (`BANNER_RULES`). Every other statement shows on the row of the finding it is about, matched by `key` and `value`. A row may limit the rules it shows (`only`) when two rules read the same key and value (first visit, not enough history). A test checks that every rule shows in one of the two.
 
 ## Considered Options
 
 - **Keep the brief in each app.** Rejected: two copies drift apart, and a new check has to be added twice.
-- **Evaluation as a `ui` folder (`evaluate/`).** Rejected: rules have no JSX and need nothing from Solid, so a package tests them without the DOM, and the lint rules can't make Solid code leak into them.
+- **Evaluation as a `ui` folder (`evaluate/`).** Rejected: rules have no JSX and need nothing from Solid, so a package tests them without the DOM, and with no Solid dependency, Solid code can't leak into them.
 - **Placement by category** (decisions in banners, alerts on rows). Rejected: blacklisting and owner verification are decisions shown in banners, but a URL shortener is an alert that also shows in a banner. The view decides.
 - **Separate packages per layer.** Rejected: the apps are the only consumers, and lint rules enforce the direction inside one package at a lower cost.
 

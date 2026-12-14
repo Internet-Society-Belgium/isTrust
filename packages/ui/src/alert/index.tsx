@@ -118,7 +118,6 @@ export function AlertRow(props: {
       .evaluate(props.found, { now: new Date() })
       .find(
         ({ rule, key, value }) =>
-          !is_banner(rule) &&
           (props.only?.includes(rule) ?? true) &&
           key.id === props.k.id &&
           value === props.value,

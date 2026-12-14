@@ -153,8 +153,6 @@ export function App(props: { lang: string }) {
     },
   );
 
-  // An Owner row merges whois and the certificate. Undefined until one of
-  // them has resolved; reading both keeps the row loading until both have.
   // The Owner findings of whois and the certificate, merged, once either has
   // resolved.
   const ownerFound = () => {

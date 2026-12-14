@@ -33,9 +33,7 @@ test("banners group statements by rule and level", () => {
   const other = statement("owner.verified-organization", "Other", {
     level: "identity",
   });
-  const person = statement("owner.verified-individual", "Jane", {
-    level: "identity",
-  });
+  const person = statement("owner.verified-individual", "Jane");
   const proxy = statement("owner.proxy-organization", "Proxy");
 
   expect(banners([person, identity, proxy, other, legitimacy])).toStrictEqual([
@@ -51,7 +49,7 @@ test("banners group statements by rule and level", () => {
     },
     {
       rule: "owner.verified-individual",
-      params: { level: "identity" },
+      params: {},
       statements: [person],
     },
   ]);
