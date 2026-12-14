@@ -486,7 +486,10 @@ export function App() {
                           found={historyData()}
                           k={lookup.HISTORY.history}
                           value={visits.value}
-                          only={["domain.first-visit"]}
+                          only={[
+                            "domain.never-visited",
+                            "domain.first-visit-today",
+                          ]}
                         >
                           <Show when={visits.value.at(0)}>
                             {(firstVisit) => (

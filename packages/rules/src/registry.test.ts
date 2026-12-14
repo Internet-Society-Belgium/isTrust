@@ -39,13 +39,13 @@ const CASES: {
     Parameters<(typeof RULES)[R]["test"]>[0]
   >;
 } = {
-  "owner.verified-organization": {
+  "owner.verified-legitimacy": {
     fires: owner("Org", { ...CA, verification: "legitimacy", verifier: "ca" }),
-    quiet: owner("Org", {
-      ...REGISTRY,
-      verification: "identity",
-      verifier: "registry",
-    }),
+    quiet: owner("Org", { ...CA, verification: "identity", verifier: "ca" }),
+  },
+  "owner.verified-organization": {
+    fires: owner("Org", { ...CA, verification: "identity", verifier: "ca" }),
+    quiet: owner("Org", { ...CA, verification: "legitimacy", verifier: "ca" }),
   },
   "owner.verified-individual": {
     fires: owner("Jane", { ...CA, verification: "identity", verifier: "ca" }),
@@ -63,13 +63,21 @@ const CASES: {
     fires: { ...owner("Proxy", REGISTRY), labels: [proxy] },
     quiet: owner("Jane", REGISTRY),
   },
-  "domain.registered-recently": {
+  "domain.registered-6-months": {
     fires: finding(from_now({ months: -1 }).toISOString()),
-    quiet: finding(from_now({ years: -10 }).toISOString()),
+    quiet: finding(from_now({ months: -9 }).toISOString()),
   },
-  "domain.first-visit": {
+  "domain.registered-1-year": {
+    fires: finding(from_now({ months: -9 }).toISOString()),
+    quiet: finding(from_now({ months: -1 }).toISOString()),
+  },
+  "domain.never-visited": {
     fires: finding<string[]>([]),
-    quiet: finding([from_now({ months: -6 }).toISOString()]),
+    quiet: finding([from_now({}, 0, 1).toISOString()]),
+  },
+  "domain.first-visit-today": {
+    fires: finding([from_now({}, 0, 1).toISOString()]),
+    quiet: finding<string[]>([]),
   },
   "domain.not-enough-history": {
     fires: finding([from_now({}, 0, 1).toISOString()]),
@@ -118,12 +126,12 @@ test("a decision reads only a source's verdict or a CA's owner verification", ()
       },
     ],
   };
-  expect(RULES["owner.verified-organization"].test(registry, CONTEXT)).toBe(
+  expect(RULES["owner.verified-legitimacy"].test(registry, CONTEXT)).toBe(
     false,
   );
 });
 
-test("a verified individual has no level, so one banner shows them all", () => {
+test("an individual verified at any level is verified", () => {
   const rule = RULES["owner.verified-individual"];
   const at = (verification: "identity" | "legitimacy") =>
     rule.test(
@@ -135,8 +143,8 @@ test("a verified individual has no level, so one banner shows them all", () => {
       },
       CONTEXT,
     );
-  expect(at("legitimacy")).toStrictEqual({});
-  expect(at("identity")).toStrictEqual({});
+  expect(at("legitimacy")).toBe(true);
+  expect(at("identity")).toBe(true);
 });
 
 test("every key a rule reads is declared by a check", () => {
@@ -149,29 +157,33 @@ test("every key a rule reads is declared by a check", () => {
   for (const [, rule] of rules) expect(declared).toContain(rule.reads);
 });
 
-test("a registration gives the period it falls within", () => {
-  const rule = RULES["domain.registered-recently"];
-  const at = (date: Date) =>
-    rule.test({ value: date.toISOString(), sources: [] }, CONTEXT);
-  expect(at(from_now({ months: -6, days: 1 }))).toStrictEqual({
-    within: "6-months",
-  });
-  expect(at(from_now({ months: -6, days: -1 }))).toStrictEqual({
-    within: "1-year",
-  });
-  expect(at(from_now({ years: -1, days: -1 }))).toBe(false);
+test("a registration falls within 6 months, 1 year, or neither", () => {
+  const at = (date: Date) => {
+    const registration = { value: date.toISOString(), sources: [] };
+    return [
+      RULES["domain.registered-6-months"].test(registration, CONTEXT),
+      RULES["domain.registered-1-year"].test(registration, CONTEXT),
+    ];
+  };
+  expect(at(from_now({ months: -6, days: 1 }))).toStrictEqual([true, false]);
+  expect(at(from_now({ months: -6, days: -1 }))).toStrictEqual([false, true]);
+  expect(at(from_now({ years: -1, days: -1 }))).toStrictEqual([false, false]);
 });
 
 test("a first visit is never, today, or neither", () => {
-  const rule = RULES["domain.first-visit"];
-  const at = (...visits: Date[]) =>
-    rule.test(
-      { value: visits.map((visit) => visit.toISOString()), sources: [] },
-      CONTEXT,
-    );
-  expect(at()).toStrictEqual({ when: "never" });
-  expect(at(from_now({}, 0, 1))).toStrictEqual({ when: "today" });
-  expect(at(from_now({ days: -1 }, 23, 59))).toBe(false);
+  const at = (...visits: Date[]) => {
+    const history = {
+      value: visits.map((visit) => visit.toISOString()),
+      sources: [],
+    };
+    return [
+      RULES["domain.never-visited"].test(history, CONTEXT),
+      RULES["domain.first-visit-today"].test(history, CONTEXT),
+    ];
+  };
+  expect(at()).toStrictEqual([true, false]);
+  expect(at(from_now({}, 0, 1))).toStrictEqual([false, true]);
+  expect(at(from_now({ days: -1 }, 23, 59))).toStrictEqual([false, false]);
 });
 
 describe("evaluate", () => {
@@ -207,9 +219,6 @@ describe("evaluate", () => {
       {
         id: "owner.proxy-organization|owner.organization|proxy ltd",
         rule: "owner.proxy-organization",
-        params: {},
-        key: lookup.OWNER.organization,
-        value: "Proxy Ltd",
         finding: whois.get(lookup.OWNER.organization)[0],
       },
     ]);

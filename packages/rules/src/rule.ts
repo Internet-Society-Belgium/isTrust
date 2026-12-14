@@ -8,14 +8,12 @@ export interface Context {
   now: Date;
 }
 
-export type Params = Record<string, string>;
-
-// Reads the findings of one key. `test` returns the statement's params when the
-// rule fires on a finding, `false` otherwise.
+// Reads the findings of one key. `test` says whether the rule fires on a
+// finding. A rule has one outcome: two outcomes are two rules.
 export interface Rule<F> {
   reads: Key<F>;
   category: RuleCategory;
-  test(finding: F, ctx: Context): Params | false;
+  test(finding: F, ctx: Context): boolean;
 }
 
 export const defineRule = <F>(rule: Rule<F>) => rule;

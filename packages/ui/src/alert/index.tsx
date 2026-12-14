@@ -19,13 +19,13 @@ export function AlertBanners(props: { lang: string; found?: lookup.Findings }) {
           const style = BANNERS[banner.rule];
           return (
             <AlertBanner type={style.type}>
-              {style.text(banner.params, props.lang)}
+              {style.text(props.lang)}
               <For each={banner.statements}>
                 {(statement) => (
                   <Source
                     lang={props.lang}
                     finding={statement.finding}
-                    owner={banner.statements[0].key.subject === "owner"}
+                    owner={rules.RULES[banner.rule].reads.subject === "owner"}
                     type={style.type}
                   />
                 )}
@@ -108,16 +108,13 @@ export function AlertRow(props: {
     const statement = rules
       .evaluate(props.found, { now: new Date() })
       .find(
-        ({ rule, key, value }) =>
+        ({ rule, finding }) =>
           (props.only?.includes(rule) ?? true) &&
-          key.id === props.k.id &&
-          value === props.value,
+          rules.RULES[rule].reads.id === props.k.id &&
+          finding.value === props.value,
       );
     if (statement === undefined || is_banner(statement.rule)) return;
-    const { type, ...alert } = ROWS[statement.rule](
-      statement.params,
-      props.lang,
-    );
+    const { type, ...alert } = ROWS[statement.rule](props.lang);
     return { ...alert, class: type === undefined ? undefined : TEXT[type] };
   };
 

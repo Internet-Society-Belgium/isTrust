@@ -1,18 +1,15 @@
 import { Finding, Findings, Key, normalize } from "@istrust/lookup";
 import { RuleId, RULES } from "./registry";
-import { Context, Params, Rule, RuleCategory } from "./rule";
+import { Context, Rule, RuleCategory } from "./rule";
 
-export type { Context, Params, Rule, RuleCategory, RuleId };
+export type { Context, Rule, RuleCategory, RuleId };
 export { RULES };
 
-// What a rule said about one finding. `key` and `value` say which finding: a
-// view shows the statement next to it.
+// What a rule said about one finding: a view shows the statement next to it.
+// The rule's `reads` is the finding's key.
 export interface Statement {
   id: string;
   rule: RuleId;
-  params: Params;
-  key: Key<unknown>;
-  value: unknown;
   finding: Finding<unknown>;
 }
 
@@ -28,20 +25,14 @@ function statement_id(rule: RuleId, key: Key<unknown>, value: unknown) {
 // The statements of every rule whose key has findings.
 export function evaluate(found: Findings, ctx: Context): Statement[] {
   return (Object.entries(RULES) as [RuleId, Rule<Finding<unknown>>][]).flatMap(
-    ([rule, { reads, ...definition }]) =>
-      found.get(reads).flatMap((finding) => {
-        const params = definition.test(finding, ctx);
-        if (params === false) return [];
-        return [
-          {
-            id: statement_id(rule, reads, finding.value),
-            rule,
-            params,
-            key: reads,
-            value: finding.value,
-            finding,
-          },
-        ];
-      }),
+    ([rule, definition]) =>
+      found
+        .get(definition.reads)
+        .filter((finding) => definition.test(finding, ctx))
+        .map((finding) => ({
+          id: statement_id(rule, definition.reads, finding.value),
+          rule,
+          finding,
+        })),
   );
 }

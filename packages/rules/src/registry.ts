@@ -6,26 +6,37 @@ const { whois, blacklist, provider } = lookup.CHECKS;
 
 // The strictest owner verification a certificate authority gave this finding.
 function ca_verification(finding: lookup.OwnerFinding<string>) {
-  const levels = finding.sources
+  return finding.sources
     .filter((source) => source.verifier === "ca")
-    .map((source) => source.verification);
-  if (levels.includes("legitimacy")) return "legitimacy";
-  if (levels.includes("identity")) return "identity";
-}
-
-function verified(finding: lookup.OwnerFinding<string>) {
-  const level = ca_verification(finding);
-  return level === undefined ? false : { level };
+    .sort((a, b) => lookup.verification_rank(b) - lookup.verification_rank(a))
+    .at(0)?.verification;
 }
 
 // A CA verifies an individual's identity, never their legitimacy.
-function verified_individual(finding: lookup.OwnerFinding<string>) {
-  return ca_verification(finding) === undefined ? false : {};
+function verified(level?: lookup.OwnerVerification) {
+  return (finding: lookup.OwnerFinding<string>) => {
+    const verification = ca_verification(finding);
+    return level === undefined
+      ? verification !== undefined
+      : verification === level;
+  };
 }
 
 function labelled(id: lookup.LabelId) {
   return (finding: lookup.Finding<unknown>) =>
-    finding.labels?.some((label) => label.id === id) === true ? {} : false;
+    finding.labels?.some((label) => label.id === id) === true;
+}
+
+function provider_type(type: lookup.ProviderType) {
+  return (finding: lookup.Finding<lookup.ProviderType>) =>
+    finding.value === type;
+}
+
+// Whether `date` is after `now` moved back by `months`.
+function within_months(date: string, now: Date, months: number) {
+  return (
+    new Date(date).getTime() > new Date(now).setMonth(now.getMonth() - months)
+  );
 }
 
 function first_visit_today(firstVisit: string | undefined, now: Date) {
@@ -36,16 +47,22 @@ function first_visit_today(firstVisit: string | undefined, now: Date) {
 }
 
 export const RULES = {
+  "owner.verified-legitimacy": defineRule({
+    reads: OWNER.organization,
+    category: "decision",
+    test: verified("legitimacy"),
+  }),
+
   "owner.verified-organization": defineRule({
     reads: OWNER.organization,
     category: "decision",
-    test: verified,
+    test: verified("identity"),
   }),
 
   "owner.verified-individual": defineRule({
     reads: OWNER.individual,
     category: "decision",
-    test: verified_individual,
+    test: verified(),
   }),
 
   "owner.privacy-organization": defineRule({
@@ -66,55 +83,55 @@ export const RULES = {
     test: labelled("proxy"),
   }),
 
-  "domain.registered-recently": defineRule({
+  "domain.registered-6-months": defineRule({
     reads: whois.keys.registration,
     category: "alert",
-    test(registration, { now }) {
-      const time = new Date(registration.value).getTime();
-      if (time > new Date(now).setMonth(now.getMonth() - 6)) {
-        return { within: "6-months" };
-      }
-      if (time > new Date(now).setFullYear(now.getFullYear() - 1)) {
-        return { within: "1-year" };
-      }
-      return false;
-    },
+    test: (registration, { now }) => within_months(registration.value, now, 6),
   }),
 
-  "domain.first-visit": defineRule({
+  "domain.registered-1-year": defineRule({
+    reads: whois.keys.registration,
+    category: "alert",
+    test: (registration, { now }) =>
+      !within_months(registration.value, now, 6) &&
+      within_months(registration.value, now, 12),
+  }),
+
+  "domain.never-visited": defineRule({
     reads: HISTORY.history,
     category: "alert",
-    test(visits, { now }) {
-      const firstVisit = visits.value.at(0);
-      if (firstVisit === undefined) return { when: "never" };
-      if (first_visit_today(firstVisit, now)) return { when: "today" };
-      return false;
-    },
+    test: (visits) => visits.value.length === 0,
+  }),
+
+  "domain.first-visit-today": defineRule({
+    reads: HISTORY.history,
+    category: "alert",
+    test: (visits, { now }) =>
+      visits.value.length > 0 && first_visit_today(visits.value[0], now),
   }),
 
   "domain.not-enough-history": defineRule({
     reads: HISTORY.history,
     category: "hint",
-    test: (visits, { now }) =>
-      first_visit_today(visits.value.at(0), now) ? {} : false,
+    test: (visits, { now }) => first_visit_today(visits.value.at(0), now),
   }),
 
   "server.blacklisted": defineRule({
     reads: blacklist.keys.blacklist,
     category: "decision",
-    test: (blocked) => (blocked.value ? {} : false),
+    test: (blocked) => blocked.value,
   }),
 
   "provider.url-shortener": defineRule({
     reads: provider.keys.type,
     category: "alert",
-    test: (type) => (type.value === "url_shortener" ? {} : false),
+    test: provider_type("url_shortener"),
   }),
 
   "provider.disposable-email": defineRule({
     reads: provider.keys.type,
     category: "alert",
-    test: (type) => (type.value === "disposable_email" ? {} : false),
+    test: provider_type("disposable_email"),
   }),
 };
 
