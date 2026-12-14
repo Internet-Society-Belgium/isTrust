@@ -1,4 +1,4 @@
-import { expect, test } from "vitest";
+import { expect, test, vi } from "vitest";
 import { findings, key } from "../check";
 import { test_cache } from "../test_cache";
 import { Finding } from "../type";
@@ -75,4 +75,17 @@ test("leaves its input unchanged", async () => {
   expect(input.get(OWNER.organization)).toStrictEqual([
     name("Domains By Proxy"),
   ]);
+});
+
+test("a bad cached proxy list labels nothing and does not throw", async () => {
+  const cache = test_cache();
+  await cache.set("whois_proxy", "not json");
+  vi.spyOn(console, "error").mockImplementation(() => undefined);
+
+  const found = await label_owner(
+    findings([OWNER.organization, [name("Domains By Proxy")]]),
+    cache,
+  );
+
+  expect(ids(found.get(OWNER.organization)[0])).toBeUndefined();
 });

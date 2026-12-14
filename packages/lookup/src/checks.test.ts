@@ -86,3 +86,17 @@ test("a name found only by the certificate keeps its label after merge", async (
     .find(({ value }) => value === "Privacy Proxy Ltd");
   expect(organization?.labels?.map(({ id }) => id)).toStrictEqual(["proxy"]);
 });
+
+test("a privacy name found only by the certificate keeps its label after merge", async () => {
+  certificateOrganizations = [{ value: "REDACTED FOR PRIVACY", sources: [CA] }];
+
+  const merged = merge(
+    await CHECKS.whois.run("example.test", env),
+    await CHECKS.certificate.run("example.test", env),
+  );
+
+  const organization = merged
+    .get(OWNER.organization)
+    .find(({ value }) => value === "REDACTED FOR PRIVACY");
+  expect(organization?.labels?.map(({ id }) => id)).toStrictEqual(["privacy"]);
+});

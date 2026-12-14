@@ -20,6 +20,7 @@ export async function update(cache: Cache) {
       // https://github.com/Internet-Society-Belgium/whois-proxy
       const res = await fetch(
         "https://raw.githubusercontent.com/Internet-Society-Belgium/whois-proxy/main/proxy.json",
+        { signal: AbortSignal.timeout(5000) },
       );
 
       if (!res.ok)
@@ -52,16 +53,20 @@ export async function update(cache: Cache) {
   await releaseMutex(cache, MUTEX_KEY);
 }
 
-// The proxy list's patterns, updated first if out of date.
+// The proxy list's patterns, updated first if out of date. Never throws: a
+// missing or bad list means no `proxy` labels, not a failed check.
 export async function proxy_patterns(cache: Cache) {
   await update(cache);
 
   const data = await cache.get(DATA_KEY);
-
   if (data === undefined) return [];
 
-  const json: unknown = JSON.parse(data);
-  return validate_whois_proxy_patterns(json);
+  try {
+    return validate_whois_proxy_patterns(JSON.parse(data) as unknown);
+  } catch (e) {
+    console.error(e);
+    return [];
+  }
 }
 
 export function matches_proxy(name: string, patterns: string[]) {
@@ -69,8 +74,4 @@ export function matches_proxy(name: string, patterns: string[]) {
   name = name.replaceAll(/[^a-zA-Z0-9\s.,/\\()-]/g, "");
 
   return patterns.some((pattern) => new RegExp(pattern, "i").test(name));
-}
-
-export async function is_proxy(name: string, cache: Cache) {
-  return matches_proxy(name, await proxy_patterns(cache));
 }
