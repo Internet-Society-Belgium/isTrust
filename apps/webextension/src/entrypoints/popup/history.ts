@@ -2,15 +2,7 @@ import * as lookup from "@istrust/lookup";
 import { browser } from "#imports";
 
 // The visit history check: only the extension can read the browser history.
-export const history = lookup.defineCheck({
-  ...lookup.historyDescriptor,
-  async run(domain) {
-    return lookup.findings([
-      lookup.keys.domain.history,
-      [await get_visits(domain)],
-    ]);
-  },
-});
+export const history = lookup.history_check(get_visits);
 
 async function get_visits(domain: string): Promise<lookup.Finding<string[]>> {
   const historyItems = await browser.history.search({

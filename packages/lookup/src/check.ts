@@ -65,15 +65,12 @@ export interface Env {
   canBypassCORS: boolean;
 }
 
-// A check's descriptor: the domain name it runs on and the keys it writes.
+// A check: the domain name it runs on, the keys it writes, and how it runs.
 // `effective` is the registrable domain, `absolute` the full host name.
-export interface Descriptor<K> {
+export interface Check<K> {
   id: string;
   scope: "effective" | "absolute";
   keys: K;
-}
-
-export interface Check<K> extends Descriptor<K> {
   run(name: string, env: Env): Promise<Findings>;
 }
 

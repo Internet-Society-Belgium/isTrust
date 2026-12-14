@@ -152,7 +152,10 @@ test("every key a rule reads is declared by a check", () => {
     ...Object.values(lookup.checks).flatMap((check) =>
       Object.values<lookup.Key<unknown>>(check.keys),
     ),
-    ...Object.values(lookup.historyDescriptor.keys),
+    ...Object.values(
+      lookup.history_check(() => Promise.resolve({ value: [], sources: [] }))
+        .keys,
+    ),
   ];
   for (const [, rule] of entries) expect(declared).toContain(rule.reads);
 });

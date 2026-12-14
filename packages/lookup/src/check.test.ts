@@ -1,18 +1,18 @@
 import { expect, test } from "vitest";
-import { Descriptor, findings, Key, key, merge } from "./check";
+import { Check, findings, Key, key, merge } from "./check";
 import { checks } from "./checks";
-import { historyDescriptor } from "./history/descriptor";
+import { history_check } from "./history";
 import { keys } from "./keys";
 import { Finding, Source } from "./type";
 
-const descriptors: Descriptor<Record<string, Key<unknown>>>[] = [
+const all: Check<Record<string, Key<unknown>>>[] = [
   ...Object.values(checks),
-  historyDescriptor,
+  history_check(() => Promise.resolve({ value: [], sources: [] })),
 ];
 
 test("key IDs are unique", () => {
   const seen = new Map<string, unknown>();
-  for (const { keys: declared } of descriptors) {
+  for (const { keys: declared } of all) {
     for (const k of Object.values(declared)) {
       // The same key object may be shared (the Owner keys), never the same ID.
       expect([undefined, k]).toContain(seen.get(k.id));
@@ -22,7 +22,7 @@ test("key IDs are unique", () => {
 });
 
 test("each key's subject matches its check's scope", () => {
-  for (const { scope, keys: declared } of descriptors) {
+  for (const { scope, keys: declared } of all) {
     for (const k of Object.values(declared)) {
       expect(
         k.subject === "owner" || k.subject === "domain"
