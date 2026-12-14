@@ -1,7 +1,10 @@
 import { Cache } from "../type";
 import { out_of_date, releaseMutex, updated, waitMutex } from "../utils/cache";
 import { source_error } from "../utils/error";
-import { validate_whois_proxy, validate_whois_proxy_patterns } from "./type";
+import {
+  validate_whois_proxy,
+  validate_whois_proxy_patterns,
+} from "./proxy_type";
 
 const CACHING_DAYS = 30;
 
@@ -49,24 +52,25 @@ export async function update(cache: Cache) {
   await releaseMutex(cache, MUTEX_KEY);
 }
 
-export async function is_proxy(name: string, cache: Cache) {
-  name = name.trim();
-  name = name.replaceAll(/[^a-zA-Z0-9\s.,/\\()-]/g, "");
-
+// The proxy list's patterns, updated first if out of date.
+export async function proxy_patterns(cache: Cache) {
   await update(cache);
 
   const data = await cache.get(DATA_KEY);
 
-  if (data === undefined) return false;
+  if (data === undefined) return [];
 
   const json: unknown = JSON.parse(data);
-  const whoisProxyPatterns = validate_whois_proxy_patterns(json);
+  return validate_whois_proxy_patterns(json);
+}
 
-  for (const pattern of whoisProxyPatterns) {
-    if (new RegExp(pattern, "i").test(name)) {
-      return true;
-    }
-  }
+export function matches_proxy(name: string, patterns: string[]) {
+  name = name.trim();
+  name = name.replaceAll(/[^a-zA-Z0-9\s.,/\\()-]/g, "");
 
-  return false;
+  return patterns.some((pattern) => new RegExp(pattern, "i").test(name));
+}
+
+export async function is_proxy(name: string, cache: Cache) {
+  return matches_proxy(name, await proxy_patterns(cache));
 }

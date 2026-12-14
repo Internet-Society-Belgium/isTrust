@@ -169,6 +169,32 @@ function AlertBanner(props: {
   );
 }
 
+// An Owner name, with the inline alert of its first label: `privacy` before
+// `proxy`.
+export function AlertOwnerName(props: {
+  lang: string;
+  finding: lookup.Finding<string>;
+}) {
+  const labelled = (id: lookup.LabelId) =>
+    props.finding.labels?.some((label) => label.id === id) === true;
+
+  return (
+    <Switch>
+      <Match when={labelled("privacy")}>
+        <AlertWhoisPrivacyOrganization lang={props.lang}>
+          {props.finding.value}
+        </AlertWhoisPrivacyOrganization>
+      </Match>
+      <Match when={labelled("proxy")}>
+        <AlertWhoisProxy lang={props.lang}>
+          {props.finding.value}
+        </AlertWhoisProxy>
+      </Match>
+      <Match when={true}>{props.finding.value}</Match>
+    </Switch>
+  );
+}
+
 export function AlertWhoisPrivacyOrganization(props: {
   lang: string;
   children: JSX.Element;

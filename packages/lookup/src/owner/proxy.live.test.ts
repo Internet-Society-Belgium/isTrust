@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
-import { is_proxy } from ".";
 import { Cache } from "../type";
+import { is_proxy } from "./proxy";
 
 /* eslint-disable @typescript-eslint/require-await */
 let store: Record<string, string> = {};

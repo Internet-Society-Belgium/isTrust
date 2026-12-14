@@ -11,8 +11,8 @@ isTrust is a _human firewall_: the user, not the tool, decides whether a website
 ## Consequences
 
 - Core never returns a finding without its sources. If the UI needs a value that no source backs, the check is missing, not the UI.
-- Core may classify what the data says (a certificate authority verified the owner's legitimacy, a registrant is a privacy or proxy service, a domain is a URL shortener). Classification is not evaluation: the category and indicators are decided in the UI only. Thresholds such as "registered less than a year ago" are an example.
+- Core may classify what the data says (a certificate authority verified the owner's legitimacy, an owner name is a privacy or proxy service, a domain is a URL shortener). A check classifies by attaching labels to the findings it writes, and Owner names get the same labels whichever check found them. Classification is not evaluation: the category and indicators are decided in the UI only. Thresholds such as "registered less than a year ago" are an example.
 - Evaluation is a set of pure functions from a finding to evidence, tested without rendering. It judges a finding, never the website.
 - Only a source can produce a Decision: a blacklist entry, or a certificate authority's verification of the owner's identity or legitimacy. isTrust itself never issues one.
 - An indicator is always shown as an alert, and an alert always comes from an indicator.
-- Owner checks (registration, certificate) run on the effective domain name. Server checks (DNSSEC, blacklist, provider) run on the absolute domain name (§6.1.2.1).
+- A finding's subject sets the domain name its check runs on. Owner and Domain findings (registration, certificate, history) use the effective domain name. Server and Provider findings (DNSSEC, blacklist, provider) use the absolute domain name (§6.1.2.1). Where the brief shows a finding is a separate choice.
