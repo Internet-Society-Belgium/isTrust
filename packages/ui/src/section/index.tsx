@@ -1,5 +1,5 @@
-import * as core from "@istrust/core";
 import i18n from "@istrust/i18n";
+import * as lookup from "@istrust/lookup";
 import { ErrorBoundary, JSX, Show, Suspense } from "solid-js";
 import { Issue } from "../issue";
 import { List } from "../list";
@@ -37,14 +37,14 @@ export function SectionItem<T>(props: {
   lang: string;
   title: string;
   description: JSX.Element;
-  findings?: core.Finding<T> | core.Finding<T>[];
+  findings?: lookup.Finding<T> | lookup.Finding<T>[];
   prefix: JSX.Element;
   // eslint-disable-next-line no-unused-vars
-  children: (item: core.Finding<T>, index: number) => JSX.Element;
+  children: (item: lookup.Finding<T>, index: number) => JSX.Element;
   // eslint-disable-next-line no-unused-vars
-  suffix?: (item: core.Finding<T>) => JSX.Element;
+  suffix?: (item: lookup.Finding<T>) => JSX.Element;
 }) {
-  const toArray = (data: core.Finding<T> | core.Finding<T>[]) => {
+  const toArray = (data: lookup.Finding<T> | lookup.Finding<T>[]) => {
     if (Array.isArray(data)) {
       return data;
     }

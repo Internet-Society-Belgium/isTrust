@@ -22,8 +22,8 @@
     "lint": "npm run generate:locales && wxt prepare && eslint src --max-warnings 0"
   },
   "dependencies": {
-    "@istrust/core": "*",
     "@istrust/i18n": "*",
+    "@istrust/lookup": "*",
     "@istrust/ui": "*",
     "reflect-metadata": "^0.2.2",
     "solid-js": "^1.9.20"

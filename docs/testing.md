@@ -1,15 +1,15 @@
 # Testing
 
-Unit tests live in `packages/core` and `packages/ui` (vitest), E2E tests in `tests/e2e-chrome` (Playwright, see [E2E tests](#e2e-tests)).
+Unit tests live in `packages/lookup` and `packages/ui` (vitest), E2E tests in `tests/e2e-chrome` (Playwright, see [E2E tests](#e2e-tests)).
 
 `packages/ui` tests run in Node, without a DOM: they test pure logic in `.ts` files (such as `alert/age.ts`), not the components. Keep new logic in such a file so it can be tested the same way (the `evaluate/` layer, ADR-0006). Pass the current date as a parameter instead of calling `new Date()` inside.
 
-The `packages/core` unit tests come in two kinds:
+The `packages/lookup` unit tests come in two kinds:
 
 - **`*.test.ts`: offline tests.** They don't touch the network, give the same result every time, and are what `npm test`, `npm run verify`, and CI run.
 - **`*.live.test.ts`: live tests.** They call the real services the checks use (DNS-over-HTTPS, RDAP, the `.be` whois API, Certspotter, Quad9, the public lists). Run them with `npm run test:live`. They need network access, and can fail because of a transient network error or because upstream data changed. Rerun before suspecting your change, and compare against the real response before changing a parser or an expectation.
 
-Name a new test `*.live.test.ts` if it reaches the network, and `*.test.ts` otherwise. The two kinds are separate vitest projects (`unit` and `live`, see `packages/core/vitest.config.js`). In the `unit` project, `vitest.offline.ts` blocks `fetch`, `WebSocket`, TCP and UDP sockets, and every `node:dns` query, and fails the test even if the code catches the error. Stub the call, or move the test to a `*.live.test.ts` file. The guard records calls per test, so a call made with `test.concurrent` can be blamed on the wrong test, and a call made after the file's last hook (for example from a retry timer) is not reported.
+Name a new test `*.live.test.ts` if it reaches the network, and `*.test.ts` otherwise. The two kinds are separate vitest projects (`unit` and `live`, see `packages/lookup/vitest.config.js`). In the `unit` project, `vitest.offline.ts` blocks `fetch`, `WebSocket`, TCP and UDP sockets, and every `node:dns` query, and fails the test even if the code catches the error. Stub the call, or move the test to a `*.live.test.ts` file. The guard records calls per test, so a call made with `test.concurrent` can be blamed on the wrong test, and a call made after the file's last hook (for example from a retry timer) is not reported.
 
 ## Which commands need the network
 
@@ -25,7 +25,7 @@ Apart from these, only `npm ci` and `npx -w e2e-chrome playwright install chromi
 
 ## When a live test fails
 
-1. Rerun it alone: `npx vitest run --project live <path>` in `packages/core`. Timeouts, DNS errors, HTTP 429 or 5xx, and a failure that passes on rerun are the network or the service, not your change.
+1. Rerun it alone: `npx vitest run --project live <path>` in `packages/lookup`. Timeouts, DNS errors, HTTP 429 or 5xx, and a failure that passes on rerun are the network or the service, not your change.
 2. If it fails the same way twice, fetch the real response (`curl` the URL the check calls) and compare it with what the test expects. When the data changed upstream (for example, a registrar now redacts the registrant), update the expectation. When the format changed, fix the parser.
 3. A live failure only points to your change if it involves the code you touched. Confirm that by running the same test on `v2`, in a separate worktree: `git fetch && git worktree add ../isTrust-v2 origin/v2`, then `npm ci` and the same `vitest` command there.
 

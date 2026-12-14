@@ -1,5 +1,5 @@
-import * as core from "@istrust/core";
 import i18n from "@istrust/i18n";
+import * as lookup from "@istrust/lookup";
 import { For, Match, Show, Switch } from "solid-js";
 import { Country } from "../country";
 import {
@@ -13,7 +13,7 @@ import { List } from "../list";
 import { Popover } from "../popover";
 
 export function Source(props: {
-  finding: core.Finding<unknown>;
+  finding: lookup.Finding<unknown>;
   lang: string;
   type?: "good" | "warning" | "bad";
 }) {
@@ -108,7 +108,7 @@ export function Source(props: {
 }
 
 function Sources(props: {
-  sources: core.Finding<unknown>["sources"];
+  sources: lookup.Finding<unknown>["sources"];
   lang: string;
 }) {
   return (

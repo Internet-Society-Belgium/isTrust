@@ -18,7 +18,7 @@ test("temp-mail.org", async () => {
   const data = await get_data("temp-mail.org", cache);
 
   expect(data).toStrictEqual({
-    platforms: [
+    providers: [
       {
         sources: [
           {

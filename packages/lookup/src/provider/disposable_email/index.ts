@@ -6,7 +6,7 @@ import {
   waitMutex,
 } from "../../utils/cache";
 import { source_error } from "../../utils/error";
-import { PlatformData } from "../type";
+import { ProviderData } from "../type";
 
 // https://github.com/disposable/disposable-email-domains
 // daily update
@@ -52,8 +52,8 @@ export async function update(cache: Cache) {
 export async function get_data(domain: string, cache: Cache) {
   await update(cache);
 
-  const data: PlatformData = {
-    platforms: [],
+  const data: ProviderData = {
+    providers: [],
   };
 
   const labels = domain.split(".");
@@ -61,7 +61,7 @@ export async function get_data(domain: string, cache: Cache) {
   for (let l = 0; l < labels.length; l++) {
     const match = await cache.get(`${PREFIX}${labels.slice(l).join(".")}`);
     if (match !== undefined) {
-      data.platforms = [
+      data.providers = [
         {
           value: "disposable_email",
           sources: [

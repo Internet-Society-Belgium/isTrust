@@ -1,8 +1,8 @@
-import * as core from "@istrust/core";
+import * as lookup from "@istrust/lookup";
 import { browser } from "#imports";
 
 export interface HistoryData {
-  visits: core.Finding<string[]>;
+  visits: lookup.Finding<string[]>;
 }
 
 export async function get_history_data(domain: string) {
@@ -41,7 +41,7 @@ export async function get_history_data(domain: string) {
     }
   }
 
-  let sources: core.Finding<unknown>["sources"];
+  let sources: lookup.Finding<unknown>["sources"];
 
   if (import.meta.env.BROWSER === "firefox") {
     sources = [
