@@ -12,15 +12,6 @@ export function AlertBanners(props: { lang: string; found?: lookup.Findings }) {
       ? []
       : rules.evaluate(props.found, { now: new Date() });
 
-  // The findings a banner's statements are about.
-  const findings = (statements: rules.Statement[]) =>
-    statements.flatMap((statement) =>
-      (
-        (props.found?.get(statement.key) ??
-          []) as lookup.OwnerFinding<unknown>[]
-      ).filter((finding) => finding.value === statement.value),
-    );
-
   return (
     <Suspense>
       <For each={banners(statements())}>
@@ -29,11 +20,11 @@ export function AlertBanners(props: { lang: string; found?: lookup.Findings }) {
           return (
             <AlertBanner type={style.type}>
               {style.text(banner.params, props.lang)}
-              <For each={findings(banner.statements)}>
-                {(finding) => (
+              <For each={banner.statements}>
+                {(statement) => (
                   <Source
                     lang={props.lang}
-                    finding={finding}
+                    finding={statement.finding}
                     owner={banner.statements[0].key.subject === "owner"}
                     type={style.type}
                   />

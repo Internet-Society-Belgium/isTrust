@@ -124,6 +124,7 @@ describe("evaluate", () => {
         params: {},
         key: lookup.OWNER.organization,
         value: "Proxy Ltd",
+        finding: whois.get(lookup.OWNER.organization)[0],
       },
     ]);
   });

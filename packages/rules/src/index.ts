@@ -13,6 +13,7 @@ export interface Statement {
   params: Params;
   key: Key<unknown>;
   value: unknown;
+  finding: Finding<unknown>;
 }
 
 // Same rule, key and value give the same ID, whichever check found the value.
@@ -38,6 +39,7 @@ export function evaluate(found: Findings, ctx: Context): Statement[] {
             params,
             key: reads,
             value: finding.value,
+            finding,
           },
         ];
       }),

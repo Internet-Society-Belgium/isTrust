@@ -21,6 +21,7 @@ const statement = (
   params,
   key: lookup.OWNER.organization,
   value,
+  finding: { value, sources: [] },
 });
 
 test("banners group statements by rule and level", () => {
