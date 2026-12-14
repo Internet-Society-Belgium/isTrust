@@ -256,9 +256,8 @@ export function App() {
                     <ListAdditionalItem index={index}>
                       <AlertRow
                         lang={lang()}
-                        found={ownerFound()}
-                        k={lookup.keys.owner.individual}
-                        value={individual.value}
+                        finding={individual}
+                        rules={["owner.proxy-individual"]}
                       >
                         {individual.value}
                       </AlertRow>
@@ -282,9 +281,11 @@ export function App() {
                     <ListAdditionalItem index={index}>
                       <AlertRow
                         lang={lang()}
-                        found={ownerFound()}
-                        k={lookup.keys.owner.organization}
-                        value={organization.value}
+                        finding={organization}
+                        rules={[
+                          "owner.privacy-organization",
+                          "owner.proxy-organization",
+                        ]}
                       >
                         {organization.value}
                       </AlertRow>
@@ -332,9 +333,11 @@ export function App() {
                   {(registration, index) => (
                     <AlertRow
                       lang={lang()}
-                      found={whoisData()}
-                      k={lookup.keys.domain.registration}
-                      value={registration.value}
+                      finding={registration}
+                      rules={[
+                        "domain.registered-6-months",
+                        "domain.registered-1-year",
+                      ]}
                     >
                       <Switch>
                         <Match when={index === 0}>
@@ -479,10 +482,8 @@ export function App() {
                       {(visits, index) => (
                         <AlertRow
                           lang={lang()}
-                          found={historyData()}
-                          k={lookup.keys.domain.history}
-                          value={visits.value}
-                          only={[
+                          finding={visits}
+                          rules={[
                             "domain.never-visited",
                             "domain.first-visit-today",
                           ]}
@@ -528,10 +529,8 @@ export function App() {
                       {(visits, index) => (
                         <AlertRow
                           lang={lang()}
-                          found={historyData()}
-                          k={lookup.keys.domain.history}
-                          value={visits.value}
-                          only={["domain.not-enough-history"]}
+                          finding={visits}
+                          rules={["domain.not-enough-history"]}
                         >
                           <Switch>
                             <Match when={index === 0}>

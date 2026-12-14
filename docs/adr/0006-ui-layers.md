@@ -13,7 +13,7 @@
 
 Evaluation (ADR-0001) is not a layer of `ui` but its own package, `@istrust/rules`: plain TypeScript, no Solid, depending only on `@istrust/lookup`. Its rules are a registry, `rules`. Each rule reads one key, has a category (alert, hint or decision), and has one outcome: when it fires on a finding, it gives a statement `{ id, rule, finding }`. Two outcomes are two rules. A rule is pure and synchronous: the current date comes in its context.
 
-Where a statement shows is decided in `ui`, not in the rule. The banner view lists the rule IDs it shows (`BANNER_RULES`). Every other statement shows on the row of the finding it is about, matched by `key` and `value`. A row may limit the rules it shows (`only`) when two rules read the same key and value (first visit, not enough history). A test checks that every rule shows in one of the two.
+Where a statement shows is decided in `ui`, not in the rule. The banner view lists the rule IDs it shows (`BANNER_RULES`). Every other rule shows on a row: the row names the rules it shows and tests them on its finding, so the rules that read one finding (first visit, not enough history) show on different rows. A test checks that every rule shows in one of the two.
 
 ## Considered Options
 

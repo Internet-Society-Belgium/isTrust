@@ -1,6 +1,6 @@
 import { Finding, Findings, Key, normalize } from "@istrust/lookup";
-import { RuleId, rules } from "./registry";
 import { Context, Rule, RuleCategory } from "./rule";
+import { RuleId, rules } from "./rules";
 
 export type { Context, Rule, RuleCategory, RuleId };
 export { rules };
@@ -22,17 +22,21 @@ function statement_id(rule: RuleId, key: Key<unknown>, value: unknown) {
     : `${rule}|${key.id}`;
 }
 
+// Whether one rule fires on one finding of the key it reads.
+export function fires(rule: RuleId, finding: Finding<unknown>, ctx: Context) {
+  return (rules[rule] as Rule<Finding<unknown>>).test(finding, ctx);
+}
+
 // The statements of every rule whose key has findings.
 export function evaluate(found: Findings, ctx: Context): Statement[] {
-  return (Object.entries(rules) as [RuleId, Rule<Finding<unknown>>][]).flatMap(
-    ([rule, definition]) =>
-      found
-        .get(definition.reads)
-        .filter((finding) => definition.test(finding, ctx))
-        .map((finding) => ({
-          id: statement_id(rule, definition.reads, finding.value),
-          rule,
-          finding,
-        })),
+  return (Object.keys(rules) as RuleId[]).flatMap((rule) =>
+    found
+      .get(rules[rule].reads)
+      .filter((finding) => fires(rule, finding, ctx))
+      .map((finding) => ({
+        id: statement_id(rule, rules[rule].reads, finding.value),
+        rule,
+        finding,
+      })),
   );
 }

@@ -3,7 +3,7 @@ import * as rules from "@istrust/rules";
 import { For, JSX, Match, Show, Suspense, Switch } from "solid-js";
 import { IconAlert, IconThumbsDown, IconThumbsUp } from "../icon";
 import { Source } from "../source";
-import { banners, BANNERS, is_banner, ROWS, Tone } from "./placement";
+import { banners, BANNERS, RowRuleId, ROWS, Tone } from "./placement";
 
 // The banners for one check's findings.
 export function AlertBanners(props: { lang: string; found?: lookup.Findings }) {
@@ -93,28 +93,19 @@ const TEXT: Record<Tone, string> = {
   bad: "text-bad",
 };
 
-// A finding's row, with the alert of the first row statement about it. `found`
-// holds the findings the row reads; `only` limits the rules it shows.
+// A finding's row, with the alert of the first of `rules` that fires on it.
 export function AlertRow(props: {
   lang: string;
-  found?: lookup.Findings;
-  k: lookup.Key<unknown>;
-  value: unknown;
-  only?: rules.RuleId[];
+  finding: lookup.Finding<unknown>;
+  rules: RowRuleId[];
   children: JSX.Element;
 }) {
   const alert = () => {
-    if (props.found === undefined) return;
-    const statement = rules
-      .evaluate(props.found, { now: new Date() })
-      .find(
-        ({ rule, finding }) =>
-          (props.only?.includes(rule) ?? true) &&
-          rules.rules[rule].reads.id === props.k.id &&
-          finding.value === props.value,
-      );
-    if (statement === undefined || is_banner(statement.rule)) return;
-    const { type, ...alert } = ROWS[statement.rule](props.lang);
+    const rule = props.rules.find((rule) =>
+      rules.fires(rule, props.finding, { now: new Date() }),
+    );
+    if (rule === undefined) return;
+    const { type, ...alert } = ROWS[rule](props.lang);
     return { ...alert, class: type === undefined ? undefined : TEXT[type] };
   };
 

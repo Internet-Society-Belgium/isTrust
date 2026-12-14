@@ -13,7 +13,7 @@ export const BANNER_RULES = [
 ] as const satisfies RuleId[];
 
 type BannerRuleId = (typeof BANNER_RULES)[number];
-type RowRuleId = Exclude<RuleId, BannerRuleId>;
+export type RowRuleId = Exclude<RuleId, BannerRuleId>;
 
 export type Tone = "good" | "warning" | "bad";
 
@@ -95,10 +95,6 @@ export const ROWS: Record<
     text: i18n("Not enough history", lang),
   }),
 };
-
-export function is_banner(rule: RuleId): rule is BannerRuleId {
-  return (BANNER_RULES as readonly RuleId[]).includes(rule);
-}
 
 // The banners to show: one per rule, in `BANNER_RULES` order, each with its
 // statements.

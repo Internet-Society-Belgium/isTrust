@@ -247,9 +247,8 @@ export function App(props: { lang: string }) {
                     <ListAdditionalItem index={index}>
                       <AlertRow
                         lang={props.lang}
-                        found={ownerFound()}
-                        k={lookup.keys.owner.individual}
-                        value={individual.value}
+                        finding={individual}
+                        rules={["owner.proxy-individual"]}
                       >
                         {individual.value}
                       </AlertRow>
@@ -272,9 +271,11 @@ export function App(props: { lang: string }) {
                     <ListAdditionalItem index={index}>
                       <AlertRow
                         lang={props.lang}
-                        found={ownerFound()}
-                        k={lookup.keys.owner.organization}
-                        value={organization.value}
+                        finding={organization}
+                        rules={[
+                          "owner.privacy-organization",
+                          "owner.proxy-organization",
+                        ]}
                       >
                         {organization.value}
                       </AlertRow>
@@ -320,9 +321,11 @@ export function App(props: { lang: string }) {
                   {(registration, index) => (
                     <AlertRow
                       lang={props.lang}
-                      found={whoisData()}
-                      k={lookup.keys.domain.registration}
-                      value={registration.value}
+                      finding={registration}
+                      rules={[
+                        "domain.registered-6-months",
+                        "domain.registered-1-year",
+                      ]}
                     >
                       <Switch>
                         <Match when={index === 0}>
