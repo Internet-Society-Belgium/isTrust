@@ -10,9 +10,9 @@ import {
   type Key,
   type Subject,
 } from "./check";
-import { CHECKS } from "./checks";
-import { HISTORY, historyDescriptor } from "./history/keys";
-import { OWNER } from "./owner/keys";
+import { checks } from "./checks";
+import { historyDescriptor } from "./history/descriptor";
+import { keys } from "./keys";
 import * as owner_labels from "./owner/labels";
 import * as disposableEmail from "./provider/disposable_email";
 import { ProviderType } from "./provider/type";
@@ -56,15 +56,14 @@ export type {
 };
 
 export {
-  CHECKS,
+  checks,
   defineCheck,
   findings,
   key,
   merge,
   normalize,
   verification_rank,
-  OWNER,
-  HISTORY,
+  keys,
 };
 export { historyDescriptor };
 

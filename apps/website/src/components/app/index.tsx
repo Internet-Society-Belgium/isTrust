@@ -121,35 +121,35 @@ export function App(props: { lang: string }) {
   const [blacklistData, { mutate: mutateBlacklistData }] = createResource(
     () => (domain.state === "ready" ? domain() : undefined),
     async (domain) => {
-      return await run(lookup.CHECKS.blacklist, domain);
+      return await run(lookup.checks.blacklist, domain);
     },
   );
 
   const [providerData, { mutate: mutateProviderData }] = createResource(
     () => (domain.state === "ready" ? domain() : undefined),
     async (domain) => {
-      return await run(lookup.CHECKS.provider, domain);
+      return await run(lookup.checks.provider, domain);
     },
   );
 
   const [whoisData, { mutate: mutateWhoisData }] = createResource(
     () => (domain.state === "ready" ? domain() : undefined),
     async (domain) => {
-      return await run(lookup.CHECKS.whois, domain);
+      return await run(lookup.checks.whois, domain);
     },
   );
 
   const [certificateData, { mutate: mutateCertificateData }] = createResource(
     () => (domain.state === "ready" ? domain() : undefined),
     async (domain) => {
-      return await run(lookup.CHECKS.certificate, domain);
+      return await run(lookup.checks.certificate, domain);
     },
   );
 
   const [dnssecData, { mutate: mutateDnssecData }] = createResource(
     () => (domain.state === "ready" ? domain() : undefined),
     async (domain) => {
-      return await run(lookup.CHECKS.dnssec, domain);
+      return await run(lookup.checks.dnssec, domain);
     },
   );
 
@@ -238,7 +238,7 @@ export function App(props: { lang: string }) {
                   title={i18n("Individual name", props.lang)}
                   description={<>{i18n("Individual name", props.lang)}</>}
                   prefix={<IconUser />}
-                  findings={owner(lookup.OWNER.individual)}
+                  findings={owner(lookup.keys.owner.individual)}
                   suffix={(individual) => (
                     <Source lang={props.lang} finding={individual} owner />
                   )}
@@ -248,7 +248,7 @@ export function App(props: { lang: string }) {
                       <AlertRow
                         lang={props.lang}
                         found={ownerFound()}
-                        k={lookup.OWNER.individual}
+                        k={lookup.keys.owner.individual}
                         value={individual.value}
                       >
                         {individual.value}
@@ -263,7 +263,7 @@ export function App(props: { lang: string }) {
                   title={i18n("Organization name", props.lang)}
                   description={<>{i18n("Organization name", props.lang)}</>}
                   prefix={<IconBriefcase />}
-                  findings={owner(lookup.OWNER.organization)}
+                  findings={owner(lookup.keys.owner.organization)}
                   suffix={(organization) => (
                     <Source lang={props.lang} finding={organization} owner />
                   )}
@@ -273,7 +273,7 @@ export function App(props: { lang: string }) {
                       <AlertRow
                         lang={props.lang}
                         found={ownerFound()}
-                        k={lookup.OWNER.organization}
+                        k={lookup.keys.owner.organization}
                         value={organization.value}
                       >
                         {organization.value}
@@ -288,7 +288,7 @@ export function App(props: { lang: string }) {
                   title={i18n("Country of residence", props.lang)}
                   description={<>{i18n("Country of residence", props.lang)}</>}
                   prefix={<IconMapPin />}
-                  findings={owner(lookup.OWNER.country)}
+                  findings={owner(lookup.keys.owner.country)}
                   suffix={(country) => (
                     <Source lang={props.lang} finding={country} owner />
                   )}
@@ -312,9 +312,7 @@ export function App(props: { lang: string }) {
                   title={i18n("Registration", props.lang)}
                   description={<>{i18n("Registration", props.lang)}</>}
                   prefix={<IconCalendar1 />}
-                  findings={whoisData()?.get(
-                    lookup.CHECKS.whois.keys.registration,
-                  )}
+                  findings={whoisData()?.get(lookup.keys.domain.registration)}
                   suffix={(registration) => (
                     <Source lang={props.lang} finding={registration} />
                   )}
@@ -323,7 +321,7 @@ export function App(props: { lang: string }) {
                     <AlertRow
                       lang={props.lang}
                       found={whoisData()}
-                      k={lookup.CHECKS.whois.keys.registration}
+                      k={lookup.keys.domain.registration}
                       value={registration.value}
                     >
                       <Switch>
@@ -360,7 +358,7 @@ export function App(props: { lang: string }) {
                     <Suspense fallback={<IconShield />}>
                       <Show
                         when={dnssecData()
-                          ?.get(lookup.CHECKS.dnssec.keys.dnssec)
+                          ?.get(lookup.keys.server.dnssec)
                           .at(0)}
                         fallback={<IconShield />}
                       >
@@ -377,9 +375,7 @@ export function App(props: { lang: string }) {
                       </Show>
                     </Suspense>
                   }
-                  findings={dnssecData()
-                    ?.get(lookup.CHECKS.dnssec.keys.dnssec)
-                    .at(0)}
+                  findings={dnssecData()?.get(lookup.keys.server.dnssec).at(0)}
                   suffix={(valid) => (
                     <Source lang={props.lang} finding={valid} />
                   )}

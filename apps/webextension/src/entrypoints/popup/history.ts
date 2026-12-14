@@ -6,7 +6,7 @@ export const history = lookup.defineCheck({
   ...lookup.historyDescriptor,
   async run(domain) {
     return lookup.findings([
-      lookup.HISTORY.history,
+      lookup.keys.domain.history,
       [await get_visits(domain)],
     ]);
   },

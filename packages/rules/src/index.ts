@@ -1,9 +1,9 @@
 import { Finding, Findings, Key, normalize } from "@istrust/lookup";
-import { RuleId, RULES } from "./registry";
+import { RuleId, rules } from "./registry";
 import { Context, Rule, RuleCategory } from "./rule";
 
 export type { Context, Rule, RuleCategory, RuleId };
-export { RULES };
+export { rules };
 
 // What a rule said about one finding: a view shows the statement next to it.
 // The rule's `reads` is the finding's key.
@@ -24,7 +24,7 @@ function statement_id(rule: RuleId, key: Key<unknown>, value: unknown) {
 
 // The statements of every rule whose key has findings.
 export function evaluate(found: Findings, ctx: Context): Statement[] {
-  return (Object.entries(RULES) as [RuleId, Rule<Finding<unknown>>][]).flatMap(
+  return (Object.entries(rules) as [RuleId, Rule<Finding<unknown>>][]).flatMap(
     ([rule, definition]) =>
       found
         .get(definition.reads)

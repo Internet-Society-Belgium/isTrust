@@ -1,11 +1,11 @@
-import { RuleId, RULES, Statement } from "@istrust/rules";
+import { RuleId, rules, Statement } from "@istrust/rules";
 import { expect, test } from "vitest";
 import { BANNER_RULES, BANNERS, banners, ROWS } from "./placement";
 
 test("every rule shows either in a banner or on a row", () => {
   const banner: string[] = [...BANNER_RULES];
   const row = Object.keys(ROWS);
-  expect([...banner, ...row].sort()).toStrictEqual(Object.keys(RULES).sort());
+  expect([...banner, ...row].sort()).toStrictEqual(Object.keys(rules).sort());
   expect(banner.filter((rule) => row.includes(rule))).toStrictEqual([]);
   expect(Object.keys(BANNERS).sort()).toStrictEqual([...banner].sort());
 });

@@ -1,6 +1,6 @@
 import * as lookup from "@istrust/lookup";
 import { describe, expect, test } from "vitest";
-import { Context, evaluate, RuleId, RULES } from ".";
+import { Context, evaluate, RuleId, rules } from ".";
 
 const CONTEXT: Context = { now: new Date() };
 
@@ -36,7 +36,7 @@ const proxy = { id: "proxy" as const, source: REGISTRY };
 const CASES: {
   [R in RuleId]: Record<
     "fires" | "quiet",
-    Parameters<(typeof RULES)[R]["test"]>[0]
+    Parameters<(typeof rules)[R]["test"]>[0]
   >;
 } = {
   "owner.verified-legitimacy": {
@@ -94,9 +94,9 @@ const CASES: {
   },
 };
 
-const rules = Object.entries(RULES) as [RuleId, (typeof RULES)[RuleId]][];
+const entries = Object.entries(rules) as [RuleId, (typeof rules)[RuleId]][];
 
-describe.each(rules)("%s", (id, rule) => {
+describe.each(entries)("%s", (id, rule) => {
   test("fires", () => {
     expect(rule.test(CASES[id].fires as never, CONTEXT)).not.toBeFalsy();
   });
@@ -107,11 +107,11 @@ describe.each(rules)("%s", (id, rule) => {
 
 test("a decision reads only a source's verdict or a CA's owner verification", () => {
   const verdicts = [
-    lookup.CHECKS.blacklist.keys.blacklist,
-    lookup.OWNER.organization,
-    lookup.OWNER.individual,
+    lookup.keys.server.blacklist,
+    lookup.keys.owner.organization,
+    lookup.keys.owner.individual,
   ];
-  for (const [, rule] of rules) {
+  for (const [, rule] of entries) {
     if (rule.category === "decision") expect(verdicts).toContain(rule.reads);
   }
   // A registry's verification is not a CA's.
@@ -126,13 +126,13 @@ test("a decision reads only a source's verdict or a CA's owner verification", ()
       },
     ],
   };
-  expect(RULES["owner.verified-legitimacy"].test(registry, CONTEXT)).toBe(
+  expect(rules["owner.verified-legitimacy"].test(registry, CONTEXT)).toBe(
     false,
   );
 });
 
 test("an individual verified at any level is verified", () => {
-  const rule = RULES["owner.verified-individual"];
+  const rule = rules["owner.verified-individual"];
   const at = (verification: "identity" | "legitimacy") =>
     rule.test(
       {
@@ -149,20 +149,20 @@ test("an individual verified at any level is verified", () => {
 
 test("every key a rule reads is declared by a check", () => {
   const declared = [
-    ...Object.values(lookup.CHECKS).flatMap((check) =>
+    ...Object.values(lookup.checks).flatMap((check) =>
       Object.values<lookup.Key<unknown>>(check.keys),
     ),
     ...Object.values(lookup.historyDescriptor.keys),
   ];
-  for (const [, rule] of rules) expect(declared).toContain(rule.reads);
+  for (const [, rule] of entries) expect(declared).toContain(rule.reads);
 });
 
 test("a registration falls within 6 months, 1 year, or neither", () => {
   const at = (date: Date) => {
     const registration = { value: date.toISOString(), sources: [] };
     return [
-      RULES["domain.registered-6-months"].test(registration, CONTEXT),
-      RULES["domain.registered-1-year"].test(registration, CONTEXT),
+      rules["domain.registered-6-months"].test(registration, CONTEXT),
+      rules["domain.registered-1-year"].test(registration, CONTEXT),
     ];
   };
   expect(at(from_now({ months: -6, days: 1 }))).toStrictEqual([true, false]);
@@ -177,8 +177,8 @@ test("a first visit is never, today, or neither", () => {
       sources: [],
     };
     return [
-      RULES["domain.never-visited"].test(history, CONTEXT),
-      RULES["domain.first-visit-today"].test(history, CONTEXT),
+      rules["domain.never-visited"].test(history, CONTEXT),
+      rules["domain.first-visit-today"].test(history, CONTEXT),
     ];
   };
   expect(at()).toStrictEqual([true, false]);
@@ -189,7 +189,7 @@ test("a first visit is never, today, or neither", () => {
 describe("evaluate", () => {
   const whois = lookup.findings(
     [
-      lookup.OWNER.organization,
+      lookup.keys.owner.organization,
       [
         {
           value: "Proxy Ltd",
@@ -198,13 +198,10 @@ describe("evaluate", () => {
         },
       ],
     ],
-    [
-      lookup.CHECKS.whois.keys.registration,
-      [{ value: "2000-01-01", sources: [] }],
-    ],
+    [lookup.keys.domain.registration, [{ value: "2000-01-01", sources: [] }]],
   );
   const certificate = lookup.findings([
-    lookup.OWNER.organization,
+    lookup.keys.owner.organization,
     [
       {
         value: "PROXY LTD.",
@@ -219,7 +216,7 @@ describe("evaluate", () => {
       {
         id: "owner.proxy-organization|owner.organization|proxy ltd",
         rule: "owner.proxy-organization",
-        finding: whois.get(lookup.OWNER.organization)[0],
+        finding: whois.get(lookup.keys.owner.organization)[0],
       },
     ]);
   });

@@ -155,35 +155,35 @@ export function App() {
   const [blacklistData] = createResource(
     () => (domain.state === "ready" ? domain() : undefined),
     async (domain) => {
-      return await run(lookup.CHECKS.blacklist, domain);
+      return await run(lookup.checks.blacklist, domain);
     },
   );
 
   const [providerData] = createResource(
     () => (domain.state === "ready" ? domain() : undefined),
     async (domain) => {
-      return await run(lookup.CHECKS.provider, domain);
+      return await run(lookup.checks.provider, domain);
     },
   );
 
   const [whoisData] = createResource(
     () => (domain.state === "ready" ? domain() : undefined),
     async (domain) => {
-      return await run(lookup.CHECKS.whois, domain);
+      return await run(lookup.checks.whois, domain);
     },
   );
 
   const [certificateData] = createResource(
     () => (domain.state === "ready" ? domain() : undefined),
     async (domain) => {
-      return await run(lookup.CHECKS.certificate, domain);
+      return await run(lookup.checks.certificate, domain);
     },
   );
 
   const [dnssecData] = createResource(
     () => (domain.state === "ready" ? domain() : undefined),
     async (domain) => {
-      return await run(lookup.CHECKS.dnssec, domain);
+      return await run(lookup.checks.dnssec, domain);
     },
   );
 
@@ -247,7 +247,7 @@ export function App() {
                   title={i18n("Individual name", lang())}
                   description={<>{i18n("Individual name", lang())}</>}
                   prefix={<IconUser />}
-                  findings={owner(lookup.OWNER.individual)}
+                  findings={owner(lookup.keys.owner.individual)}
                   suffix={(individual) => (
                     <Source lang={lang()} finding={individual} owner />
                   )}
@@ -257,7 +257,7 @@ export function App() {
                       <AlertRow
                         lang={lang()}
                         found={ownerFound()}
-                        k={lookup.OWNER.individual}
+                        k={lookup.keys.owner.individual}
                         value={individual.value}
                       >
                         {individual.value}
@@ -273,7 +273,7 @@ export function App() {
                   title={i18n("Organization name", lang())}
                   description={<>{i18n("Organization name", lang())}</>}
                   prefix={<IconBriefcase />}
-                  findings={owner(lookup.OWNER.organization)}
+                  findings={owner(lookup.keys.owner.organization)}
                   suffix={(organization) => (
                     <Source lang={lang()} finding={organization} owner />
                   )}
@@ -283,7 +283,7 @@ export function App() {
                       <AlertRow
                         lang={lang()}
                         found={ownerFound()}
-                        k={lookup.OWNER.organization}
+                        k={lookup.keys.owner.organization}
                         value={organization.value}
                       >
                         {organization.value}
@@ -299,7 +299,7 @@ export function App() {
                   title={i18n("Country of residence", lang())}
                   description={<>{i18n("Country of residence", lang())}</>}
                   prefix={<IconMapPin />}
-                  findings={owner(lookup.OWNER.country)}
+                  findings={owner(lookup.keys.owner.country)}
                   suffix={(country) => (
                     <Source lang={lang()} finding={country} owner />
                   )}
@@ -324,9 +324,7 @@ export function App() {
                   title={i18n("Registration", lang())}
                   description={<>{i18n("Registration", lang())}</>}
                   prefix={<IconCalendar1 />}
-                  findings={whoisData()?.get(
-                    lookup.CHECKS.whois.keys.registration,
-                  )}
+                  findings={whoisData()?.get(lookup.keys.domain.registration)}
                   suffix={(registration) => (
                     <Source lang={lang()} finding={registration} />
                   )}
@@ -335,7 +333,7 @@ export function App() {
                     <AlertRow
                       lang={lang()}
                       found={whoisData()}
-                      k={lookup.CHECKS.whois.keys.registration}
+                      k={lookup.keys.domain.registration}
                       value={registration.value}
                     >
                       <Switch>
@@ -373,7 +371,7 @@ export function App() {
                     <Suspense fallback={<IconShield />}>
                       <Show
                         when={dnssecData()
-                          ?.get(lookup.CHECKS.dnssec.keys.dnssec)
+                          ?.get(lookup.keys.server.dnssec)
                           .at(0)}
                         fallback={<IconShield />}
                       >
@@ -390,9 +388,7 @@ export function App() {
                       </Show>
                     </Suspense>
                   }
-                  findings={dnssecData()
-                    ?.get(lookup.CHECKS.dnssec.keys.dnssec)
-                    .at(0)}
+                  findings={dnssecData()?.get(lookup.keys.server.dnssec).at(0)}
                   suffix={(valid) => <Source lang={lang()} finding={valid} />}
                 >
                   {(valid) => (
@@ -474,7 +470,7 @@ export function App() {
                       description={<>{i18n("First visit", lang())}</>}
                       prefix={<IconCalendar1 />}
                       findings={historyData()
-                        ?.get(lookup.HISTORY.history)
+                        ?.get(lookup.keys.domain.history)
                         .at(0)}
                       suffix={(visits) => (
                         <Source lang={lang()} finding={visits} />
@@ -484,7 +480,7 @@ export function App() {
                         <AlertRow
                           lang={lang()}
                           found={historyData()}
-                          k={lookup.HISTORY.history}
+                          k={lookup.keys.domain.history}
                           value={visits.value}
                           only={[
                             "domain.never-visited",
@@ -523,7 +519,7 @@ export function App() {
                       description={<>{i18n("Frequency of visits", lang())}</>}
                       prefix={<IconCalendarCheck />}
                       findings={historyData()
-                        ?.get(lookup.HISTORY.history)
+                        ?.get(lookup.keys.domain.history)
                         .at(0)}
                       suffix={(visits) => (
                         <Source lang={lang()} finding={visits} />
@@ -533,7 +529,7 @@ export function App() {
                         <AlertRow
                           lang={lang()}
                           found={historyData()}
-                          k={lookup.HISTORY.history}
+                          k={lookup.keys.domain.history}
                           value={visits.value}
                           only={["domain.not-enough-history"]}
                         >

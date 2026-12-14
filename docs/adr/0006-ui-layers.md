@@ -11,7 +11,7 @@
 
 `kit` ← `evidence` ← `brief`, and `brief` also uses `async`, `@istrust/lookup` and `@istrust/rules`. The apps import `brief` and `kit` only: they supply the tasking, the cache, the language, and what the platform can do (visit history), and lay out the page around the brief.
 
-Evaluation (ADR-0001) is not a layer of `ui` but its own package, `@istrust/rules`: plain TypeScript, no Solid, depending only on `@istrust/lookup`. Its rules are a registry, `RULES`. Each rule reads one key, has a category (alert, hint or decision), and has one outcome: when it fires on a finding, it gives a statement `{ id, rule, finding }`. Two outcomes are two rules. A rule is pure and synchronous: the current date comes in its context.
+Evaluation (ADR-0001) is not a layer of `ui` but its own package, `@istrust/rules`: plain TypeScript, no Solid, depending only on `@istrust/lookup`. Its rules are a registry, `rules`. Each rule reads one key, has a category (alert, hint or decision), and has one outcome: when it fires on a finding, it gives a statement `{ id, rule, finding }`. Two outcomes are two rules. A rule is pure and synchronous: the current date comes in its context.
 
 Where a statement shows is decided in `ui`, not in the rule. The banner view lists the rule IDs it shows (`BANNER_RULES`). Every other statement shows on the row of the finding it is about, matched by `key` and `value`. A row may limit the rules it shows (`only`) when two rules read the same key and value (first visit, not enough history). A test checks that every rule shows in one of the two.
 

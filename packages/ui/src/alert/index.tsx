@@ -25,7 +25,7 @@ export function AlertBanners(props: { lang: string; found?: lookup.Findings }) {
                   <Source
                     lang={props.lang}
                     finding={statement.finding}
-                    owner={rules.RULES[banner.rule].reads.subject === "owner"}
+                    owner={rules.rules[banner.rule].reads.subject === "owner"}
                     type={style.type}
                   />
                 )}
@@ -110,7 +110,7 @@ export function AlertRow(props: {
       .find(
         ({ rule, finding }) =>
           (props.only?.includes(rule) ?? true) &&
-          rules.RULES[rule].reads.id === props.k.id &&
+          rules.rules[rule].reads.id === props.k.id &&
           finding.value === props.value,
       );
     if (statement === undefined || is_banner(statement.rule)) return;

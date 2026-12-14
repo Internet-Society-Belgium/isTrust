@@ -1,8 +1,7 @@
 import * as lookup from "@istrust/lookup";
 import { defineRule } from "./rule";
 
-const { OWNER, HISTORY } = lookup;
-const { whois, blacklist, provider } = lookup.CHECKS;
+const { keys } = lookup;
 
 // The strictest owner verification a certificate authority gave this finding.
 function ca_verification(finding: lookup.OwnerFinding<string>) {
@@ -46,51 +45,51 @@ function first_visit_today(firstVisit: string | undefined, now: Date) {
   );
 }
 
-export const RULES = {
+export const rules = {
   "owner.verified-legitimacy": defineRule({
-    reads: OWNER.organization,
+    reads: keys.owner.organization,
     category: "decision",
     test: verified("legitimacy"),
   }),
 
   "owner.verified-organization": defineRule({
-    reads: OWNER.organization,
+    reads: keys.owner.organization,
     category: "decision",
     test: verified("identity"),
   }),
 
   "owner.verified-individual": defineRule({
-    reads: OWNER.individual,
+    reads: keys.owner.individual,
     category: "decision",
     test: verified(),
   }),
 
   "owner.privacy-organization": defineRule({
-    reads: OWNER.organization,
+    reads: keys.owner.organization,
     category: "alert",
     test: labelled("privacy"),
   }),
 
   "owner.proxy-organization": defineRule({
-    reads: OWNER.organization,
+    reads: keys.owner.organization,
     category: "alert",
     test: labelled("proxy"),
   }),
 
   "owner.proxy-individual": defineRule({
-    reads: OWNER.individual,
+    reads: keys.owner.individual,
     category: "alert",
     test: labelled("proxy"),
   }),
 
   "domain.registered-6-months": defineRule({
-    reads: whois.keys.registration,
+    reads: keys.domain.registration,
     category: "alert",
     test: (registration, { now }) => within_months(registration.value, now, 6),
   }),
 
   "domain.registered-1-year": defineRule({
-    reads: whois.keys.registration,
+    reads: keys.domain.registration,
     category: "alert",
     test: (registration, { now }) =>
       !within_months(registration.value, now, 6) &&
@@ -98,41 +97,41 @@ export const RULES = {
   }),
 
   "domain.never-visited": defineRule({
-    reads: HISTORY.history,
+    reads: keys.domain.history,
     category: "alert",
     test: (visits) => visits.value.length === 0,
   }),
 
   "domain.first-visit-today": defineRule({
-    reads: HISTORY.history,
+    reads: keys.domain.history,
     category: "alert",
     test: (visits, { now }) =>
       visits.value.length > 0 && first_visit_today(visits.value[0], now),
   }),
 
   "domain.not-enough-history": defineRule({
-    reads: HISTORY.history,
+    reads: keys.domain.history,
     category: "hint",
     test: (visits, { now }) => first_visit_today(visits.value.at(0), now),
   }),
 
   "server.blacklisted": defineRule({
-    reads: blacklist.keys.blacklist,
+    reads: keys.server.blacklist,
     category: "decision",
     test: (blocked) => blocked.value,
   }),
 
   "provider.url-shortener": defineRule({
-    reads: provider.keys.type,
+    reads: keys.provider.type,
     category: "alert",
     test: provider_type("url_shortener"),
   }),
 
   "provider.disposable-email": defineRule({
-    reads: provider.keys.type,
+    reads: keys.provider.type,
     category: "alert",
     test: provider_type("disposable_email"),
   }),
 };
 
-export type RuleId = keyof typeof RULES;
+export type RuleId = keyof typeof rules;

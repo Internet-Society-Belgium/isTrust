@@ -10,13 +10,14 @@ export interface Key<F, S extends Subject = Subject> {
   _f?: F;
 }
 
-export const key = <F, S extends Subject>(
-  id: string,
-  subject: S,
-): Key<F, S> => ({
-  id,
-  subject,
-});
+// `key<F>()(subject, name)` gives the key `subject.name` holding `F`. Two calls,
+// so `F` is written and the subject inferred.
+export const key =
+  <F>() =>
+  <S extends Subject>(subject: S, name: string): Key<F, S> => ({
+    id: `${subject}.${name}`,
+    subject,
+  });
 
 // The findings of one or more checks, by key.
 export interface Findings {
