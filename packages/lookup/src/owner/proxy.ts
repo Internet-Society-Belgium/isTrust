@@ -1,7 +1,10 @@
 import { Cache } from "../type";
 import { out_of_date, releaseMutex, updated, waitMutex } from "../utils/cache";
 import { source_error } from "../utils/error";
-import { validate_whois_proxy, validate_whois_proxy_patterns } from "./type";
+import {
+  validate_whois_proxy,
+  validate_whois_proxy_patterns,
+} from "./proxy_type";
 
 const CACHING_DAYS = 30;
 
@@ -17,6 +20,7 @@ export async function update(cache: Cache) {
       // https://github.com/Internet-Society-Belgium/whois-proxy
       const res = await fetch(
         "https://raw.githubusercontent.com/Internet-Society-Belgium/whois-proxy/main/proxy.json",
+        { signal: AbortSignal.timeout(5000) },
       );
 
       if (!res.ok)
@@ -49,24 +53,25 @@ export async function update(cache: Cache) {
   await releaseMutex(cache, MUTEX_KEY);
 }
 
-export async function is_proxy(name: string, cache: Cache) {
-  name = name.trim();
-  name = name.replaceAll(/[^a-zA-Z0-9\s.,/\\()-]/g, "");
-
+// The proxy list's patterns, updated first if out of date. Never throws: a
+// missing or bad list means no `proxy` labels, not a failed check.
+export async function proxy_patterns(cache: Cache) {
   await update(cache);
 
   const data = await cache.get(DATA_KEY);
+  if (data === undefined) return [];
 
-  if (data === undefined) return false;
-
-  const json: unknown = JSON.parse(data);
-  const whoisProxyPatterns = validate_whois_proxy_patterns(json);
-
-  for (const pattern of whoisProxyPatterns) {
-    if (new RegExp(pattern, "i").test(name)) {
-      return true;
-    }
+  try {
+    return validate_whois_proxy_patterns(JSON.parse(data) as unknown);
+  } catch (e) {
+    console.error(e);
+    return [];
   }
+}
 
-  return false;
+export function matches_proxy(name: string, patterns: string[]) {
+  name = name.trim();
+  name = name.replaceAll(/[^a-zA-Z0-9\s.,/\\()-]/g, "");
+
+  return patterns.some((pattern) => new RegExp(pattern, "i").test(name));
 }

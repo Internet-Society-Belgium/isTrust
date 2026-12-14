@@ -1,11 +1,18 @@
 import * as lookup from "@istrust/lookup";
 import { browser } from "#imports";
 
-export interface HistoryData {
-  visits: lookup.Finding<string[]>;
-}
+// The visit history check: only the extension can read the browser history.
+export const history = lookup.defineCheck({
+  ...lookup.historyDescriptor,
+  async run(domain) {
+    return lookup.findings([
+      lookup.HISTORY.history,
+      [await get_visits(domain)],
+    ]);
+  },
+});
 
-export async function get_history_data(domain: string) {
+async function get_visits(domain: string): Promise<lookup.Finding<string[]>> {
   const historyItems = await browser.history.search({
     text: domain,
     startTime: 0,
@@ -80,12 +87,8 @@ export async function get_history_data(domain: string) {
     (a, b) => new Date(a).getTime() - new Date(b).getTime(),
   );
 
-  const data: HistoryData = {
-    visits: {
-      value: visitsSorted,
-      sources,
-    },
+  return {
+    value: visitsSorted,
+    sources,
   };
-
-  return data;
 }

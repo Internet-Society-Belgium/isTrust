@@ -6,9 +6,8 @@ import {
   AlertBannerBlacklist,
   AlertBannerCertificate,
   AlertBannerProvider,
+  AlertOwnerName,
   AlertRegistration,
-  AlertWhoisPrivacyOrganization,
-  AlertWhoisProxy,
 } from "@istrust/ui/alert/index";
 import { Country } from "@istrust/ui/country/index";
 import { DatePastPeriod } from "@istrust/ui/date/index";
@@ -78,6 +77,16 @@ const cache: lookup.Cache = {
   },
 };
 
+const env: lookup.Env = { cache, canBypassCORS: false };
+
+// Runs a check on the domain name its scope asks for.
+function run(
+  check: lookup.Check<unknown>,
+  domain: { absolute: string; effective: string },
+) {
+  return check.run(domain[check.scope], env);
+}
+
 export function App(props: { lang: string }) {
   const [searchQuery, setSearchQuery] = createSignal<{
     text: string;
@@ -118,37 +127,46 @@ export function App(props: { lang: string }) {
   const [blacklistData, { mutate: mutateBlacklistData }] = createResource(
     () => (domain.state === "ready" ? domain() : undefined),
     async (domain) => {
-      return await lookup.get_blacklist_data(domain.absolute);
+      return await run(lookup.CHECKS.blacklist, domain);
     },
   );
 
   const [providerData, { mutate: mutateProviderData }] = createResource(
     () => (domain.state === "ready" ? domain() : undefined),
     async (domain) => {
-      return await lookup.get_provider_data(domain.absolute, cache);
+      return await run(lookup.CHECKS.provider, domain);
     },
   );
 
   const [whoisData, { mutate: mutateWhoisData }] = createResource(
     () => (domain.state === "ready" ? domain() : undefined),
     async (domain) => {
-      return await lookup.get_whois_data(domain.effective, cache, false);
+      return await run(lookup.CHECKS.whois, domain);
     },
   );
 
   const [certificateData, { mutate: mutateCertificateData }] = createResource(
     () => (domain.state === "ready" ? domain() : undefined),
     async (domain) => {
-      return await lookup.get_certificate_data(domain.effective, false);
+      return await run(lookup.CHECKS.certificate, domain);
     },
   );
 
   const [dnssecData, { mutate: mutateDnssecData }] = createResource(
     () => (domain.state === "ready" ? domain() : undefined),
     async (domain) => {
-      return await lookup.get_dnssec_data(domain.absolute, false);
+      return await run(lookup.CHECKS.dnssec, domain);
     },
   );
+
+  // An Owner row merges whois and the certificate. Undefined until one of
+  // them has resolved; reading both keeps the row loading until both have.
+  const owner = <F,>(k: lookup.Key<F>) => {
+    const found = [certificateData(), whoisData()].filter(
+      (data) => data !== undefined,
+    );
+    return found.length > 0 ? lookup.merge(...found).get(k) : undefined;
+  };
 
   const search = (text: string) => {
     if (
@@ -213,18 +231,20 @@ export function App(props: { lang: string }) {
 
             <AlertBannerBlacklist
               lang={props.lang}
-              blocked={blacklistData()?.blocked}
+              blocked={blacklistData()
+                ?.get(lookup.CHECKS.blacklist.keys.blacklist)
+                .at(0)}
             />
 
             <AlertBannerProvider
               lang={props.lang}
-              providers={providerData()?.providers}
+              providers={providerData()?.get(lookup.CHECKS.provider.keys.type)}
             />
 
             <AlertBannerCertificate
               lang={props.lang}
-              organizations={certificateData()?.organizations}
-              individuals={certificateData()?.individuals}
+              organizations={certificateData()?.get(lookup.OWNER.organization)}
+              individuals={certificateData()?.get(lookup.OWNER.individual)}
             />
 
             <div class="flex flex-col gap-1">
@@ -235,21 +255,14 @@ export function App(props: { lang: string }) {
                   title={i18n("Individual name", props.lang)}
                   description={<>{i18n("Individual name", props.lang)}</>}
                   prefix={<IconUser />}
-                  findings={lookup.merge_findings(
-                    certificateData()?.individuals,
-                    whoisData()?.individuals,
-                  )}
+                  findings={owner(lookup.OWNER.individual)}
                   suffix={(individual) => (
                     <Source lang={props.lang} finding={individual} owner />
                   )}
                 >
                   {(individual, index) => (
                     <ListAdditionalItem index={index}>
-                      <WhoisProxy
-                        lang={props.lang}
-                        name={individual.value}
-                        domain={domain()?.effective}
-                      />
+                      <AlertOwnerName lang={props.lang} finding={individual} />
                     </ListAdditionalItem>
                   )}
                 </SectionItem>
@@ -260,20 +273,16 @@ export function App(props: { lang: string }) {
                   title={i18n("Organization name", props.lang)}
                   description={<>{i18n("Organization name", props.lang)}</>}
                   prefix={<IconBriefcase />}
-                  findings={lookup.merge_findings(
-                    certificateData()?.organizations,
-                    whoisData()?.organizations,
-                  )}
+                  findings={owner(lookup.OWNER.organization)}
                   suffix={(organization) => (
                     <Source lang={props.lang} finding={organization} owner />
                   )}
                 >
                   {(organization, index) => (
                     <ListAdditionalItem index={index}>
-                      <WhoisPrivacyProxy
+                      <AlertOwnerName
                         lang={props.lang}
-                        name={organization.value}
-                        domain={domain()?.effective}
+                        finding={organization}
                       />
                     </ListAdditionalItem>
                   )}
@@ -285,10 +294,7 @@ export function App(props: { lang: string }) {
                   title={i18n("Country of residence", props.lang)}
                   description={<>{i18n("Country of residence", props.lang)}</>}
                   prefix={<IconMapPin />}
-                  findings={lookup.merge_findings(
-                    certificateData()?.countries,
-                    whoisData()?.countries,
-                  )}
+                  findings={owner(lookup.OWNER.country)}
                   suffix={(country) => (
                     <Source lang={props.lang} finding={country} owner />
                   )}
@@ -312,7 +318,9 @@ export function App(props: { lang: string }) {
                   title={i18n("Registration", props.lang)}
                   description={<>{i18n("Registration", props.lang)}</>}
                   prefix={<IconCalendar1 />}
-                  findings={whoisData()?.registrations}
+                  findings={whoisData()?.get(
+                    lookup.CHECKS.whois.keys.registration,
+                  )}
                   suffix={(registration) => (
                     <Source lang={props.lang} finding={registration} />
                   )}
@@ -355,7 +363,9 @@ export function App(props: { lang: string }) {
                   prefix={
                     <Suspense fallback={<IconShield />}>
                       <Show
-                        when={dnssecData()?.valid}
+                        when={dnssecData()
+                          ?.get(lookup.CHECKS.dnssec.keys.dnssec)
+                          .at(0)}
                         fallback={<IconShield />}
                       >
                         {(valid) => (
@@ -371,7 +381,9 @@ export function App(props: { lang: string }) {
                       </Show>
                     </Suspense>
                   }
-                  findings={dnssecData()?.valid}
+                  findings={dnssecData()
+                    ?.get(lookup.CHECKS.dnssec.keys.dnssec)
+                    .at(0)}
                   suffix={(valid) => (
                     <Source lang={props.lang} finding={valid} />
                   )}
@@ -475,48 +487,5 @@ export function App(props: { lang: string }) {
         </div>
       </ErrorBoundary>
     </div>
-  );
-}
-
-function WhoisProxy(props: { lang: string; name: string; domain?: string }) {
-  const [proxy] = createResource(async () => {
-    return await lookup.is_whois_proxy(props.name, cache);
-  });
-
-  return (
-    <Switch>
-      <Match when={proxy()}>
-        <AlertWhoisProxy lang={props.lang}>{props.name}</AlertWhoisProxy>
-      </Match>
-      <Match when={true}>{props.name}</Match>
-    </Switch>
-  );
-}
-
-function WhoisPrivacyProxy(props: {
-  lang: string;
-  name: string;
-  domain?: string;
-}) {
-  const [privacy] = createResource(async () => {
-    return await lookup.is_whois_privacy(props.name);
-  });
-
-  const [proxy] = createResource(async () => {
-    return await lookup.is_whois_proxy(props.name, cache);
-  });
-
-  return (
-    <Switch>
-      <Match when={privacy()}>
-        <AlertWhoisPrivacyOrganization lang={props.lang}>
-          {props.name}
-        </AlertWhoisPrivacyOrganization>
-      </Match>
-      <Match when={proxy()}>
-        <AlertWhoisProxy lang={props.lang}>{props.name}</AlertWhoisProxy>
-      </Match>
-      <Match when={true}>{props.name}</Match>
-    </Switch>
   );
 }
