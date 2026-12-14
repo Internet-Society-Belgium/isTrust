@@ -1,4 +1,9 @@
-import { improve_findings, OwnerFinding, OwnerSource } from "../type";
+import {
+  improve_findings,
+  OwnerFinding,
+  OwnerSource,
+  verification_rank,
+} from "../type";
 import * as crtsh from "./crtsh";
 import * as merkelmap from "./merkelmap";
 import * as sslmate from "./sslmate";
@@ -46,7 +51,7 @@ export async function get_data(domain: string, canBypassCORS: boolean) {
     if (x509sData.length === 0) continue;
 
     // The strictest certificates first, so their names are listed first.
-    x509sData.sort((a, b) => rank(b) - rank(a));
+    x509sData.sort((a, b) => verification_rank(b) - verification_rank(a));
 
     for (const x509Data of x509sData) {
       const add = (findings: OwnerFinding<string>[], value?: string) => {
@@ -64,14 +69,6 @@ export async function get_data(domain: string, canBypassCORS: boolean) {
 
     return certificateData;
   }
-}
-
-function rank({ verification }: X509Data) {
-  return verification === "legitimacy"
-    ? 2
-    : verification === "identity"
-      ? 1
-      : 0;
 }
 
 // A new source object per finding: merging updates sources in place.

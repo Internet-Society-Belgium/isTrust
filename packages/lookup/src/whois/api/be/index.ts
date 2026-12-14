@@ -54,7 +54,8 @@ export async function get_data(domain: string, canBypassCORS: boolean) {
 
     const contact = validate_contact(jsonContact);
 
-    // DNS Belgium approved the registrant's identity.
+    // Identity verified by the registry only when DNS Belgium approved the
+    // registrant.
     const ownerSources = (): OwnerSource[] =>
       sources.map((source) =>
         contact.verificationStatus === "APPROVED"

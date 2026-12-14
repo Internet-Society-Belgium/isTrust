@@ -15,6 +15,7 @@ import {
   type OwnerFinding,
   type OwnerSource,
   type OwnerVerification,
+  type OwnerVerifier,
   type Source,
 } from "./type";
 import { parse_domain } from "./utils/domain";
@@ -30,6 +31,7 @@ export type {
   Source,
   OwnerSource,
   OwnerVerification,
+  OwnerVerifier,
   Label,
   LabelId,
   Cache,

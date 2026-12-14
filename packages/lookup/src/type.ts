@@ -8,13 +8,16 @@ export interface Source {
 // owner is) or `legitimacy` (that the owner legally exists and operates).
 export type OwnerVerification = "identity" | "legitimacy";
 
+// Who verified it: a certificate authority or a domain registry.
+export type OwnerVerifier = "ca" | "registry";
+
 export type LabelId = "privacy" | "proxy";
 
 // A source of a claim about the owner. Without `verification` and `verifier`,
 // the source only passed on what the owner declared.
 export interface OwnerSource extends Source {
   verification?: OwnerVerification;
-  verifier?: "ca" | "registry";
+  verifier?: OwnerVerifier;
 }
 
 export interface Label {
@@ -89,7 +92,10 @@ export function improve_findings<T, S extends Source>(
 
 const VERIFICATION_RANK = { identity: 1, legitimacy: 2 };
 
-function verification_rank(source: OwnerSource) {
+// 0 for a declared source, higher for a stricter verification.
+export function verification_rank(source: {
+  verification?: OwnerVerification;
+}) {
   return source.verification ? VERIFICATION_RANK[source.verification] : 0;
 }
 
