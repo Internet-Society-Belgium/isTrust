@@ -1,4 +1,4 @@
-import { Cache, merge_findings } from "./type";
+import { Cache, Finding, merge_findings } from "./type";
 
 // What a finding is about.
 export type Subject = "owner" | "domain" | "server" | "provider";
@@ -10,13 +10,14 @@ export interface Key<F, S extends Subject = Subject> {
   _f?: F;
 }
 
-export const key = <F, S extends Subject>(
-  id: string,
-  subject: S,
-): Key<F, S> => ({
-  id,
-  subject,
-});
+// `key<F>()(subject, name)` gives the key `subject.name` holding `F`. Two calls,
+// so `F` is written and the subject inferred.
+export const key =
+  <F>() =>
+  <S extends Subject>(subject: S, name: string): Key<F, S> => ({
+    id: `${subject}.${name}`,
+    subject,
+  });
 
 // The findings of one or more checks, by key.
 export interface Findings {
@@ -62,17 +63,17 @@ export const merge = (...all: Findings[]): Findings => {
 export interface Env {
   cache: Cache;
   canBypassCORS: boolean;
+  // Reads the visit history from the browser. Only the extension sets it, and
+  // only where the browser has a history API (ADR-0004).
+  visits?: (domain: string) => Promise<Finding<string[]>>;
 }
 
-// A check's descriptor: the domain name it runs on and the keys it writes.
+// A check: the domain name it runs on, the keys it writes, and how it runs.
 // `effective` is the registrable domain, `absolute` the full host name.
-export interface Descriptor<K> {
+export interface Check<K> {
   id: string;
   scope: "effective" | "absolute";
   keys: K;
-}
-
-export interface Check<K> extends Descriptor<K> {
   run(name: string, env: Env): Promise<Findings>;
 }
 

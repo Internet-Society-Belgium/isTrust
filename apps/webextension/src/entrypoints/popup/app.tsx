@@ -2,15 +2,7 @@
 import "reflect-metadata";
 import i18n from "@istrust/i18n";
 import * as lookup from "@istrust/lookup";
-import {
-  AlertBannerBlacklist,
-  AlertBannerCertificate,
-  AlertBannerProvider,
-  AlertFirstVisit,
-  AlertOwnerName,
-  AlertRegistration,
-  AlertVisitFrequency,
-} from "@istrust/ui/alert/index";
+import { AlertBanners, AlertRow } from "@istrust/ui/alert/index";
 import { Country } from "@istrust/ui/country/index";
 import { DateFrequency, DatePastPeriod } from "@istrust/ui/date/index";
 import { FooterWebsiteAvailability } from "@istrust/ui/footer/index";
@@ -45,7 +37,7 @@ import {
   Suspense,
   Switch,
 } from "solid-js";
-import * as history from "./history";
+import { get_visits } from "./history";
 
 async function get_tab() {
   const tabs = await browser.tabs.query({
@@ -100,7 +92,12 @@ const cache: lookup.Cache = {
   },
 };
 
-const env: lookup.Env = { cache, canBypassCORS: true };
+const env: lookup.Env = {
+  cache,
+  canBypassCORS: true,
+  // Safari has no `history` permission and Firefox on Android no history API.
+  visits: "history" in browser ? get_visits : undefined,
+};
 
 // Runs a check on the domain name its scope asks for.
 function run(
@@ -163,51 +160,52 @@ export function App() {
   const [blacklistData] = createResource(
     () => (domain.state === "ready" ? domain() : undefined),
     async (domain) => {
-      return await run(lookup.CHECKS.blacklist, domain);
+      return await run(lookup.checks.blacklist, domain);
     },
   );
 
   const [providerData] = createResource(
     () => (domain.state === "ready" ? domain() : undefined),
     async (domain) => {
-      return await run(lookup.CHECKS.provider, domain);
+      return await run(lookup.checks.provider, domain);
     },
   );
 
   const [whoisData] = createResource(
     () => (domain.state === "ready" ? domain() : undefined),
     async (domain) => {
-      return await run(lookup.CHECKS.whois, domain);
+      return await run(lookup.checks.whois, domain);
     },
   );
 
   const [certificateData] = createResource(
     () => (domain.state === "ready" ? domain() : undefined),
     async (domain) => {
-      return await run(lookup.CHECKS.certificate, domain);
+      return await run(lookup.checks.certificate, domain);
     },
   );
 
   const [dnssecData] = createResource(
     () => (domain.state === "ready" ? domain() : undefined),
     async (domain) => {
-      return await run(lookup.CHECKS.dnssec, domain);
+      return await run(lookup.checks.dnssec, domain);
     },
   );
 
-  // An Owner row merges whois and the certificate. Undefined until one of
-  // them has resolved; reading both keeps the row loading until both have.
-  const owner = <F,>(k: lookup.Key<F>) => {
+  // The Owner findings of whois and the certificate, merged, once either has
+  // resolved.
+  const ownerFound = () => {
     const found = [certificateData(), whoisData()].filter(
       (data) => data !== undefined,
     );
-    return found.length > 0 ? lookup.merge(...found).get(k) : undefined;
+    return found.length > 0 ? lookup.merge(...found) : undefined;
   };
+  const owner = <F,>(k: lookup.Key<F>) => ownerFound()?.get(k);
 
   const [historyData] = createResource(
     () => (domain.state === "ready" ? domain() : undefined),
     async (domain) => {
-      return await run(history.history, domain);
+      return await run(lookup.checks.history, domain);
     },
   );
 
@@ -239,23 +237,11 @@ export function App() {
           >
             <HeaderDomain base={base} lang={lang()} domain={domain()} />
 
-            <AlertBannerBlacklist
-              lang={lang()}
-              blocked={blacklistData()
-                ?.get(lookup.CHECKS.blacklist.keys.blacklist)
-                .at(0)}
-            />
+            <AlertBanners lang={lang()} found={blacklistData()} />
 
-            <AlertBannerProvider
-              lang={lang()}
-              providers={providerData()?.get(lookup.CHECKS.provider.keys.type)}
-            />
+            <AlertBanners lang={lang()} found={providerData()} />
 
-            <AlertBannerCertificate
-              lang={lang()}
-              organizations={certificateData()?.get(lookup.OWNER.organization)}
-              individuals={certificateData()?.get(lookup.OWNER.individual)}
-            />
+            <AlertBanners lang={lang()} found={certificateData()} />
 
             <div class="flex flex-col gap-1">
               <Section title={i18n("Owner", lang())}>
@@ -266,14 +252,20 @@ export function App() {
                   title={i18n("Individual name", lang())}
                   description={<>{i18n("Individual name", lang())}</>}
                   prefix={<IconUser />}
-                  findings={owner(lookup.OWNER.individual)}
+                  findings={owner(lookup.keys.owner.individual)}
                   suffix={(individual) => (
                     <Source lang={lang()} finding={individual} owner />
                   )}
                 >
                   {(individual, index) => (
                     <ListAdditionalItem index={index}>
-                      <AlertOwnerName lang={lang()} finding={individual} />
+                      <AlertRow
+                        lang={lang()}
+                        finding={individual}
+                        rules={["owner.proxy-individual"]}
+                      >
+                        {individual.value}
+                      </AlertRow>
                     </ListAdditionalItem>
                   )}
                 </SectionItem>
@@ -285,14 +277,23 @@ export function App() {
                   title={i18n("Organization name", lang())}
                   description={<>{i18n("Organization name", lang())}</>}
                   prefix={<IconBriefcase />}
-                  findings={owner(lookup.OWNER.organization)}
+                  findings={owner(lookup.keys.owner.organization)}
                   suffix={(organization) => (
                     <Source lang={lang()} finding={organization} owner />
                   )}
                 >
                   {(organization, index) => (
                     <ListAdditionalItem index={index}>
-                      <AlertOwnerName lang={lang()} finding={organization} />
+                      <AlertRow
+                        lang={lang()}
+                        finding={organization}
+                        rules={[
+                          "owner.privacy-organization",
+                          "owner.proxy-organization",
+                        ]}
+                      >
+                        {organization.value}
+                      </AlertRow>
                     </ListAdditionalItem>
                   )}
                 </SectionItem>
@@ -304,7 +305,7 @@ export function App() {
                   title={i18n("Country of residence", lang())}
                   description={<>{i18n("Country of residence", lang())}</>}
                   prefix={<IconMapPin />}
-                  findings={owner(lookup.OWNER.country)}
+                  findings={owner(lookup.keys.owner.country)}
                   suffix={(country) => (
                     <Source lang={lang()} finding={country} owner />
                   )}
@@ -329,15 +330,20 @@ export function App() {
                   title={i18n("Registration", lang())}
                   description={<>{i18n("Registration", lang())}</>}
                   prefix={<IconCalendar1 />}
-                  findings={whoisData()?.get(
-                    lookup.CHECKS.whois.keys.registration,
-                  )}
+                  findings={whoisData()?.get(lookup.keys.domain.registration)}
                   suffix={(registration) => (
                     <Source lang={lang()} finding={registration} />
                   )}
                 >
                   {(registration, index) => (
-                    <AlertRegistration lang={lang()} date={registration.value}>
+                    <AlertRow
+                      lang={lang()}
+                      finding={registration}
+                      rules={[
+                        "domain.registered-6-months",
+                        "domain.registered-1-year",
+                      ]}
+                    >
                       <Switch>
                         <Match when={index === 0}>
                           {i18n("Registered", lang())}{" "}
@@ -354,7 +360,7 @@ export function App() {
                           />
                         </Match>
                       </Switch>
-                    </AlertRegistration>
+                    </AlertRow>
                   )}
                 </SectionItem>
 
@@ -373,7 +379,7 @@ export function App() {
                     <Suspense fallback={<IconShield />}>
                       <Show
                         when={dnssecData()
-                          ?.get(lookup.CHECKS.dnssec.keys.dnssec)
+                          ?.get(lookup.keys.server.dnssec)
                           .at(0)}
                         fallback={<IconShield />}
                       >
@@ -390,9 +396,7 @@ export function App() {
                       </Show>
                     </Suspense>
                   }
-                  findings={dnssecData()
-                    ?.get(lookup.CHECKS.dnssec.keys.dnssec)
-                    .at(0)}
+                  findings={dnssecData()?.get(lookup.keys.server.dnssec).at(0)}
                   suffix={(valid) => <Source lang={lang()} finding={valid} />}
                 >
                   {(valid) => (
@@ -411,43 +415,14 @@ export function App() {
               </Section>
 
               <Switch>
-                <Match
-                  when={
-                    import.meta.env.BROWSER === "safari-macos" ||
-                    import.meta.env.BROWSER === "safari-ios"
-                  }
-                >
+                <Match when={!env.visits}>
                   <Section
                     title={i18n("Visit", lang())}
                     suffix={
                       <IssueLink href={`${base}#_get`}>
-                        {i18n("Not available in Safari", lang())}
-                      </IssueLink>
-                    }
-                  >
-                    <SectionItemNotAvailable
-                      testid="first-visit"
-                      title={i18n("First visit", lang())}
-                      prefix={<IconCalendar1 />}
-                    />
-
-                    <SectionItemNotAvailable
-                      testid="visit-frequency"
-                      title={i18n("Frequency of visits", lang())}
-                      prefix={<IconCalendarCheck />}
-                    />
-                  </Section>
-                </Match>
-                <Match
-                  when={
-                    import.meta.env.BROWSER === "firefox" && os() === "android"
-                  }
-                >
-                  <Section
-                    title={i18n("Visit", lang())}
-                    suffix={
-                      <IssueLink href={`${base}#_get`}>
-                        {i18n("Not available in Firefox on Android", lang())}
+                        {import.meta.env.BROWSER.startsWith("safari")
+                          ? i18n("Not available in Safari", lang())
+                          : i18n("Not available in Firefox on Android", lang())}
                       </IssueLink>
                     }
                   >
@@ -474,16 +449,20 @@ export function App() {
                       description={<>{i18n("First visit", lang())}</>}
                       prefix={<IconCalendar1 />}
                       findings={historyData()
-                        ?.get(lookup.HISTORY.history)
+                        ?.get(lookup.keys.domain.history)
                         .at(0)}
                       suffix={(visits) => (
                         <Source lang={lang()} finding={visits} />
                       )}
                     >
                       {(visits, index) => (
-                        <AlertFirstVisit
+                        <AlertRow
                           lang={lang()}
-                          firstVisit={visits.value.at(0)}
+                          finding={visits}
+                          rules={[
+                            "domain.never-visited",
+                            "domain.first-visit-today",
+                          ]}
                         >
                           <Show when={visits.value.at(0)}>
                             {(firstVisit) => (
@@ -505,7 +484,7 @@ export function App() {
                               </Switch>
                             )}
                           </Show>
-                        </AlertFirstVisit>
+                        </AlertRow>
                       )}
                     </SectionItem>
 
@@ -517,16 +496,17 @@ export function App() {
                       description={<>{i18n("Frequency of visits", lang())}</>}
                       prefix={<IconCalendarCheck />}
                       findings={historyData()
-                        ?.get(lookup.HISTORY.history)
+                        ?.get(lookup.keys.domain.history)
                         .at(0)}
                       suffix={(visits) => (
                         <Source lang={lang()} finding={visits} />
                       )}
                     >
                       {(visits, index) => (
-                        <AlertVisitFrequency
+                        <AlertRow
                           lang={lang()}
-                          firstVisit={visits.value.at(0)}
+                          finding={visits}
+                          rules={["domain.not-enough-history"]}
                         >
                           <Switch>
                             <Match when={index === 0}>
@@ -544,7 +524,7 @@ export function App() {
                               />
                             </Match>
                           </Switch>
-                        </AlertVisitFrequency>
+                        </AlertRow>
                       )}
                     </SectionItem>
                   </Section>

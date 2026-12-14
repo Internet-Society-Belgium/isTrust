@@ -1,12 +1,13 @@
 import { beforeEach, expect, test, vi } from "vitest";
 import { Check, Env, Key, merge } from "./check";
-import { CHECKS } from "./checks";
-import { OWNER } from "./owner/keys";
+import { checks } from "./checks";
+import { keys } from "./keys";
 import { test_cache } from "./test_cache";
 
 const CA = { organization: "CA", links: [] };
 const REGISTRY = { organization: "Registry", links: [] };
 const PROXY = "Domains By Proxy, LLC";
+const VISITS = { value: ["2020-01-01T00:00:00.000Z"], sources: [] };
 
 let certificateOrganizations = [{ value: PROXY, sources: [CA] }];
 
@@ -43,11 +44,15 @@ vi.mock("./provider", () => ({
 let env: Env;
 
 beforeEach(() => {
-  env = { cache: test_cache(["Domains By Proxy"]), canBypassCORS: true };
+  env = {
+    cache: test_cache(["Domains By Proxy"]),
+    canBypassCORS: true,
+    visits: () => Promise.resolve(VISITS),
+  };
   certificateOrganizations = [{ value: PROXY, sources: [CA] }];
 });
 
-test.each<Check<Record<string, Key<unknown>>>>(Object.values(CHECKS))(
+test.each<Check<Record<string, Key<unknown>>>>(Object.values(checks))(
   "$id writes only the keys it declares",
   async (check) => {
     const found = await check.run("example.test", env);
@@ -60,16 +65,31 @@ test.each<Check<Record<string, Key<unknown>>>>(Object.values(CHECKS))(
   },
 );
 
-test("whois labels a proxy organization", async () => {
-  const found = await CHECKS.whois.run("example.test", env);
+test("history reads the visits from the browser", async () => {
+  const found = await checks.history.run("example.test", env);
 
-  expect(found.get(OWNER.organization)[0].labels?.[0].id).toBe("proxy");
+  expect(found.get(keys.domain.history)).toStrictEqual([VISITS]);
+});
+
+test("history finds nothing without a browser history", async () => {
+  const found = await checks.history.run("example.test", {
+    ...env,
+    visits: undefined,
+  });
+
+  expect(found.has(keys.domain.history)).toBe(false);
+});
+
+test("whois labels a proxy organization", async () => {
+  const found = await checks.whois.run("example.test", env);
+
+  expect(found.get(keys.owner.organization)[0].labels?.[0].id).toBe("proxy");
 });
 
 test("certificate labels a proxy organization", async () => {
-  const found = await CHECKS.certificate.run("example.test", env);
+  const found = await checks.certificate.run("example.test", env);
 
-  expect(found.get(OWNER.organization)[0].labels?.[0].id).toBe("proxy");
+  expect(found.get(keys.owner.organization)[0].labels?.[0].id).toBe("proxy");
 });
 
 test("a name found only by the certificate keeps its label after merge", async () => {
@@ -77,12 +97,12 @@ test("a name found only by the certificate keeps its label after merge", async (
   env.cache = test_cache(["Privacy Proxy"]);
 
   const merged = merge(
-    await CHECKS.whois.run("example.test", env),
-    await CHECKS.certificate.run("example.test", env),
+    await checks.whois.run("example.test", env),
+    await checks.certificate.run("example.test", env),
   );
 
   const organization = merged
-    .get(OWNER.organization)
+    .get(keys.owner.organization)
     .find(({ value }) => value === "Privacy Proxy Ltd");
   expect(organization?.labels?.map(({ id }) => id)).toStrictEqual(["proxy"]);
 });
@@ -91,12 +111,12 @@ test("a privacy name found only by the certificate keeps its label after merge",
   certificateOrganizations = [{ value: "REDACTED FOR PRIVACY", sources: [CA] }];
 
   const merged = merge(
-    await CHECKS.whois.run("example.test", env),
-    await CHECKS.certificate.run("example.test", env),
+    await checks.whois.run("example.test", env),
+    await checks.certificate.run("example.test", env),
   );
 
   const organization = merged
-    .get(OWNER.organization)
+    .get(keys.owner.organization)
     .find(({ value }) => value === "REDACTED FOR PRIVACY");
   expect(organization?.labels?.map(({ id }) => id)).toStrictEqual(["privacy"]);
 });

@@ -169,7 +169,8 @@ export function improve_links(links: string[], link: string) {
   return links;
 }
 
-function normalize(value: unknown) {
+// The form two values are compared in: same letters, case and accents ignored.
+export function normalize(value: unknown) {
   if (typeof value === "string") {
     return value
       .normalize("NFKD")

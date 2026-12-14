@@ -4,21 +4,20 @@ import {
   key,
   merge,
   type Check,
-  type Descriptor,
   type Env,
   type Findings,
   type Key,
   type Subject,
 } from "./check";
-import { CHECKS } from "./checks";
-import { HISTORY, historyDescriptor } from "./history/keys";
-import { OWNER } from "./owner/keys";
+import { checks } from "./checks";
+import { keys } from "./keys";
 import * as owner_labels from "./owner/labels";
 import * as disposableEmail from "./provider/disposable_email";
 import { ProviderType } from "./provider/type";
 import * as urlShortener from "./provider/url_shortener";
 import * as psl from "./psl";
 import {
+  verification_rank,
   type Cache,
   type Finding,
   type Label,
@@ -35,7 +34,6 @@ import * as rdap from "./whois/rdap";
 
 export type {
   Check,
-  Descriptor,
   Env,
   Findings,
   Key,
@@ -53,8 +51,7 @@ export type {
   ProviderType,
 };
 
-export { CHECKS, defineCheck, findings, key, merge, OWNER, HISTORY };
-export { historyDescriptor };
+export { checks, defineCheck, findings, key, merge, verification_rank, keys };
 
 export async function get_domain(query: string, cache: Cache) {
   const absolute = parse_domain(query);

@@ -1,43 +1,30 @@
 import * as blacklist from "./blacklist";
 import * as certificate from "./certificate";
-import { defineCheck, findings, key } from "./check";
+import { defineCheck, findings } from "./check";
 import * as dnssec from "./dnssec";
-import { OWNER } from "./owner/keys";
+import { keys } from "./keys";
 import { label_owner } from "./owner/labels";
 import * as provider from "./provider";
-import { ProviderType } from "./provider/type";
-import { Finding } from "./type";
 import * as whois from "./whois";
 
 const some = <T>(value: T | undefined) => (value === undefined ? [] : [value]);
 
-const REGISTRATION = key<Finding<string>, "domain">(
-  "domain.registration",
-  "domain",
-);
-const DNSSEC = key<Finding<boolean>, "server">("server.dnssec", "server");
-const BLACKLIST = key<Finding<boolean>, "server">("server.blacklist", "server");
-const PROVIDER_TYPE = key<Finding<ProviderType>, "provider">(
-  "provider.type",
-  "provider",
-);
-
-export const CHECKS = {
+export const checks = {
   whois: defineCheck({
     id: "whois",
     scope: "effective",
     keys: {
-      registration: REGISTRATION,
-      ...OWNER,
+      registration: keys.domain.registration,
+      ...keys.owner,
     },
     async run(name, env) {
       const data = await whois.get_data(name, env.cache, env.canBypassCORS);
       return await label_owner(
         findings(
-          [REGISTRATION, data.registrations],
-          [OWNER.individual, data.individuals],
-          [OWNER.organization, data.organizations],
-          [OWNER.country, data.countries],
+          [keys.domain.registration, data.registrations],
+          [keys.owner.individual, data.individuals],
+          [keys.owner.organization, data.organizations],
+          [keys.owner.country, data.countries],
         ),
         env.cache,
       );
@@ -47,14 +34,14 @@ export const CHECKS = {
   certificate: defineCheck({
     id: "certificate",
     scope: "effective",
-    keys: OWNER,
+    keys: keys.owner,
     async run(name, env) {
       const data = await certificate.get_data(name, env.canBypassCORS);
       return await label_owner(
         findings(
-          [OWNER.individual, data?.individuals ?? []],
-          [OWNER.organization, data?.organizations ?? []],
-          [OWNER.country, data?.countries ?? []],
+          [keys.owner.individual, data?.individuals ?? []],
+          [keys.owner.organization, data?.organizations ?? []],
+          [keys.owner.country, data?.countries ?? []],
         ),
         env.cache,
       );
@@ -65,11 +52,11 @@ export const CHECKS = {
     id: "dnssec",
     scope: "absolute",
     keys: {
-      dnssec: DNSSEC,
+      dnssec: keys.server.dnssec,
     },
     async run(name, env) {
       const data = await dnssec.get_data(name, env.canBypassCORS);
-      return findings([DNSSEC, some(data?.valid)]);
+      return findings([keys.server.dnssec, some(data?.valid)]);
     },
   }),
 
@@ -77,11 +64,11 @@ export const CHECKS = {
     id: "blacklist",
     scope: "absolute",
     keys: {
-      blacklist: BLACKLIST,
+      blacklist: keys.server.blacklist,
     },
     async run(name) {
       const data = await blacklist.get_data(name);
-      return findings([BLACKLIST, some(data.blocked)]);
+      return findings([keys.server.blacklist, some(data.blocked)]);
     },
   }),
 
@@ -89,11 +76,25 @@ export const CHECKS = {
     id: "provider",
     scope: "absolute",
     keys: {
-      type: PROVIDER_TYPE,
+      type: keys.provider.type,
     },
     async run(name, env) {
       const data = await provider.get_data(name, env.cache);
-      return findings([PROVIDER_TYPE, data.providers]);
+      return findings([keys.provider.type, data.providers]);
+    },
+  }),
+
+  history: defineCheck({
+    id: "history",
+    scope: "effective",
+    keys: {
+      history: keys.domain.history,
+    },
+    async run(name, env) {
+      return findings([
+        keys.domain.history,
+        env.visits ? [await env.visits(name)] : [],
+      ]);
     },
   }),
 } as const;

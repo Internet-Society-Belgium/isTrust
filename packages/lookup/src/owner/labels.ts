@@ -1,6 +1,6 @@
 import { Findings, findings, Key } from "../check";
+import { keys } from "../keys";
 import { Cache, Label, OwnerFinding, Source } from "../type";
-import { OWNER } from "./keys";
 import { is_privacy } from "./privacy";
 import { matches_proxy, proxy_patterns } from "./proxy";
 
@@ -29,7 +29,7 @@ export async function label_owner(
 
   const label = (k: Key<unknown>, finding: OwnerFinding<string>) => {
     const labels: Label[] = [...(finding.labels ?? [])];
-    if (k.id === OWNER.organization.id && is_privacy(finding.value)) {
+    if (k.id === keys.owner.organization.id && is_privacy(finding.value)) {
       labels.push({ id: "privacy", source: PRIVACY_SOURCE });
     }
     if (matches_proxy(finding.value, patterns)) {
@@ -41,7 +41,7 @@ export async function label_owner(
   const pairs = found
     .entries()
     .map(([k, values]): [Key<unknown>, unknown[]] =>
-      k.id === OWNER.organization.id || k.id === OWNER.individual.id
+      k.id === keys.owner.organization.id || k.id === keys.owner.individual.id
         ? [k, (values as OwnerFinding<string>[]).map((f) => label(k, f))]
         : [k, values],
     );
