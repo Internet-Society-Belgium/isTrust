@@ -11,6 +11,7 @@ npm workspaces orchestrated by Turborepo. Node `>=24` (see `.nvmrc`), npm 11.
 | `apps/webextension` | `webextension`      | Browser extension (WXT, Solid)                        |
 | `apps/website`      | `website`           | Website (Astro, Solid)                                |
 | `packages/lookup`   | `@istrust/lookup`   | The checks. Unit and live tests (vitest)              |
+| `packages/rules`    | `@istrust/rules`    | The rules that evaluate findings. Unit tests (vitest) |
 | `packages/ui`       | `@istrust/ui`       | Shared Solid components and Tailwind styles           |
 | `packages/i18n`     | `@istrust/i18n`     | Translations (`en` source strings, `fr`, `nl`)        |
 | `tests/e2e-chrome`  | `e2e-chrome`        | Playwright E2E tests of the website and the extension |

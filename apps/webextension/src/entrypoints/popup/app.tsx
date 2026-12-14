@@ -2,15 +2,7 @@
 import "reflect-metadata";
 import i18n from "@istrust/i18n";
 import * as lookup from "@istrust/lookup";
-import {
-  AlertBannerBlacklist,
-  AlertBannerCertificate,
-  AlertBannerProvider,
-  AlertFirstVisit,
-  AlertOwnerName,
-  AlertRegistration,
-  AlertVisitFrequency,
-} from "@istrust/ui/alert/index";
+import { AlertBanners, AlertRow } from "@istrust/ui/alert/index";
 import { Country } from "@istrust/ui/country/index";
 import { DateFrequency, DatePastPeriod } from "@istrust/ui/date/index";
 import { FooterWebsiteAvailability } from "@istrust/ui/footer/index";
@@ -197,12 +189,15 @@ export function App() {
 
   // An Owner row merges whois and the certificate. Undefined until one of
   // them has resolved; reading both keeps the row loading until both have.
-  const owner = <F,>(k: lookup.Key<F>) => {
+  // The Owner findings of whois and the certificate, merged, once either has
+  // resolved.
+  const ownerFound = () => {
     const found = [certificateData(), whoisData()].filter(
       (data) => data !== undefined,
     );
-    return found.length > 0 ? lookup.merge(...found).get(k) : undefined;
+    return found.length > 0 ? lookup.merge(...found) : undefined;
   };
+  const owner = <F,>(k: lookup.Key<F>) => ownerFound()?.get(k);
 
   const [historyData] = createResource(
     () => (domain.state === "ready" ? domain() : undefined),
@@ -239,23 +234,11 @@ export function App() {
           >
             <HeaderDomain base={base} lang={lang()} domain={domain()} />
 
-            <AlertBannerBlacklist
-              lang={lang()}
-              blocked={blacklistData()
-                ?.get(lookup.CHECKS.blacklist.keys.blacklist)
-                .at(0)}
-            />
+            <AlertBanners lang={lang()} found={blacklistData()} />
 
-            <AlertBannerProvider
-              lang={lang()}
-              providers={providerData()?.get(lookup.CHECKS.provider.keys.type)}
-            />
+            <AlertBanners lang={lang()} found={providerData()} />
 
-            <AlertBannerCertificate
-              lang={lang()}
-              organizations={certificateData()?.get(lookup.OWNER.organization)}
-              individuals={certificateData()?.get(lookup.OWNER.individual)}
-            />
+            <AlertBanners lang={lang()} found={certificateData()} />
 
             <div class="flex flex-col gap-1">
               <Section title={i18n("Owner", lang())}>
@@ -273,7 +256,14 @@ export function App() {
                 >
                   {(individual, index) => (
                     <ListAdditionalItem index={index}>
-                      <AlertOwnerName lang={lang()} finding={individual} />
+                      <AlertRow
+                        lang={lang()}
+                        found={ownerFound()}
+                        k={lookup.OWNER.individual}
+                        value={individual.value}
+                      >
+                        {individual.value}
+                      </AlertRow>
                     </ListAdditionalItem>
                   )}
                 </SectionItem>
@@ -292,7 +282,14 @@ export function App() {
                 >
                   {(organization, index) => (
                     <ListAdditionalItem index={index}>
-                      <AlertOwnerName lang={lang()} finding={organization} />
+                      <AlertRow
+                        lang={lang()}
+                        found={ownerFound()}
+                        k={lookup.OWNER.organization}
+                        value={organization.value}
+                      >
+                        {organization.value}
+                      </AlertRow>
                     </ListAdditionalItem>
                   )}
                 </SectionItem>
@@ -337,7 +334,12 @@ export function App() {
                   )}
                 >
                   {(registration, index) => (
-                    <AlertRegistration lang={lang()} date={registration.value}>
+                    <AlertRow
+                      lang={lang()}
+                      found={whoisData()}
+                      k={lookup.CHECKS.whois.keys.registration}
+                      value={registration.value}
+                    >
                       <Switch>
                         <Match when={index === 0}>
                           {i18n("Registered", lang())}{" "}
@@ -354,7 +356,7 @@ export function App() {
                           />
                         </Match>
                       </Switch>
-                    </AlertRegistration>
+                    </AlertRow>
                   )}
                 </SectionItem>
 
@@ -481,9 +483,12 @@ export function App() {
                       )}
                     >
                       {(visits, index) => (
-                        <AlertFirstVisit
+                        <AlertRow
                           lang={lang()}
-                          firstVisit={visits.value.at(0)}
+                          found={historyData()}
+                          k={lookup.HISTORY.history}
+                          value={visits.value}
+                          only={["domain.first-visit"]}
                         >
                           <Show when={visits.value.at(0)}>
                             {(firstVisit) => (
@@ -505,7 +510,7 @@ export function App() {
                               </Switch>
                             )}
                           </Show>
-                        </AlertFirstVisit>
+                        </AlertRow>
                       )}
                     </SectionItem>
 
@@ -524,9 +529,12 @@ export function App() {
                       )}
                     >
                       {(visits, index) => (
-                        <AlertVisitFrequency
+                        <AlertRow
                           lang={lang()}
-                          firstVisit={visits.value.at(0)}
+                          found={historyData()}
+                          k={lookup.HISTORY.history}
+                          value={visits.value}
+                          only={["domain.not-enough-history"]}
                         >
                           <Switch>
                             <Match when={index === 0}>
@@ -544,7 +552,7 @@ export function App() {
                               />
                             </Match>
                           </Switch>
-                        </AlertVisitFrequency>
+                        </AlertRow>
                       )}
                     </SectionItem>
                   </Section>

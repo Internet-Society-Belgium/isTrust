@@ -5,20 +5,25 @@
 | Layer       | Rule                                                                               |
 | ----------- | ---------------------------------------------------------------------------------- |
 | `kit/`      | Presentational primitives. No core types, no async.                                |
-| `evaluate/` | Pure functions from a finding to evidence (ADR-0001). No JSX.                      |
 | `async/`    | The only loading and error boundaries, and the `data-state` markers E2E tests use. |
 | `evidence/` | Renders evidence. Synchronous.                                                     |
 | `brief/`    | One resource per check, one view per check, and the `Brief` that orders them.      |
 
-`kit` ← `evaluate` ← `evidence` ← `brief`, and `brief` also uses `async` and core. The apps import `brief` and `kit` only: they supply the tasking, the cache, the language, and what the platform can do (visit history), and lay out the page around the brief.
+`kit` ← `evidence` ← `brief`, and `brief` also uses `async`, `@istrust/lookup` and `@istrust/rules`. The apps import `brief` and `kit` only: they supply the tasking, the cache, the language, and what the platform can do (visit history), and lay out the page around the brief.
+
+Evaluation (ADR-0001) is not a layer of `ui` but its own package, `@istrust/rules`: plain TypeScript, no Solid, depending only on `@istrust/lookup`. Its rules are a registry, `RULES`. Each rule reads one key, has a category (alert, hint or decision), and turns a finding into a statement `{ id, rule, params, key, value }`. A rule is pure and synchronous: the current date comes in its context.
+
+Where a statement shows is decided in `ui`, not in the rule. The banner view lists the rule IDs it shows (`BANNER_RULES`). Every other statement shows on the row of the finding it is about, matched by `key` and `value`. A test checks that every rule shows in one of the two.
 
 ## Considered Options
 
 - **Keep the brief in each app.** Rejected: two copies drift apart, and a new check has to be added twice.
+- **Evaluation as a `ui` folder (`evaluate/`).** Rejected: rules have no JSX and need nothing from Solid, so a package tests them without the DOM, and the lint rules can't make Solid code leak into them.
+- **Placement by category** (decisions in banners, alerts on rows). Rejected: blacklisting and owner verification are decisions shown in banners, but a URL shortener is an alert that also shows in a banner. The view decides.
 - **Separate packages per layer.** Rejected: the apps are the only consumers, and lint rules enforce the direction inside one package at a lower cost.
 
 ## Consequences
 
-- A new check changes core, the model, one evaluation rule, one renderer, and one view. The apps don't change.
+- A new check changes `lookup`, one rule in the registry, one renderer, and one view. The apps don't change.
 - Loading and error states, and the E2E contract (`data-testid`, `data-state`), change in `async/` only.
 - ESLint `no-restricted-imports` rules per folder enforce the direction. An import that goes up the layers fails lint.

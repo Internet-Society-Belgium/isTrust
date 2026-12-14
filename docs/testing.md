@@ -1,8 +1,8 @@
 # Testing
 
-Unit tests live in `packages/lookup` and `packages/ui` (vitest), E2E tests in `tests/e2e-chrome` (Playwright, see [E2E tests](#e2e-tests)).
+Unit tests live in `packages/lookup`, `packages/rules` and `packages/ui` (vitest), E2E tests in `tests/e2e-chrome` (Playwright, see [E2E tests](#e2e-tests)).
 
-`packages/ui` tests run in Node, without a DOM: they test pure logic in `.ts` files (such as `alert/age.ts`), not the components. Keep new logic in such a file so it can be tested the same way (the `evaluate/` layer, ADR-0006). Pass the current date as a parameter instead of calling `new Date()` inside.
+`packages/rules` and `packages/ui` tests run in Node, without a DOM. The rules tests run every rule on its `cases` (one finding it fires on, one it stays quiet on), so a new rule is tested as soon as it has them. The `ui` tests check pure logic in `.ts` files (such as `alert/placement.ts`), not the components: keep new logic in such a file. Evaluation belongs in `packages/rules` (ADR-0006). A rule reads the current date from its `Context`, never from `new Date()`.
 
 The `packages/lookup` unit tests come in two kinds:
 

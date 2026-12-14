@@ -2,13 +2,7 @@
 import "reflect-metadata";
 import i18n from "@istrust/i18n";
 import * as lookup from "@istrust/lookup";
-import {
-  AlertBannerBlacklist,
-  AlertBannerCertificate,
-  AlertBannerProvider,
-  AlertOwnerName,
-  AlertRegistration,
-} from "@istrust/ui/alert/index";
+import { AlertBanners, AlertRow } from "@istrust/ui/alert/index";
 import { Country } from "@istrust/ui/country/index";
 import { DatePastPeriod } from "@istrust/ui/date/index";
 import { HeaderDomain } from "@istrust/ui/header/index";
@@ -161,12 +155,15 @@ export function App(props: { lang: string }) {
 
   // An Owner row merges whois and the certificate. Undefined until one of
   // them has resolved; reading both keeps the row loading until both have.
-  const owner = <F,>(k: lookup.Key<F>) => {
+  // The Owner findings of whois and the certificate, merged, once either has
+  // resolved.
+  const ownerFound = () => {
     const found = [certificateData(), whoisData()].filter(
       (data) => data !== undefined,
     );
-    return found.length > 0 ? lookup.merge(...found).get(k) : undefined;
+    return found.length > 0 ? lookup.merge(...found) : undefined;
   };
+  const owner = <F,>(k: lookup.Key<F>) => ownerFound()?.get(k);
 
   const search = (text: string) => {
     if (
@@ -229,23 +226,11 @@ export function App(props: { lang: string }) {
           <div class="flex flex-col">
             <HeaderDomain lang={props.lang} domain={domain()} />
 
-            <AlertBannerBlacklist
-              lang={props.lang}
-              blocked={blacklistData()
-                ?.get(lookup.CHECKS.blacklist.keys.blacklist)
-                .at(0)}
-            />
+            <AlertBanners lang={props.lang} found={blacklistData()} />
 
-            <AlertBannerProvider
-              lang={props.lang}
-              providers={providerData()?.get(lookup.CHECKS.provider.keys.type)}
-            />
+            <AlertBanners lang={props.lang} found={providerData()} />
 
-            <AlertBannerCertificate
-              lang={props.lang}
-              organizations={certificateData()?.get(lookup.OWNER.organization)}
-              individuals={certificateData()?.get(lookup.OWNER.individual)}
-            />
+            <AlertBanners lang={props.lang} found={certificateData()} />
 
             <div class="flex flex-col gap-1">
               <Section title={i18n("Owner", props.lang)}>
@@ -262,7 +247,14 @@ export function App(props: { lang: string }) {
                 >
                   {(individual, index) => (
                     <ListAdditionalItem index={index}>
-                      <AlertOwnerName lang={props.lang} finding={individual} />
+                      <AlertRow
+                        lang={props.lang}
+                        found={ownerFound()}
+                        k={lookup.OWNER.individual}
+                        value={individual.value}
+                      >
+                        {individual.value}
+                      </AlertRow>
                     </ListAdditionalItem>
                   )}
                 </SectionItem>
@@ -280,10 +272,14 @@ export function App(props: { lang: string }) {
                 >
                   {(organization, index) => (
                     <ListAdditionalItem index={index}>
-                      <AlertOwnerName
+                      <AlertRow
                         lang={props.lang}
-                        finding={organization}
-                      />
+                        found={ownerFound()}
+                        k={lookup.OWNER.organization}
+                        value={organization.value}
+                      >
+                        {organization.value}
+                      </AlertRow>
                     </ListAdditionalItem>
                   )}
                 </SectionItem>
@@ -326,9 +322,11 @@ export function App(props: { lang: string }) {
                   )}
                 >
                   {(registration, index) => (
-                    <AlertRegistration
+                    <AlertRow
                       lang={props.lang}
-                      date={registration.value}
+                      found={whoisData()}
+                      k={lookup.CHECKS.whois.keys.registration}
+                      value={registration.value}
                     >
                       <Switch>
                         <Match when={index === 0}>
@@ -346,7 +344,7 @@ export function App(props: { lang: string }) {
                           />
                         </Match>
                       </Switch>
-                    </AlertRegistration>
+                    </AlertRow>
                   )}
                 </SectionItem>
 
