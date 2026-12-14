@@ -27,4 +27,26 @@ export default defineConfig([
       ],
     },
   },
+  {
+    // `async` holds the loading and error boundaries (ADR-0006): it builds on
+    // `kit` only.
+    files: ["src/async/**"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            {
+              group: ["@istrust/lookup", "@istrust/rules"],
+              message: "async components take plain props, not findings.",
+            },
+            {
+              regex: "^\\.\\./(?!kit/)",
+              message: "async imports only kit (ADR-0006).",
+            },
+          ],
+        },
+      ],
+    },
+  },
 ]);
