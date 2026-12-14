@@ -11,7 +11,6 @@ test("every rule shows either in a banner or on a row", () => {
 });
 
 const statement = (rule: RuleId, value: string): Statement => ({
-  id: `${rule}|${value}`,
   rule,
   finding: { value, sources: [] },
 });

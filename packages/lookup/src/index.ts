@@ -19,7 +19,6 @@ import { ProviderType } from "./provider/type";
 import * as urlShortener from "./provider/url_shortener";
 import * as psl from "./psl";
 import {
-  normalize,
   verification_rank,
   type Cache,
   type Finding,
@@ -55,16 +54,7 @@ export type {
   ProviderType,
 };
 
-export {
-  checks,
-  defineCheck,
-  findings,
-  key,
-  merge,
-  normalize,
-  verification_rank,
-  keys,
-};
+export { checks, defineCheck, findings, key, merge, verification_rank, keys };
 export { historyDescriptor };
 
 export async function get_domain(query: string, cache: Cache) {

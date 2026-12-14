@@ -214,22 +214,21 @@ describe("evaluate", () => {
   test("gives one statement per rule and finding that fires", () => {
     expect(evaluate(whois, CONTEXT)).toStrictEqual([
       {
-        id: "owner.proxy-organization|owner.organization|proxy ltd",
         rule: "owner.proxy-organization",
         finding: whois.get(lookup.keys.owner.organization)[0],
       },
     ]);
   });
 
-  test("keeps statement IDs when a second check's findings are merged in", () => {
-    const ids = (found: lookup.Findings) =>
-      evaluate(found, CONTEXT).map((statement) => statement.id);
-    expect(ids(lookup.merge(whois, certificate))).toStrictEqual([
-      "owner.verified-organization|owner.organization|proxy ltd",
-      ...ids(whois),
+  test("gives one statement per merged finding, not one per check", () => {
+    const fired = (found: lookup.Findings) =>
+      evaluate(found, CONTEXT).map((statement) => statement.rule);
+    expect(fired(lookup.merge(whois, certificate))).toStrictEqual([
+      "owner.verified-organization",
+      "owner.proxy-organization",
     ]);
-    expect(ids(lookup.merge(certificate, whois))).toStrictEqual(
-      ids(lookup.merge(whois, certificate)),
+    expect(fired(lookup.merge(certificate, whois))).toStrictEqual(
+      fired(lookup.merge(whois, certificate)),
     );
   });
 });
