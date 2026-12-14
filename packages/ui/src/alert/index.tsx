@@ -4,6 +4,7 @@ import { For, JSX, Match, Show, Suspense, Switch } from "solid-js";
 import { IconAlert, IconThumbsDown, IconThumbsUp } from "../icon";
 import { Source } from "../source";
 import { isFirstVisitToday, registrationAge } from "./age";
+import { CertificateBanner, certificateBanners } from "./certificate";
 
 export function AlertBannerBlacklist(props: {
   lang: string;
@@ -87,72 +88,34 @@ export function AlertBannerProvider(props: {
 
 export function AlertBannerCertificate(props: {
   lang: string;
-  types?: lookup.Finding<string>[];
+  organizations?: lookup.OwnerFinding<string>[];
+  individuals?: lookup.OwnerFinding<string>[];
 }) {
+  const text = (banner: CertificateBanner) => {
+    switch (banner) {
+      case "legitimacy-organization":
+        return i18n("Legitimacy formally verified", props.lang);
+      case "identity-organization":
+        return i18n("Organization verified", props.lang);
+      case "identity-individual":
+        return i18n("Individual verified", props.lang);
+    }
+  };
+
   return (
     <Suspense>
-      <Show when={props.types}>
-        {(types) => (
-          <>
-            <Show when={types().filter((type) => type.value === "EV")}>
-              {(evCertificates) => (
-                <Show when={evCertificates().length > 0}>
-                  <AlertBanner type="good">
-                    {i18n("Legitimacy formally verified", props.lang)}
-                    <For each={evCertificates()}>
-                      {(evCertificate) => (
-                        <Source
-                          lang={props.lang}
-                          finding={evCertificate}
-                          type="good"
-                        />
-                      )}
-                    </For>
-                  </AlertBanner>
-                </Show>
+      <For each={certificateBanners(props.organizations, props.individuals)}>
+        {({ banner, findings }) => (
+          <AlertBanner type="good">
+            {text(banner)}
+            <For each={findings}>
+              {(finding) => (
+                <Source lang={props.lang} finding={finding} owner type="good" />
               )}
-            </Show>
-
-            <Show when={types().filter((type) => type.value === "OV")}>
-              {(ovCertificates) => (
-                <Show when={ovCertificates().length > 0}>
-                  <AlertBanner type="good">
-                    {i18n("Organization verified", props.lang)}
-                    <For each={ovCertificates()}>
-                      {(ovCertificate) => (
-                        <Source
-                          lang={props.lang}
-                          finding={ovCertificate}
-                          type="good"
-                        />
-                      )}
-                    </For>
-                  </AlertBanner>
-                </Show>
-              )}
-            </Show>
-
-            <Show when={types().filter((type) => type.value === "IV")}>
-              {(ivCertificates) => (
-                <Show when={ivCertificates().length > 0}>
-                  <AlertBanner type="good">
-                    {i18n("Individual verified", props.lang)}
-                    <For each={ivCertificates()}>
-                      {(ivCertificate) => (
-                        <Source
-                          lang={props.lang}
-                          finding={ivCertificate}
-                          type="good"
-                        />
-                      )}
-                    </For>
-                  </AlertBanner>
-                </Show>
-              )}
-            </Show>
-          </>
+            </For>
+          </AlertBanner>
         )}
-      </Show>
+      </For>
     </Suspense>
   );
 }

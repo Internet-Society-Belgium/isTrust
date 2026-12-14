@@ -1,4 +1,4 @@
-import { CertificateType } from "../type";
+import { OwnerVerification } from "../../type";
 
 export interface X509Issuer {
   organization: string;
@@ -7,7 +7,8 @@ export interface X509Issuer {
 }
 
 export interface X509Data {
-  type: CertificateType;
+  // How strictly the CA verified the owner. Absent for DV certificates.
+  verification?: OwnerVerification;
   issuer?: X509Issuer;
   // The given name and the surname, each as its own name.
   individualNames?: string[];

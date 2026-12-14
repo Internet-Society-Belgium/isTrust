@@ -1,8 +1,8 @@
-import { improve_findings } from "../type";
+import { improve_findings, OwnerFinding, OwnerSource } from "../type";
 import * as crtsh from "./crtsh";
 import * as merkelmap from "./merkelmap";
 import * as sslmate from "./sslmate";
-import { CertificateData, CertificateType } from "./type";
+import { CertificateData } from "./type";
 import { X509Data } from "./x509/type";
 
 const DATA_SOURCE: {
@@ -25,7 +25,6 @@ const DATA_SOURCE: {
 
 export async function get_data(domain: string, canBypassCORS: boolean) {
   const certificateData: CertificateData = {
-    types: [],
     individuals: [],
     organizations: [],
     countries: [],
@@ -46,79 +45,44 @@ export async function get_data(domain: string, canBypassCORS: boolean) {
 
     if (x509sData.length === 0) continue;
 
-    x509sData.sort(
-      (a, b) => certificate_type_score(b.type) - certificate_type_score(a.type),
-    );
+    // The strictest certificates first, so their names are listed first.
+    x509sData.sort((a, b) => rank(b) - rank(a));
 
     for (const x509Data of x509sData) {
-      const improvedTypes = improve_findings(certificateData.types, {
-        value: x509Data.type,
-        verified: true,
-        sources: x509Data.issuer !== undefined ? [x509Data.issuer] : [],
-      });
-      if (improvedTypes.length > 0) {
-        certificateData.types = improvedTypes;
-      }
+      const add = (findings: OwnerFinding<string>[], value?: string) => {
+        if (value === undefined) return;
+        improve_findings(findings, { value, sources: ca_sources(x509Data) });
+      };
 
       for (const individualName of x509Data.individualNames ?? []) {
-        const improvedIndividuals = improve_findings(
-          certificateData.individuals,
-          {
-            value: individualName,
-            verified: true,
-            sources: x509Data.issuer !== undefined ? [x509Data.issuer] : [],
-          },
-        );
-        if (improvedIndividuals.length > 0) {
-          certificateData.individuals = improvedIndividuals;
-        }
+        add(certificateData.individuals, individualName);
       }
-
-      if (x509Data.country !== undefined) {
-        const improvedCountries = improve_findings(certificateData.countries, {
-          value: x509Data.country,
-          verified: true,
-          sources: x509Data.issuer !== undefined ? [x509Data.issuer] : [],
-        });
-        if (improvedCountries.length > 0) {
-          certificateData.countries = improvedCountries;
-        }
-      }
-
-      if (x509Data.organization !== undefined) {
-        const improvedOrganizations = improve_findings(
-          certificateData.organizations,
-          {
-            value: x509Data.organization,
-            verified: true,
-            sources: x509Data.issuer !== undefined ? [x509Data.issuer] : [],
-          },
-        );
-        if (improvedOrganizations.length > 0) {
-          certificateData.organizations = improvedOrganizations;
-        }
-      }
-
-      if (x509Data.incCountry !== undefined) {
-        const improvedCountries = improve_findings(certificateData.countries, {
-          value: x509Data.incCountry,
-          verified: true,
-          sources: x509Data.issuer !== undefined ? [x509Data.issuer] : [],
-        });
-        if (improvedCountries.length > 0) {
-          certificateData.countries = improvedCountries;
-        }
-      }
+      add(certificateData.countries, x509Data.country);
+      add(certificateData.organizations, x509Data.organization);
+      add(certificateData.countries, x509Data.incCountry);
     }
 
     return certificateData;
   }
 }
 
-function certificate_type_score(type?: CertificateType) {
-  if (type === "EV") return 4;
-  else if (type === "IV") return 3;
-  else if (type === "OV") return 2;
-  else if (type === "DV") return 1;
-  return 0;
+function rank({ verification }: X509Data) {
+  return verification === "legitimacy"
+    ? 2
+    : verification === "identity"
+      ? 1
+      : 0;
+}
+
+// A new source object per finding: merging updates sources in place.
+function ca_sources(x509Data: X509Data): OwnerSource[] {
+  if (x509Data.issuer === undefined) return [];
+  if (x509Data.verification === undefined) return [{ ...x509Data.issuer }];
+  return [
+    {
+      ...x509Data.issuer,
+      verification: x509Data.verification,
+      verifier: "ca",
+    },
+  ];
 }

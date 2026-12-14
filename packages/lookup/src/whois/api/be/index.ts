@@ -1,4 +1,4 @@
-import { Source } from "../../../type";
+import { OwnerSource, Source } from "../../../type";
 import {
   feature_require_webextension_error,
   source_error,
@@ -54,17 +54,22 @@ export async function get_data(domain: string, canBypassCORS: boolean) {
 
     const contact = validate_contact(jsonContact);
 
-    let verified: boolean = false;
-    if (contact.verificationStatus === "APPROVED") {
-      verified = true;
-    }
+    // DNS Belgium approved the registrant's identity.
+    const ownerSources = (): OwnerSource[] =>
+      sources.map((source) =>
+        contact.verificationStatus === "APPROVED"
+          ? { ...source, verification: "identity", verifier: "registry" }
+          : { ...source },
+      );
 
     if (contact.companyName !== null) {
-      data.organizations = [{ value: contact.companyName, sources, verified }];
+      data.organizations = [
+        { value: contact.companyName, sources: ownerSources() },
+      ];
     }
 
     if (contact.country !== null) {
-      data.countries = [{ value: contact.country, sources, verified }];
+      data.countries = [{ value: contact.country, sources: ownerSources() }];
     }
   } catch (e) {
     const error = e as Error;

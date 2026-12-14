@@ -34,7 +34,7 @@ describe("parse_cert", () => {
 describe("get_data", () => {
   test("EV certificate", () => {
     expect(get_data(parse_cert(EV))).toStrictEqual({
-      type: "EV",
+      verification: "legitimacy",
       issuer: {
         organization: "isTrust Test CA",
         country: "BE",
@@ -48,7 +48,7 @@ describe("get_data", () => {
 
   test("IV certificate", () => {
     expect(get_data(parse_cert(IV))).toStrictEqual({
-      type: "IV",
+      verification: "identity",
       issuer: {
         organization: "isTrust Test CA",
         country: "BE",
@@ -61,7 +61,7 @@ describe("get_data", () => {
 
   test("certificate with several given names", () => {
     expect(get_data(parse_cert(MULTI_GIVEN_NAME))).toStrictEqual({
-      type: "IV",
+      verification: "identity",
       individualNames: [
         "Internet Society Belgium",
         "Internet Society Chapter Belgium",
@@ -73,7 +73,6 @@ describe("get_data", () => {
 
   test("DV certificate", () => {
     expect(get_data(parse_cert(DV))).toStrictEqual({
-      type: "DV",
       issuer: {
         organization: "isTrust Test CA",
         country: "BE",

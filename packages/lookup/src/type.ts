@@ -4,15 +4,35 @@ export interface Source {
   links: string[];
 }
 
-export interface Finding<T> {
-  value: T;
-  sources: Source[];
-  verified?: boolean;
+// How strictly a source verified a claim about the owner: `identity` (who the
+// owner is) or `legitimacy` (that the owner legally exists and operates).
+export type OwnerVerification = "identity" | "legitimacy";
+
+export type LabelId = "privacy" | "proxy";
+
+// A source of a claim about the owner. Without `verification` and `verifier`,
+// the source only passed on what the owner declared.
+export interface OwnerSource extends Source {
+  verification?: OwnerVerification;
+  verifier?: "ca" | "registry";
 }
 
-export function merge_findings<T>(
-  array1: Finding<T>[] | undefined,
-  array2: Finding<T>[] | undefined,
+export interface Label {
+  id: LabelId;
+  source: Source;
+}
+
+export interface Finding<T, S extends Source = Source> {
+  value: T;
+  sources: S[];
+  labels?: Label[];
+}
+
+export type OwnerFinding<T> = Finding<T, OwnerSource>;
+
+export function merge_findings<T, S extends Source>(
+  array1: Finding<T, S>[] | undefined,
+  array2: Finding<T, S>[] | undefined,
 ) {
   if (array1 === undefined && array2 === undefined) return;
 
@@ -26,11 +46,11 @@ export function merge_findings<T>(
   return findings;
 }
 
-export function improve_findings<T>(
-  findings: Finding<T>[],
-  finding: Finding<T>,
+export function improve_findings<T, S extends Source>(
+  findings: Finding<T, S>[],
+  finding: Finding<T, S>,
 ) {
-  let match: Finding<T> | undefined;
+  let match: Finding<T, S> | undefined;
   for (const existing of findings) {
     if (normalize(existing.value) === normalize(finding.value)) {
       match = existing;
@@ -43,16 +63,6 @@ export function improve_findings<T>(
     return findings;
   }
 
-  if (match.verified === true && finding.verified === false) {
-    return findings;
-  }
-
-  if (match.verified === false && finding.verified === true) {
-    match.verified = true;
-    match.sources = finding.sources;
-    return findings;
-  }
-
   for (const source of finding.sources) {
     const improvedSources = improve_sources(match.sources, source);
     if (improvedSources.length > 0) {
@@ -60,11 +70,31 @@ export function improve_findings<T>(
     }
   }
 
+  for (const label of finding.labels ?? []) {
+    const labels = (match.labels ??= []);
+    if (
+      !labels.some(
+        (existing) =>
+          existing.id === label.id &&
+          normalize(existing.source.organization) ===
+            normalize(label.source.organization),
+      )
+    ) {
+      labels.push(label);
+    }
+  }
+
   return findings;
 }
 
-function improve_sources(sources: Source[], source: Source) {
-  let match: Source | undefined;
+const VERIFICATION_RANK = { identity: 1, legitimacy: 2 };
+
+function verification_rank(source: OwnerSource) {
+  return source.verification ? VERIFICATION_RANK[source.verification] : 0;
+}
+
+function improve_sources<S extends Source>(sources: S[], source: S) {
+  let match: S | undefined;
   for (const existing of sources) {
     if (
       normalize(existing.organization) === normalize(source.organization) &&
@@ -80,6 +110,14 @@ function improve_sources(sources: Source[], source: Source) {
   if (match === undefined) {
     sources.push(source);
     return sources;
+  }
+
+  // Keep the strictest verification of the same source.
+  const ownerMatch: OwnerSource = match;
+  const ownerSource: OwnerSource = source;
+  if (verification_rank(ownerSource) > verification_rank(ownerMatch)) {
+    ownerMatch.verification = ownerSource.verification;
+    ownerMatch.verifier = ownerSource.verifier;
   }
 
   if (match.country === undefined && source.country !== undefined) {

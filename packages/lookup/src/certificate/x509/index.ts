@@ -1,5 +1,5 @@
 import * as x509 from "@peculiar/x509";
-import { CertificateType } from "../type";
+import { OwnerVerification } from "../../type";
 import * as oid from "./oid";
 import { X509Data, X509Issuer } from "./type";
 
@@ -12,7 +12,7 @@ export function parse_cert(raw: string) {
 // https://cabforum.org/working-groups/server/baseline-requirements/documents/
 // https://cabforum.org/working-groups/server/extended-validation/documents/
 export function get_data(cert: X509Certificate) {
-  let type: CertificateType;
+  let verification: OwnerVerification | undefined;
 
   const certificatePolicyExtension = cert.getExtension(
     x509.CertificatePolicyExtension,
@@ -21,25 +21,21 @@ export function get_data(cert: X509Certificate) {
     certificatePolicyExtension?.policies.includes(oid.EXTENDED_VALIDATION) ===
     true
   ) {
-    type = "EV";
+    verification = "legitimacy";
   } else if (
     certificatePolicyExtension?.policies.includes(
       oid.ORGANIZATION_VALIDATION,
-    ) === true
-  ) {
-    type = "OV";
-  } else if (
+    ) === true ||
     certificatePolicyExtension?.policies.includes(oid.INDIVIDUAL_VALIDATION) ===
-    true
+      true
   ) {
-    type = "IV";
-  } else {
-    type = "DV";
+    verification = "identity";
   }
 
-  const data: X509Data = {
-    type,
-  };
+  const data: X509Data = {};
+  if (verification !== undefined) {
+    data.verification = verification;
+  }
 
   let issuer: X509Issuer | undefined;
 

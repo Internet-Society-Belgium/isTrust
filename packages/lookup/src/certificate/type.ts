@@ -1,6 +1,4 @@
-import { Finding } from "../type";
-
-export type CertificateType = "DV" | "IV" | "OV" | "EV";
+import { OwnerFinding } from "../type";
 
 export type BusinessCategory =
   | "Private Organization"
@@ -9,8 +7,7 @@ export type BusinessCategory =
   | "Non-Commercial Entity";
 
 export interface CertificateData {
-  types: Finding<CertificateType>[];
-  individuals: Finding<string>[];
-  organizations: Finding<string>[];
-  countries: Finding<string>[];
+  individuals: OwnerFinding<string>[];
+  organizations: OwnerFinding<string>[];
+  countries: OwnerFinding<string>[];
 }

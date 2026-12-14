@@ -223,7 +223,8 @@ export function App(props: { lang: string }) {
 
             <AlertBannerCertificate
               lang={props.lang}
-              types={certificateData()?.types}
+              organizations={certificateData()?.organizations}
+              individuals={certificateData()?.individuals}
             />
 
             <div class="flex flex-col gap-1">
@@ -239,7 +240,7 @@ export function App(props: { lang: string }) {
                     whoisData()?.individuals,
                   )}
                   suffix={(individual) => (
-                    <Source lang={props.lang} finding={individual} />
+                    <Source lang={props.lang} finding={individual} owner />
                   )}
                 >
                   {(individual, index) => (
@@ -264,7 +265,7 @@ export function App(props: { lang: string }) {
                     whoisData()?.organizations,
                   )}
                   suffix={(organization) => (
-                    <Source lang={props.lang} finding={organization} />
+                    <Source lang={props.lang} finding={organization} owner />
                   )}
                 >
                   {(organization, index) => (
@@ -289,7 +290,7 @@ export function App(props: { lang: string }) {
                     whoisData()?.countries,
                   )}
                   suffix={(country) => (
-                    <Source lang={props.lang} finding={country} />
+                    <Source lang={props.lang} finding={country} owner />
                   )}
                 >
                   {(country, index) => (

@@ -21,7 +21,6 @@ test("istrust.org", async () => {
     countries: [
       {
         value: "BE",
-        verified: false,
         sources: [
           {
             links: ["https://www.gandi.net/"],
@@ -33,7 +32,6 @@ test("istrust.org", async () => {
     individuals: [
       {
         value: "Redacted for Privacy",
-        verified: false,
         sources: [
           {
             links: ["https://www.gandi.net/"],
@@ -45,7 +43,6 @@ test("istrust.org", async () => {
     organizations: [
       {
         value: "Internet Society Chapter Belgium vzw/asbl",
-        verified: false,
         sources: [
           {
             links: ["https://www.gandi.net/"],
@@ -82,7 +79,6 @@ test("github.com", async () => {
           },
         ],
         value: "US",
-        verified: false,
       },
     ],
     // MarkMonitor's RDAP now redacts the registrant ("REDACTED FOR PRIVACY",
