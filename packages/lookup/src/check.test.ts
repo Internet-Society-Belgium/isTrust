@@ -1,14 +1,10 @@
 import { expect, test } from "vitest";
 import { Check, findings, Key, key, merge } from "./check";
 import { checks } from "./checks";
-import { history_check } from "./history";
 import { keys } from "./keys";
 import { Finding, Source } from "./type";
 
-const all: Check<Record<string, Key<unknown>>>[] = [
-  ...Object.values(checks),
-  history_check(() => Promise.resolve({ value: [], sources: [] })),
-];
+const all: Check<Record<string, Key<unknown>>>[] = Object.values(checks);
 
 test("key IDs are unique", () => {
   const seen = new Map<string, unknown>();

@@ -7,6 +7,7 @@ import { test_cache } from "./test_cache";
 const CA = { organization: "CA", links: [] };
 const REGISTRY = { organization: "Registry", links: [] };
 const PROXY = "Domains By Proxy, LLC";
+const VISITS = { value: ["2020-01-01T00:00:00.000Z"], sources: [] };
 
 let certificateOrganizations = [{ value: PROXY, sources: [CA] }];
 
@@ -43,7 +44,11 @@ vi.mock("./provider", () => ({
 let env: Env;
 
 beforeEach(() => {
-  env = { cache: test_cache(["Domains By Proxy"]), canBypassCORS: true };
+  env = {
+    cache: test_cache(["Domains By Proxy"]),
+    canBypassCORS: true,
+    visits: () => Promise.resolve(VISITS),
+  };
   certificateOrganizations = [{ value: PROXY, sources: [CA] }];
 });
 
@@ -59,6 +64,21 @@ test.each<Check<Record<string, Key<unknown>>>>(Object.values(checks))(
     }
   },
 );
+
+test("history reads the visits from the browser", async () => {
+  const found = await checks.history.run("example.test", env);
+
+  expect(found.get(keys.domain.history)).toStrictEqual([VISITS]);
+});
+
+test("history finds nothing without a browser history", async () => {
+  const found = await checks.history.run("example.test", {
+    ...env,
+    visits: undefined,
+  });
+
+  expect(found.has(keys.domain.history)).toBe(false);
+});
 
 test("whois labels a proxy organization", async () => {
   const found = await checks.whois.run("example.test", env);

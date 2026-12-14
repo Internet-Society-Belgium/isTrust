@@ -83,4 +83,18 @@ export const checks = {
       return findings([keys.provider.type, data.providers]);
     },
   }),
+
+  history: defineCheck({
+    id: "history",
+    scope: "effective",
+    keys: {
+      history: keys.domain.history,
+    },
+    async run(name, env) {
+      return findings([
+        keys.domain.history,
+        env.visits ? [await env.visits(name)] : [],
+      ]);
+    },
+  }),
 } as const;

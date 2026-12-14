@@ -37,7 +37,7 @@ import {
   Suspense,
   Switch,
 } from "solid-js";
-import * as history from "./history";
+import { get_visits } from "./history";
 
 async function get_tab() {
   const tabs = await browser.tabs.query({
@@ -92,7 +92,12 @@ const cache: lookup.Cache = {
   },
 };
 
-const env: lookup.Env = { cache, canBypassCORS: true };
+const env: lookup.Env = {
+  cache,
+  canBypassCORS: true,
+  // Safari has no `history` permission and Firefox on Android no history API.
+  visits: "history" in browser ? get_visits : undefined,
+};
 
 // Runs a check on the domain name its scope asks for.
 function run(
@@ -200,7 +205,7 @@ export function App() {
   const [historyData] = createResource(
     () => (domain.state === "ready" ? domain() : undefined),
     async (domain) => {
-      return await run(history.history, domain);
+      return await run(lookup.checks.history, domain);
     },
   );
 
@@ -410,43 +415,14 @@ export function App() {
               </Section>
 
               <Switch>
-                <Match
-                  when={
-                    import.meta.env.BROWSER === "safari-macos" ||
-                    import.meta.env.BROWSER === "safari-ios"
-                  }
-                >
+                <Match when={!env.visits}>
                   <Section
                     title={i18n("Visit", lang())}
                     suffix={
                       <IssueLink href={`${base}#_get`}>
-                        {i18n("Not available in Safari", lang())}
-                      </IssueLink>
-                    }
-                  >
-                    <SectionItemNotAvailable
-                      testid="first-visit"
-                      title={i18n("First visit", lang())}
-                      prefix={<IconCalendar1 />}
-                    />
-
-                    <SectionItemNotAvailable
-                      testid="visit-frequency"
-                      title={i18n("Frequency of visits", lang())}
-                      prefix={<IconCalendarCheck />}
-                    />
-                  </Section>
-                </Match>
-                <Match
-                  when={
-                    import.meta.env.BROWSER === "firefox" && os() === "android"
-                  }
-                >
-                  <Section
-                    title={i18n("Visit", lang())}
-                    suffix={
-                      <IssueLink href={`${base}#_get`}>
-                        {i18n("Not available in Firefox on Android", lang())}
+                        {import.meta.env.BROWSER.startsWith("safari")
+                          ? i18n("Not available in Safari", lang())
+                          : i18n("Not available in Firefox on Android", lang())}
                       </IssueLink>
                     }
                   >

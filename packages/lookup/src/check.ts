@@ -1,4 +1,4 @@
-import { Cache, merge_findings } from "./type";
+import { Cache, Finding, merge_findings } from "./type";
 
 // What a finding is about.
 export type Subject = "owner" | "domain" | "server" | "provider";
@@ -63,6 +63,9 @@ export const merge = (...all: Findings[]): Findings => {
 export interface Env {
   cache: Cache;
   canBypassCORS: boolean;
+  // Reads the visit history from the browser. Only the extension sets it, and
+  // only where the browser has a history API (ADR-0004).
+  visits?: (domain: string) => Promise<Finding<string[]>>;
 }
 
 // A check: the domain name it runs on, the keys it writes, and how it runs.
