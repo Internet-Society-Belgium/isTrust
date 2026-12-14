@@ -1,5 +1,5 @@
-import * as core from "@istrust/core";
 import i18n from "@istrust/i18n";
+import * as lookup from "@istrust/lookup";
 import { For, JSX, Match, Show, Suspense, Switch } from "solid-js";
 import { IconAlert, IconThumbsDown, IconThumbsUp } from "../icon";
 import { Source } from "../source";
@@ -7,7 +7,7 @@ import { isFirstVisitToday, registrationAge } from "./age";
 
 export function AlertBannerBlacklist(props: {
   lang: string;
-  blocked?: core.Finding<boolean>;
+  blocked?: lookup.Finding<boolean>;
 }) {
   return (
     <Suspense>
@@ -25,29 +25,29 @@ export function AlertBannerBlacklist(props: {
   );
 }
 
-export function AlertBannerPlatform(props: {
+export function AlertBannerProvider(props: {
   lang: string;
-  platforms?: core.Finding<core.Platform>[];
+  providers?: lookup.Finding<lookup.ProviderType>[];
 }) {
   return (
     <Suspense>
-      <Show when={props.platforms}>
-        {(platforms) => (
+      <Show when={props.providers}>
+        {(providers) => (
           <>
             <Show
-              when={platforms().filter(
-                (platform) => platform.value === "disposable_email",
+              when={providers().filter(
+                (provider) => provider.value === "disposable_email",
               )}
             >
-              {(disposableEmailPlatforms) => (
-                <Show when={disposableEmailPlatforms().length > 0}>
+              {(disposableEmailProviders) => (
+                <Show when={disposableEmailProviders().length > 0}>
                   <AlertBanner type="warning">
                     {i18n("Known to provide disposable email", props.lang)}
-                    <For each={disposableEmailPlatforms()}>
-                      {(disposableEmailPlatform) => (
+                    <For each={disposableEmailProviders()}>
+                      {(disposableEmailProvider) => (
                         <Source
                           lang={props.lang}
-                          finding={disposableEmailPlatform}
+                          finding={disposableEmailProvider}
                           type="warning"
                         />
                       )}
@@ -57,19 +57,19 @@ export function AlertBannerPlatform(props: {
               )}
             </Show>
             <Show
-              when={platforms().filter(
-                (platform) => platform.value === "url_shortener",
+              when={providers().filter(
+                (provider) => provider.value === "url_shortener",
               )}
             >
-              {(urlShortenerPlatforms) => (
-                <Show when={urlShortenerPlatforms().length > 0}>
+              {(urlShortenerProviders) => (
+                <Show when={urlShortenerProviders().length > 0}>
                   <AlertBanner type="warning">
                     {i18n("Known to redirect to another domain", props.lang)}
-                    <For each={urlShortenerPlatforms()}>
-                      {(urlShortenerPlatform) => (
+                    <For each={urlShortenerProviders()}>
+                      {(urlShortenerProvider) => (
                         <Source
                           lang={props.lang}
-                          finding={urlShortenerPlatform}
+                          finding={urlShortenerProvider}
                           type="warning"
                         />
                       )}
@@ -87,7 +87,7 @@ export function AlertBannerPlatform(props: {
 
 export function AlertBannerCertificate(props: {
   lang: string;
-  types?: core.Finding<string>[];
+  types?: lookup.Finding<string>[];
 }) {
   return (
     <Suspense>

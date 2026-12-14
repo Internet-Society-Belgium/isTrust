@@ -2,7 +2,7 @@
   "extends": ["//"],
   "tasks": {
     "build": {
-      "dependsOn": ["@istrust/core#build", "@istrust/i18n#build"]
+      "dependsOn": ["@istrust/lookup#build", "@istrust/i18n#build"]
     },
     "check-types": {
       "dependsOn": ["build"]
@@ -11,7 +11,7 @@
       "dependsOn": ["build"]
     },
     "test": {
-      "dependsOn": ["@istrust/core#build", "@istrust/i18n#build"]
+      "dependsOn": ["@istrust/lookup#build", "@istrust/i18n#build"]
     }
   }
 }

@@ -1,10 +1,10 @@
 import * as blacklist from "./blacklist";
 import * as certificate from "./certificate";
 import * as dnssec from "./dnssec";
-import * as platform from "./platform";
-import * as disposableEmail from "./platform/disposable_email";
-import { Platform } from "./platform/type";
-import * as urlShortener from "./platform/url_shortener";
+import * as provider from "./provider";
+import * as disposableEmail from "./provider/disposable_email";
+import { ProviderType } from "./provider/type";
+import * as urlShortener from "./provider/url_shortener";
 import * as psl from "./psl";
 import { merge_findings, type Cache, type Finding } from "./type";
 import { parse_domain } from "./utils/domain";
@@ -14,7 +14,7 @@ import * as whois_privacy from "./whois_privacy";
 import * as whois_proxy from "./whois_proxy";
 import * as rdap from "./whois/rdap";
 
-export type { Finding, Cache, ErrorType, Platform };
+export type { Finding, Cache, ErrorType, ProviderType };
 
 export { merge_findings };
 
@@ -33,8 +33,8 @@ export async function get_blacklist_data(domain: string) {
   return await blacklist.get_data(domain);
 }
 
-export async function get_platform_data(domain: string, cache: Cache) {
-  return await platform.get_data(domain, cache);
+export async function get_provider_data(domain: string, cache: Cache) {
+  return await provider.get_data(domain, cache);
 }
 
 export async function get_whois_data(

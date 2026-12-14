@@ -21,7 +21,7 @@ Run from the repo root.
 - Fix formatting: `npm run format`
 - Build release bundles: `npm run bundle`
 
-Scope any Turbo task to one workspace with a filter, e.g. `npx turbo test --filter=@istrust/core` or `npx turbo lint --filter=website`.
+Scope any Turbo task to one workspace with a filter, e.g. `npx turbo test --filter=@istrust/lookup` or `npx turbo lint --filter=website`.
 
 Before finishing a change, run `npm run verify`. It must pass.
 

@@ -1,5 +1,5 @@
-import * as core from "@istrust/core";
 import i18n from "@istrust/i18n";
+import * as lookup from "@istrust/lookup";
 import { JSX, Match, onMount, Switch } from "solid-js";
 import { IconGitHub } from "../icon";
 import { issueBug, issueFeature, issueURL } from "./url";
@@ -11,7 +11,7 @@ export function Issue(props: { base?: string; lang: string; error: Error }) {
 
   return (
     <Switch>
-      <Match when={(props.error.name as core.ErrorType) === "UserError"}>
+      <Match when={(props.error.name as lookup.ErrorType) === "UserError"}>
         <div class="text-bad flex items-center gap-2">
           <svg
             xmlns="http://www.w3.org/2000/svg"
@@ -35,7 +35,7 @@ export function Issue(props: { base?: string; lang: string; error: Error }) {
       </Match>
       <Match
         when={
-          (props.error.name as core.ErrorType) ===
+          (props.error.name as lookup.ErrorType) ===
           "FeatureRequireWebextensionError"
         }
       >
@@ -44,7 +44,7 @@ export function Issue(props: { base?: string; lang: string; error: Error }) {
         </IssueLink>
       </Match>
       <Match
-        when={(props.error.name as core.ErrorType) === "FeatureMissingError"}
+        when={(props.error.name as lookup.ErrorType) === "FeatureMissingError"}
       >
         <IssueFeatureMissing lang={props.lang} message={props.error.message} />
       </Match>

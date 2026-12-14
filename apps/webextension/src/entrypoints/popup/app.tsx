@@ -1,11 +1,11 @@
 // https://github.com/PeculiarVentures/x509#%EF%B8%8F-reflect-polyfill-required
 import "reflect-metadata";
-import * as core from "@istrust/core";
 import i18n from "@istrust/i18n";
+import * as lookup from "@istrust/lookup";
 import {
   AlertBannerBlacklist,
   AlertBannerCertificate,
-  AlertBannerPlatform,
+  AlertBannerProvider,
   AlertFirstVisit,
   AlertRegistration,
   AlertVisitFrequency,
@@ -68,7 +68,7 @@ export async function get_active_tab() {
   return tab;
 }
 
-const cache: core.Cache = {
+const cache: lookup.Cache = {
   set: async (key: string, value: string) => {
     return new Promise<void>((resolve) => {
       localStorage.setItem(key, value);
@@ -148,41 +148,41 @@ export function App() {
   });
 
   const [domain] = createResource(searchQuery, async (query) => {
-    return await core.get_domain(query, cache);
+    return await lookup.get_domain(query, cache);
   });
 
   const [blacklistData] = createResource(
     () => (domain.state === "ready" ? domain() : undefined),
     async (domain) => {
-      return await core.get_blacklist_data(domain.absolute);
+      return await lookup.get_blacklist_data(domain.absolute);
     },
   );
 
-  const [platformData] = createResource(
+  const [providerData] = createResource(
     () => (domain.state === "ready" ? domain() : undefined),
     async (domain) => {
-      return await core.get_platform_data(domain.absolute, cache);
+      return await lookup.get_provider_data(domain.absolute, cache);
     },
   );
 
   const [whoisData] = createResource(
     () => (domain.state === "ready" ? domain() : undefined),
     async (domain) => {
-      return await core.get_whois_data(domain.effective, cache, true);
+      return await lookup.get_whois_data(domain.effective, cache, true);
     },
   );
 
   const [certificateData] = createResource(
     () => (domain.state === "ready" ? domain() : undefined),
     async (domain) => {
-      return await core.get_certificate_data(domain.effective, true);
+      return await lookup.get_certificate_data(domain.effective, true);
     },
   );
 
   const [dnssecData] = createResource(
     () => (domain.state === "ready" ? domain() : undefined),
     async (domain) => {
-      return await core.get_dnssec_data(domain.absolute, true);
+      return await lookup.get_dnssec_data(domain.absolute, true);
     },
   );
 
@@ -226,9 +226,9 @@ export function App() {
               blocked={blacklistData()?.blocked}
             />
 
-            <AlertBannerPlatform
+            <AlertBannerProvider
               lang={lang()}
-              platforms={platformData()?.platforms}
+              providers={providerData()?.providers}
             />
 
             <AlertBannerCertificate
@@ -245,7 +245,7 @@ export function App() {
                   title={i18n("Individual name", lang())}
                   description={<>{i18n("Individual name", lang())}</>}
                   prefix={<IconUser />}
-                  findings={core.merge_findings(
+                  findings={lookup.merge_findings(
                     certificateData()?.individuals,
                     whoisData()?.individuals,
                   )}
@@ -271,7 +271,7 @@ export function App() {
                   title={i18n("Organization name", lang())}
                   description={<>{i18n("Organization name", lang())}</>}
                   prefix={<IconBriefcase />}
-                  findings={core.merge_findings(
+                  findings={lookup.merge_findings(
                     certificateData()?.organizations,
                     whoisData()?.organizations,
                   )}
@@ -297,7 +297,7 @@ export function App() {
                   title={i18n("Country of residence", lang())}
                   description={<>{i18n("Country of residence", lang())}</>}
                   prefix={<IconMapPin />}
-                  findings={core.merge_findings(
+                  findings={lookup.merge_findings(
                     certificateData()?.countries,
                     whoisData()?.countries,
                   )}
@@ -557,8 +557,8 @@ export function App() {
                   </details>
 
                   <details>
-                    <summary>platform raw data</summary>
-                    <Show when={platformData()}>
+                    <summary>provider raw data</summary>
+                    <Show when={providerData()}>
                       {(data) => (
                         <pre class="overflow-scroll">
                           {JSON.stringify(data(), undefined, 2)}
@@ -622,7 +622,7 @@ export function App() {
 
 function WhoisProxy(props: { lang: string; name: string; domain?: string }) {
   const [proxy] = createResource(async () => {
-    return await core.is_whois_proxy(props.name, cache);
+    return await lookup.is_whois_proxy(props.name, cache);
   });
 
   return (
@@ -641,11 +641,11 @@ function WhoisPrivacyProxy(props: {
   domain?: string;
 }) {
   const [privacy] = createResource(async () => {
-    return await core.is_whois_privacy(props.name);
+    return await lookup.is_whois_privacy(props.name);
   });
 
   const [proxy] = createResource(async () => {
-    return await core.is_whois_proxy(props.name, cache);
+    return await lookup.is_whois_proxy(props.name, cache);
   });
 
   return (

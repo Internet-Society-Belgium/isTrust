@@ -1,6 +1,6 @@
 # The UI shows each check as soon as it resolves
 
-The UI never waits for every check before showing anything. Each check (DNSSEC, certificate, registration, blacklist, platform) loads on its own, and its findings appear as soon as that check resolves. The user is the bottleneck of a human firewall (thesis §7.1.2.1), and attention is limited: under stress people take premature decisions (§6.1.1.1.3). Some sources are slow or rate-limited. Waiting for the slowest one would only delay the evidence the user is already looking at.
+The UI never waits for every check before showing anything. Each check (DNSSEC, certificate, registration, blacklist, provider) loads on its own, and its findings appear as soon as that check resolves. The user is the bottleneck of a human firewall (thesis §7.1.2.1), and attention is limited: under stress people take premature decisions (§6.1.1.1.3). Some sources are slow or rate-limited. Waiting for the slowest one would only delay the evidence the user is already looking at.
 
 ## Considered Options
 

@@ -1,5 +1,5 @@
 {
-  "name": "@istrust/core",
+  "name": "@istrust/lookup",
   "version": "4.5.3",
   "type": "module",
   "main": "./dist/index.js",

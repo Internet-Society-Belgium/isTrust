@@ -1,11 +1,11 @@
 // https://github.com/PeculiarVentures/x509#%EF%B8%8F-reflect-polyfill-required
 import "reflect-metadata";
-import * as core from "@istrust/core";
 import i18n from "@istrust/i18n";
+import * as lookup from "@istrust/lookup";
 import {
   AlertBannerBlacklist,
   AlertBannerCertificate,
-  AlertBannerPlatform,
+  AlertBannerProvider,
   AlertRegistration,
   AlertWhoisPrivacyOrganization,
   AlertWhoisProxy,
@@ -45,7 +45,7 @@ import {
   Switch,
 } from "solid-js";
 
-const cache: core.Cache = {
+const cache: lookup.Cache = {
   set: async (key: string, value: string) => {
     return new Promise<void>((resolve) => {
       localStorage.setItem(key, value);
@@ -107,7 +107,7 @@ export function App(props: { lang: string }) {
       }
 
       try {
-        return await core.get_domain(query.text, cache);
+        return await lookup.get_domain(query.text, cache);
       } catch (error) {
         reset();
         throw error;
@@ -118,35 +118,35 @@ export function App(props: { lang: string }) {
   const [blacklistData, { mutate: mutateBlacklistData }] = createResource(
     () => (domain.state === "ready" ? domain() : undefined),
     async (domain) => {
-      return await core.get_blacklist_data(domain.absolute);
+      return await lookup.get_blacklist_data(domain.absolute);
     },
   );
 
-  const [platformData, { mutate: mutatePlatformData }] = createResource(
+  const [providerData, { mutate: mutateProviderData }] = createResource(
     () => (domain.state === "ready" ? domain() : undefined),
     async (domain) => {
-      return await core.get_platform_data(domain.absolute, cache);
+      return await lookup.get_provider_data(domain.absolute, cache);
     },
   );
 
   const [whoisData, { mutate: mutateWhoisData }] = createResource(
     () => (domain.state === "ready" ? domain() : undefined),
     async (domain) => {
-      return await core.get_whois_data(domain.effective, cache, false);
+      return await lookup.get_whois_data(domain.effective, cache, false);
     },
   );
 
   const [certificateData, { mutate: mutateCertificateData }] = createResource(
     () => (domain.state === "ready" ? domain() : undefined),
     async (domain) => {
-      return await core.get_certificate_data(domain.effective, false);
+      return await lookup.get_certificate_data(domain.effective, false);
     },
   );
 
   const [dnssecData, { mutate: mutateDnssecData }] = createResource(
     () => (domain.state === "ready" ? domain() : undefined),
     async (domain) => {
-      return await core.get_dnssec_data(domain.absolute, false);
+      return await lookup.get_dnssec_data(domain.absolute, false);
     },
   );
 
@@ -179,7 +179,7 @@ export function App(props: { lang: string }) {
   const reset = () => {
     mutateDomain();
     mutateBlacklistData();
-    mutatePlatformData();
+    mutateProviderData();
     mutateWhoisData();
     mutateCertificateData();
     mutateDnssecData();
@@ -216,9 +216,9 @@ export function App(props: { lang: string }) {
               blocked={blacklistData()?.blocked}
             />
 
-            <AlertBannerPlatform
+            <AlertBannerProvider
               lang={props.lang}
-              platforms={platformData()?.platforms}
+              providers={providerData()?.providers}
             />
 
             <AlertBannerCertificate
@@ -234,7 +234,7 @@ export function App(props: { lang: string }) {
                   title={i18n("Individual name", props.lang)}
                   description={<>{i18n("Individual name", props.lang)}</>}
                   prefix={<IconUser />}
-                  findings={core.merge_findings(
+                  findings={lookup.merge_findings(
                     certificateData()?.individuals,
                     whoisData()?.individuals,
                   )}
@@ -259,7 +259,7 @@ export function App(props: { lang: string }) {
                   title={i18n("Organization name", props.lang)}
                   description={<>{i18n("Organization name", props.lang)}</>}
                   prefix={<IconBriefcase />}
-                  findings={core.merge_findings(
+                  findings={lookup.merge_findings(
                     certificateData()?.organizations,
                     whoisData()?.organizations,
                   )}
@@ -284,7 +284,7 @@ export function App(props: { lang: string }) {
                   title={i18n("Country of residence", props.lang)}
                   description={<>{i18n("Country of residence", props.lang)}</>}
                   prefix={<IconMapPin />}
-                  findings={core.merge_findings(
+                  findings={lookup.merge_findings(
                     certificateData()?.countries,
                     whoisData()?.countries,
                   )}
@@ -425,8 +425,8 @@ export function App(props: { lang: string }) {
                   </details>
 
                   <details>
-                    <summary>platform raw data</summary>
-                    <Show when={platformData()}>
+                    <summary>provider raw data</summary>
+                    <Show when={providerData()}>
                       {(data) => (
                         <pre class="overflow-scroll">
                           {JSON.stringify(data(), undefined, 2)}
@@ -479,7 +479,7 @@ export function App(props: { lang: string }) {
 
 function WhoisProxy(props: { lang: string; name: string; domain?: string }) {
   const [proxy] = createResource(async () => {
-    return await core.is_whois_proxy(props.name, cache);
+    return await lookup.is_whois_proxy(props.name, cache);
   });
 
   return (
@@ -498,11 +498,11 @@ function WhoisPrivacyProxy(props: {
   domain?: string;
 }) {
   const [privacy] = createResource(async () => {
-    return await core.is_whois_privacy(props.name);
+    return await lookup.is_whois_privacy(props.name);
   });
 
   const [proxy] = createResource(async () => {
-    return await core.is_whois_proxy(props.name, cache);
+    return await lookup.is_whois_proxy(props.name, cache);
   });
 
   return (

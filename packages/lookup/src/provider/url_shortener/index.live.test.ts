@@ -18,7 +18,7 @@ test("bit.ly", async () => {
   const data = await get_data("bit.ly", cache);
 
   expect(data).toStrictEqual({
-    platforms: [
+    providers: [
       {
         sources: [
           {
