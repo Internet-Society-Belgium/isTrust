@@ -74,8 +74,8 @@ export function App(props: { lang: string }) {
     },
     cache,
     canBypassCORS: false,
-    get unavailable() {
-      return { history: i18n("Only available in the extension", props.lang) };
+    get visits() {
+      return i18n("Only available in the extension", props.lang);
     },
   });
 

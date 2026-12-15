@@ -94,7 +94,7 @@ export const checks = {
     async run(name, env) {
       return findings([
         keys.domain.history,
-        env.visits ? [await env.visits(name)] : [],
+        typeof env.visits === "string" ? [] : [await env.visits(name)],
       ]);
     },
   }),

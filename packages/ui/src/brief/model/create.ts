@@ -1,7 +1,7 @@
 import * as lookup from "@istrust/lookup";
 import { Accessor, createMemo, createResource } from "solid-js";
 import type { CheckState } from "../../async/state";
-import { checks_for, declares, why_unavailable, type CheckId } from "./checks";
+import { checks_for, declares, why_unavailable } from "./checks";
 import { keep } from "./keep";
 
 // What the app supplies: the user's language, the base URL for links back to
@@ -9,8 +9,6 @@ import { keep } from "./keep";
 export interface BriefEnv extends lookup.Env {
   lang: string;
   base?: string;
-  // Why a check can't run on this platform, for the user.
-  unavailable?: Partial<Record<CheckId, string>>;
 }
 
 export type BriefModel = ReturnType<typeof createBrief>;
@@ -74,7 +72,7 @@ export function createBrief(
         .map((run) => run.state(key)),
     // Why this platform can't find any of the keys, if so.
     why_unavailable: (keys: lookup.Key<unknown>[]) =>
-      why_unavailable(keys, env, env.unavailable),
+      why_unavailable(keys, env),
     // Runs every check again for the same query.
     reload: () => void refetch(),
   };

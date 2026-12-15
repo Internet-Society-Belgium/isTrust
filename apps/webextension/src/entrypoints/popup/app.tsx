@@ -121,13 +121,11 @@ export function App() {
     cache,
     canBypassCORS: true,
     // Safari has no `history` permission and Firefox on Android no history API.
-    visits: "history" in browser ? get_visits : undefined,
-    get unavailable() {
-      return {
-        history: import.meta.env.BROWSER.startsWith("safari")
-          ? i18n("Not available in Safari", lang())
-          : i18n("Not available in Firefox on Android", lang()),
-      };
+    get visits() {
+      if ("history" in browser) return get_visits;
+      return import.meta.env.BROWSER.startsWith("safari")
+        ? i18n("Not available in Safari", lang())
+        : i18n("Not available in Firefox on Android", lang());
     },
   });
 

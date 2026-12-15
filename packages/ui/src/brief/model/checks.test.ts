@@ -9,7 +9,11 @@ const cache: lookup.Cache = {
   set: () => Promise.resolve(),
   clear: () => Promise.resolve(),
 };
-const website: lookup.Env = { cache, canBypassCORS: false };
+const website: lookup.Env = {
+  cache,
+  canBypassCORS: false,
+  visits: "Only in the extension",
+};
 const extension: lookup.Env = {
   cache,
   canBypassCORS: true,
@@ -36,16 +40,12 @@ test("a check runs only where the platform has what it needs", () => {
   expect(ids(website)).toContain("whois");
 });
 
-test("the app's reason shows only when no check can find the keys", () => {
+test("the platform's reason shows only when no check can find the keys", () => {
   const { history, registration } = keys.domain;
-  const reasons = { history: "Only in the extension" };
 
-  expect(why_unavailable([history], website, reasons)).toBe(reasons.history);
-  expect(why_unavailable([history], website)).toBeUndefined();
-  expect(why_unavailable([history], extension, reasons)).toBeUndefined();
-  expect(
-    why_unavailable([history, registration], website, reasons),
-  ).toBeUndefined();
+  expect(why_unavailable([history], website)).toBe(website.visits);
+  expect(why_unavailable([history], extension)).toBeUndefined();
+  expect(why_unavailable([history, registration], website)).toBeUndefined();
 });
 
 test("whois comes before the certificate", () => {

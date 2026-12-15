@@ -74,7 +74,7 @@ test("history reads the visits from the browser", async () => {
 test("history finds nothing without a browser history", async () => {
   const found = await checks.history.run("example.test", {
     ...env,
-    visits: undefined,
+    visits: "Only in the extension",
   });
 
   expect(found.has(keys.domain.history)).toBe(false);
