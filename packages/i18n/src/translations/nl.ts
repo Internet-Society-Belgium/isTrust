@@ -32,6 +32,7 @@ export const nl: Translations = {
   "Analyze video": "Video analyseren",
   "As we want to protect your privacy, NO personal data is processed nor stored on this website. Similarly, NO cookie is used for tracking purposes":
     "Omdat wij uw privacy willen beschermen, worden er GEEN persoonlijke gegevens verwerkt of opgeslagen op deze website. Evenzo worden er GEEN cookies gebruikt voor trackingdoeleinden",
+  "Browser doesn't share history": "Browser deelt geschiedenis niet",
   Configuring: "Configureren",
   "Country of residence": "Land van verblijf",
   Domain: "Domein",
@@ -64,9 +65,6 @@ export const nl: Translations = {
   "No fees, no subscriptions. We believe online safety should be a right, not a luxury.":
     "Geen kosten, geen abonnementen. Wij geloven dat online veiligheid een recht moet zijn, geen luxe.",
   "No information available": "Geen informatie beschikbaar",
-  "Not available in Firefox on Android":
-    "Niet beschikbaar in Firefox op Android",
-  "Not available in Safari": "Niet beschikbaar in Safari",
   "Not enough history": "Niet genoeg geschiedenis",
   "Not protected with": "Niet beschermd met",
   "Only available in the extension": "Alleen beschikbaar in de extensie",

@@ -1,8 +1,10 @@
+import i18n from "@istrust/i18n";
 import { For, Show, useContext } from "solid-js";
 import { Dynamic } from "solid-js/web";
 import { Slot } from "../../async";
 import { EnvContext, EvidenceRow, EvidenceSource } from "../../evidence";
-import { IssueLink } from "../../kit/issue";
+import { IconArrowDown } from "../../kit/icon";
+import { IssueLink, IssueNote } from "../../kit/issue";
 import { List } from "../../kit/list";
 import type { BriefModel } from "../model/create";
 import type { AnyItem, Section } from "../sections/section";
@@ -18,13 +20,11 @@ export function SectionView(props: { brief: BriefModel; section: Section }) {
       title={props.section.title(env.lang)}
       overlay={
         <Show
-          when={props.brief.why_unavailable(
+          when={props.brief.unavailable(
             props.section.items.map((item) => item.shows),
           )}
         >
-          {(reason) => (
-            <IssueLink href={`${env.base ?? ""}#_get`}>{reason()}</IssueLink>
-          )}
+          <Unavailable app={props.brief.env.app} />
         </Show>
       }
     >
@@ -32,6 +32,27 @@ export function SectionView(props: { brief: BriefModel; section: Section }) {
         {(item) => <ItemView brief={props.brief} item={item} />}
       </For>
     </Frame>
+  );
+}
+
+// Why the platform can't find what a section shows (ADR-0004): the website
+// isn't an extension, and an extension lacks it only where the browser keeps it
+// from extensions (Safari and Firefox on Android have no history API).
+function Unavailable(props: { app: "website" | "extension" }) {
+  const env = useContext(EnvContext);
+
+  return (
+    <Show
+      when={props.app === "website"}
+      fallback={
+        <IssueNote>{i18n("Browser doesn't share history", env.lang)}</IssueNote>
+      }
+    >
+      <IssueLink href={`${env.base ?? ""}#_get`}>
+        {i18n("Only available in the extension", env.lang)}
+        <IconArrowDown />
+      </IssueLink>
+    </Show>
   );
 }
 

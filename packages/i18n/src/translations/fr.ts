@@ -32,6 +32,7 @@ export const fr: Translations = {
   "Analyze video": "Analyser la vidéo",
   "As we want to protect your privacy, NO personal data is processed nor stored on this website. Similarly, NO cookie is used for tracking purposes":
     "Comme nous souhaitons protéger votre vie privée, AUCUNE donnée personnelle n'est traitée ni stockée sur ce site web. De même, AUCUN cookie n'est utilisé à des fins de suivi",
+  "Browser doesn't share history": "Historique non partagé par le navigateur",
   Configuring: "Configuration",
   "Country of residence": "Pays de résidence",
   Domain: "Domaine",
@@ -65,9 +66,6 @@ export const fr: Translations = {
   "No fees, no subscriptions. We believe online safety should be a right, not a luxury.":
     "Pas de frais, pas d'abonnement. Nous pensons que la sécurité en ligne devrait être un droit, pas un luxe.",
   "No information available": "Pas d'information disponible",
-  "Not available in Firefox on Android":
-    "Non disponible dans Firefox sur Android",
-  "Not available in Safari": "Non disponible dans Safari",
   "Not enough history": "Pas assez d'historique",
   "Not protected with": "Pas protégé par",
   "Only available in the extension": "Disponible uniquement dans l'extension",

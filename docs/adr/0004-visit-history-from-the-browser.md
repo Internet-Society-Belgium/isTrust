@@ -5,5 +5,5 @@ Past interactions build trust, and a first visit to a site the user believes the
 ## Consequences
 
 - A visit finding is an estimate from known data. Its source is the browser (Firefox, Google Chrome, Microsoft Edge, Safari), so the user can see where it comes from.
-- Where the browser doesn't grant the `history` permission (Safari), the extension has no visit history. We don't fill the gap with our own storage.
-- The website has no visit history at all.
+- Where the browser has no history API for extensions (Safari, Firefox on Android), the extension has no visit history and says the browser doesn't share it. We don't fill the gap with our own storage.
+- The website has no visit history at all, and points to the extension.

@@ -2,7 +2,7 @@ import type { Finding } from "@istrust/ui/brief/index";
 import { browser } from "#imports";
 
 // Reads the visits to a domain from the browser history.
-export async function get_visits(domain: string): Promise<Finding<string[]>> {
+async function get_visits(domain: string): Promise<Finding<string[]>> {
   const historyItems = await browser.history.search({
     text: domain,
     startTime: 0,
@@ -82,3 +82,7 @@ export async function get_visits(domain: string): Promise<Finding<string[]>> {
     sources,
   };
 }
+
+// The reader, where the browser has one: Safari and Firefox on Android give
+// extensions no history API.
+export const visits = "history" in browser ? get_visits : undefined;

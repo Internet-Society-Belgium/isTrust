@@ -1,6 +1,5 @@
 // https://github.com/PeculiarVentures/x509#%EF%B8%8F-reflect-polyfill-required
 import "reflect-metadata";
-import i18n from "@istrust/i18n";
 import {
   Brief,
   BriefDebug,
@@ -74,9 +73,7 @@ export function App(props: { lang: string }) {
     },
     cache,
     canBypassCORS: false,
-    get visits() {
-      return i18n("Only available in the extension", props.lang);
-    },
+    app: "website",
   });
 
   const search = (text: string) => {

@@ -1,6 +1,6 @@
 import * as lookup from "@istrust/lookup";
 import { expect, test } from "vitest";
-import { checks_for, declares, why_unavailable } from "./checks";
+import { checks_for, declares, unavailable } from "./checks";
 
 const { keys } = lookup;
 
@@ -12,7 +12,6 @@ const cache: lookup.Cache = {
 const website: lookup.Env = {
   cache,
   canBypassCORS: false,
-  visits: "Only in the extension",
 };
 const extension: lookup.Env = {
   cache,
@@ -40,12 +39,12 @@ test("a check runs only where the platform has what it needs", () => {
   expect(ids(website)).toContain("whois");
 });
 
-test("the platform's reason shows only when no check can find the keys", () => {
+test("keys are unavailable only when no check can find them", () => {
   const { history, registration } = keys.domain;
 
-  expect(why_unavailable([history], website)).toBe(website.visits);
-  expect(why_unavailable([history], extension)).toBeUndefined();
-  expect(why_unavailable([history, registration], website)).toBeUndefined();
+  expect(unavailable([history], website)).toBe(true);
+  expect(unavailable([history], extension)).toBe(false);
+  expect(unavailable([history, registration], website)).toBe(false);
 });
 
 test("whois comes before the certificate", () => {

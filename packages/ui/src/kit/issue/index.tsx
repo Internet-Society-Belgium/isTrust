@@ -1,6 +1,6 @@
 import i18n from "@istrust/i18n";
 import { JSX, Match, onMount, Switch } from "solid-js";
-import { IconGitHub } from "../icon";
+import { IconGitHub, IconInfo } from "../icon";
 import { issueBug, issueFeature, issueURL } from "./url";
 
 export function Issue(props: { base?: string; lang: string; error: Error }) {
@@ -62,6 +62,23 @@ export function IssueUnexpectedError(props: { lang: string; message: string }) {
       {i18n("Unexpected error", props.lang)}
       <IconGitHub />
     </IssueLink>
+  );
+}
+
+// Where there is nowhere useful to go: plain text, so it doesn't look like a
+// button. It wraps, so a long translation stays inside the frame.
+export function IssueNote(props: { children: JSX.Element }) {
+  return (
+    <div class="bg-container/90 absolute inset-0 top-0 z-1">
+      <div class="flex h-full items-center justify-center px-2">
+        <p class="text-muted flex items-center gap-1.5 text-center text-sm font-medium text-balance">
+          <span class="shrink-0">
+            <IconInfo />
+          </span>
+          {props.children}
+        </p>
+      </div>
+    </div>
   );
 }
 

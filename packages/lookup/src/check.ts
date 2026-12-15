@@ -63,15 +63,14 @@ export const merge = (...all: Findings[]): Findings => {
 export interface Env {
   cache: Cache;
   canBypassCORS: boolean;
-  // Reads the visit history from the browser, or the reason, for the user, why
-  // this platform can't (ADR-0004).
-  visits: ((domain: string) => Promise<Finding<string[]>>) | string;
+  // Reads the visit history from the browser. Absent where the platform has
+  // none (ADR-0004).
+  visits?: (domain: string) => Promise<Finding<string[]>>;
 }
 
 // A check: the domain name it runs on, the keys it writes, and how it runs.
 // `effective` is the registrable domain, `absolute` the full host name. `needs`
-// is what not every platform has: when its `Env` gives a reason instead, the
-// check can't run.
+// is what not every platform has: when its `Env` lacks it, the check can't run.
 export interface Check<K> {
   id: string;
   scope: "effective" | "absolute";
