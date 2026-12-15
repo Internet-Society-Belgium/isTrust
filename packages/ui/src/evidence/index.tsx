@@ -1,20 +1,15 @@
 import * as lookup from "@istrust/lookup";
 import * as rules from "@istrust/rules";
-import {
-  createContext,
-  createMemo,
-  For,
-  JSX,
-  Show,
-  useContext,
-} from "solid-js";
+import { createContext, For, JSX, Show, useContext } from "solid-js";
 import { Banner } from "../kit/banner";
 import { Source } from "../kit/source";
 import { labels, messages, Tone, tone } from "./messages";
-import { banners, REPLACES, RowRuleId } from "./placement";
+import { BANNER_RULES, REPLACES, RowRuleId } from "./placement";
 
-// What every evidence component needs: the user's language, and
-// the base URL for links back to the website.
+export type { RowRuleId };
+
+// What every evidence component needs: the user's language, and the base URL for
+// links back to the website.
 export const EnvContext = createContext<{ lang: string; base?: string }>({
   lang: "en",
 });
@@ -41,36 +36,33 @@ export function EvidenceSource(props: {
   );
 }
 
-// The banners for the findings that have arrived.
+// The banners for the findings that have arrived: one per rule that fires, with
+// the sources of each finding it fires on.
 export function EvidenceBanners(props: { found: lookup.Findings }) {
   const env = useContext(EnvContext);
-  const shown = createMemo(() =>
-    banners(rules.evaluate(props.found, { now: new Date() })),
-  );
-  const findings = (rule: rules.RuleId) =>
-    shown()
-      .filter((banner) => banner.rule === rule)
-      .flatMap((banner) => banner.statements)
-      .map((statement) => statement.finding);
 
-  // Over rule IDs and findings, which keep their identity: a banner stays in
-  // place when another check resolves.
   return (
-    <For each={shown().map((banner) => banner.rule)}>
-      {(rule) => (
-        <Banner type={tone(rule) ?? "warning"}>
-          {messages[rule](env.lang)}
-          <For each={findings(rule)}>
-            {(finding) => (
-              <EvidenceSource
-                finding={finding}
-                owner={rules.rules[rule].reads.subject === "owner"}
-                type={tone(rule)}
-              />
-            )}
-          </For>
-        </Banner>
-      )}
+    <For each={BANNER_RULES}>
+      {(rule) => {
+        const findings = () =>
+          rules.fired(rule, props.found, { now: new Date() });
+        return (
+          <Show when={findings().length > 0}>
+            <Banner type={tone(rule) ?? "warning"}>
+              {messages[rule](env.lang)}
+              <For each={findings()}>
+                {(finding) => (
+                  <EvidenceSource
+                    finding={finding}
+                    owner={rules.rules[rule].reads.subject === "owner"}
+                    type={tone(rule)}
+                  />
+                )}
+              </For>
+            </Banner>
+          </Show>
+        );
+      }}
     </For>
   );
 }
@@ -84,22 +76,22 @@ const TEXT: Record<Tone, string> = {
 // A finding's row, with the message of the first of `rules` that fires on it.
 export function EvidenceRow(props: {
   finding: lookup.Finding<unknown>;
-  rules: RowRuleId[];
+  rules?: RowRuleId[];
   children: JSX.Element;
 }) {
   const env = useContext(EnvContext);
   const evidence = () => {
-    const rule = props.rules.find((rule) =>
+    const rule = props.rules?.find((rule) =>
       rules.fires(rule, props.finding, { now: new Date() }),
     );
     if (rule === undefined) return;
     const color = tone(rule);
-    const replaces = rule in REPLACES;
-    const title = replaces ? REPLACES[rule] : rule;
+    const message = messages[rule](env.lang);
+    const replaces = REPLACES.includes(rule);
     return {
       class: color === undefined ? undefined : TEXT[color],
-      title: title === undefined ? undefined : messages[title](env.lang),
-      text: replaces ? messages[rule](env.lang) : undefined,
+      title: replaces ? undefined : message,
+      text: replaces ? message : undefined,
     };
   };
 

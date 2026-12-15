@@ -1,7 +1,7 @@
 import { For, Show, useContext } from "solid-js";
 import { Dynamic } from "solid-js/web";
 import { Slot } from "../../async";
-import { EnvContext, EvidenceSource } from "../../evidence";
+import { EnvContext, EvidenceRow, EvidenceSource } from "../../evidence";
 import { IssueLink } from "../../kit/issue";
 import { List } from "../../kit/list";
 import type { BriefModel } from "../model/create";
@@ -35,7 +35,8 @@ export function SectionView(props: { brief: BriefModel; section: Section }) {
   );
 }
 
-// Any item: the findings of its key, each with its sources.
+// Any item: the findings of its key, each marked by the item's rules and with
+// its sources.
 function ItemView(props: { brief: BriefModel; item: AnyItem }) {
   const env = useContext(EnvContext);
   const title = () => props.item.title(env.lang);
@@ -69,11 +70,13 @@ function ItemView(props: { brief: BriefModel; item: AnyItem }) {
           )}
         >
           {(finding, index) => (
-            <Dynamic
-              component={props.item.Content}
-              finding={finding}
-              index={index}
-            />
+            <EvidenceRow finding={finding} rules={props.item.rules}>
+              <Dynamic
+                component={props.item.Content}
+                finding={finding}
+                index={index}
+              />
+            </EvidenceRow>
           )}
         </List>
       </Slot>

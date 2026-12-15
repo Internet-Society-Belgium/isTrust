@@ -1,11 +1,14 @@
 import type { Finding, Key } from "@istrust/lookup";
 import type { Component } from "solid-js";
+import type { RowRuleId } from "../../evidence";
 
 // One row: the findings of one key, and how they read.
 export interface Item<F extends Finding<unknown>> {
   // A hook for the E2E tests in tests/e2e-chrome.
   testid: string;
   shows: Key<F>;
+  // The rules tested on each finding: the first that fires marks the row.
+  rules?: RowRuleId[];
   // eslint-disable-next-line no-unused-vars
   title: (lang: string) => string;
   // The title, when it needs markup.

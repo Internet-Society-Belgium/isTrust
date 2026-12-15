@@ -1,26 +1,7 @@
-import { RuleId, rules, Statement } from "@istrust/rules";
+import { RuleId, rules } from "@istrust/rules";
 import { expect, test } from "vitest";
 import { tone } from "./messages";
-import { BANNER_RULES, banners } from "./placement";
-
-const statement = (rule: RuleId, value: string): Statement => ({
-  rule,
-  finding: { value, sources: [] },
-});
-
-test("banners group statements by rule, in banner order", () => {
-  const legitimacy = statement("owner.verified-legitimacy", "Legit");
-  const identity = statement("owner.verified-organization", "Org");
-  const other = statement("owner.verified-organization", "Other");
-  const person = statement("owner.verified-individual", "Jane");
-  const proxy = statement("owner.proxy-organization", "Proxy");
-
-  expect(banners([person, identity, proxy, other, legitimacy])).toStrictEqual([
-    { rule: "owner.verified-legitimacy", statements: [legitimacy] },
-    { rule: "owner.verified-organization", statements: [identity, other] },
-    { rule: "owner.verified-individual", statements: [person] },
-  ]);
-});
+import { BANNER_RULES } from "./placement";
 
 test("every banner and every decision has a tone", () => {
   for (const rule of Object.keys(rules) as RuleId[]) {

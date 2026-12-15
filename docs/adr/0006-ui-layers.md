@@ -11,16 +11,16 @@
 
 `kit` ← `evidence` ← `brief`, and `brief` also uses `async`, `@istrust/lookup` and `@istrust/rules`. The apps import `brief` and `kit` only: they supply the query, the cache, the language, and what the platform can do (visit history), and lay out the page around the brief.
 
-Evaluation (ADR-0001) is not a layer of `ui` but its own package, `@istrust/rules`: plain TypeScript, no Solid, depending only on `@istrust/lookup`. Its rules are a registry, `rules`. Each rule reads one key, has a category (alert, hint or decision), and has one outcome: when it fires on a finding, it gives a statement `{ rule, finding }`. Two outcomes are two rules. A rule is pure and synchronous: the current date comes in its context.
+Evaluation (ADR-0001) is not a layer of `ui` but its own package, `@istrust/rules`: plain TypeScript, no Solid, depending only on `@istrust/lookup`. Its rules are a registry, `rules`. Each rule reads one key, has a category (alert, hint or decision), and has one outcome: it fires on a finding or it doesn't. Two outcomes are two rules. A rule is pure and synchronous: the current date comes in its context.
 
-Where a statement shows is decided in `ui`, not in the rule. The banner view lists the rule IDs it shows (`BANNER_RULES`). Every other rule shows on a row: the row names the rules it shows and tests them on its finding, so the rules that read one finding (first visit, not enough history) show on different rows. The type of a row's rules is every rule that isn't in `BANNER_RULES`.
+Where a rule shows is decided in `ui`, not in the rule. `BANNER_RULES` lists the rules shown in banners, in order. Every other rule shows on a row: an item of a section lists the rules tested on its findings, so the rules that read one finding (first visit, not enough history) show on different rows. The type of a row's rules is every rule that isn't in `BANNER_RULES`.
 
 `evidence` gives each rule exactly one message and one tone, typed by rule ID, so a new rule without a message doesn't compile.
 
 `brief` has three folders, and its `index.tsx` is all the apps can use:
 
 - `model/`: `createBrief(query, env)`. It runs every check the platform can, without naming any. A check is a descriptor: its ID, the domain name it runs on, the keys it writes, what it needs from the platform (`needs`), and how it runs.
-- `sections/`: what the brief shows, as data. Each section (Owner, Domain, Visit) is a title and a list of items, and each item names the key it shows, not the checks that find it. `sections/index.ts` orders them.
+- `sections/`: what the brief shows, as data. Each section (Owner, Domain, Visit) is a title and a list of items. Each item names the key it shows, not the checks that find it, and the rules that mark it. Its content only formats the value. `sections/index.ts` orders them.
 - `components/`: draws any section and any item.
 
 When no check can find what a section shows on this platform, the section says why. The app gives the reason per check (`env.unavailable`): the visit history needs `env.visits` (ADR-0004), which the website doesn't have.

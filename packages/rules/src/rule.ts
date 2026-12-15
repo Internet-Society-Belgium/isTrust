@@ -1,6 +1,6 @@
 import type { Key } from "@istrust/lookup";
 
-// What a statement is: a warning (alert), a weak signal (hint), or a verdict a
+// What a rule says: a warning (alert), a weak signal (hint), or a verdict a
 // source gave (decision).
 export type RuleCategory = "alert" | "hint" | "decision";
 

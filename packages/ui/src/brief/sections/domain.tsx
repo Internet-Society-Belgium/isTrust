@@ -1,7 +1,7 @@
 import i18n from "@istrust/i18n";
 import { keys } from "@istrust/lookup";
 import { Match, Show, Switch, useContext } from "solid-js";
-import { EnvContext, EvidenceRow } from "../../evidence";
+import { EnvContext } from "../../evidence";
 import { DatePastPeriod } from "../../kit/date";
 import {
   IconCalendar1,
@@ -15,20 +15,18 @@ import { defineItem, type Section } from "./section";
 const registration = defineItem({
   testid: "registration",
   shows: keys.domain.registration,
+  rules: ["domain.registered-6-months", "domain.registered-1-year"],
   title: (lang) => i18n("Registration", lang),
   Icon: IconCalendar1,
   Content: (props) => {
     const env = useContext(EnvContext);
     return (
-      <EvidenceRow
-        finding={props.finding}
-        rules={["domain.registered-6-months", "domain.registered-1-year"]}
-      >
+      <>
         <Show when={props.index === 0} fallback={i18n("and", env.lang)}>
           {i18n("Registered", env.lang)}
         </Show>{" "}
         <DatePastPeriod lang={env.lang} date={props.finding.value} />
-      </EvidenceRow>
+      </>
     );
   },
 });

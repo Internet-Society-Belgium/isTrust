@@ -1,7 +1,7 @@
 import i18n from "@istrust/i18n";
 import { keys } from "@istrust/lookup";
 import { useContext } from "solid-js";
-import { EnvContext, EvidenceRow } from "../../evidence";
+import { EnvContext } from "../../evidence";
 import { Country } from "../../kit/country";
 import { IconBriefcase, IconMapPin, IconUser } from "../../kit/icon";
 import { ListAdditionalItem } from "../../kit/list";
@@ -10,13 +10,12 @@ import { defineItem, type Section } from "./section";
 const individual = defineItem({
   testid: "individual",
   shows: keys.owner.individual,
+  rules: ["owner.proxy-individual"],
   title: (lang) => i18n("Individual name", lang),
   Icon: IconUser,
   Content: (props) => (
     <ListAdditionalItem index={props.index}>
-      <EvidenceRow finding={props.finding} rules={["owner.proxy-individual"]}>
-        {props.finding.value}
-      </EvidenceRow>
+      {props.finding.value}
     </ListAdditionalItem>
   ),
 });
@@ -24,16 +23,12 @@ const individual = defineItem({
 const organization = defineItem({
   testid: "organization",
   shows: keys.owner.organization,
+  rules: ["owner.privacy-organization", "owner.proxy-organization"],
   title: (lang) => i18n("Organization name", lang),
   Icon: IconBriefcase,
   Content: (props) => (
     <ListAdditionalItem index={props.index}>
-      <EvidenceRow
-        finding={props.finding}
-        rules={["owner.privacy-organization", "owner.proxy-organization"]}
-      >
-        {props.finding.value}
-      </EvidenceRow>
+      {props.finding.value}
     </ListAdditionalItem>
   ),
 });

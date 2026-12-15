@@ -53,7 +53,7 @@ const DECISIONS: Partial<Record<RuleId, Tone>> = {
   "owner.verified-individual": "good",
 };
 
-// The colour of a statement. A hint has none.
+// The colour of a rule's message. A hint has none.
 export function tone(rule: RuleId): Tone | undefined {
   switch (rules[rule].category) {
     case "decision":

@@ -1,7 +1,7 @@
-import type { RuleId, Statement } from "@istrust/rules";
+import type { RuleId } from "@istrust/rules";
 
-// Where each rule's statements show: in a banner above the brief, or on the row
-// of the finding they are about.
+// Where each rule shows: in a banner above the brief, in this order, or on the
+// row of the finding it fires on.
 export const BANNER_RULES = [
   "server.blacklisted",
   "provider.disposable-email",
@@ -14,17 +14,8 @@ export const BANNER_RULES = [
 export type RowRuleId = Exclude<RuleId, (typeof BANNER_RULES)[number]>;
 
 // On a row, a message colours the value and explains it on hover. These rules'
-// messages replace the value instead, with the given rule's message on hover.
-export const REPLACES: Partial<Record<RowRuleId, RuleId | undefined>> = {
-  "domain.never-visited": undefined,
-  "domain.not-enough-history": "domain.first-visit-today",
-};
-
-// The banners to show: one per rule, in `BANNER_RULES` order, each with its
-// statements.
-export function banners(statements: Statement[]) {
-  return BANNER_RULES.map((rule) => ({
-    rule,
-    statements: statements.filter((statement) => statement.rule === rule),
-  })).filter((banner) => banner.statements.length > 0);
-}
+// messages replace the value instead.
+export const REPLACES: RowRuleId[] = [
+  "domain.never-visited",
+  "domain.not-enough-history",
+];
