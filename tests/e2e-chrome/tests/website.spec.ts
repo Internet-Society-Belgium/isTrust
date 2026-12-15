@@ -36,6 +36,9 @@ for (const lang of translatedLangs) {
       await expect(
         page.getByTestId("first-visit").locator('[data-state="not-available"]'),
       ).toBeVisible();
+      await expect(
+        page.getByText(i18n("Only available in the extension", lang)),
+      ).toBeVisible();
     });
   });
 }

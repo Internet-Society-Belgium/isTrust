@@ -7,7 +7,7 @@
 | `kit/`      | Presentational primitives such as `Banner` and `Source`. Plain props, no async. |
 | `async/`    | The only loading and error states, and the `data-state` markers E2E tests use.  |
 | `evidence/` | Renders evidence: each rule's message, colour and place. Synchronous.           |
-| `brief/`    | One resource per check, one view per section, and the `Brief` that orders them. |
+| `brief/`    | One resource per check, the sections as data, and the `Brief` that draws them.  |
 
 `kit` ← `evidence` ← `brief`, and `brief` also uses `async`, `@istrust/lookup` and `@istrust/rules`. The apps import `brief` and `kit` only: they supply the query, the cache, the language, and what the platform can do (visit history), and lay out the page around the brief.
 
@@ -17,18 +17,24 @@ Where a statement shows is decided in `ui`, not in the rule. The banner view lis
 
 `evidence` gives each rule exactly one message and one tone, typed by rule ID, so a new rule without a message doesn't compile.
 
-`brief` doesn't name the checks: a check is a descriptor (its ID, the domain name it runs on, the keys it writes, and how it runs), and `createBrief(query, env)` runs every check the platform can. The visit history is a check like the others, left out when `env` has no `visits` (ADR-0004). The views (Owner, Domain, Visit) name the keys they show, not the checks that find them. A test checks that some check declares every key a view shows.
+`brief` has three folders, and its `index.tsx` is all the apps can use:
+
+- `model/`: `createBrief(query, env)`. It runs every check the platform can, without naming any. A check is a descriptor: its ID, the domain name it runs on, the keys it writes, what it needs from the platform (`needs`), and how it runs.
+- `sections/`: what the brief shows, as data. Each section (Owner, Domain, Visit) is a title and a list of items, and each item names the key it shows, not the checks that find it. `sections/index.ts` orders them.
+- `components/`: draws any section and any item.
+
+When no check can find what a section shows on this platform, the section says why. The app gives the reason per check (`env.unavailable`): the visit history needs `env.visits` (ADR-0004), which the website doesn't have.
 
 ## Considered Options
 
 - **Keep the brief in each app.** Rejected: two copies drift apart, and a new check has to be added twice.
 - **Evaluation as a `ui` folder (`evaluate/`).** Rejected: rules have no JSX and need nothing from Solid, so a package tests them without the DOM, and with no Solid dependency, Solid code can't leak into them.
 - **Placement by category** (decisions in banners, alerts on rows). Rejected: blacklisting and owner verification are decisions shown in banners, but a URL shortener is an alert that also shows in a banner. The view decides.
-- **One prop or resource per check in the views.** Rejected: the owner's names come from two checks, so a view would have to know which checks to merge.
+- **One prop or resource per check in the sections.** Rejected: the owner's names come from two checks, so a section would have to know which checks to merge.
 - **Separate packages per layer.** Rejected: the apps are the only consumers, and lint rules enforce the direction inside one package at a lower cost.
 
 ## Consequences
 
-- A new check changes `lookup`, one rule in the registry with its message, and one view. The apps and `createBrief` don't change.
+- A new check changes `lookup`, one rule in the registry with its message, and one item in a section. The apps and `createBrief` don't change.
 - Loading and error states, and the E2E contract (`data-state`), change in `async/` only. `Slot` shows one item's state with `Pending` (still on its way), `Fault` (failed, with a link to report it) and `Quiet` (nothing to show). The state comes from the checks that declare the item's key, with one rule: `ready` if any check found data, `loading` while checks still run and none found data, `empty` when they are done without data, `error` or `unavailable` when every check failed, and `not-available` when no check declares the key. While some, but not all, of the checks are pending, a ready item also shows `Pending`.
 - ESLint `no-restricted-imports` rules per folder enforce the direction. An import that goes up the layers fails lint, and so does an app that imports anything but `brief` and `kit`. `kit` may not import `@istrust/lookup`, `@istrust/rules`, or anything outside `kit`: a primitive such as `Source` takes its own plain type, not a finding.

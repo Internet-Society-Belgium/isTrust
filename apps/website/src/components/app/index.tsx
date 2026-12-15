@@ -74,6 +74,9 @@ export function App(props: { lang: string }) {
     },
     cache,
     canBypassCORS: false,
+    get unavailable() {
+      return { history: i18n("Only available in the extension", props.lang) };
+    },
   });
 
   const search = (text: string) => {
@@ -131,13 +134,7 @@ export function App(props: { lang: string }) {
 
         <div class="bg-container ring-border rounded-lg p-4 ring-1">
           <div class="flex flex-col">
-            <Brief
-              brief={brief}
-              visitsUnavailable={i18n(
-                "Only available in the extension",
-                props.lang,
-              )}
-            >
+            <Brief brief={brief}>
               <Show when={debug()}>
                 <BriefDebug brief={brief} />
               </Show>

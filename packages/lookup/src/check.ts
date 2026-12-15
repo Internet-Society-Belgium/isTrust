@@ -69,11 +69,13 @@ export interface Env {
 }
 
 // A check: the domain name it runs on, the keys it writes, and how it runs.
-// `effective` is the registrable domain, `absolute` the full host name.
+// `effective` is the registrable domain, `absolute` the full host name. `needs`
+// is what not every platform has in its `Env`: without it, the check can't run.
 export interface Check<K> {
   id: string;
   scope: "effective" | "absolute";
   keys: K;
+  needs?: keyof Env;
   run(name: string, env: Env): Promise<Findings>;
 }
 

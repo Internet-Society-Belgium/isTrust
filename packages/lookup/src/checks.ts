@@ -90,6 +90,7 @@ export const checks = {
     keys: {
       history: keys.domain.history,
     },
+    needs: "visits",
     async run(name, env) {
       return findings([
         keys.domain.history,

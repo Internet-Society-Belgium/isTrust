@@ -122,6 +122,13 @@ export function App() {
     canBypassCORS: true,
     // Safari has no `history` permission and Firefox on Android no history API.
     visits: "history" in browser ? get_visits : undefined,
+    get unavailable() {
+      return {
+        history: import.meta.env.BROWSER.startsWith("safari")
+          ? i18n("Not available in Safari", lang())
+          : i18n("Not available in Firefox on Android", lang()),
+      };
+    },
   });
 
   return (
@@ -150,14 +157,7 @@ export function App() {
               <Issue base={base} lang={lang()} error={error} />
             )}
           >
-            <Brief
-              brief={brief}
-              visitsUnavailable={
-                import.meta.env.BROWSER.startsWith("safari")
-                  ? i18n("Not available in Safari", lang())
-                  : i18n("Not available in Firefox on Android", lang())
-              }
-            >
+            <Brief brief={brief}>
               <FooterWebsiteAvailability
                 base={base}
                 lang={lang()}
