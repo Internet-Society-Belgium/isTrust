@@ -49,4 +49,21 @@ export default defineConfig([
       ],
     },
   },
+  {
+    // `evidence` is synchronous (ADR-0006): it renders findings that arrived.
+    files: ["src/evidence/**"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            {
+              regex: "^\\.\\./(?!kit/)",
+              message: "evidence imports only kit (ADR-0006).",
+            },
+          ],
+        },
+      ],
+    },
+  },
 ]);

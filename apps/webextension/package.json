@@ -23,7 +23,6 @@
   },
   "dependencies": {
     "@istrust/i18n": "*",
-    "@istrust/lookup": "*",
     "@istrust/ui": "*",
     "reflect-metadata": "^0.2.2",
     "solid-js": "^1.9.20"

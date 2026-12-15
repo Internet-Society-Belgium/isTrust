@@ -1,10 +1,8 @@
-import * as lookup from "@istrust/lookup";
+import type { Finding } from "@istrust/ui/brief/index";
 import { browser } from "#imports";
 
 // Reads the visits to a domain from the browser history.
-export async function get_visits(
-  domain: string,
-): Promise<lookup.Finding<string[]>> {
+export async function get_visits(domain: string): Promise<Finding<string[]>> {
   const historyItems = await browser.history.search({
     text: domain,
     startTime: 0,
@@ -40,7 +38,7 @@ export async function get_visits(
     }
   }
 
-  let sources: lookup.Finding<unknown>["sources"];
+  let sources: Finding<unknown>["sources"];
 
   if (import.meta.env.BROWSER === "firefox") {
     sources = [

@@ -1,12 +1,19 @@
 import * as lookup from "@istrust/lookup";
 import * as rules from "@istrust/rules";
-import { createContext, For, JSX, Show, Suspense, useContext } from "solid-js";
+import {
+  createContext,
+  createMemo,
+  For,
+  JSX,
+  Show,
+  useContext,
+} from "solid-js";
 import { Banner } from "../kit/banner";
 import { Source } from "../kit/source";
 import { labels, messages, Tone, tone } from "./messages";
 import { banners, REPLACES, RowRuleId } from "./placement";
 
-// What every evidence component needs from the app: the user's language, and
+// What every evidence component needs: the user's language, and
 // the base URL for links back to the website.
 export const EnvContext = createContext<{ lang: string; base?: string }>({
   lang: "en",
@@ -34,33 +41,37 @@ export function EvidenceSource(props: {
   );
 }
 
-// The banners for one check's findings.
-export function EvidenceBanners(props: { found?: lookup.Findings }) {
+// The banners for the findings that have arrived.
+export function EvidenceBanners(props: { found: lookup.Findings }) {
   const env = useContext(EnvContext);
-  const statements = () =>
-    props.found === undefined
-      ? []
-      : rules.evaluate(props.found, { now: new Date() });
+  const shown = createMemo(() =>
+    banners(rules.evaluate(props.found, { now: new Date() })),
+  );
+  const findings = (rule: rules.RuleId) =>
+    shown()
+      .filter((banner) => banner.rule === rule)
+      .flatMap((banner) => banner.statements)
+      .map((statement) => statement.finding);
 
+  // Over rule IDs and findings, which keep their identity: a banner stays in
+  // place when another check resolves.
   return (
-    <Suspense>
-      <For each={banners(statements())}>
-        {(banner) => (
-          <Banner type={tone(banner.rule) ?? "warning"}>
-            {messages[banner.rule](env.lang)}
-            <For each={banner.statements}>
-              {(statement) => (
-                <EvidenceSource
-                  finding={statement.finding}
-                  owner={rules.rules[banner.rule].reads.subject === "owner"}
-                  type={tone(banner.rule)}
-                />
-              )}
-            </For>
-          </Banner>
-        )}
-      </For>
-    </Suspense>
+    <For each={shown().map((banner) => banner.rule)}>
+      {(rule) => (
+        <Banner type={tone(rule) ?? "warning"}>
+          {messages[rule](env.lang)}
+          <For each={findings(rule)}>
+            {(finding) => (
+              <EvidenceSource
+                finding={finding}
+                owner={rules.rules[rule].reads.subject === "owner"}
+                type={tone(rule)}
+              />
+            )}
+          </For>
+        </Banner>
+      )}
+    </For>
   );
 }
 

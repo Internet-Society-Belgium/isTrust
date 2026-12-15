@@ -1,9 +1,10 @@
 // How one check stands for an item: still running, failed (`error`, or
 // `unavailable` when it could not run), or done. `has` is true when it found
-// data for the item's key.
+// data for the item's key, and `error` is why it failed.
 export interface CheckState {
   status: "pending" | "error" | "unavailable" | "done";
   has: boolean;
+  error?: Error;
 }
 
 export type ItemState =

@@ -33,11 +33,11 @@
   },
   "dependencies": {
     "@istrust/i18n": "*",
+    "@istrust/lookup": "*",
     "@istrust/rules": "*"
   },
   "devDependencies": {
     "@istrust/eslint-config": "*",
-    "@istrust/lookup": "*",
     "@istrust/prettier-config": "*",
     "@istrust/tailwind-config": "*",
     "@istrust/typescript-config": "*",

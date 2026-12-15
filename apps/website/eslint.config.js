@@ -7,4 +7,22 @@ export default defineConfig([
   ...typescriptConfig,
   ...astroConfig,
   ...solidConfig,
+  {
+    // The apps supply what the platform can do and lay out the page. The brief
+    // does the rest (ADR-0006).
+    files: ["src/**/*.{ts,tsx,astro}"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            {
+              regex: "^@istrust/(lookup|rules|ui/(?!brief/|kit/))",
+              message: "apps import only brief and kit (ADR-0006).",
+            },
+          ],
+        },
+      ],
+    },
+  },
 ]);
