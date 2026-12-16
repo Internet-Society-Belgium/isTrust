@@ -1,7 +1,9 @@
 import i18n from "@istrust/i18n";
 import { ErrorBoundary, JSX, Match, Show, Switch } from "solid-js";
 import { Issue } from "../kit/issue";
-import { CheckState, item_state, partly_pending } from "./state";
+import { CheckState, item_state, ItemState } from "./state";
+
+export type { CheckState } from "./state";
 
 // The `data-state` markers (idle, loading, error, empty, ready, unavailable)
 // are hooks for the E2E tests in tests/e2e-chrome: they don't
@@ -9,7 +11,7 @@ import { CheckState, item_state, partly_pending } from "./state";
 // (ADR-0006).
 
 // A spinner for data still on its way.
-export function Pending() {
+function Pending() {
   return (
     <div data-state="loading" class="p-1">
       <div class="border-muted/75 size-4 animate-spin rounded-full border-2 border-t-transparent" />
@@ -18,7 +20,7 @@ export function Pending() {
 }
 
 // A check failed: the description, and a link to report the error.
-export function Fault(props: {
+function Fault(props: {
   base?: string;
   lang: string;
   description: JSX.Element;
@@ -33,10 +35,7 @@ export function Fault(props: {
 }
 
 // Nothing to show: muted text.
-export function Quiet(props: {
-  state: "idle" | "unavailable" | "empty";
-  children: JSX.Element;
-}) {
+function Quiet(props: { state: ItemState["state"]; children: JSX.Element }) {
   return (
     <p data-state={props.state} class="text-muted">
       {props.children}
@@ -54,7 +53,16 @@ export function Slot(props: {
   checks: CheckState[];
   children: JSX.Element;
 }) {
-  const state = () => item_state(props.checks);
+  const view = () => item_state(props.checks);
+  const state = () => view().state;
+  const error = () => {
+    const current = view();
+    return current.state === "error" ? current.error : undefined;
+  };
+  const more = () => {
+    const current = view();
+    return current.state === "ready" && current.more;
+  };
   const fault = (error: Error) => (
     <Fault
       base={props.base}
@@ -67,11 +75,8 @@ export function Slot(props: {
   return (
     <ErrorBoundary fallback={fault}>
       <Switch>
-        <Match when={state() === "idle"}>
-          <Quiet state="idle">{props.description}</Quiet>
-        </Match>
-        <Match when={state() === "unavailable"}>
-          <Quiet state="unavailable">{props.description}</Quiet>
+        <Match when={state() === "idle" || state() === "unavailable"}>
+          <Quiet state={state()}>{props.description}</Quiet>
         </Match>
         <Match when={state() === "loading"}>
           <div class="flex items-center gap-0.5">
@@ -84,18 +89,11 @@ export function Slot(props: {
             {i18n("No information available", props.lang)}
           </Quiet>
         </Match>
-        <Match
-          when={
-            state() === "error" &&
-            props.checks.find((check) => check.error !== undefined)?.error
-          }
-        >
-          {(error) => fault(error())}
-        </Match>
+        <Match when={error()}>{(error) => fault(error())}</Match>
         <Match when={state() === "ready"}>
           <div data-state="ready" class="contents">
             {props.children}
-            <Show when={partly_pending(props.checks)}>
+            <Show when={more()}>
               <Pending />
             </Show>
           </div>

@@ -1,6 +1,6 @@
 import * as lookup from "@istrust/lookup";
 import { Accessor, createMemo, createResource } from "solid-js";
-import type { CheckState } from "../../async/state";
+import type { CheckState } from "../../async";
 import type { Section } from "../sections/section";
 import { keep } from "./keep";
 import { declares, platform, unavailable, type BriefEnv } from "./platform";
@@ -31,15 +31,15 @@ export function createBrief(
         ? data.latest
         : undefined;
     const state = (key: lookup.Key<unknown>): CheckState => {
-      if (domain.loading) return { status: "pending", has: false };
-      if (current() === undefined) return { status: "idle", has: false };
+      if (domain.loading) return { status: "pending" };
+      if (current() === undefined) return { status: "idle" };
       if (data.state === "errored") {
-        return { status: "error", has: false, error: data.error as Error };
+        return { status: "error", error: data.error as Error };
       }
       const resolved = found();
       return resolved === undefined
-        ? { status: "pending", has: false }
-        : { status: "done", has: resolved.has(key) };
+        ? { status: "pending" }
+        : { status: resolved.has(key) ? "found" : "empty" };
     };
     return { check, found, state };
   });

@@ -1,29 +1,28 @@
 // How one check stands for an item: `idle` while there is no domain to check
-// (none asked for, or not a valid one), still running, failed, or done. `has` is
-// true when it found data for the item's key, and `error` is why it failed.
-export interface CheckState {
-  status: "idle" | "pending" | "error" | "done";
-  has: boolean;
-  error?: Error;
-}
+// (none asked for, or not a valid one), still running, failed, or done, having
+// found data for the item's key or not.
+export type CheckState =
+  | { status: "idle" | "pending" | "empty" | "found" }
+  | { status: "error"; error: Error };
 
+// What an item shows, from the checks that declare its key. A ready item has
+// `more` while some of them are still pending.
 export type ItemState =
-  "idle" | "ready" | "loading" | "empty" | "error" | "unavailable";
+  | { state: "ready"; more: boolean }
+  | { state: "error"; error: Error }
+  | { state: "idle" | "loading" | "empty" | "unavailable" };
 
-// The state of an item from the checks that declare its key. No check means
-// this platform can't find it (`UnavailableError` says why).
+// No check means this platform can't find the key (`UnavailableError` says
+// why). Otherwise the first that applies: data, still on its way, none found,
+// failed, nothing to check yet.
 export function item_state(checks: CheckState[]): ItemState {
-  if (checks.length === 0) return "unavailable";
-  if (checks.some((check) => check.has)) return "ready";
-  if (checks.some((check) => check.status === "pending")) return "loading";
-  if (checks.some((check) => check.status === "done")) return "empty";
-  if (checks.some((check) => check.status === "error")) return "error";
-  return "idle";
-}
+  const any = (status: CheckState["status"]) =>
+    checks.some((check) => check.status === status);
 
-// Some checks still run while others are in: the item shows what it has, with
-// a pending marker.
-export function partly_pending(checks: CheckState[]) {
-  const pending = checks.filter((check) => check.status === "pending");
-  return pending.length > 0 && pending.length < checks.length;
+  if (checks.length === 0) return { state: "unavailable" };
+  if (any("found")) return { state: "ready", more: any("pending") };
+  if (any("pending")) return { state: "loading" };
+  if (any("empty")) return { state: "empty" };
+  const failed = checks.find((check) => check.status === "error");
+  return failed ? { state: "error", error: failed.error } : { state: "idle" };
 }
