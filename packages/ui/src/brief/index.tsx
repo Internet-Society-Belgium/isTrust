@@ -2,4 +2,9 @@
 export type { Cache, Finding } from "@istrust/lookup";
 export { Brief } from "./components/brief";
 export { BriefDebug } from "./components/debug";
-export { createBrief, type BriefEnv } from "./model/create";
+export { createBrief } from "./model/create";
+export {
+  unavailable_error,
+  type BriefEnv,
+  type UnavailableError,
+} from "./model/env";

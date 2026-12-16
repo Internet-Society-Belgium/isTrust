@@ -7,6 +7,7 @@ import { IconArrowDown } from "../../kit/icon";
 import { IssueLink, IssueNote } from "../../kit/issue";
 import { List } from "../../kit/list";
 import type { BriefModel } from "../model/create";
+import type { UnavailableError } from "../model/env";
 import type { AnyItem, Section } from "../sections/section";
 import { Frame } from "./frame";
 
@@ -24,7 +25,7 @@ export function SectionView(props: { brief: BriefModel; section: Section }) {
             props.section.items.map((item) => item.shows),
           )}
         >
-          <Unavailable app={props.brief.env.app} />
+          {(error) => <Unavailable error={error()} />}
         </Show>
       }
     >
@@ -35,23 +36,20 @@ export function SectionView(props: { brief: BriefModel; section: Section }) {
   );
 }
 
-// Why the platform can't find what a section shows (ADR-0004): the website
-// isn't an extension, and an extension lacks it only where the browser keeps it
-// from extensions (Safari and Firefox on Android have no history API).
-function Unavailable(props: { app: "website" | "extension" }) {
+// Why the platform can't find what a section shows, as the app gave it: a
+// link when it says where to get it, a note otherwise.
+function Unavailable(props: { error: UnavailableError }) {
   const env = useContext(EnvContext);
+  const text = () => i18n(props.error.description, env.lang);
 
   return (
-    <Show
-      when={props.app === "website"}
-      fallback={
-        <IssueNote>{i18n("Browser doesn't share history", env.lang)}</IssueNote>
-      }
-    >
-      <IssueLink href={`${env.base ?? ""}#_get`}>
-        {i18n("Only available in the extension", env.lang)}
-        <IconArrowDown />
-      </IssueLink>
+    <Show when={props.error.link} fallback={<IssueNote>{text()}</IssueNote>}>
+      {(link) => (
+        <IssueLink href={`${env.base ?? ""}${link()}`}>
+          {text()}
+          <IconArrowDown />
+        </IssueLink>
+      )}
     </Show>
   );
 }

@@ -4,6 +4,7 @@ import {
   Brief,
   BriefDebug,
   createBrief,
+  unavailable_error,
   type Cache,
 } from "@istrust/ui/brief/index";
 import { Issue } from "@istrust/ui/kit/issue/index";
@@ -73,7 +74,7 @@ export function App(props: { lang: string }) {
     },
     cache,
     canBypassCORS: false,
-    app: "website",
+    visits: unavailable_error("Only available in the extension", "#_get"),
   });
 
   const search = (text: string) => {

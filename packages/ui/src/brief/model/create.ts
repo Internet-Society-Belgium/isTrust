@@ -2,16 +2,8 @@ import * as lookup from "@istrust/lookup";
 import { Accessor, createMemo, createResource } from "solid-js";
 import type { CheckState } from "../../async/state";
 import { checks_for, declares, unavailable } from "./checks";
+import { lookup_env, type BriefEnv } from "./env";
 import { keep } from "./keep";
-
-// What the app supplies: the user's language, the base URL for links back to
-// the website, what the platform can do, and which app it is, which says why
-// the platform can't do the rest.
-export interface BriefEnv extends lookup.Env {
-  lang: string;
-  base?: string;
-  app: "website" | "extension";
-}
 
 export type BriefModel = ReturnType<typeof createBrief>;
 
@@ -29,9 +21,10 @@ export function createBrief(
   // only right in the "ready" state.
   const current = () => (domain.state === "ready" ? domain.latest : undefined);
 
-  const runs = checks_for(env).map((check) => {
+  const platform = lookup_env(env);
+  const runs = checks_for(platform).map((check) => {
     const [data] = createResource(current, (names) =>
-      check.run(names[check.scope], env),
+      check.run(names[check.scope], platform),
     );
     const found = () =>
       current() !== undefined && data.state === "ready"
@@ -72,7 +65,7 @@ export function createBrief(
       runs
         .filter((run) => declares(run.check, key))
         .map((run) => run.state(key)),
-    // Whether this platform can't find any of the keys.
+    // Why this platform can't find any of the keys. Nothing when it can.
     unavailable: (keys: lookup.Key<unknown>[]) => unavailable(keys, env),
     // Runs every check again for the same query.
     reload: () => void refetch(),

@@ -1,4 +1,5 @@
 import * as lookup from "@istrust/lookup";
+import { lookup_env, type BriefEnv, type UnavailableError } from "./env";
 
 export type AnyCheck = lookup.Check<Record<string, lookup.Key<unknown>>>;
 
@@ -19,9 +20,16 @@ export function declares(check: AnyCheck, key: lookup.Key<unknown>) {
   return Object.values(check.keys).some(({ id }) => id === key.id);
 }
 
-// Whether no check this platform can run finds any of `keys`.
-export function unavailable(keys: lookup.Key<unknown>[], env: lookup.Env) {
-  return !checks_for(env).some((check) =>
-    keys.some((key) => declares(check, key)),
-  );
+// Why no check this platform can run finds any of `keys`: the reason the app
+// gave for what those checks need. Nothing when some check can find one.
+export function unavailable(
+  keys: lookup.Key<unknown>[],
+  env: BriefEnv,
+): UnavailableError | undefined {
+  const finds = (check: AnyCheck) => keys.some((key) => declares(check, key));
+  if (checks_for(lookup_env(env)).some(finds)) return undefined;
+  return all
+    .filter(finds)
+    .map((check) => (check.needs === undefined ? undefined : env[check.needs]))
+    .find((need) => need instanceof Error);
 }

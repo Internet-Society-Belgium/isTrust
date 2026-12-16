@@ -2,6 +2,8 @@ import { fr } from "./translations/fr";
 import { nl } from "./translations/nl";
 import { Translated, Translations } from "./types";
 
+export type { Translated } from "./types";
+
 // Register new language here
 const translations = new Map<string, Translations>()
   .set("fr", fr)

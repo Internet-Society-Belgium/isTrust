@@ -119,7 +119,6 @@ export function App() {
     base,
     cache,
     canBypassCORS: true,
-    app: "extension",
     visits,
   });
 

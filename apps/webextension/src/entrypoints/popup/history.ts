@@ -1,4 +1,4 @@
-import type { Finding } from "@istrust/ui/brief/index";
+import { unavailable_error, type Finding } from "@istrust/ui/brief/index";
 import { browser } from "#imports";
 
 // Reads the visits to a domain from the browser history.
@@ -83,6 +83,9 @@ async function get_visits(domain: string): Promise<Finding<string[]>> {
   };
 }
 
-// The reader, where the browser has one: Safari and Firefox on Android give
+// The reader, where the browser has one. Safari and Firefox on Android give
 // extensions no history API.
-export const visits = "history" in browser ? get_visits : undefined;
+export const visits =
+  "history" in browser
+    ? get_visits
+    : unavailable_error("Browser doesn't share history");
