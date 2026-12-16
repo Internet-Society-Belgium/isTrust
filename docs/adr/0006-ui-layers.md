@@ -23,7 +23,7 @@ Where a rule shows is decided in `ui`, not in the rule. `BANNER_RULES` lists the
 - `sections/`: what the brief shows, as data. Each section (Owner, Domain, Visit) is a title and a list of items. Each item names the key it shows, not the checks that find it, and the rules that mark it. Its content only formats the value. `sections/index.ts` orders them.
 - `components/`: draws any section and any item.
 
-When no check can find what a section shows on this platform, the section says why. The app gives the reason in place of what is missing: `env.visits` is either the function that reads the visit history (ADR-0004), or an `unavailable_error(description, link?)`, so an app can't leave it out without a reason. The description is a translation key, translated where the section draws it so it follows the user's language, and the link, when there is one, says where to get what is missing. `createBrief` gives the checks only the reader: `lookup` never sees the reason.
+When no check can find what a section shows on this platform, the section says why. The app gives the reason in place of what is missing: `env.visits` is either the function that reads the visit history (ADR-0004), or an `unavailable_error(description, link?)`, so an app can't leave it out without a reason. The app translates the description, since its language is known from the start, and the link, when there is one, says where to get what is missing. `createBrief` gives the checks only the reader: `lookup` never sees the reason.
 
 ## Considered Options
 

@@ -33,12 +33,7 @@ for (const file of [
   }
 
   const lines = readFileSync(file, "utf-8");
-  // A string translated where it's used, or a key passed on to be translated
-  // later, such as the description of an `unavailable_error`.
-  const matches = [
-    ...lines.matchAll(/i18n\([\s\n]*"(.*)",/g),
-    ...lines.matchAll(/unavailable_error\([\s\n]*"(.*?)"/g),
-  ];
+  const matches = lines.matchAll(/i18n\([\s\n]*"(.*)",/g);
 
   for (const match of matches) {
     const text = match.at(1);

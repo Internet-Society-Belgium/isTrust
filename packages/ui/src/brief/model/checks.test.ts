@@ -82,8 +82,6 @@ test("an app must give the reader or a reason", () => {
   const plain: BriefEnv = { ...website, visits: new Error("No history") };
   // @ts-expect-error: a text is not a reason
   const text: BriefEnv = { ...website, visits: "No history" };
-  // @ts-expect-error: the description must be a translation key
-  unavailable_error("No history here");
   expect([missing, plain, text]).toHaveLength(3);
 });
 

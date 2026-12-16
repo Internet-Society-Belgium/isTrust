@@ -1,11 +1,8 @@
-import type { Translated } from "@istrust/i18n";
 import type * as lookup from "@istrust/lookup";
 
-// Why the platform lacks something a check needs. The description is a
-// translation key, not a translated text: the section translates it each time
-// it draws, so it follows the user's language. The link, when there is one,
-// leads to where the user can get it.
-export function unavailable_error(description: Translated, link?: string) {
+// Why the platform lacks something a check needs, translated by the app. The
+// link, when there is one, leads to where the user can get it.
+export function unavailable_error(description: string, link?: string) {
   const error = new Error(description);
   error.name = "UnavailableError";
   return Object.assign(error, { description, link });

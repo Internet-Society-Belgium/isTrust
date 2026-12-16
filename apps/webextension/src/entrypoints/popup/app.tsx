@@ -1,9 +1,11 @@
 // https://github.com/PeculiarVentures/x509#%EF%B8%8F-reflect-polyfill-required
 import "reflect-metadata";
+import i18n from "@istrust/i18n";
 import {
   Brief,
   BriefDebug,
   createBrief,
+  unavailable_error,
   type Cache,
 } from "@istrust/ui/brief/index";
 import { FooterWebsiteAvailability } from "@istrust/ui/kit/footer/index";
@@ -11,7 +13,7 @@ import { HeaderLogo } from "@istrust/ui/kit/header/index";
 import { Issue } from "@istrust/ui/kit/issue/index";
 import { browser } from "#imports";
 import { createSignal, ErrorBoundary, onMount, Show } from "solid-js";
-import { visits } from "./history";
+import { get_visits } from "./history";
 
 async function get_tab() {
   const tabs = await browser.tabs.query({
@@ -71,14 +73,13 @@ export function App() {
 
   const [mode, setMode] = createSignal<"attached" | "detached">();
   const [os, setOs] = createSignal<string>();
-  const [lang, setLang] = createSignal<string>("en");
+  // The popup runs only in the browser: its language is known from the start.
+  const lang = navigator.language;
   const [debug, setDebug] = createSignal<boolean>(false);
 
   const base = "https://istrust.org/";
 
   onMount(() => {
-    setLang(navigator.language);
-
     const urlSearchParams = new URLSearchParams(window.location.search);
 
     const paramQuery = urlSearchParams.get("q");
@@ -113,13 +114,15 @@ export function App() {
   });
 
   const brief = createBrief(searchQuery, {
-    get lang() {
-      return lang();
-    },
+    lang,
     base,
     cache,
     canBypassCORS: true,
-    visits,
+    // Safari and Firefox on Android give extensions no history API.
+    visits:
+      "history" in browser
+        ? get_visits
+        : unavailable_error(i18n("Browser doesn't share history", lang)),
   });
 
   return (
@@ -145,13 +148,13 @@ export function App() {
         <div class="relative flex flex-col">
           <ErrorBoundary
             fallback={(error: Error) => (
-              <Issue base={base} lang={lang()} error={error} />
+              <Issue base={base} lang={lang} error={error} />
             )}
           >
             <Brief brief={brief}>
               <FooterWebsiteAvailability
                 base={base}
-                lang={lang()}
+                lang={lang}
                 query={searchQuery()}
               />
 

@@ -1,5 +1,6 @@
 // https://github.com/PeculiarVentures/x509#%EF%B8%8F-reflect-polyfill-required
 import "reflect-metadata";
+import i18n from "@istrust/i18n";
 import {
   Brief,
   BriefDebug,
@@ -74,7 +75,12 @@ export function App(props: { lang: string }) {
     },
     cache,
     canBypassCORS: false,
-    visits: unavailable_error("Only available in the extension", "#_get"),
+    visits: unavailable_error(
+      // Each language has its own page, so `lang` never changes here.
+      // eslint-disable-next-line solid/reactivity
+      i18n("Only available in the extension", props.lang),
+      "#_get",
+    ),
   });
 
   const search = (text: string) => {

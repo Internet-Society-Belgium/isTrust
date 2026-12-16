@@ -1,4 +1,3 @@
-import i18n from "@istrust/i18n";
 import { For, Show, useContext } from "solid-js";
 import { Dynamic } from "solid-js/web";
 import { Slot } from "../../async";
@@ -40,13 +39,15 @@ export function SectionView(props: { brief: BriefModel; section: Section }) {
 // link when it says where to get it, a note otherwise.
 function Unavailable(props: { error: UnavailableError }) {
   const env = useContext(EnvContext);
-  const text = () => i18n(props.error.description, env.lang);
 
   return (
-    <Show when={props.error.link} fallback={<IssueNote>{text()}</IssueNote>}>
+    <Show
+      when={props.error.link}
+      fallback={<IssueNote>{props.error.description}</IssueNote>}
+    >
       {(link) => (
         <IssueLink href={`${env.base ?? ""}${link()}`}>
-          {text()}
+          {props.error.description}
           <IconArrowDown />
         </IssueLink>
       )}
