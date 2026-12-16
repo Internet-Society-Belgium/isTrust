@@ -3,8 +3,14 @@ import * as rules from "@istrust/rules";
 import { createContext, For, JSX, Show, useContext } from "solid-js";
 import { Banner } from "../kit/banner";
 import { Source } from "../kit/source";
-import { labels, messages, Tone, tone } from "./messages";
-import { BANNER_RULES, REPLACES, RowRuleId } from "./placement";
+import {
+  BANNER_RULES,
+  EVIDENCE,
+  evidence,
+  labels,
+  RowRuleId,
+  Tone,
+} from "./rules";
 
 export type { RowRuleId };
 
@@ -48,14 +54,14 @@ export function EvidenceBanners(props: { found: lookup.Findings }) {
           rules.fired(rule, props.found, { now: new Date() });
         return (
           <Show when={findings().length > 0}>
-            <Banner type={tone(rule) ?? "warning"}>
-              {messages[rule](env.lang)}
+            <Banner type={EVIDENCE[rule].tone}>
+              {EVIDENCE[rule].message(env.lang)}
               <For each={findings()}>
                 {(finding) => (
                   <EvidenceSource
                     finding={finding}
                     owner={rules.rules[rule].reads.subject === "owner"}
-                    type={tone(rule)}
+                    type={EVIDENCE[rule].tone}
                   />
                 )}
               </For>
@@ -67,41 +73,43 @@ export function EvidenceBanners(props: { found: lookup.Findings }) {
   );
 }
 
+// Written out in full, so Tailwind finds the classes.
 const TEXT: Record<Tone, string> = {
   good: "text-good",
   warning: "text-warning",
   bad: "text-bad",
 };
 
-// A finding's row, with the message of the first of `rules` that fires on it.
+const tone_class = (tone?: Tone) =>
+  tone === undefined ? undefined : TEXT[tone];
+
+// A finding's row, with the message of the first of `rules` that fires on it:
+// in colour, explaining the value on hover or replacing it as the text.
 export function EvidenceRow(props: {
   finding: lookup.Finding<unknown>;
   rules?: RowRuleId[];
   children: JSX.Element;
 }) {
   const env = useContext(EnvContext);
-  const evidence = () => {
-    const rule = props.rules?.find((rule) =>
+  const rule = () =>
+    props.rules?.find((rule) =>
       rules.fires(rule, props.finding, { now: new Date() }),
     );
-    if (rule === undefined) return;
-    const color = tone(rule);
-    const message = messages[rule](env.lang);
-    const replaces = REPLACES.includes(rule);
-    return {
-      class: color === undefined ? undefined : TEXT[color],
-      title: replaces ? undefined : message,
-      text: replaces ? message : undefined,
-    };
-  };
 
   return (
-    <Show when={evidence()} fallback={props.children}>
-      {(evidence) => (
-        <div class={evidence().class} title={evidence().title}>
-          {evidence().text ?? props.children}
-        </div>
-      )}
+    <Show when={rule()} fallback={props.children}>
+      {(rule) => {
+        const entry = () => evidence(rule());
+        const message = () => entry().message(env.lang);
+        return (
+          <div
+            class={tone_class(entry().tone)}
+            title={entry().show === "hover" ? message() : undefined}
+          >
+            {entry().show === "text" ? message() : props.children}
+          </div>
+        );
+      }}
     </Show>
   );
 }
