@@ -1,4 +1,4 @@
-import { Cache, Finding, merge_findings } from "./type";
+import { Cache, merge_findings } from "./type";
 
 // What a finding is about.
 export type Subject = "owner" | "domain" | "server" | "provider";
@@ -63,19 +63,14 @@ export const merge = (...all: Findings[]): Findings => {
 export interface Env {
   cache: Cache;
   canBypassCORS: boolean;
-  // Reads the visit history from the browser. Absent where the platform has
-  // none (ADR-0004).
-  visits?: (domain: string) => Promise<Finding<string[]>>;
 }
 
 // A check: the domain name it runs on, the keys it writes, and how it runs.
-// `effective` is the registrable domain, `absolute` the full host name. `needs`
-// is what not every platform has: when its `Env` lacks it, the check can't run.
+// `effective` is the registrable domain, `absolute` the full host name.
 export interface Check<K> {
   id: string;
   scope: "effective" | "absolute";
   keys: K;
-  needs?: "visits";
   run(name: string, env: Env): Promise<Findings>;
 }
 

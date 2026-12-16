@@ -1,11 +1,16 @@
 import * as lookup from "@istrust/lookup";
 import { Accessor, createMemo, createResource } from "solid-js";
 import type { CheckState } from "../../async";
-import type { Section } from "../sections/section";
+import { checks, sections } from "../sections";
+import type { AnyCheck } from "../sections/section";
+import type { BriefEnv } from "./env";
 import { keep } from "./keep";
-import { declares, platform, unavailable, type BriefEnv } from "./platform";
 
 export type BriefModel = ReturnType<typeof createBrief>;
+
+function declares(check: AnyCheck, key: lookup.Key<unknown>) {
+  return Object.values(check.keys).some(({ id }) => id === key.id);
+}
 
 // The model of a brief: one resource per check, all started once the query's
 // domain is known. Nothing waits for another check (ADR-0002), so this never
@@ -21,10 +26,10 @@ export function createBrief(
   // only right in the "ready" state.
   const current = () => (domain.state === "ready" ? domain.latest : undefined);
 
-  const { checks, env: checks_env } = platform(env);
-  const runs = checks.map((check) => {
+  const shown = sections(env);
+  const runs = checks(shown).map((check) => {
     const [data] = createResource(current, (names) =>
-      check.run(names[check.scope], checks_env),
+      check.run(names[check.scope], env),
     );
     const found = () =>
       current() !== undefined && data.state === "ready"
@@ -58,6 +63,8 @@ export function createBrief(
   return {
     env,
     domain,
+    // What the brief shows, for what this platform has.
+    sections: shown,
     runs,
     // The findings of every check that has resolved, merged.
     arrived,
@@ -66,14 +73,6 @@ export function createBrief(
       runs
         .filter((run) => declares(run.check, key))
         .map((run) => run.state(key)),
-    // Why this platform can't find anything the section shows. Nothing when
-    // it can.
-    unavailable: (section: Section) =>
-      unavailable(
-        section.items.map((item) => item.shows),
-        checks,
-        env,
-      ),
     // Runs every check again for the same query.
     reload: () => void refetch(),
   };

@@ -2,7 +2,6 @@ import { For, JSX } from "solid-js";
 import { EnvContext, EvidenceBanners } from "../../evidence";
 import { HeaderDomain } from "../../kit/header";
 import type { BriefModel } from "../model/create";
-import { sections } from "../sections";
 import { SectionView } from "./section";
 
 // All the evidence about one domain. `children` follow the sections.
@@ -21,7 +20,7 @@ export function Brief(props: { brief: BriefModel; children?: JSX.Element }) {
       <EvidenceBanners found={props.brief.arrived()} />
 
       <div class="flex flex-col gap-1">
-        <For each={sections}>
+        <For each={props.brief.sections}>
           {(section) => <SectionView brief={props.brief} section={section} />}
         </For>
 

@@ -9,7 +9,7 @@ import {
   type Key,
   type Subject,
 } from "./check";
-import { checks } from "./checks";
+import { checks, history, type VisitReader } from "./checks";
 import { keys } from "./keys";
 import * as owner_labels from "./owner/labels";
 import * as disposableEmail from "./provider/disposable_email";
@@ -49,9 +49,19 @@ export type {
   Cache,
   ErrorType,
   ProviderType,
+  VisitReader,
 };
 
-export { checks, defineCheck, findings, key, merge, verification_rank, keys };
+export {
+  checks,
+  history,
+  defineCheck,
+  findings,
+  key,
+  merge,
+  verification_rank,
+  keys,
+};
 
 export async function get_domain(query: string, cache: Cache) {
   const absolute = parse_domain(query);

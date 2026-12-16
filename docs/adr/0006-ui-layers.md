@@ -19,11 +19,11 @@ Where a rule shows is decided in `ui`, not in the rule. One table in `evidence`,
 
 `brief` has three folders, and its `index.tsx` is all the apps can use:
 
-- `model/`: `createBrief(query, env)`. It runs every check the platform can, without naming any. A check is a descriptor: its ID, the domain name it runs on, the keys it writes, what it needs from the platform (`needs`), and how it runs.
-- `sections/`: what the brief shows, as data. Each section (Owner, Domain, Visit) is a title and a list of items. Each item names the key it shows, not the checks that find it, and the rules that mark it. Its content only formats the value. `sections/index.ts` orders them.
+- `model/`: `createBrief(query, env)`. It runs the checks every platform runs (`lookup.checks`) and those the sections bring, without naming any. A check is a descriptor: its ID, the domain name it runs on, the keys it writes, and how it runs.
+- `sections/`: what the brief shows, as data. Each section (Owner, Domain, Visit) is a title and a list of items. Each item names the key it shows, not the checks that find it, and the rules that mark it. Its content only formats the value. A section that shows what not every platform has also carries its own checks, or the reason the platform lacks them. `sections/index.ts` builds and orders them from the env.
 - `components/`: draws any section and any item.
 
-When no check can find what a section shows on this platform, the section says why. The app gives the reason in place of what is missing: `env.visits` is either the function that reads the visit history (ADR-0004), or an `unavailable_error(description, link?)`, so an app can't leave it out without a reason. The app translates the description, since its language is known from the start, and the link, when there is one, says where to get what is missing. `createBrief` gives the checks only the reader: `lookup` never sees the reason.
+When the platform lacks what a section shows, the section says why. The app gives the reason in place of what is missing: `env.visits` is either the function that reads the visit history (ADR-0004), or an `unavailable_error(description, link?)`, so an app can't leave it out without a reason. The brief builds its sections from it: given the reader, the Visit section brings its own check, `lookup.history(reader)`; given the reason, it has no check and shows the reason. Only the section that shows what may be missing knows about it: `lookup` has no notion of what a platform lacks, and no check sees the reason. The app translates the description, since its language is known from the start, and the link, when there is one, says where to get what is missing.
 
 ## Considered Options
 

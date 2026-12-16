@@ -7,4 +7,4 @@ export {
   unavailable_error,
   type BriefEnv,
   type UnavailableError,
-} from "./model/platform";
+} from "./model/env";

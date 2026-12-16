@@ -1,9 +1,10 @@
 import i18n from "@istrust/i18n";
-import { keys } from "@istrust/lookup";
+import { history, keys, type VisitReader } from "@istrust/lookup";
 import { Show } from "solid-js";
 import { DateFrequency, DatePastPeriod } from "../../kit/date";
 import { IconCalendar1, IconCalendarCheck } from "../../kit/icon";
-import { defineItem, type Section } from "./section";
+import type { UnavailableError } from "../model/env";
+import { defineItem, requires, type Section } from "./section";
 
 const first_visit = defineItem({
   testid: "first-visit",
@@ -37,7 +38,13 @@ const visit_frequency = defineItem({
   ),
 });
 
-export const visit: Section = {
-  title: (lang) => i18n("Visit", lang),
-  items: [first_visit, visit_frequency],
-};
+// The visits, read with the app's reader, or why the platform has none.
+export const visit = (visits: VisitReader | UnavailableError): Section =>
+  requires(
+    {
+      title: (lang) => i18n("Visit", lang),
+      items: [first_visit, visit_frequency],
+    },
+    visits,
+    history,
+  );

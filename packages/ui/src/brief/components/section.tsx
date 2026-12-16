@@ -6,12 +6,12 @@ import { IconArrowDown } from "../../kit/icon";
 import { IssueLink, IssueNote } from "../../kit/issue";
 import { List } from "../../kit/list";
 import type { BriefModel } from "../model/create";
-import type { UnavailableError } from "../model/platform";
+import type { UnavailableError } from "../model/env";
 import type { AnyItem, Section } from "../sections/section";
 import { Frame } from "./frame";
 
-// Any section: its items, under the reason why when this platform can't find
-// what they show.
+// Any section: its items, under the reason why when this platform lacks what
+// they show. With no check for them, its items show as unavailable.
 export function SectionView(props: { brief: BriefModel; section: Section }) {
   const env = useContext(EnvContext);
 
@@ -19,7 +19,7 @@ export function SectionView(props: { brief: BriefModel; section: Section }) {
     <Frame
       title={props.section.title(env.lang)}
       overlay={
-        <Show when={props.brief.unavailable(props.section)}>
+        <Show when={props.section.unavailable}>
           {(error) => <Unavailable error={error()} />}
         </Show>
       }
