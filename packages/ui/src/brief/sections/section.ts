@@ -12,10 +12,10 @@ export interface Item<F extends Finding<unknown>> {
   // eslint-disable-next-line no-unused-vars
   title: (lang: string) => string;
   // The title, when it needs markup.
-  Description?: Component;
+  Description?: Component<{ lang: string }>;
   // `finding` is the first one, once it has arrived.
   Icon: Component<{ finding?: F }>;
-  Content: Component<{ finding: F; index: number }>;
+  Content: Component<{ finding: F; index: number; lang: string }>;
 }
 
 // An item whose finding type is checked against its key, then forgotten, so

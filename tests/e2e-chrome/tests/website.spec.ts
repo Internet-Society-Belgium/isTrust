@@ -34,7 +34,7 @@ for (const lang of translatedLangs) {
       );
       await expect(page.getByTestId("banner")).toHaveCount(0);
       await expect(
-        page.getByTestId("first-visit").locator('[data-state="not-available"]'),
+        page.getByTestId("first-visit").locator('[data-state="unavailable"]'),
       ).toBeVisible();
       await expect(
         page.getByText(i18n("Only available in the extension", lang)),

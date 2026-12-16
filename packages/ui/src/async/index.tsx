@@ -3,8 +3,8 @@ import { ErrorBoundary, JSX, Match, Show, Switch } from "solid-js";
 import { Issue } from "../kit/issue";
 import { CheckState, item_state, partly_pending } from "./state";
 
-// The `data-state` markers (loading, error, unavailable, empty, ready,
-// not-available) are hooks for the E2E tests in tests/e2e-chrome: they don't
+// The `data-state` markers (idle, loading, error, empty, ready, unavailable)
+// are hooks for the E2E tests in tests/e2e-chrome: they don't
 // depend on the language, unlike the text. They are set in this folder only
 // (ADR-0006).
 
@@ -34,7 +34,7 @@ export function Fault(props: {
 
 // Nothing to show: muted text.
 export function Quiet(props: {
-  state: "not-available" | "unavailable" | "empty";
+  state: "idle" | "unavailable" | "empty";
   children: JSX.Element;
 }) {
   return (
@@ -67,8 +67,8 @@ export function Slot(props: {
   return (
     <ErrorBoundary fallback={fault}>
       <Switch>
-        <Match when={state() === "not-available"}>
-          <Quiet state="not-available">{props.description}</Quiet>
+        <Match when={state() === "idle"}>
+          <Quiet state="idle">{props.description}</Quiet>
         </Match>
         <Match when={state() === "unavailable"}>
           <Quiet state="unavailable">{props.description}</Quiet>

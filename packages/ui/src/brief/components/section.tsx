@@ -6,7 +6,7 @@ import { IconArrowDown } from "../../kit/icon";
 import { IssueLink, IssueNote } from "../../kit/issue";
 import { List } from "../../kit/list";
 import type { BriefModel } from "../model/create";
-import type { UnavailableError } from "../model/env";
+import type { UnavailableError } from "../model/platform";
 import type { AnyItem, Section } from "../sections/section";
 import { Frame } from "./frame";
 
@@ -19,11 +19,7 @@ export function SectionView(props: { brief: BriefModel; section: Section }) {
     <Frame
       title={props.section.title(env.lang)}
       overlay={
-        <Show
-          when={props.brief.unavailable(
-            props.section.items.map((item) => item.shows),
-          )}
-        >
+        <Show when={props.brief.unavailable(props.section)}>
           {(error) => <Unavailable error={error()} />}
         </Show>
       }
@@ -75,7 +71,7 @@ function ItemView(props: { brief: BriefModel; item: AnyItem }) {
         lang={env.lang}
         description={
           <Show when={props.item.Description} fallback={title()}>
-            <Dynamic component={props.item.Description} />
+            <Dynamic component={props.item.Description} lang={env.lang} />
           </Show>
         }
         checks={props.brief.states(props.item.shows)}
@@ -95,6 +91,7 @@ function ItemView(props: { brief: BriefModel; item: AnyItem }) {
                 component={props.item.Content}
                 finding={finding}
                 index={index}
+                lang={env.lang}
               />
             </EvidenceRow>
           )}

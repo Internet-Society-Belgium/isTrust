@@ -1,7 +1,12 @@
 import * as lookup from "@istrust/lookup";
 import { expect, test } from "vitest";
-import { checks_for, declares, unavailable } from "./checks";
-import { lookup_env, unavailable_error, type BriefEnv } from "./env";
+import {
+  declares,
+  platform,
+  unavailable_error,
+  unavailable as unavailable_on,
+  type BriefEnv,
+} from "./platform";
 
 const { keys } = lookup;
 
@@ -30,6 +35,8 @@ const no_history: BriefEnv = {
   ...extension,
   visits: unavailable_error("Browser doesn't share history"),
 };
+const unavailable = (keys: lookup.Key<unknown>[], env: BriefEnv) =>
+  unavailable_on(keys, platform(env).checks, env);
 
 test("every key is declared by a check, so a section can show it", () => {
   const every = Object.values(keys).flatMap((subject) =>
@@ -37,15 +44,14 @@ test("every key is declared by a check, so a section can show it", () => {
   );
   for (const key of every) {
     expect(
-      checks_for(lookup_env(extension)).some((check) => declares(check, key)),
+      platform(extension).checks.some((check) => declares(check, key)),
       key.id,
     ).toBe(true);
   }
 });
 
 test("a check runs only where the platform has what it needs", () => {
-  const ids = (env: BriefEnv) =>
-    checks_for(lookup_env(env)).map((check) => check.id);
+  const ids = (env: BriefEnv) => platform(env).checks.map((check) => check.id);
 
   expect(ids(extension)).toContain("history");
   expect(ids(website)).not.toContain("history");
@@ -71,8 +77,8 @@ test("an unavailable key gives the reason the app gave", () => {
 });
 
 test("the checks never see the reason", () => {
-  expect(lookup_env(website).visits).toBeUndefined();
-  expect(lookup_env(extension).visits).toBe(extension.visits);
+  expect(platform(website).env.visits).toBeUndefined();
+  expect(platform(extension).env.visits).toBe(extension.visits);
 });
 
 test("an app must give the reader or a reason", () => {
@@ -87,8 +93,8 @@ test("an app must give the reader or a reason", () => {
 
 test("whois comes before the certificate", () => {
   expect(
-    checks_for(lookup_env(website))
-      .filter((check) => declares(check, keys.owner.organization))
+    platform(website)
+      .checks.filter((check) => declares(check, keys.owner.organization))
       .map((check) => check.id),
   ).toStrictEqual(["whois", "certificate"]);
 });

@@ -1,7 +1,6 @@
 import i18n from "@istrust/i18n";
 import { keys } from "@istrust/lookup";
-import { Show, useContext } from "solid-js";
-import { EnvContext } from "../../evidence";
+import { Show } from "solid-js";
 import { DateFrequency, DatePastPeriod } from "../../kit/date";
 import { IconCalendar1, IconCalendarCheck } from "../../kit/icon";
 import { defineItem, type Section } from "./section";
@@ -12,19 +11,16 @@ const first_visit = defineItem({
   rules: ["domain.never-visited", "domain.first-visit-today"],
   title: (lang) => i18n("First visit", lang),
   Icon: IconCalendar1,
-  Content: (props) => {
-    const env = useContext(EnvContext);
-    return (
-      <Show when={props.finding.value.at(0)}>
-        {(first) => (
-          <>
-            {i18n("First visited", env.lang)}{" "}
-            <DatePastPeriod lang={env.lang} date={first()} />
-          </>
-        )}
-      </Show>
-    );
-  },
+  Content: (props) => (
+    <Show when={props.finding.value.at(0)}>
+      {(first) => (
+        <>
+          {i18n("First visited", props.lang)}{" "}
+          <DatePastPeriod lang={props.lang} date={first()} />
+        </>
+      )}
+    </Show>
+  ),
 });
 
 const visit_frequency = defineItem({
@@ -33,15 +29,12 @@ const visit_frequency = defineItem({
   rules: ["domain.not-enough-history"],
   title: (lang) => i18n("Frequency of visits", lang),
   Icon: IconCalendarCheck,
-  Content: (props) => {
-    const env = useContext(EnvContext);
-    return (
-      <>
-        {i18n("Visited", env.lang)}{" "}
-        <DateFrequency lang={env.lang} dates={props.finding.value} />
-      </>
-    );
-  },
+  Content: (props) => (
+    <>
+      {i18n("Visited", props.lang)}{" "}
+      <DateFrequency lang={props.lang} dates={props.finding.value} />
+    </>
+  ),
 });
 
 export const visit: Section = {

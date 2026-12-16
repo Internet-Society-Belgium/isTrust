@@ -1,9 +1,9 @@
 import * as lookup from "@istrust/lookup";
 import { Accessor, createMemo, createResource } from "solid-js";
 import type { CheckState } from "../../async/state";
-import { checks_for, declares, unavailable } from "./checks";
-import { lookup_env, type BriefEnv } from "./env";
+import type { Section } from "../sections/section";
 import { keep } from "./keep";
+import { declares, platform, unavailable, type BriefEnv } from "./platform";
 
 export type BriefModel = ReturnType<typeof createBrief>;
 
@@ -21,17 +21,18 @@ export function createBrief(
   // only right in the "ready" state.
   const current = () => (domain.state === "ready" ? domain.latest : undefined);
 
-  const platform = lookup_env(env);
-  const runs = checks_for(platform).map((check) => {
+  const { checks, env: checks_env } = platform(env);
+  const runs = checks.map((check) => {
     const [data] = createResource(current, (names) =>
-      check.run(names[check.scope], platform),
+      check.run(names[check.scope], checks_env),
     );
     const found = () =>
       current() !== undefined && data.state === "ready"
         ? data.latest
         : undefined;
     const state = (key: lookup.Key<unknown>): CheckState => {
-      if (current() === undefined) return { status: "unavailable", has: false };
+      if (domain.loading) return { status: "pending", has: false };
+      if (current() === undefined) return { status: "idle", has: false };
       if (data.state === "errored") {
         return { status: "error", has: false, error: data.error as Error };
       }
@@ -65,8 +66,14 @@ export function createBrief(
       runs
         .filter((run) => declares(run.check, key))
         .map((run) => run.state(key)),
-    // Why this platform can't find any of the keys. Nothing when it can.
-    unavailable: (keys: lookup.Key<unknown>[]) => unavailable(keys, env),
+    // Why this platform can't find anything the section shows. Nothing when
+    // it can.
+    unavailable: (section: Section) =>
+      unavailable(
+        section.items.map((item) => item.shows),
+        checks,
+        env,
+      ),
     // Runs every check again for the same query.
     reload: () => void refetch(),
   };

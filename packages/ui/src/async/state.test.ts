@@ -3,7 +3,7 @@ import { CheckState, item_state, partly_pending } from "./state";
 
 const pending: CheckState = { status: "pending", has: false };
 const error: CheckState = { status: "error", has: false };
-const unavailable: CheckState = { status: "unavailable", has: false };
+const idle: CheckState = { status: "idle", has: false };
 const empty: CheckState = { status: "done", has: false };
 const data: CheckState = { status: "done", has: true };
 
@@ -15,9 +15,9 @@ describe("item_state", () => {
     ["some failed, the rest pending", [error, pending], "loading"],
     ["done without data", [empty, empty], "empty"],
     ["done without data beside a failure", [empty, error], "empty"],
-    ["every check failed", [error, unavailable], "error"],
-    ["every check unavailable", [unavailable], "unavailable"],
-    ["no check declares the key", [], "not-available"],
+    ["every check failed", [error, error], "error"],
+    ["no domain to check", [idle, idle], "idle"],
+    ["no check declares the key", [], "unavailable"],
   ])("%s", (_, checks, state) => {
     expect(item_state(checks)).toBe(state);
   });

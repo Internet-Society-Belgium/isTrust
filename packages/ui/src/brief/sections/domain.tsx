@@ -1,7 +1,6 @@
 import i18n from "@istrust/i18n";
 import { keys } from "@istrust/lookup";
-import { Match, Show, Switch, useContext } from "solid-js";
-import { EnvContext } from "../../evidence";
+import { Match, Show, Switch } from "solid-js";
 import { DatePastPeriod } from "../../kit/date";
 import {
   IconCalendar1,
@@ -18,31 +17,25 @@ const registration = defineItem({
   rules: ["domain.registered-6-months", "domain.registered-1-year"],
   title: (lang) => i18n("Registration", lang),
   Icon: IconCalendar1,
-  Content: (props) => {
-    const env = useContext(EnvContext);
-    return (
-      <>
-        <Show when={props.index === 0} fallback={i18n("and", env.lang)}>
-          {i18n("Registered", env.lang)}
-        </Show>{" "}
-        <DatePastPeriod lang={env.lang} date={props.finding.value} />
-      </>
-    );
-  },
+  Content: (props) => (
+    <>
+      <Show when={props.index === 0} fallback={i18n("and", props.lang)}>
+        {i18n("Registered", props.lang)}
+      </Show>{" "}
+      <DatePastPeriod lang={props.lang} date={props.finding.value} />
+    </>
+  ),
 });
 
 const dnssec = defineItem({
   testid: "dnssec",
   shows: keys.server.dnssec,
   title: (lang) => `${i18n("Protection with", lang)} DNSSEC`,
-  Description: () => {
-    const env = useContext(EnvContext);
-    return (
-      <>
-        {i18n("Protection with", env.lang)} <TermDNSSEC lang={env.lang} />
-      </>
-    );
-  },
+  Description: (props) => (
+    <>
+      {i18n("Protection with", props.lang)} <TermDNSSEC lang={props.lang} />
+    </>
+  ),
   Icon: (props) => (
     <Switch fallback={<IconShield />}>
       <Match when={props.finding?.value === true}>
@@ -53,20 +46,17 @@ const dnssec = defineItem({
       </Match>
     </Switch>
   ),
-  Content: (props) => {
-    const env = useContext(EnvContext);
-    return (
-      <>
-        <Show
-          when={props.finding.value}
-          fallback={i18n("Not protected with", env.lang)}
-        >
-          {i18n("Protected with", env.lang)}
-        </Show>{" "}
-        <TermDNSSEC lang={env.lang} />
-      </>
-    );
-  },
+  Content: (props) => (
+    <>
+      <Show
+        when={props.finding.value}
+        fallback={i18n("Not protected with", props.lang)}
+      >
+        {i18n("Protected with", props.lang)}
+      </Show>{" "}
+      <TermDNSSEC lang={props.lang} />
+    </>
+  ),
 });
 
 export const domain: Section = {

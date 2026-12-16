@@ -8,16 +8,10 @@ import { SectionView } from "./section";
 // All the evidence about one domain. `children` follow the sections.
 export function Brief(props: { brief: BriefModel; children?: JSX.Element }) {
   return (
-    <EnvContext.Provider
-      value={{
-        get lang() {
-          return props.brief.env.lang;
-        },
-        get base() {
-          return props.brief.env.base;
-        },
-      }}
-    >
+    // A brief keeps one env object, and its getters, such as `lang`, stay
+    // reactive: reading it once is enough.
+    // eslint-disable-next-line solid/reactivity
+    <EnvContext.Provider value={props.brief.env}>
       <HeaderDomain
         base={props.brief.env.base}
         lang={props.brief.env.lang}

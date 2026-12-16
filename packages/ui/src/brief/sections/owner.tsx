@@ -1,7 +1,5 @@
 import i18n from "@istrust/i18n";
 import { keys } from "@istrust/lookup";
-import { useContext } from "solid-js";
-import { EnvContext } from "../../evidence";
 import { Country } from "../../kit/country";
 import { IconBriefcase, IconMapPin, IconUser } from "../../kit/icon";
 import { ListAdditionalItem } from "../../kit/list";
@@ -38,14 +36,11 @@ const country = defineItem({
   shows: keys.owner.country,
   title: (lang) => i18n("Country of residence", lang),
   Icon: IconMapPin,
-  Content: (props) => {
-    const env = useContext(EnvContext);
-    return (
-      <ListAdditionalItem index={props.index}>
-        <Country lang={env.lang} value={props.finding.value} type="text" />
-      </ListAdditionalItem>
-    );
-  },
+  Content: (props) => (
+    <ListAdditionalItem index={props.index}>
+      <Country lang={props.lang} value={props.finding.value} type="text" />
+    </ListAdditionalItem>
+  ),
 });
 
 export const owner: Section = {
