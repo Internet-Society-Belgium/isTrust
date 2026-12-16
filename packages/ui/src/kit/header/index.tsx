@@ -3,6 +3,7 @@ import { ErrorBoundary, Show, Suspense } from "solid-js";
 import { IconIsTrust } from "../icon";
 import { Issue } from "../issue";
 import { Overflow } from "../overflow";
+import { Spinner } from "../spinner";
 
 export function HeaderLogo() {
   return (
@@ -38,7 +39,7 @@ export function HeaderDomain(props: {
             <div class="flex items-center gap-0.5">
               <p class="text-muted">{i18n("Configuring", props.lang)}</p>
               <div class="p-1">
-                <div class="border-muted size-4 animate-spin rounded-full border-2 border-t-transparent" />
+                <Spinner />
               </div>
             </div>
           }

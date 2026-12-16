@@ -5,6 +5,14 @@ import { IconExternalLink, IconInfo } from "../icon";
 import { List } from "../list";
 import { Popover } from "../popover";
 
+// The trigger's hover colour: the colour of the rule it belongs to, if any.
+// Written out in full, so Tailwind finds the classes.
+const HOVER = {
+  good: "hover:bg-good/10",
+  warning: "hover:bg-warning/10",
+  bad: "hover:bg-bad/10",
+};
+
 // Where a finding comes from, and how far that source verified it.
 export interface SourceItem {
   organization: string;
@@ -33,13 +41,9 @@ export function Source(props: {
       <Popover
         trigger={<IconInfo />}
         triggerClass={
-          props.type === "good"
-            ? "hover:bg-good/10"
-            : props.type === "warning"
-              ? "hover:bg-warning/10"
-              : props.type === "bad"
-                ? "hover:bg-bad/10"
-                : "hover:bg-container-darker"
+          props.type === undefined
+            ? "hover:bg-container-darker"
+            : HOVER[props.type]
         }
       >
         <span>{i18n("Information provided", props.lang)}</span>

@@ -1,6 +1,7 @@
 import i18n from "@istrust/i18n";
 import { ErrorBoundary, JSX, Match, Show, Switch } from "solid-js";
 import { Issue } from "../kit/issue";
+import { Spinner } from "../kit/spinner";
 import { CheckState, item_state, ItemState } from "./state";
 
 export type { CheckState } from "./state";
@@ -14,7 +15,7 @@ export type { CheckState } from "./state";
 function Pending() {
   return (
     <div data-state="loading" class="p-1">
-      <div class="border-muted/75 size-4 animate-spin rounded-full border-2 border-t-transparent" />
+      <Spinner />
     </div>
   );
 }
