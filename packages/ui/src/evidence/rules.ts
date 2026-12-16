@@ -71,7 +71,7 @@ export const EVIDENCE = {
   },
   "domain.never-visited": {
     show: "text",
-    tone: "bad",
+    tone: "warning",
     message: (lang) => i18n("Never visited", lang),
   },
   "domain.first-visit-today": {
