@@ -70,10 +70,16 @@ test("shows the owner from whois while the certificate is on its way", async ({
   const pending = organization.locator('[data-state="loading"]');
   await expect(organization).toContainText("Internet Society");
   await expect(pending).toBeVisible();
+  await expect(
+    organization.getByTitle(i18n("Checking verification", "en")),
+  ).toBeVisible();
 
   answer_certificate();
   await expect(pending).toHaveCount(0);
   await expect(organization).toContainText("Internet Society");
+  await expect(
+    organization.getByTitle(i18n("Checking verification", "en")),
+  ).toHaveCount(0);
   await wait_for_results(page);
 });
 

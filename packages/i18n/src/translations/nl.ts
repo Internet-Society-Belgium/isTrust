@@ -5,6 +5,7 @@ export const nl: Translations = {
   "Proxy service": "Proxydienst",
   declared: "opgegeven",
   "identity verified": "identiteit geverifieerd",
+  issued: "uitgegeven op",
   "legitimacy verified": "legitimiteit geverifieerd",
   "# day ago": "# dag geleden",
   "# day per month": "# dag per maand",
@@ -33,8 +34,10 @@ export const nl: Translations = {
   "As we want to protect your privacy, NO personal data is processed nor stored on this website. Similarly, NO cookie is used for tracking purposes":
     "Omdat wij uw privacy willen beschermen, worden er GEEN persoonlijke gegevens verwerkt of opgeslagen op deze website. Evenzo worden er GEEN cookies gebruikt voor trackingdoeleinden",
   "Browser doesn't share history": "Browser deelt geschiedenis niet",
+  "Checking verification": "Verificatie wordt gecontroleerd",
   Configuring: "Configureren",
   "Country of residence": "Land van verblijf",
+  "Declared, not verified": "Opgegeven, niet geverifieerd",
   "Differs from the verified name": "Verschilt van de geverifieerde naam",
   Domain: "Domein",
   "Domain name": "Domeinnaam",
@@ -90,6 +93,8 @@ export const nl: Translations = {
   "Registered less than 6 months ago":
     "Minder dan 6 maanden geleden geregistreerd",
   Registration: "Registratie",
+  "Registration date unknown: certificate not compared":
+    "Registratiedatum onbekend: certificaat niet vergeleken",
   Reload: "Vernieuwen",
   "Scientific research": "Wetenschappelijk onderzoek",
   Submit: "Verzenden",
@@ -101,6 +106,9 @@ export const nl: Translations = {
   "Unexpected error": "Onverwachte fout",
   "Used to mask the real owner":
     "Gebruikt om de werkelijke eigenaar te maskeren",
+  "Verification could not be checked":
+    "Verificatie kon niet worden gecontroleerd",
+  Verified: "Geverifieerd",
   "Verified before the current registration":
     "Geverifieerd vóór de huidige registratie",
   "Verify the trustworthiness of any website":

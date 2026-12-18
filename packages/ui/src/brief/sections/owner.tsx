@@ -8,7 +8,11 @@ import { defineItem, type Section } from "./section";
 const individual = defineItem({
   testid: "individual",
   shows: keys.owner.individual,
-  rules: ["owner.proxy-individual"],
+  rules: [
+    "owner.proxy-individual",
+    "owner.outdated-individual",
+    "owner.not-confirmed-individual",
+  ],
   title: (lang) => i18n("Individual name", lang),
   Icon: IconUser,
   Content: (props) => (
@@ -21,7 +25,12 @@ const individual = defineItem({
 const organization = defineItem({
   testid: "organization",
   shows: keys.owner.organization,
-  rules: ["owner.privacy-organization", "owner.proxy-organization"],
+  rules: [
+    "owner.privacy-organization",
+    "owner.proxy-organization",
+    "owner.outdated-organization",
+    "owner.not-confirmed-organization",
+  ],
   title: (lang) => i18n("Organization name", lang),
   Icon: IconBriefcase,
   Content: (props) => (
