@@ -79,7 +79,7 @@ What a rule says about a finding when its condition holds, for example "register
 _Avoid_: Message, result
 
 **Indicator**:
-A rule for a condition that attackers are known to exploit, for example a domain registered less than a year ago, a privacy or proxy registrant, a disposable email provider, or a domain never visited before today. An indicator is always shown as an alert: it is a rule whose category is alert.
+A rule for a condition that attackers are known to exploit, for example a domain registered less than a year ago, a privacy or proxy registrant, a declared owner name that differs from a verified one, a disposable email provider, or a domain never visited before today. An indicator is always shown as an alert: it is a rule whose category is alert.
 _Avoid_: Red flag, threat, risk
 
 **Evidence**:

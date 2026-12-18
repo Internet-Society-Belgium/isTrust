@@ -5,9 +5,15 @@ import { RuleId, rules } from "./rules";
 export type { Context, Rule, RuleCategory, RuleId };
 export { rules };
 
-// Whether one rule fires on one finding of the key it reads.
-export function fires(rule: RuleId, finding: Finding<unknown>, ctx: Context) {
-  return (rules[rule] as Rule<Finding<unknown>>).test(finding, ctx);
+// Whether one rule fires on one finding of the key it reads. `all` is every
+// finding of that key, `finding` among them.
+export function fires(
+  rule: RuleId,
+  finding: Finding<unknown>,
+  ctx: Context,
+  all: readonly Finding<unknown>[],
+) {
+  return (rules[rule] as Rule<Finding<unknown>>).test(finding, ctx, all);
 }
 
 // The findings a rule fires on.
@@ -16,7 +22,7 @@ export function findings_fired_on(
   found: Findings,
   ctx: Context,
 ): Finding<unknown>[] {
-  return found
-    .get(rules[rule].reads as Key<Finding<unknown>>)
-    .filter((finding) => fires(rule, finding, ctx));
+  const key = rules[rule].reads as Key<Finding<unknown>>;
+  const all = found.get(key);
+  return all.filter((finding) => fires(rule, finding, ctx, all));
 }

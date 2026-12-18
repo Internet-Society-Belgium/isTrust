@@ -20,6 +20,57 @@ function verified(level: lookup.OwnerVerification) {
     ca_verification(finding) === level;
 }
 
+// Whether any source verified the finding: a certificate authority or a
+// registry.
+function verified_by_any(finding: lookup.OwnerFinding<string>) {
+  return finding.sources.some((source) => source.verification !== undefined);
+}
+
+// A declared finding that the verified findings of the same key don't confirm:
+// the owner declared one name, and a source verified another. `confirms` says
+// whether a verified value confirms the declared one.
+function not_confirmed(
+  confirms: (verified: string, declared: string) => boolean,
+) {
+  return (
+    finding: lookup.OwnerFinding<string>,
+    _ctx: unknown,
+    all: readonly lookup.OwnerFinding<string>[],
+  ) => {
+    if (verified_by_any(finding)) return false;
+    const verified = all.filter(
+      (other) => other !== finding && verified_by_any(other),
+    );
+    return (
+      verified.length > 0 &&
+      !verified.some((other) => confirms(other.value, finding.value))
+    );
+  };
+}
+
+// The words of a name, compared the way findings merge (case, accents and
+// punctuation ignored).
+function words(value: string) {
+  return String(lookup.normalize(value))
+    .split(/\s+/)
+    .filter((word) => word !== "");
+}
+
+// The same name, compared the way findings merge.
+const same_name = (verified: string, declared: string) =>
+  lookup.normalize(verified) === lookup.normalize(declared);
+
+// A certificate lists an individual's given name and surname as separate
+// names: one of them confirms a declared full name that contains its words.
+const part_of_name = (verified: string, declared: string) => {
+  const declaredWords = words(declared);
+  const verifiedWords = words(verified);
+  return (
+    verifiedWords.length > 0 &&
+    verifiedWords.every((word) => declaredWords.includes(word))
+  );
+};
+
 function labelled(id: lookup.LabelId) {
   return (finding: lookup.Finding<unknown>) =>
     finding.labels?.some((label) => label.id === id) === true;
@@ -79,6 +130,20 @@ export const rules = {
     reads: keys.owner.individual,
     category: "alert",
     test: labelled("proxy"),
+  }),
+
+  // Countries are left out: whois gives a name or a code, the certificate a
+  // code, and the country of residence may differ from that of incorporation.
+  "owner.not-confirmed-organization": defineRule({
+    reads: keys.owner.organization,
+    category: "alert",
+    test: not_confirmed(same_name),
+  }),
+
+  "owner.not-confirmed-individual": defineRule({
+    reads: keys.owner.individual,
+    category: "alert",
+    test: not_confirmed(part_of_name),
   }),
 
   "domain.registered-6-months": defineRule({

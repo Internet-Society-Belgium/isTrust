@@ -29,6 +29,7 @@ export type Translated =
   | "Browser doesn't share history"
   | "Configuring"
   | "Country of residence"
+  | "Differs from the verified name"
   | "Domain"
   | "Domain name"
   | "Feature not available"

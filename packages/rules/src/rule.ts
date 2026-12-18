@@ -9,11 +9,13 @@ export interface Context {
 }
 
 // Reads the findings of one key. `test` says whether the rule fires on a
-// finding. A rule has one outcome: two outcomes are two rules.
+// finding; `all` is every finding of that key, this one among them, for a rule
+// that compares a finding with the others. A rule has one outcome: two outcomes
+// are two rules.
 export interface Rule<F, K extends Key<unknown> = Key<F>> {
   reads: K;
   category: RuleCategory;
-  test(finding: F, ctx: Context): boolean;
+  test(finding: F, ctx: Context, all: readonly F[]): boolean;
 }
 
 // Keeps the exact key the rule reads, so an item can only list rules that
