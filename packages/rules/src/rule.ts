@@ -1,7 +1,7 @@
 import type { Key } from "@istrust/lookup";
 
-// What a rule says: a warning (alert), a weak signal (hint), or a verdict a
-// source gave (decision).
+// What a rule says: an indicator to notice (alert), what a finding means
+// (hint), or a verdict a source gave (decision).
 export type RuleCategory = "alert" | "hint" | "decision";
 
 export interface Context {

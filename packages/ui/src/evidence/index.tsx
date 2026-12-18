@@ -5,10 +5,10 @@ import { Banner } from "../kit/banner";
 import { Source } from "../kit/source";
 import {
   BANNER_RULES,
-  EVIDENCE,
-  evidence,
   labels,
   RowRuleId,
+  statement,
+  STATEMENTS,
   Tone,
 } from "./rules";
 
@@ -62,14 +62,14 @@ export function EvidenceBanners(props: { found: lookup.Findings }) {
           rules.fired(rule, props.found, { now: env.now() });
         return (
           <Show when={findings().length > 0}>
-            <Banner type={EVIDENCE[rule].tone}>
-              {EVIDENCE[rule].message(env.lang)}
+            <Banner type={STATEMENTS[rule].tone}>
+              {STATEMENTS[rule].text(env.lang)}
               <Index each={findings()}>
                 {(finding) => (
                   <EvidenceSource
                     finding={finding()}
                     owner={rules.rules[rule].reads.subject === "owner"}
-                    type={EVIDENCE[rule].tone}
+                    type={STATEMENTS[rule].tone}
                   />
                 )}
               </Index>
@@ -91,8 +91,8 @@ const TEXT: Record<Tone, string> = {
 const tone_class = (tone?: Tone) =>
   tone === undefined ? undefined : TEXT[tone];
 
-// A finding's row, with the message of the first of `rules` that fires on it:
-// in colour, explaining the value on hover or replacing it as the text.
+// A finding's row, with the statement of the first of `rules` that fires on
+// it: in colour, explaining the value on hover or replacing it.
 export function EvidenceRow(props: {
   finding: lookup.Finding<unknown>;
   rules?: RowRuleId[];
@@ -107,14 +107,14 @@ export function EvidenceRow(props: {
   return (
     <Show when={rule()} fallback={props.children}>
       {(rule) => {
-        const entry = () => evidence(rule());
-        const message = () => entry().message(env.lang);
+        const entry = () => statement(rule());
+        const text = () => entry().text(env.lang);
         return (
           <div
             class={tone_class(entry().tone)}
-            title={entry().show === "hover" ? message() : undefined}
+            title={entry().show === "hover" ? text() : undefined}
           >
-            {entry().show === "text" ? message() : props.children}
+            {entry().show === "text" ? text() : props.children}
           </div>
         );
       }}

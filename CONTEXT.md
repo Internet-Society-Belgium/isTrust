@@ -79,7 +79,7 @@ What a rule says about a finding when its condition holds, for example "register
 _Avoid_: Message, result
 
 **Indicator**:
-A rule for a condition that attackers are known to exploit, for example a domain registered less than a year ago, a privacy or proxy registrant, a disposable email provider, or a domain never visited before today. An indicator is always shown as an alert.
+A rule for a condition that attackers are known to exploit, for example a domain registered less than a year ago, a privacy or proxy registrant, a disposable email provider, or a domain never visited before today. An indicator is always shown as an alert: it is a rule whose category is alert.
 _Avoid_: Red flag, threat, risk
 
 **Evidence**:
@@ -93,7 +93,7 @@ All the evidence about one domain, ordered for the user. The extension popup and
 _Avoid_: Report, result, assessment
 
 **Category**:
-The place a piece of evidence takes in front of the user, by the level of situation awareness it serves: Information, Hint, Decision, or Alert.
+The place a piece of evidence takes in front of the user, by the level of situation awareness it serves: Information, Hint, Decision, or Alert. A finding that no rule fires on is Information. Otherwise a rule's category sets how its statement shows.
 _Avoid_: Severity, status
 
 **Information**:

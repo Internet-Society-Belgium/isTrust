@@ -6,7 +6,7 @@ The UI never waits for every check before showing anything. Each check (DNSSEC, 
 
 - **Wait for every check, then show everything at once.** Rejected: the slowest source sets the delay for every finding. It also only makes sense with an overall verdict, which ADR-0001 rules out.
 - **Wait for both owner checks.** Rejected: crt.sh has no time limit, and an empty section doesn't stop a user under stress from deciding without the owner (premature closure, §6.1.1.1.3). The registration's values show without a verification mark, and the pending marker says the certificate may add verified ones.
-- **Stream each source within a check.** Rejected: core would need a streaming API, and merged findings (for example, certificate findings from crt.sh, SSLMate, and MerkleMap) would keep changing while the user reads them. A check still waits for all of its own sources and merges them once.
+- **Stream each source within a check.** Rejected: lookup would need a streaming API, and merged findings (for example, certificate findings from crt.sh, SSLMate, and MerkleMap) would keep changing while the user reads them. A check still waits for all of its own sources and merges them once.
 
 ## Consequences
 

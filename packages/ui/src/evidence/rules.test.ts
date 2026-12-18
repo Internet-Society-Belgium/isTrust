@@ -1,15 +1,22 @@
 import { RuleId, rules } from "@istrust/rules";
 import { expect, test } from "vitest";
-import { BANNER_RULES, evidence } from "./rules";
+import { BANNER_RULES, statement } from "./rules";
 
-test("decisions have a colour, hints have none", () => {
+// A rule's category sets how its statement shows.
+test("decisions show as banners, alerts amber or red, hints plain", () => {
   for (const rule of Object.keys(rules) as RuleId[]) {
-    const { tone } = evidence(rule);
-    if (rules[rule].category === "decision") {
-      expect(tone, rule).toBeDefined();
-    }
-    if (rules[rule].category === "hint") {
-      expect(tone, rule).toBeUndefined();
+    const { show, tone } = statement(rule);
+    switch (rules[rule].category) {
+      case "decision":
+        expect(show, rule).toBe("banner");
+        expect(tone, rule).toBeDefined();
+        break;
+      case "alert":
+        expect(["warning", "bad"], rule).toContain(tone);
+        break;
+      case "hint":
+        expect(tone, rule).toBeUndefined();
+        break;
     }
   }
 });

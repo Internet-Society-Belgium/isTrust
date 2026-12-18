@@ -2,100 +2,102 @@ import i18n from "@istrust/i18n";
 import type { LabelId } from "@istrust/lookup";
 import type { RuleId } from "@istrust/rules";
 
+// The colour a statement takes, named after the colour tokens. It is not the
+// rule's category: an alert can be amber or red, a decision green or red.
 export type Tone = "good" | "warning" | "bad";
 
-// How a rule shows: its message in the user's language, its colour, and where.
-// A banner shows above the brief and always has a colour. On its row, the
-// message explains the value on hover, or replaces it as the text.
-type Evidence = {
+// What a rule says when it fires: its text in the user's language, its colour,
+// and where it shows. A banner shows above the brief and always has a colour.
+// On its row, the text explains the value on hover, or replaces it.
+type Statement = {
   // eslint-disable-next-line no-unused-vars
-  message: (lang: string) => string;
+  text: (lang: string) => string;
 } & ({ show: "banner"; tone: Tone } | { show: "hover" | "text"; tone?: Tone });
 
 // Every rule, in banner order: a banner shows above those after it.
-export const EVIDENCE = {
+export const STATEMENTS = {
   "server.blacklisted": {
     show: "banner",
     tone: "bad",
-    message: (lang) => i18n("Known to be malicious", lang),
+    text: (lang) => i18n("Known to be malicious", lang),
   },
   "provider.disposable-email": {
     show: "banner",
     tone: "warning",
-    message: (lang) => i18n("Known to provide disposable email", lang),
+    text: (lang) => i18n("Known to provide disposable email", lang),
   },
   "provider.url-shortener": {
     show: "banner",
     tone: "warning",
-    message: (lang) => i18n("Known to redirect to another domain", lang),
+    text: (lang) => i18n("Known to redirect to another domain", lang),
   },
   "owner.verified-legitimacy": {
     show: "banner",
     tone: "good",
-    message: (lang) => i18n("Legitimacy formally verified", lang),
+    text: (lang) => i18n("Legitimacy formally verified", lang),
   },
   "owner.verified-organization": {
     show: "banner",
     tone: "good",
-    message: (lang) => i18n("Organization verified", lang),
+    text: (lang) => i18n("Organization verified", lang),
   },
   "owner.verified-individual": {
     show: "banner",
     tone: "good",
-    message: (lang) => i18n("Individual verified", lang),
+    text: (lang) => i18n("Individual verified", lang),
   },
   "owner.privacy-organization": {
     show: "hover",
     tone: "warning",
-    message: (lang) => i18n("Organization name should always be public", lang),
+    text: (lang) => i18n("Organization name should always be public", lang),
   },
   "owner.proxy-organization": {
     show: "hover",
     tone: "warning",
-    message: (lang) => i18n("Used to mask the real owner", lang),
+    text: (lang) => i18n("Used to mask the real owner", lang),
   },
   "owner.proxy-individual": {
     show: "hover",
     tone: "warning",
-    message: (lang) => i18n("Used to mask the real owner", lang),
+    text: (lang) => i18n("Used to mask the real owner", lang),
   },
   "domain.registered-6-months": {
     show: "hover",
     tone: "bad",
-    message: (lang) => i18n("Registered less than 6 months ago", lang),
+    text: (lang) => i18n("Registered less than 6 months ago", lang),
   },
   "domain.registered-1-year": {
     show: "hover",
     tone: "warning",
-    message: (lang) => i18n("Registered less than 1 year ago", lang),
+    text: (lang) => i18n("Registered less than 1 year ago", lang),
   },
   "domain.never-visited": {
     show: "text",
     tone: "warning",
-    message: (lang) => i18n("Never visited", lang),
+    text: (lang) => i18n("Never visited", lang),
   },
   "domain.first-visit-today": {
     show: "hover",
     tone: "warning",
-    message: (lang) => i18n("First visited less than 1 day ago", lang),
+    text: (lang) => i18n("First visited less than 1 day ago", lang),
   },
   "domain.not-enough-history": {
     show: "text",
-    message: (lang) => i18n("Not enough history", lang),
+    text: (lang) => i18n("Not enough history", lang),
   },
-} as const satisfies Record<RuleId, Evidence>;
+} as const satisfies Record<RuleId, Statement>;
 
 export type BannerRuleId = {
-  [R in RuleId]: (typeof EVIDENCE)[R]["show"] extends "banner" ? R : never;
+  [R in RuleId]: (typeof STATEMENTS)[R]["show"] extends "banner" ? R : never;
 }[RuleId];
 
 export type RowRuleId = Exclude<RuleId, BannerRuleId>;
 
 // A rule's entry, read without its exact type.
-export const evidence = (rule: RuleId): Evidence => EVIDENCE[rule];
+export const statement = (rule: RuleId): Statement => STATEMENTS[rule];
 
-export const BANNER_RULES = (Object.keys(EVIDENCE) as RuleId[]).filter(
-  (rule): rule is BannerRuleId => EVIDENCE[rule].show === "banner",
+export const BANNER_RULES = (Object.keys(STATEMENTS) as RuleId[]).filter(
+  (rule): rule is BannerRuleId => STATEMENTS[rule].show === "banner",
 );
 
 // What each label is, in the user's language.
