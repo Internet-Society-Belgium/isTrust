@@ -14,10 +14,12 @@ export type OwnerVerifier = "ca" | "registry";
 export type LabelId = "privacy" | "proxy";
 
 // A source of a claim about the owner. Without `verification` and `verifier`,
-// the source only passed on what the owner declared.
+// the source only passed on what the owner declared. `issued` is when the
+// verification was given (a certificate's issue date), as an ISO date.
 export interface OwnerSource extends Source {
   verification?: OwnerVerification;
   verifier?: OwnerVerifier;
+  issued?: string;
 }
 
 export interface Label {
@@ -91,10 +93,16 @@ export function verification_rank(source: {
   return source.verification ? VERIFICATION_RANK[source.verification] : 0;
 }
 
+// Certificates of the same CA issued on different days stay apart: the rules
+// judge each one by its date, and merging an older, stricter verification with
+// a newer date would pass a previous registrant's verification as current.
+const issued = (source: Source) => (source as OwnerSource).issued;
+
 function improve_sources<S extends Source>(sources: S[], source: S) {
   let match: S | undefined;
   for (const existing of sources) {
     if (
+      issued(existing) === issued(source) &&
       normalize(existing.organization) === normalize(source.organization) &&
       (existing.country === undefined ||
         source.country === undefined ||
