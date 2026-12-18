@@ -1,4 +1,5 @@
 import * as lookup from "@istrust/lookup";
+import * as rules from "@istrust/rules";
 import { Accessor, createMemo, createResource } from "solid-js";
 import type { CheckState } from "../../async";
 import { sections } from "../sections";
@@ -46,7 +47,12 @@ export function createBrief(
       const latest = data.latest;
       return latest.name === current[check.scope] ? latest.found : undefined;
     };
-    const state = (key: lookup.Key<unknown>): CheckState => {
+    // How the check stands for the key, marked when it can verify the owner.
+    const state = (key: lookup.Key<unknown>): CheckState => ({
+      ...status(key),
+      verifies: check.verifies,
+    });
+    const status = (key: lookup.Key<unknown>): CheckState => {
       if (names() === undefined) {
         return { status: domain.loading ? "pending" : "idle" };
       }
@@ -70,22 +76,32 @@ export function createBrief(
     }
   }
 
+  // The findings of every check that has resolved, merged.
+  const arrived = createMemo(() =>
+    lookup.merge(...runs.map((run) => run.found()).filter((found) => !!found)),
+  );
+  const states = (key: lookup.Key<unknown>) =>
+    (declaring.get(key.id) ?? []).map((run) => run.state(key));
+
   return {
     env,
     domain,
     now,
+    // When the domain was registered (ADR-0002): `pending` while no check has
+    // said yet. A reload keeps the date it had.
+    registered: createMemo(() =>
+      states(lookup.keys.domain.registration).some(
+        ({ status }) => status === "pending",
+      )
+        ? ("pending" as const)
+        : rules.registration(arrived()),
+    ),
     // What the brief shows, for what this platform has.
     sections: shown,
     runs,
-    // The findings of every check that has resolved, merged.
-    arrived: createMemo(() =>
-      lookup.merge(
-        ...runs.map((run) => run.found()).filter((found) => !!found),
-      ),
-    ),
+    arrived,
     // How each check that declares the key stands.
-    states: (key: lookup.Key<unknown>) =>
-      (declaring.get(key.id) ?? []).map((run) => run.state(key)),
+    states,
     // Runs every check again for the same query.
     reload: () => void refetch(),
   };

@@ -2,6 +2,7 @@
 // scenarios/istrust.org.json. Texts are checked through @istrust/i18n, so the
 // same assertions hold in every language.
 import i18n, { translatedLangs } from "@istrust/i18n";
+import type { Page } from "@playwright/test";
 import {
   domain,
   expect,
@@ -70,10 +71,16 @@ test("shows the owner from whois while the certificate is on its way", async ({
   const pending = organization.locator('[data-state="loading"]');
   await expect(organization).toContainText("Internet Society");
   await expect(pending).toBeVisible();
+  await expect(
+    organization.getByTitle(i18n("Checking verification", "en")),
+  ).toBeVisible();
 
   answer_certificate();
   await expect(pending).toHaveCount(0);
   await expect(organization).toContainText("Internet Society");
+  await expect(
+    organization.getByTitle(i18n("Checking verification", "en")),
+  ).toHaveCount(0);
   await wait_for_results(page);
 });
 
@@ -128,5 +135,112 @@ test.describe("a malicious domain", () => {
       i18n("Known to be malicious", "en"),
       i18n("Known to redirect to another domain", "en"),
     ]);
+  });
+});
+
+const organization_verified = i18n("Organization verified", "en");
+
+test.describe("a domain whose owner a CA verified", () => {
+  test.use({ variant: "verified" });
+
+  test("shows the owner as verified", async ({ page }) => {
+    await page.goto(`/en/#${domain}`);
+    await wait_for_results(page);
+
+    const organization = ready(page, "organization");
+    await expect(organization).toContainText("Internet Society");
+    await expect(
+      organization.getByTitle(i18n("Verified", "en"), { exact: true }),
+    ).toBeVisible();
+    await expect(page.getByTestId("banner")).toContainText([
+      organization_verified,
+    ]);
+  });
+  // Holds whois (RDAP) until `release` is called.
+  async function hold_whois(page: Page) {
+    let release = () => {};
+    const held = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    await page.route(/rdap/, async (route) => {
+      await held;
+      await route.fallback();
+    });
+    return release;
+  }
+
+  test("waits for the registration date before showing it verified", async ({
+    page,
+  }) => {
+    const release = await hold_whois(page);
+    await page.goto(`/en/#${domain}`);
+
+    const organization = ready(page, "organization");
+    await expect(organization).toContainText("Internet Society");
+    await expect(
+      organization.getByTitle(i18n("Checking verification", "en")),
+    ).toBeVisible();
+    await expect(
+      page.getByTestId("banner").filter({ hasText: organization_verified }),
+    ).toHaveCount(0);
+
+    release();
+    await wait_for_results(page);
+    await expect(
+      organization.getByTitle(i18n("Verified", "en"), { exact: true }),
+    ).toBeVisible();
+    await expect(page.getByTestId("banner")).toContainText([
+      organization_verified,
+    ]);
+  });
+
+  test("keeps the owner verified during a reload", async ({ page }) => {
+    await page.goto(`/en/#${domain}`);
+    await wait_for_results(page);
+    const banner = page
+      .getByTestId("banner")
+      .filter({ hasText: organization_verified });
+    await expect(banner).toBeVisible();
+
+    const release = await hold_whois(page);
+    await page.getByTitle(i18n("Reload", "en")).click();
+    await expect(
+      ready(page, "registration").locator('[data-state="loading"]'),
+    ).toBeVisible();
+    await expect(banner).toBeVisible();
+    await expect(
+      ready(page, "organization").getByTitle(i18n("Verified", "en"), {
+        exact: true,
+      }),
+    ).toBeVisible();
+
+    release();
+    await wait_for_results(page);
+    await expect(banner).toBeVisible();
+  });
+});
+
+test.describe("a domain registered again after a CA verified its owner", () => {
+  test.use({ variant: "reregistered" });
+
+  test("shows the owner's verification as outdated", async ({ page }) => {
+    await page.goto(`/en/#${domain}`);
+    await wait_for_results(page);
+
+    const outdated = i18n("Verified before the current registration", "en");
+    const organization = ready(page, "organization");
+    // The value stays, with the alert on hover and the info icon.
+    await expect(
+      organization.locator(`div[title="${outdated}"]`),
+    ).toContainText("Internet Society");
+    await expect(
+      organization.locator(`span[title="${outdated}"]`),
+    ).toBeVisible();
+    await expect(
+      organization.getByTitle(i18n("Verified", "en"), { exact: true }),
+    ).toHaveCount(0);
+    await expect(
+      page.getByTestId("banner").filter({ hasText: organization_verified }),
+    ).toHaveCount(0);
   });
 });

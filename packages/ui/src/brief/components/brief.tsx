@@ -15,6 +15,7 @@ function evidence_env(brief: BriefModel): EvidenceEnv {
       return brief.env.base;
     },
     now: brief.now,
+    registered: brief.registered,
   };
 }
 

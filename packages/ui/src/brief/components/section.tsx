@@ -1,8 +1,20 @@
-import type * as lookup from "@istrust/lookup";
+import * as lookup from "@istrust/lookup";
+import * as rules from "@istrust/rules";
 import { For, Show, useContext } from "solid-js";
 import { Dynamic } from "solid-js/web";
-import { Slot, type CheckState } from "../../async";
-import { EnvContext, EvidenceRow, EvidenceSource } from "../../evidence";
+import {
+  Slot,
+  verification,
+  VerificationMark,
+  VerificationNotice,
+  type CheckState,
+} from "../../async";
+import {
+  EnvContext,
+  EvidenceRow,
+  EvidenceSource,
+  rule_context,
+} from "../../evidence";
 import { IconArrowDown } from "../../kit/icon";
 import { IssueLink, IssueNote } from "../../kit/issue";
 import { List } from "../../kit/list";
@@ -67,6 +79,7 @@ function ItemView(props: {
 }) {
   const env = useContext(EnvContext);
   const title = () => props.item.title(env.lang);
+  const owner = () => props.item.shows.subject === "owner";
 
   return (
     <div
@@ -91,10 +104,12 @@ function ItemView(props: {
         <List
           each={props.findings}
           suffix={(finding) => (
-            <EvidenceSource
-              finding={finding()}
-              owner={props.item.shows.subject === "owner"}
-            />
+            <Show
+              when={owner()}
+              fallback={<EvidenceSource finding={finding()} />}
+            >
+              <OwnerSource finding={finding()} checks={props.checks} />
+            </Show>
           )}
         >
           {(finding, index) => (
@@ -114,5 +129,39 @@ function ItemView(props: {
         </List>
       </Slot>
     </div>
+  );
+}
+
+// The sources of a value about the owner, opened by how far it is verified
+// for the current registrant: verified by a source, verified by a CA before the
+// domain's registration, or, from the checks that could verify it, still being
+// checked, only declared, or not checked because the check failed. A CA's
+// verification waits for the registration date it is compared with
+// (ADR-0002).
+function OwnerSource(props: {
+  finding: lookup.Finding<unknown, lookup.OwnerSource>;
+  checks: CheckState[];
+}) {
+  const env = useContext(EnvContext);
+  const state = () =>
+    verification(
+      rules.standing(props.finding, rule_context(env)),
+      props.checks,
+    );
+
+  return (
+    <EvidenceSource
+      finding={props.finding}
+      owner
+      trigger={<VerificationMark state={state()} lang={env.lang} />}
+      heading={
+        <VerificationNotice
+          state={state()}
+          lang={env.lang}
+          base={env.base}
+          undated={rules.uncompared(props.finding, rule_context(env))}
+        />
+      }
+    />
   );
 }

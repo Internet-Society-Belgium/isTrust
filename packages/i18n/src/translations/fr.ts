@@ -5,6 +5,7 @@ export const fr: Translations = {
   "Proxy service": "Service proxy",
   declared: "déclaré",
   "identity verified": "identité vérifiée",
+  issued: "émis le",
   "legitimacy verified": "légitimité vérifiée",
   "# day ago": "il y a # jour",
   "# day per month": "# jour par mois",
@@ -33,8 +34,10 @@ export const fr: Translations = {
   "As we want to protect your privacy, NO personal data is processed nor stored on this website. Similarly, NO cookie is used for tracking purposes":
     "Comme nous souhaitons protéger votre vie privée, AUCUNE donnée personnelle n'est traitée ni stockée sur ce site web. De même, AUCUN cookie n'est utilisé à des fins de suivi",
   "Browser doesn't share history": "Historique non partagé par le navigateur",
+  "Checking verification": "Vérification en cours",
   Configuring: "Configuration",
   "Country of residence": "Pays de résidence",
+  "Declared, not verified": "Déclaré, non vérifié",
   "Differs from the verified name": "Diffère du nom vérifié",
   Domain: "Domaine",
   "Domain name": "Nom de domaine",
@@ -90,6 +93,8 @@ export const fr: Translations = {
   "Registered less than 1 year ago": "Enregistré il y a moins de 1 an",
   "Registered less than 6 months ago": "Enregistré il y a moins de 6 mois",
   Registration: "Enregistrement",
+  "Registration date unknown: certificate not compared":
+    "Date d'enregistrement inconnue : certificat non comparé",
   Reload: "Recharger",
   "Scientific research": "Recherche scientifique",
   Submit: "Soumettre",
@@ -101,6 +106,9 @@ export const fr: Translations = {
   "Unexpected error": "Erreur inattendue",
   "Used to mask the real owner":
     "Utilisé pour masquer le véritable propriétaire",
+  "Verification could not be checked":
+    "La vérification n'a pas pu être contrôlée",
+  Verified: "Vérifié",
   "Verified before the current registration":
     "Vérifié avant l'enregistrement actuel",
   "Verify the trustworthiness of any website":

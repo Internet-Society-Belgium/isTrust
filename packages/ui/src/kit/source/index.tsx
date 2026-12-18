@@ -1,5 +1,5 @@
 import i18n from "@istrust/i18n";
-import { For, Show } from "solid-js";
+import { For, JSX, Show } from "solid-js";
 import { Country } from "../country";
 import { IconExternalLink, IconInfo } from "../icon";
 import { List } from "../list";
@@ -20,6 +20,8 @@ export interface SourceItem {
   links: string[];
   verification?: "identity" | "legitimacy";
   verifier?: "ca" | "registry";
+  // When the verification was given, as an ISO date.
+  issued?: string;
 }
 
 // A classification a source gave the finding, already named.
@@ -35,26 +37,32 @@ export function Source(props: {
   // A claim about the owner: says, for each source, how far it verified it.
   owner?: boolean;
   type?: "good" | "warning" | "bad";
+  // What opens the sources, in place of the info icon, and what heads them.
+  trigger?: JSX.Element;
+  heading?: JSX.Element;
 }) {
   return (
-    <Show when={props.sources.length > 0}>
+    <Show when={props.sources.length > 0 || props.trigger !== undefined}>
       <Popover
-        trigger={<IconInfo />}
+        trigger={props.trigger ?? <IconInfo />}
         triggerClass={
           props.type === undefined
             ? "hover:bg-container-darker"
             : HOVER[props.type]
         }
       >
-        <span>{i18n("Information provided", props.lang)}</span>
-        <div class="flex items-center gap-1">
-          <span>{i18n("by", props.lang)}</span>
-          <Sources
-            lang={props.lang}
-            sources={props.sources}
-            owner={props.owner}
-          />
-        </div>
+        {props.heading}
+        <Show when={props.sources.length > 0}>
+          <span>{i18n("Information provided", props.lang)}</span>
+          <div class="flex items-center gap-1">
+            <span>{i18n("by", props.lang)}</span>
+            <Sources
+              lang={props.lang}
+              sources={props.sources}
+              owner={props.owner}
+            />
+          </div>
+        </Show>
         <For each={props.labels}>
           {(label) => (
             <div class="flex items-center gap-1">
@@ -85,6 +93,15 @@ function Sources(props: {
     }
   };
 
+  // When a CA verified it, as in "1 Feb 2026": the date the rules compare with
+  // the registration.
+  const date = (issued: string) =>
+    new Date(issued).toLocaleDateString(props.lang, {
+      day: "numeric",
+      month: "short",
+      year: "numeric",
+    });
+
   return (
     <List each={props.sources}>
       {(source) => (
@@ -109,7 +126,17 @@ function Sources(props: {
             )}
           </Show>
           <Show when={props.owner === true}>
-            <span class="text-muted">({verification(source())})</span>
+            <span class="text-muted">
+              ({verification(source())}
+              <Show when={source().issued}>
+                {(issued) => (
+                  <>
+                    , {i18n("issued", props.lang)} {date(issued())}
+                  </>
+                )}
+              </Show>
+              )
+            </span>
           </Show>
         </div>
       )}
