@@ -35,6 +35,7 @@ export const fr: Translations = {
   "Browser doesn't share history": "Historique non partagé par le navigateur",
   Configuring: "Configuration",
   "Country of residence": "Pays de résidence",
+  "Differs from the verified name": "Diffère du nom vérifié",
   Domain: "Domaine",
   "Domain name": "Nom de domaine",
   "Feature not available": "Fonctionnalité non disponible",

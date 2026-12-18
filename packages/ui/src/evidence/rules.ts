@@ -59,6 +59,16 @@ export const EVIDENCE = {
     tone: "warning",
     message: (lang) => i18n("Used to mask the real owner", lang),
   },
+  "owner.not-confirmed-organization": {
+    show: "hover",
+    tone: "warning",
+    message: (lang) => i18n("Differs from the verified name", lang),
+  },
+  "owner.not-confirmed-individual": {
+    show: "hover",
+    tone: "warning",
+    message: (lang) => i18n("Differs from the verified name", lang),
+  },
   "domain.registered-6-months": {
     show: "hover",
     tone: "bad",

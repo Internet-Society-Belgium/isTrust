@@ -35,6 +35,7 @@ export const nl: Translations = {
   "Browser doesn't share history": "Browser deelt geschiedenis niet",
   Configuring: "Configureren",
   "Country of residence": "Land van verblijf",
+  "Differs from the verified name": "Verschilt van de geverifieerde naam",
   Domain: "Domein",
   "Domain name": "Domeinnaam",
   "Feature not available": "Functie niet beschikbaar",
