@@ -79,6 +79,9 @@ export interface Check<K> {
   id: string;
   scope: "effective" | "absolute";
   keys: K;
+  // Its findings carry the owner verification of a certificate authority: until
+  // it resolves, a value only declared may still be verified (ADR-0002).
+  verifies?: boolean;
   run(name: string, env: Env): Promise<Findings>;
 }
 

@@ -3,13 +3,15 @@ import * as x509 from "../x509";
 import { X509Data } from "../x509/type";
 import { validate_sslmate_search } from "./type";
 
-export async function get_data(domain: string) {
+// Throws when the source can't be read, or once `signal` aborts.
+export async function get_data(domain: string, signal?: AbortSignal) {
   const data: X509Data[] = [];
 
   try {
     // https://sslmate.com/help/reference/ct_search_api_v1#api_list
     const res = await fetch(
       `https://api.certspotter.com/v1/issuances?domain=${domain}&match_wildcards=true&expand=dns_names&expand=cert_der`,
+      { signal },
     );
 
     if (!res.ok) throw source_error("No certificate response");
@@ -37,8 +39,9 @@ export async function get_data(domain: string) {
       data.push(x509.get_data(cert));
     }
   } catch (e) {
+    if (signal?.aborted === true) throw e;
     const error = e as Error;
-    console.error(`${error.message} from Certspotter`);
+    throw source_error(`${error.message} from Certspotter`);
   }
 
   return data;

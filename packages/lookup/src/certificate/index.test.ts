@@ -7,17 +7,27 @@ import { X509Data } from "./x509/type";
 const ISSUER = { organization: "isTrust Test CA", country: "BE", links: [] };
 
 let certificates: X509Data[] = [];
+// The sources that can't be read, by name.
+let failing: string[] = [];
 
-function source() {
-  return { get_data: () => Promise.resolve(structuredClone(certificates)) };
+function source(name: string) {
+  return {
+    get_data: (_domain: string, signal?: AbortSignal) => {
+      signal?.throwIfAborted();
+      return failing.includes(name)
+        ? Promise.reject(new Error(`${name} failed`))
+        : Promise.resolve(structuredClone(certificates));
+    },
+  };
 }
 
-vi.mock("./sslmate", () => source());
-vi.mock("./merkelmap", () => source());
-vi.mock("./crtsh", () => source());
+vi.mock("./sslmate", () => source("sslmate"));
+vi.mock("./merkelmap", () => source("merkelmap"));
+vi.mock("./crtsh", () => source("crtsh"));
 
 beforeEach(() => {
   certificates = [];
+  failing = [];
 });
 
 const CA_IDENTITY = { ...ISSUER, verification: "identity", verifier: "ca" };
@@ -145,4 +155,38 @@ test("keeps the strictest verification of a name in several certificates", async
       sources: [{ ...ISSUER, verification: "legitimacy", verifier: "ca" }],
     },
   ]);
+});
+
+test("fails when no source can be read", async () => {
+  failing = ["sslmate", "merkelmap", "crtsh"];
+
+  await expect(get_data("ov.example.test", true)).rejects.toThrow("failed");
+});
+
+test("finds no certificate when a source says so, even if others fail", async () => {
+  failing = ["merkelmap", "crtsh"];
+
+  await expect(get_data("ov.example.test", true)).resolves.toBeUndefined();
+});
+
+test("takes the certificates of a source that answers when another fails", async () => {
+  failing = ["sslmate", "crtsh"];
+  certificates = [
+    { verification: "identity", issuer: ISSUER, organization: "Owner" },
+  ];
+
+  const data = await get_data("ov.example.test", true);
+
+  expect(data?.organizations).toStrictEqual([
+    { value: "Owner", sources: [CA_IDENTITY] },
+  ]);
+});
+
+test("stops at once when aborted", async () => {
+  const controller = new AbortController();
+  controller.abort(new Error("deadline"));
+
+  await expect(
+    get_data("ov.example.test", true, controller.signal),
+  ).rejects.toThrow("deadline");
 });
