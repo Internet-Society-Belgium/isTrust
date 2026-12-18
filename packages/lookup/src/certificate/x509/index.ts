@@ -32,7 +32,7 @@ export function get_data(cert: X509Certificate) {
     verification = "identity";
   }
 
-  const data: X509Data = {};
+  const data: X509Data = { issued: cert.notBefore.toISOString() };
   if (verification !== undefined) {
     data.verification = verification;
   }

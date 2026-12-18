@@ -90,15 +90,18 @@ export async function get_data(
   if (!answered && failure !== undefined) throw failure;
 }
 
-// A new source object per finding: merging updates sources in place.
+// A new source object per finding: merging updates sources in place. A CA's
+// verification carries the issue date of its certificate: the rules compare it
+// with the domain's registration (a certificate issued before it verified an
+// earlier registrant).
 function ca_sources(x509Data: X509Data): OwnerSource[] {
   if (x509Data.issuer === undefined) return [];
   if (x509Data.verification === undefined) return [{ ...x509Data.issuer }];
-  return [
-    {
-      ...x509Data.issuer,
-      verification: x509Data.verification,
-      verifier: "ca",
-    },
-  ];
+  const source: OwnerSource = {
+    ...x509Data.issuer,
+    verification: x509Data.verification,
+    verifier: "ca",
+  };
+  if (x509Data.issued !== undefined) source.issued = x509Data.issued;
+  return [source];
 }

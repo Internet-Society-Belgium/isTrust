@@ -157,6 +157,60 @@ test("keeps the strictest verification of a name in several certificates", async
   ]);
 });
 
+test("a CA's verification carries its certificate's issue date", async () => {
+  certificates = [
+    {
+      verification: "identity",
+      issuer: ISSUER,
+      organization: "Owner",
+      issued: "2024-02-01T00:00:00.000Z",
+    },
+  ];
+
+  const data = await get_data("ov.example.test", true);
+
+  expect(data?.organizations).toStrictEqual([
+    {
+      value: "Owner",
+      sources: [{ ...CA_IDENTITY, issued: "2024-02-01T00:00:00.000Z" }],
+    },
+  ]);
+});
+
+test("certificates of one CA issued on different days stay apart", async () => {
+  certificates = [
+    {
+      verification: "legitimacy",
+      issuer: ISSUER,
+      organization: "Owner",
+      issued: "2023-05-01T00:00:00.000Z",
+    },
+    {
+      verification: "identity",
+      issuer: ISSUER,
+      organization: "Owner",
+      issued: "2024-02-01T00:00:00.000Z",
+    },
+  ];
+
+  const data = await get_data("ov.example.test", true);
+
+  expect(data?.organizations).toStrictEqual([
+    {
+      value: "Owner",
+      sources: [
+        {
+          ...ISSUER,
+          verification: "legitimacy",
+          verifier: "ca",
+          issued: "2023-05-01T00:00:00.000Z",
+        },
+        { ...CA_IDENTITY, issued: "2024-02-01T00:00:00.000Z" },
+      ],
+    },
+  ]);
+});
+
 test("fails when no source can be read", async () => {
   failing = ["sslmate", "merkelmap", "crtsh"];
 
