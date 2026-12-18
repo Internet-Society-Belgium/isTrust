@@ -76,7 +76,7 @@ export const EVIDENCE = {
   },
   "domain.first-visit-today": {
     show: "hover",
-    tone: "bad",
+    tone: "warning",
     message: (lang) => i18n("First visited less than 1 day ago", lang),
   },
   "domain.not-enough-history": {
