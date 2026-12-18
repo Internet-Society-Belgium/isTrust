@@ -1,9 +1,10 @@
 import { Finding, Findings, Key } from "@istrust/lookup";
+import { OwnerStanding, registration, standing, uncompared } from "./owner";
 import { Context, Rule, RuleCategory } from "./rule";
 import { RuleId, rules } from "./rules";
 
-export type { Context, Rule, RuleCategory, RuleId };
-export { rules };
+export type { Context, OwnerStanding, Rule, RuleCategory, RuleId };
+export { registration, rules, standing, uncompared };
 
 // Whether one rule fires on one finding of the key it reads. `all` is every
 // finding of that key, `finding` among them.

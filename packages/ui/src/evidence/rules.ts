@@ -60,6 +60,16 @@ export const STATEMENTS = {
     tone: "warning",
     text: (lang) => i18n("Used to mask the real owner", lang),
   },
+  "owner.outdated-organization": {
+    show: "hover",
+    tone: "warning",
+    text: (lang) => i18n("Verified before the current registration", lang),
+  },
+  "owner.outdated-individual": {
+    show: "hover",
+    tone: "warning",
+    text: (lang) => i18n("Verified before the current registration", lang),
+  },
   "owner.not-confirmed-organization": {
     show: "hover",
     tone: "warning",

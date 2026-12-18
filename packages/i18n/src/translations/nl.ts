@@ -96,6 +96,8 @@ export const nl: Translations = {
   "Unexpected error": "Onverwachte fout",
   "Used to mask the real owner":
     "Gebruikt om de werkelijke eigenaar te maskeren",
+  "Verified before the current registration":
+    "Geverifieerd vóór de huidige registratie",
   "Verify the trustworthiness of any website":
     "Controleer de betrouwbaarheid van elke website",
   "View document": "Bekijk document",
