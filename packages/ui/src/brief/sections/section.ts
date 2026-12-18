@@ -1,4 +1,3 @@
-import * as lookup from "@istrust/lookup";
 import type { Check, Finding, Key } from "@istrust/lookup";
 import type { Component } from "solid-js";
 import type { RowRuleId } from "../../evidence";
@@ -13,6 +12,8 @@ export interface Item<F extends Finding<unknown>> {
   shows: Key<F>;
   // The rules tested on each finding: the first that fires marks the row.
   rules?: RowRuleId[];
+  // The title as plain text: the icon's tooltip, and the text while the item
+  // has no findings, unless `Description` gives it with markup.
   // eslint-disable-next-line no-unused-vars
   title: (lang: string) => string;
   // The title, when it needs markup.
@@ -42,6 +43,7 @@ export interface Section {
 
 // A section for what the platform may lack: given what it needs, it brings the
 // check that reads it; given the reason, it has no check and shows the reason.
+// Plain TypeScript, unlike the sections, so the tests reach it.
 export function requires<T>(
   section: Section,
   given: T | UnavailableError,
@@ -52,10 +54,3 @@ export function requires<T>(
     ? { ...section, unavailable: given }
     : { ...section, checks: [check(given)] };
 }
-
-// What runs for these sections: the checks every platform runs, in the order
-// their findings show (whois before the certificate), then their own.
-export const checks = (sections: Section[]): AnyCheck[] => [
-  ...Object.values(lookup.checks),
-  ...sections.flatMap((section) => section.checks ?? []),
-];

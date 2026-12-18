@@ -89,15 +89,15 @@ function Sources(props: {
     <List each={props.sources}>
       {(source) => (
         <div class="flex items-center gap-1">
-          <Show when={source.organization}>
+          <Show when={source().organization}>
             {(organization) => <>{organization()}</>}
           </Show>
-          <Show when={source.country}>
+          <Show when={source().country}>
             {(country) => (
               <Country lang={props.lang} type="icon" value={country()} />
             )}
           </Show>
-          <Show when={source.links}>
+          <Show when={source().links}>
             {(links) => (
               <For each={links()}>
                 {(link) => (
@@ -109,7 +109,7 @@ function Sources(props: {
             )}
           </Show>
           <Show when={props.owner === true}>
-            <span class="text-muted">({verification(source)})</span>
+            <span class="text-muted">({verification(source())})</span>
           </Show>
         </div>
       )}

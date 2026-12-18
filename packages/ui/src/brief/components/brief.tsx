@@ -1,8 +1,22 @@
 import { For, JSX } from "solid-js";
-import { EnvContext, EvidenceBanners } from "../../evidence";
+import { EnvContext, EvidenceBanners, type EvidenceEnv } from "../../evidence";
 import { HeaderDomain } from "../../kit/header";
 import type { BriefModel } from "../model/create";
 import { SectionView } from "./section";
+
+// The env of the brief's evidence: the app's language and base URL, read
+// through so they stay reactive, and the brief's date.
+function evidence_env(brief: BriefModel): EvidenceEnv {
+  return {
+    get lang() {
+      return brief.env.lang;
+    },
+    get base() {
+      return brief.env.base;
+    },
+    now: brief.now,
+  };
+}
 
 // All the evidence about one domain. `children` follow the sections.
 export function Brief(props: { brief: BriefModel; children?: JSX.Element }) {
@@ -10,7 +24,7 @@ export function Brief(props: { brief: BriefModel; children?: JSX.Element }) {
     // A brief keeps one env object, and its getters, such as `lang`, stay
     // reactive: reading it once is enough.
     // eslint-disable-next-line solid/reactivity
-    <EnvContext.Provider value={props.brief.env}>
+    <EnvContext.Provider value={evidence_env(props.brief)}>
       <HeaderDomain
         base={props.brief.env.base}
         lang={props.brief.env.lang}

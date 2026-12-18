@@ -26,11 +26,17 @@ function Fault(props: {
   lang: string;
   description: JSX.Element;
   error: Error;
+  check?: string;
 }) {
   return (
     <div data-state="error">
       <p class="text-muted">{props.description}</p>
-      <Issue base={props.base} lang={props.lang} error={props.error} />
+      <Issue
+        base={props.base}
+        lang={props.lang}
+        error={props.error}
+        check={props.check}
+      />
     </div>
   );
 }
@@ -56,25 +62,26 @@ export function Slot(props: {
 }) {
   const view = () => item_state(props.checks);
   const state = () => view().state;
-  const error = () => {
+  const failure = () => {
     const current = view();
-    return current.state === "error" ? current.error : undefined;
+    return current.state === "error" ? current : undefined;
   };
   const more = () => {
     const current = view();
     return current.state === "ready" && current.more;
   };
-  const fault = (error: Error) => (
+  const fault = (error: Error, check?: string) => (
     <Fault
       base={props.base}
       lang={props.lang}
       description={props.description}
       error={error}
+      check={check}
     />
   );
 
   return (
-    <ErrorBoundary fallback={fault}>
+    <ErrorBoundary fallback={(error: Error) => fault(error)}>
       <Switch>
         <Match when={state() === "idle" || state() === "unavailable"}>
           <Quiet state={state()}>{props.description}</Quiet>
@@ -90,7 +97,9 @@ export function Slot(props: {
             {i18n("No information available", props.lang)}
           </Quiet>
         </Match>
-        <Match when={error()}>{(error) => fault(error())}</Match>
+        <Match when={failure()}>
+          {(failure) => fault(failure().error, failure().check)}
+        </Match>
         <Match when={state() === "ready"}>
           <div data-state="ready" class="contents">
             {props.children}

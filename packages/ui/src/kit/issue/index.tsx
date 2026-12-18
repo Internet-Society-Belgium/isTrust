@@ -3,7 +3,13 @@ import { JSX, Match, onMount, Switch } from "solid-js";
 import { IconGitHub, IconInfo, IconOctagonAlert } from "../icon";
 import { issueBug, issueFeature, issueURL } from "./url";
 
-export function Issue(props: { base?: string; lang: string; error: Error }) {
+// `check`, when given, names what failed in the bug report.
+export function Issue(props: {
+  base?: string;
+  lang: string;
+  error: Error;
+  check?: string;
+}) {
   onMount(() => {
     console.error(props.error);
   });
@@ -25,7 +31,11 @@ export function Issue(props: { base?: string; lang: string; error: Error }) {
         <IssueFeatureMissing lang={props.lang} message={props.error.message} />
       </Match>
       <Match when={true}>
-        <IssueUnexpectedError lang={props.lang} message={props.error.message} />
+        <IssueUnexpectedError
+          lang={props.lang}
+          message={props.error.message}
+          check={props.check}
+        />
       </Match>
     </Switch>
   );
@@ -40,9 +50,13 @@ function IssueFeatureMissing(props: { lang: string; message: string }) {
   );
 }
 
-function IssueUnexpectedError(props: { lang: string; message: string }) {
+function IssueUnexpectedError(props: {
+  lang: string;
+  message: string;
+  check?: string;
+}) {
   return (
-    <IssueLink href={issueURL("bug", issueBug(props.message))}>
+    <IssueLink href={issueURL("bug", issueBug(props.message, props.check))}>
       {i18n("Unexpected error", props.lang)}
       <IconGitHub />
     </IssueLink>

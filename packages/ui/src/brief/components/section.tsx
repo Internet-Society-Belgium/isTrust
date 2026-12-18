@@ -1,6 +1,7 @@
+import type * as lookup from "@istrust/lookup";
 import { For, Show, useContext } from "solid-js";
 import { Dynamic } from "solid-js/web";
-import { Slot } from "../../async";
+import { Slot, type CheckState } from "../../async";
 import { EnvContext, EvidenceRow, EvidenceSource } from "../../evidence";
 import { IconArrowDown } from "../../kit/icon";
 import { IssueLink, IssueNote } from "../../kit/issue";
@@ -25,7 +26,13 @@ export function SectionView(props: { brief: BriefModel; section: Section }) {
       }
     >
       <For each={props.section.items}>
-        {(item) => <ItemView brief={props.brief} item={item} />}
+        {(item) => (
+          <ItemView
+            item={item}
+            findings={props.brief.arrived().get(item.shows)}
+            checks={props.brief.states(item.shows)}
+          />
+        )}
       </For>
     </Frame>
   );
@@ -52,11 +59,14 @@ function Unavailable(props: { error: UnavailableError }) {
 }
 
 // Any item: the findings of its key, each marked by the item's rules and with
-// its sources.
-function ItemView(props: { brief: BriefModel; item: AnyItem }) {
+// its sources, in the state of the checks that declare the key.
+function ItemView(props: {
+  item: AnyItem;
+  findings: lookup.Finding<unknown>[];
+  checks: CheckState[];
+}) {
   const env = useContext(EnvContext);
   const title = () => props.item.title(env.lang);
-  const findings = () => props.brief.arrived().get(props.item.shows);
 
   return (
     <div
@@ -64,8 +74,10 @@ function ItemView(props: { brief: BriefModel; item: AnyItem }) {
       class="relative flex items-center gap-2"
     >
       <div title={title()}>
-        <Dynamic component={props.item.Icon} finding={findings().at(0)} />
+        <Dynamic component={props.item.Icon} finding={props.findings.at(0)} />
       </div>
+      {/* `async` builds on `kit` only (ADR-0006), so `Slot` takes the env as
+          props, not from `EnvContext`. */}
       <Slot
         base={env.base}
         lang={env.lang}
@@ -74,22 +86,22 @@ function ItemView(props: { brief: BriefModel; item: AnyItem }) {
             <Dynamic component={props.item.Description} lang={env.lang} />
           </Show>
         }
-        checks={props.brief.states(props.item.shows)}
+        checks={props.checks}
       >
         <List
-          each={findings()}
+          each={props.findings}
           suffix={(finding) => (
             <EvidenceSource
-              finding={finding}
+              finding={finding()}
               owner={props.item.shows.subject === "owner"}
             />
           )}
         >
           {(finding, index) => (
-            <EvidenceRow finding={finding} rules={props.item.rules}>
+            <EvidenceRow finding={finding()} rules={props.item.rules}>
               <Dynamic
                 component={props.item.Content}
-                finding={finding}
+                finding={finding()}
                 index={index}
                 lang={env.lang}
               />

@@ -1,6 +1,6 @@
 import * as lookup from "@istrust/lookup";
 import * as rules from "@istrust/rules";
-import { createContext, For, JSX, Show, useContext } from "solid-js";
+import { createContext, For, Index, JSX, Show, useContext } from "solid-js";
 import { Banner } from "../kit/banner";
 import { Source } from "../kit/source";
 import {
@@ -14,10 +14,18 @@ import {
 
 export type { RowRuleId };
 
-// What every evidence component needs: the user's language, and the base URL for
-// links back to the website.
-export const EnvContext = createContext<{ lang: string; base?: string }>({
+// What every evidence component needs: the user's language, the base URL for
+// links back to the website, and the date the rules are tested against, one
+// for the whole brief.
+export interface EvidenceEnv {
+  lang: string;
+  base?: string;
+  now: () => Date;
+}
+
+export const EnvContext = createContext<EvidenceEnv>({
   lang: "en",
+  now: () => new Date(),
 });
 
 // Where a finding comes from, with its labels.
@@ -51,20 +59,20 @@ export function EvidenceBanners(props: { found: lookup.Findings }) {
     <For each={BANNER_RULES}>
       {(rule) => {
         const findings = () =>
-          rules.fired(rule, props.found, { now: new Date() });
+          rules.fired(rule, props.found, { now: env.now() });
         return (
           <Show when={findings().length > 0}>
             <Banner type={EVIDENCE[rule].tone}>
               {EVIDENCE[rule].message(env.lang)}
-              <For each={findings()}>
+              <Index each={findings()}>
                 {(finding) => (
                   <EvidenceSource
-                    finding={finding}
+                    finding={finding()}
                     owner={rules.rules[rule].reads.subject === "owner"}
                     type={EVIDENCE[rule].tone}
                   />
                 )}
-              </For>
+              </Index>
             </Banner>
           </Show>
         );
@@ -93,7 +101,7 @@ export function EvidenceRow(props: {
   const env = useContext(EnvContext);
   const rule = () =>
     props.rules?.find((rule) =>
-      rules.fires(rule, props.finding, { now: new Date() }),
+      rules.fires(rule, props.finding, { now: env.now() }),
     );
 
   return (
