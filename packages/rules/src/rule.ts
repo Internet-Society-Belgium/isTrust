@@ -4,8 +4,12 @@ import type { Key } from "@istrust/lookup";
 // source gave (decision).
 export type RuleCategory = "alert" | "hint" | "decision";
 
+// What every rule is tested against: the date of the brief, and when the
+// domain was registered: a date, `pending` while whois may still give one, or
+// none.
 export interface Context {
   now: Date;
+  registered?: Date | "pending";
 }
 
 // Reads the findings of one key. `test` says whether the rule fires on a

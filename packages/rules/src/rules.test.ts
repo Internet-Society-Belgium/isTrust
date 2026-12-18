@@ -1,8 +1,19 @@
 import * as lookup from "@istrust/lookup";
 import { describe, expect, test } from "vitest";
-import { Context, fired, RuleId, rules } from ".";
+import {
+  Context,
+  fired,
+  registration,
+  RuleId,
+  rules,
+  standing,
+  uncompared,
+} from ".";
 
-const CONTEXT: Context = { now: new Date() };
+// The domain was registered on 15 January 2024: a CA's verification counts
+// for a certificate issued from 2 days before.
+const REGISTERED = new Date("2024-01-15T00:00:00.000Z");
+const CONTEXT: Context = { now: new Date(), registered: REGISTERED };
 
 // A local date moved from `now` by whole years, months and days, the way the
 // rules count them, at `now`'s time unless `hours` and `minutes` are given.
@@ -67,6 +78,14 @@ const CASES: {
   "owner.proxy-individual": {
     fires: { ...owner("Proxy", REGISTRY), labels: [proxy] },
     quiet: owner("Jane", REGISTRY),
+  },
+  "owner.outdated-organization": {
+    fires: owner("Old Shop BV", { ...CA_IDENTITY, issued: "2023-05-01" }),
+    quiet: owner("Shop BV", { ...CA_IDENTITY, issued: "2024-02-01" }),
+  },
+  "owner.outdated-individual": {
+    fires: owner("Jane", { ...CA_IDENTITY, issued: "2023-05-01" }),
+    quiet: owner("Jane", { ...CA_IDENTITY, issued: "2024-02-01" }),
   },
   "owner.not-confirmed-organization": {
     fires: owner("Bank X SA", REGISTRY),
@@ -331,5 +350,112 @@ describe("fired", () => {
     expect(
       fired("owner.not-confirmed-organization", declared, CONTEXT),
     ).toStrictEqual([]);
+  });
+});
+
+describe("verification before the registration", () => {
+  const ca = (issued?: string) =>
+    owner("Old Shop BV", {
+      ...CA_IDENTITY,
+      ...(issued === undefined ? {} : { issued }),
+    });
+  const banner = rules["owner.verified-organization"];
+
+  test("a certificate issued before the registration doesn't verify", () => {
+    const old = ca("2023-05-01");
+    expect(standing(old, CONTEXT)).toBe("outdated");
+    expect(banner.test(old, CONTEXT, [old])).toBe(false);
+  });
+
+  test("a certificate dated up to 2 days early still verifies", () => {
+    const backdated = ca("2024-01-13T12:00:00.000Z");
+    expect(standing(backdated, CONTEXT)).toBe("verified");
+    expect(standing(ca("2024-01-12T12:00:00.000Z"), CONTEXT)).toBe("outdated");
+  });
+
+  test("without a registration date, a CA's verification counts", () => {
+    const old = ca("2023-05-01");
+    const undated = { now: CONTEXT.now };
+    expect(standing(old, undated)).toBe("verified");
+    expect(banner.test(old, undated, [old])).toBe(true);
+  });
+
+  test("without an issue date, a CA's verification counts", () => {
+    expect(standing(ca(), CONTEXT)).toBe("verified");
+    expect(standing(ca(), { ...CONTEXT, registered: "pending" })).toBe(
+      "verified",
+    );
+  });
+
+  test("a dated verification waits while the registration date may come", () => {
+    const pending: Context = { ...CONTEXT, registered: "pending" };
+    const recent = ca("2024-02-01");
+    expect(standing(recent, pending)).toBe("pending");
+    expect(banner.test(recent, pending, [recent])).toBe(false);
+    expect(
+      rules["owner.outdated-organization"].test(recent, pending, [recent]),
+    ).toBe(false);
+    const declared = owner("Privacy Protect LLC", REGISTRY);
+    expect(
+      rules["owner.not-confirmed-organization"].test(declared, pending, [
+        declared,
+        recent,
+      ]),
+    ).toBe(false);
+  });
+
+  test("a registry's verification doesn't wait", () => {
+    const registry = owner("Org", {
+      ...REGISTRY,
+      verification: "identity",
+      verifier: "registry",
+    });
+    expect(standing(registry, { ...CONTEXT, registered: "pending" })).toBe(
+      "verified",
+    );
+  });
+
+  test("a CA's dated verification is uncompared without a registration date", () => {
+    const recent = ca("2024-02-01");
+    const undated = { now: CONTEXT.now };
+    expect(uncompared(recent, undated)).toBe(true);
+    expect(uncompared(recent, CONTEXT)).toBe(false);
+    expect(uncompared(ca(), undated)).toBe(false);
+  });
+
+  test("a registry's verification has no date to compare", () => {
+    const registry = owner("Org", {
+      ...REGISTRY,
+      verification: "identity",
+      verifier: "registry",
+    });
+    expect(standing(registry, CONTEXT)).toBe("verified");
+  });
+
+  test("a declared finding is neither verified nor outdated", () => {
+    expect(standing(owner("Org", REGISTRY), CONTEXT)).toBe("declared");
+  });
+
+  test("an outdated verification doesn't make another name unconfirmed", () => {
+    const declared = owner("Privacy Protect LLC", REGISTRY);
+    const old = ca("2023-05-01");
+    expect(
+      rules["owner.not-confirmed-organization"].test(declared, CONTEXT, [
+        declared,
+        old,
+      ]),
+    ).toBe(false);
+  });
+
+  test("the earliest registration is the one compared", () => {
+    const found = lookup.findings([
+      lookup.keys.domain.registration,
+      [
+        { value: "2024-01-15T00:00:00.000Z", sources: [REGISTRY] },
+        { value: "2025-06-01T00:00:00.000Z", sources: [REGISTRY] },
+      ],
+    ]);
+    expect(registration(found)).toStrictEqual(REGISTERED);
+    expect(registration(lookup.findings())).toBeUndefined();
   });
 });

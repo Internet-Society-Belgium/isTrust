@@ -88,6 +88,7 @@ export type Translated =
   | "Try it"
   | "Unexpected error"
   | "Used to mask the real owner"
+  | "Verified before the current registration"
   | "Verify the trustworthiness of any website"
   | "View document"
   | "Visit"

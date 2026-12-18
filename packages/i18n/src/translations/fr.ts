@@ -101,6 +101,8 @@ export const fr: Translations = {
   "Unexpected error": "Erreur inattendue",
   "Used to mask the real owner":
     "Utilisé pour masquer le véritable propriétaire",
+  "Verified before the current registration":
+    "Vérifié avant l'enregistrement actuel",
   "Verify the trustworthiness of any website":
     "Vérifiez la fiabilité de n'importe quel site web",
   "View document": "Voir le document",
