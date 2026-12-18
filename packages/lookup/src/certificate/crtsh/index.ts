@@ -3,12 +3,14 @@ import * as x509 from "../x509";
 import { X509Data } from "../x509/type";
 import { validate_crtsh_search } from "./type";
 
-export async function get_data(domain: string) {
+// Throws when the source can't be read, or once `signal` aborts.
+export async function get_data(domain: string, signal?: AbortSignal) {
   const data: X509Data[] = [];
 
   try {
     const res = await fetch(
       `https://crt.sh/?exclude=expired&deduplicate=Y&output=json&match=single&CN=${domain}`,
+      { signal },
     );
 
     if (!res.ok) throw source_error("No certificate response");
@@ -24,9 +26,11 @@ export async function get_data(domain: string) {
         try {
           const resCertificate = await fetch(
             `https://crt.sh/?d=${resultSearch.id.toString()}`,
+            { signal },
           );
           textCertificate = await resCertificate.text();
         } catch (error) {
+          if (signal?.aborted === true) throw error;
           console.error(error);
         }
 
@@ -45,8 +49,9 @@ export async function get_data(domain: string) {
       data.push(x509.get_data(cert));
     }
   } catch (e) {
+    if (signal?.aborted === true) throw e;
     const error = e as Error;
-    console.error(`${error.message} from crt.sh`);
+    throw source_error(`${error.message} from crt.sh`);
   }
 
   return data;
