@@ -26,6 +26,8 @@ const MUTEX_KEY = "rdap#loading";
 const LAST_UPDATE_KEY = "rdap#lastUpdate";
 const PREFIX = "rdap:";
 
+export const expire = (cache: Cache) => cache.clear(LAST_UPDATE_KEY);
+
 export async function update(cache: Cache) {
   await waitMutex(cache, MUTEX_KEY);
 

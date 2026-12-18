@@ -4,7 +4,7 @@ import { Cache, Label, OwnerFinding, Source } from "../type";
 import { is_privacy } from "./privacy";
 import { matches_proxy, proxy_patterns } from "./proxy";
 
-export { update } from "./proxy";
+export { expire, update } from "./proxy";
 
 const PRIVACY_SOURCE: Source = {
   organization: "isTrust",

@@ -74,6 +74,16 @@ export async function get_domain(query: string, cache: Cache) {
   };
 }
 
+// Marks every list out of date, so each downloads again when next used. The
+// old copy stays until the new one has arrived.
+export async function expire_cache(cache: Cache) {
+  await Promise.all(
+    [disposableEmail, urlShortener, psl, rdap, owner_labels].map((list) =>
+      list.expire(cache),
+    ),
+  );
+}
+
 export async function update_cache(cache: Cache) {
   await Promise.allSettled([
     disposableEmail.update(cache),

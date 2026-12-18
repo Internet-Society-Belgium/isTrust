@@ -12,6 +12,8 @@ const MUTEX_KEY = "whois_proxy#loading";
 const LAST_UPDATE_KEY = "whois_proxy#lastUpdate";
 const DATA_KEY = "whois_proxy";
 
+export const expire = (cache: Cache) => cache.clear(LAST_UPDATE_KEY);
+
 export async function update(cache: Cache) {
   await waitMutex(cache, MUTEX_KEY);
 

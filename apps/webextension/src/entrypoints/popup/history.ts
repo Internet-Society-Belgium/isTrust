@@ -1,8 +1,8 @@
-import type { Finding } from "@istrust/ui/brief/index";
+import type { VisitReader } from "@istrust/ui/brief/index";
 import { browser } from "#imports";
 
 // Reads the visits to a domain from the browser history.
-export async function get_visits(domain: string): Promise<Finding<string[]>> {
+async function read(domain: string) {
   const historyItems = await browser.history.search({
     text: domain,
     startTime: 0,
@@ -38,47 +38,17 @@ export async function get_visits(domain: string): Promise<Finding<string[]>> {
     }
   }
 
-  let sources: Finding<unknown>["sources"];
-
-  if (import.meta.env.BROWSER === "firefox") {
-    sources = [
-      {
-        organization: "Firefox",
-        links: [],
-      },
-    ];
-  } else if (import.meta.env.BROWSER === "edge") {
-    sources = [
-      {
-        organization: "Microsoft Edge",
-        links: [],
-      },
-    ];
-  } else if (
-    import.meta.env.BROWSER === "safari-macos" ||
-    import.meta.env.BROWSER === "safari-ios"
-  ) {
-    sources = [
-      {
-        organization: "Safari",
-        links: [],
-      },
-    ];
-  } else {
-    sources = [
-      {
-        organization: "Google Chrome",
-        links: [],
-      },
-    ];
-  }
-
-  const visitsSorted = visits.sort(
-    (a, b) => new Date(a).getTime() - new Date(b).getTime(),
-  );
-
-  return {
-    value: visitsSorted,
-    sources,
-  };
+  return visits;
 }
+
+const BROWSERS: Partial<Record<string, string>> = {
+  firefox: "Firefox",
+  edge: "Microsoft Edge",
+  "safari-macos": "Safari",
+  "safari-ios": "Safari",
+};
+
+export const visit_reader: VisitReader = {
+  browser: BROWSERS[import.meta.env.BROWSER] ?? "Google Chrome",
+  read,
+};

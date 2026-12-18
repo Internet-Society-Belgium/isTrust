@@ -35,19 +35,12 @@ const cache: Cache = {
       }
     });
   },
-  clear: async (prefix: string) => {
-    return new Promise<void>((resolve) => {
-      for (let i = 0; i < localStorage.length; i++) {
-        const key = localStorage.key(i);
-        if (key === null) continue;
-
-        if (key.startsWith(prefix)) {
-          localStorage.removeItem(key);
-        }
-      }
-
-      resolve();
-    });
+  clear: (prefix: string) => {
+    // The keys first: removing one while walking by index skips the next.
+    for (const key of Object.keys(localStorage)) {
+      if (key.startsWith(prefix)) localStorage.removeItem(key);
+    }
+    return Promise.resolve();
   },
 };
 
@@ -108,8 +101,8 @@ export function App(props: { lang: string }) {
   const reload = () => {
     if (searchQuery() === undefined) return;
 
-    localStorage.clear();
-    brief.reload();
+    // A forced refresh: the cached lists download again too.
+    brief.reload({ force: true });
 
     resetErrorBoundaries();
   };

@@ -148,7 +148,7 @@ test("an individual verified at any level is verified", () => {
 });
 
 test("every key a rule reads is declared by a check", () => {
-  const read = () => Promise.resolve({ value: [], sources: [] });
+  const read = { browser: "Firefox", read: () => Promise.resolve([]) };
   const declared = [
     ...Object.values(lookup.checks),
     lookup.history(read),

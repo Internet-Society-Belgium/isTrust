@@ -26,13 +26,16 @@ export function SectionView(props: { brief: BriefModel; section: Section }) {
       }
     >
       <For each={props.section.items}>
-        {(item) => (
-          <ItemView
-            item={item}
-            findings={props.brief.arrived().get(item.shows)}
-            checks={props.brief.states(item.shows)}
-          />
-        )}
+        {(item) => {
+          const view = props.brief.item(item.shows);
+          return (
+            <ItemView
+              item={item}
+              findings={view.findings}
+              checks={view.checks}
+            />
+          );
+        }}
       </For>
     </Frame>
   );

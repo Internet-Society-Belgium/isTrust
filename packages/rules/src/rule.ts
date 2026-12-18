@@ -10,10 +10,14 @@ export interface Context {
 
 // Reads the findings of one key. `test` says whether the rule fires on a
 // finding. A rule has one outcome: two outcomes are two rules.
-export interface Rule<F> {
-  reads: Key<F>;
+export interface Rule<F, K extends Key<unknown> = Key<F>> {
+  reads: K;
   category: RuleCategory;
   test(finding: F, ctx: Context): boolean;
 }
 
-export const defineRule = <F>(rule: Rule<F>) => rule;
+// Keeps the exact key the rule reads, so an item can only list rules that
+// read its own key.
+export const defineRule = <K extends Key<unknown>>(
+  rule: Rule<K extends Key<infer F> ? F : never, K>,
+) => rule;

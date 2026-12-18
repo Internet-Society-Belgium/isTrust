@@ -1,0 +1,166 @@
+/* global setTimeout */
+import * as lookup from "@istrust/lookup";
+import { createRoot, createSignal } from "solid-js";
+import { expect, test } from "vitest";
+import { item_state } from "../../async/state";
+import type { AnyCheck } from "../sections/section";
+import { by_arrival, runChecks } from "./run";
+
+const { keys } = lookup;
+
+// Every PSL lookup misses, so the effective domain is the query itself and no
+// list is downloaded.
+const cache: lookup.Cache = {
+  get: (key) =>
+    Promise.resolve(
+      key.endsWith("#lastUpdate") ? new Date().toISOString() : undefined,
+    ),
+  set: () => Promise.resolve(),
+  clear: () => Promise.resolve(),
+};
+const env: lookup.Env = { cache, canBypassCORS: false };
+
+// A check of the owner's organization that answers when the test says so.
+function held(id: string) {
+  // eslint-disable-next-line no-unused-vars
+  const answers: Array<(value: string[] | Error) => void> = [];
+  const check: AnyCheck = {
+    id,
+    scope: "effective",
+    keys: { organization: keys.owner.organization },
+    run: () =>
+      new Promise((resolve, reject) => {
+        answers.push((value) => {
+          if (value instanceof Error) {
+            reject(value);
+            return;
+          }
+          resolve(
+            lookup.findings([
+              keys.owner.organization,
+              value.map((name) => ({
+                value: name,
+                sources: [{ organization: id, links: [] }],
+              })),
+            ]),
+          );
+        });
+      }),
+  };
+  // Answers the last run, once it has started.
+  const answer = async (value: string[] | Error) => {
+    await tick();
+    answers.at(-1)?.(value);
+    await tick();
+  };
+  return { check, answer, runs: () => answers.length };
+}
+
+const tick = () => new Promise((resolve) => setTimeout(resolve, 0));
+
+function brief(all: AnyCheck[], query: string | undefined) {
+  return createRoot((dispose) => {
+    const [text, setText] = createSignal<string | undefined>(query);
+    const model = runChecks(text, env, all);
+    const item = model.item(keys.owner.organization);
+    return {
+      model,
+      setText,
+      dispose,
+      values: () => item.findings.map((finding) => finding.value),
+      state: () => item_state(item.checks),
+    };
+  });
+}
+
+test("by_arrival keeps the earlier order and puts new items after it", () => {
+  expect(by_arrival([], ["a", "b"])).toStrictEqual(["a", "b"]);
+  expect(by_arrival(["b"], ["a", "b"])).toStrictEqual(["b", "a"]);
+  expect(by_arrival(["b", "a"], ["a"])).toStrictEqual(["a"]);
+});
+
+test("a check that resolves later adds its values after the ones shown", async () => {
+  const whois = held("whois");
+  const certificate = held("certificate");
+  const b = brief([whois.check, certificate.check], "example.org");
+
+  await certificate.answer(["B"]);
+  expect(b.values()).toStrictEqual(["B"]);
+  expect(b.state()).toStrictEqual({ state: "ready", more: true });
+
+  await whois.answer(["A", "B"]);
+  expect(b.values()).toStrictEqual(["B", "A"]);
+  expect(b.state()).toStrictEqual({ state: "ready", more: false });
+  b.dispose();
+});
+
+test("a reload keeps the values and their order until the checks answer again", async () => {
+  const whois = held("whois");
+  const certificate = held("certificate");
+  const b = brief([whois.check, certificate.check], "example.org");
+  await certificate.answer(["B"]);
+  await whois.answer(["A"]);
+
+  b.model.reload();
+  await tick();
+  expect(whois.runs()).toBe(2);
+  expect(b.values()).toStrictEqual(["B", "A"]);
+  expect(b.state()).toStrictEqual({ state: "ready", more: true });
+
+  await whois.answer(["A"]);
+  await certificate.answer(["B"]);
+  expect(b.values()).toStrictEqual(["B", "A"]);
+  expect(b.state()).toStrictEqual({ state: "ready", more: false });
+  b.dispose();
+});
+
+test("another domain drops what was found for the last one", async () => {
+  const whois = held("whois");
+  const b = brief([whois.check], "example.org");
+  await whois.answer(["A"]);
+
+  b.setText("example.com");
+  await tick();
+  expect(b.values()).toStrictEqual([]);
+  expect(b.state()).toStrictEqual({ state: "loading" });
+
+  await whois.answer(["C"]);
+  expect(b.values()).toStrictEqual(["C"]);
+  b.dispose();
+});
+
+test("an item fails only when every check that declares its key failed", async () => {
+  const whois = held("whois");
+  const certificate = held("certificate");
+  const b = brief([whois.check, certificate.check], "example.org");
+
+  await whois.answer(new Error("down"));
+  expect(b.state()).toStrictEqual({ state: "loading" });
+
+  await certificate.answer([]);
+  expect(b.state()).toStrictEqual({ state: "empty" });
+  b.dispose();
+
+  const first = held("whois");
+  const second = held("certificate");
+  const both = brief([first.check, second.check], "example.org");
+  await first.answer(new Error("down"));
+  await second.answer(new Error("down too"));
+  expect(both.state()).toMatchObject({ state: "error", check: "whois" });
+  both.dispose();
+});
+
+test("a key no check declares is unavailable, and no query is idle", async () => {
+  const b = brief([], undefined);
+  await tick();
+  expect(item_state(b.model.item(keys.domain.history).checks)).toStrictEqual({
+    state: "unavailable",
+  });
+
+  const whois = held("whois");
+  const idle = brief([whois.check], undefined);
+  await tick();
+  expect(idle.state()).toStrictEqual({ state: "idle" });
+  b.dispose();
+  idle.dispose();
+});

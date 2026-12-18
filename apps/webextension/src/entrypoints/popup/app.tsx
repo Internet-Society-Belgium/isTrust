@@ -13,7 +13,7 @@ import { HeaderLogo } from "@istrust/ui/kit/header/index";
 import { Issue } from "@istrust/ui/kit/issue/index";
 import { browser } from "#imports";
 import { createSignal, ErrorBoundary, onMount, Show } from "solid-js";
-import { get_visits } from "./history";
+import { visit_reader } from "./history";
 
 async function get_tab() {
   const tabs = await browser.tabs.query({
@@ -52,19 +52,12 @@ const cache: Cache = {
       }
     });
   },
-  clear: async (prefix: string) => {
-    return new Promise<void>((resolve) => {
-      for (let i = 0; i < localStorage.length; i++) {
-        const key = localStorage.key(i);
-        if (key === null) continue;
-
-        if (key.startsWith(prefix)) {
-          localStorage.removeItem(key);
-        }
-      }
-
-      resolve();
-    });
+  clear: (prefix: string) => {
+    // The keys first: removing one while walking by index skips the next.
+    for (const key of Object.keys(localStorage)) {
+      if (key.startsWith(prefix)) localStorage.removeItem(key);
+    }
+    return Promise.resolve();
   },
 };
 
@@ -121,7 +114,7 @@ export function App() {
     // Safari and Firefox on Android give extensions no history API.
     visits:
       "history" in browser
-        ? get_visits
+        ? visit_reader
         : unavailable_error(i18n("Browser doesn't share history", lang)),
   });
 

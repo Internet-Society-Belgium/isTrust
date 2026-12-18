@@ -7,7 +7,7 @@ import { test_cache } from "./test_cache";
 const CA = { organization: "CA", links: [] };
 const REGISTRY = { organization: "Registry", links: [] };
 const PROXY = "Domains By Proxy, LLC";
-const VISITS = { value: ["2020-01-01T00:00:00.000Z"], sources: [] };
+const VISITS = ["2021-01-01T00:00:00.000Z", "2020-01-01T00:00:00.000Z"];
 
 let certificateOrganizations = [{ value: PROXY, sources: [CA] }];
 
@@ -51,7 +51,7 @@ beforeEach(() => {
   certificateOrganizations = [{ value: PROXY, sources: [CA] }];
 });
 
-const read_visits = () => Promise.resolve(VISITS);
+const read_visits = { browser: "Firefox", read: () => Promise.resolve(VISITS) };
 
 test.each<Check<Record<string, Key<unknown>>>>([
   ...Object.values(checks),
@@ -66,10 +66,15 @@ test.each<Check<Record<string, Key<unknown>>>>([
   }
 });
 
-test("history reads the visits with the reader it was given", async () => {
+test("history reads the visits with the reader it was given, earliest first", async () => {
   const found = await history(read_visits).run("example.test", env);
 
-  expect(found.get(keys.domain.history)).toStrictEqual([VISITS]);
+  expect(found.get(keys.domain.history)).toStrictEqual([
+    {
+      value: ["2020-01-01T00:00:00.000Z", "2021-01-01T00:00:00.000Z"],
+      sources: [{ organization: "Firefox", links: [] }],
+    },
+  ]);
 });
 
 test("whois labels a proxy organization", async () => {

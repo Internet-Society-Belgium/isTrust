@@ -10,6 +10,8 @@ const MUTEX_KEY = "psl#loading";
 const LAST_UPDATE_KEY = "psl#lastUpdate";
 const PREFIX = "psl:";
 
+export const expire = (cache: Cache) => cache.clear(LAST_UPDATE_KEY);
+
 export async function update(cache: Cache) {
   await waitMutex(cache, MUTEX_KEY);
 

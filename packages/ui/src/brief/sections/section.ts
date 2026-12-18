@@ -1,17 +1,28 @@
 import type { Check, Finding, Key } from "@istrust/lookup";
+import type { rules } from "@istrust/rules";
 import type { Component } from "solid-js";
 import type { RowRuleId } from "../../evidence";
 import type { UnavailableError } from "../model/env";
 
 export type AnyCheck = Check<Record<string, Key<unknown>>>;
 
+// The row rules that read the key `K`.
+type RulesReading<K extends Key<unknown>> = {
+  [R in RowRuleId]: (typeof rules)[R]["reads"]["id"] extends K["id"]
+    ? R
+    : never;
+}[RowRuleId];
+
+// The finding type the key `K` holds.
+type FindingOf<K> = K extends Key<infer F> ? F : never;
+
 // One row: the findings of one key, and how they read.
-export interface Item<F extends Finding<unknown>> {
+export interface Item<K extends Key<Finding<unknown>>> {
   // A hook for the E2E tests in tests/e2e-chrome.
   testid: string;
-  shows: Key<F>;
+  shows: K;
   // The rules tested on each finding: the first that fires marks the row.
-  rules?: RowRuleId[];
+  rules?: RulesReading<K>[];
   // The title as plain text: the icon's tooltip, and the text while the item
   // has no findings, unless `Description` gives it with markup.
   // eslint-disable-next-line no-unused-vars
@@ -19,15 +30,15 @@ export interface Item<F extends Finding<unknown>> {
   // The title, when it needs markup.
   Description?: Component<{ lang: string }>;
   // `finding` is the first one, once it has arrived.
-  Icon: Component<{ finding?: F }>;
-  Content: Component<{ finding: F; index: number; lang: string }>;
+  Icon: Component<{ finding?: FindingOf<K> }>;
+  Content: Component<{ finding: FindingOf<K>; index: number; lang: string }>;
 }
 
 // An item whose finding type is checked against its key, then forgotten, so
 // items of different types fit in one section.
-export type AnyItem = Item<Finding<unknown>>;
+export type AnyItem = Item<Key<Finding<unknown>>>;
 
-export const defineItem = <F extends Finding<unknown>>(item: Item<F>) =>
+export const defineItem = <K extends Key<Finding<unknown>>>(item: Item<K>) =>
   item as unknown as AnyItem;
 
 // A section shows what the checks every platform runs find, and may bring its

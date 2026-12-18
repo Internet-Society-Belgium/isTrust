@@ -16,6 +16,8 @@ const MUTEX_KEY = "disposable_email#loading";
 const LAST_UPDATE_KEY = "disposable_email#lastUpdate";
 const PREFIX = "disposable_email:";
 
+export const expire = (cache: Cache) => cache.clear(LAST_UPDATE_KEY);
+
 export async function update(cache: Cache) {
   await waitMutex(cache, MUTEX_KEY);
 

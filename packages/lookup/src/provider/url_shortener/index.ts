@@ -16,6 +16,8 @@ const MUTEX_KEY = "url_shortener#loading";
 const LAST_UPDATE_KEY = "url_shortener#lastUpdate";
 const PREFIX = "url_shortener:";
 
+export const expire = (cache: Cache) => cache.clear(LAST_UPDATE_KEY);
+
 export async function update(cache: Cache) {
   await waitMutex(cache, MUTEX_KEY);
 

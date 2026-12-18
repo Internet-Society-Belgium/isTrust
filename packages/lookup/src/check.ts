@@ -3,18 +3,26 @@ import { Cache, merge_findings } from "./type";
 // What a finding is about.
 export type Subject = "owner" | "domain" | "server" | "provider";
 
-// A typed name for one kind of finding. `F` is the finding type it holds.
-export interface Key<F, S extends Subject = Subject> {
-  id: string;
+// A typed name for one kind of finding. `F` is the finding type it holds. `I`
+// is its id, so the types tell two keys holding the same `F` apart.
+export interface Key<
+  F,
+  S extends Subject = Subject,
+  I extends string = string,
+> {
+  id: I;
   subject: S;
   _f?: F;
 }
 
 // `key<F>()(subject, name)` gives the key `subject.name` holding `F`. Two calls,
-// so `F` is written and the subject inferred.
+// so `F` is written and the subject and name inferred.
 export const key =
   <F>() =>
-  <S extends Subject>(subject: S, name: string): Key<F, S> => ({
+  <S extends Subject, N extends string>(
+    subject: S,
+    name: N,
+  ): Key<F, S, `${S}.${N}`> => ({
     id: `${subject}.${name}`,
     subject,
   });

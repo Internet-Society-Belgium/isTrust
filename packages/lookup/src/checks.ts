@@ -5,7 +5,6 @@ import * as dnssec from "./dnssec";
 import { keys } from "./keys";
 import { label_owner } from "./owner/labels";
 import * as provider from "./provider";
-import type { Finding } from "./type";
 import * as whois from "./whois";
 
 const some = <T>(value: T | undefined) => (value === undefined ? [] : [value]);
@@ -86,12 +85,16 @@ export const checks = {
   }),
 } as const;
 
-// Reads the visits to a domain from the browser history (ADR-0004).
-export type VisitReader = (domain: string) => Promise<Finding<string[]>>;
+// Reads the visits to a domain from the browser history (ADR-0004): the
+// browser's name, which is the source of the visits, and the dates in ISO 8601.
+export interface VisitReader {
+  browser: string;
+  read: (domain: string) => Promise<string[]>;
+}
 
 // The visit history, only where the platform has a reader for it: not one of
 // `checks`, since not every platform can run it.
-export const history = (read: VisitReader) =>
+export const history = (reader: VisitReader) =>
   defineCheck({
     id: "history",
     scope: "effective",
@@ -99,6 +102,9 @@ export const history = (read: VisitReader) =>
       history: keys.domain.history,
     },
     async run(name) {
-      return findings([keys.domain.history, [await read(name)]]);
+      // ISO 8601 dates in UTC sort as text, earliest first.
+      const visits = (await reader.read(name)).sort();
+      const sources = [{ organization: reader.browser, links: [] }];
+      return findings([keys.domain.history, [{ value: visits, sources }]]);
     },
   });

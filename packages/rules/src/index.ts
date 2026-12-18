@@ -1,4 +1,4 @@
-import { Finding, Findings } from "@istrust/lookup";
+import { Finding, Findings, Key } from "@istrust/lookup";
 import { Context, Rule, RuleCategory } from "./rule";
 import { RuleId, rules } from "./rules";
 
@@ -17,6 +17,6 @@ export function fired(
   ctx: Context,
 ): Finding<unknown>[] {
   return found
-    .get(rules[rule].reads)
+    .get(rules[rule].reads as Key<Finding<unknown>>)
     .filter((finding) => fires(rule, finding, ctx));
 }
