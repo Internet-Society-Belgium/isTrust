@@ -98,7 +98,11 @@ function ItemView(props: {
           )}
         >
           {(finding, index) => (
-            <EvidenceRow finding={finding()} rules={props.item.rules}>
+            <EvidenceRow
+              finding={finding()}
+              all={props.findings}
+              rules={props.item.rules}
+            >
               <Dynamic
                 component={props.item.Content}
                 finding={finding()}

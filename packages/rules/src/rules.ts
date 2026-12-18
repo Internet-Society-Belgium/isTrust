@@ -1,25 +1,85 @@
 import * as lookup from "@istrust/lookup";
-import { defineRule } from "./rule";
+import { current, standing } from "./owner";
+import { Context, defineRule } from "./rule";
 
 const { keys } = lookup;
 
-// The strictest owner verification a certificate authority gave this finding.
-function ca_verification(finding: lookup.OwnerFinding<string>) {
+// The strictest owner verification a certificate authority gave this finding
+// for the current registrant.
+function ca_verification(finding: lookup.OwnerFinding<string>, ctx: Context) {
   return finding.sources
-    .filter((source) => source.verifier === "ca")
+    .filter((source) => source.verifier === "ca" && current(source, ctx))
     .sort((a, b) => lookup.verification_rank(b) - lookup.verification_rank(a))
     .at(0)?.verification;
 }
 
 // A CA verifies an individual's identity, never their legitimacy.
 function verified(level?: lookup.OwnerVerification) {
-  return (finding: lookup.OwnerFinding<string>) => {
-    const verification = ca_verification(finding);
+  return (finding: lookup.OwnerFinding<string>, ctx: Context) => {
+    const verification = ca_verification(finding, ctx);
     return level === undefined
       ? verification !== undefined
       : verification === level;
   };
 }
+
+// Whether a source verified the finding for the current registrant: a
+// certificate authority or a registry.
+function verified_by_any(finding: lookup.OwnerFinding<string>, ctx: Context) {
+  return standing(finding, ctx) === "verified";
+}
+
+// Only a CA verified the finding, and before the domain's registration.
+function outdated(finding: lookup.OwnerFinding<string>, ctx: Context) {
+  return standing(finding, ctx) === "outdated";
+}
+
+// A declared finding that the verified findings of the same key don't confirm:
+// the owner declared one name, and a source verified another. `confirms` says
+// whether a verified value confirms the declared one.
+function not_confirmed(
+  confirms: (verified: string, declared: string) => boolean,
+) {
+  return (
+    finding: lookup.OwnerFinding<string>,
+    ctx: Context,
+    all: readonly lookup.OwnerFinding<string>[],
+  ) => {
+    // Only a declared finding: an outdated one has its own alert, and one still
+    // being checked may turn out verified.
+    if (standing(finding, ctx) !== "declared") return false;
+    const verified = all.filter(
+      (other) => other !== finding && verified_by_any(other, ctx),
+    );
+    return (
+      verified.length > 0 &&
+      !verified.some((other) => confirms(other.value, finding.value))
+    );
+  };
+}
+
+// The words of a name, compared the way findings merge (case, accents and
+// punctuation ignored).
+function words(value: string) {
+  return String(lookup.normalize(value))
+    .split(/\s+/)
+    .filter((word) => word !== "");
+}
+
+// The same name, compared the way findings merge.
+const same_name = (verified: string, declared: string) =>
+  lookup.normalize(verified) === lookup.normalize(declared);
+
+// A certificate lists an individual's given name and surname as separate
+// names: one of them confirms a declared full name that contains its words.
+const part_of_name = (verified: string, declared: string) => {
+  const declaredWords = words(declared);
+  const verifiedWords = words(verified);
+  return (
+    verifiedWords.length > 0 &&
+    verifiedWords.every((word) => declaredWords.includes(word))
+  );
+};
 
 function labelled(id: lookup.LabelId) {
   return (finding: lookup.Finding<unknown>) =>
@@ -80,6 +140,34 @@ export const rules = {
     reads: keys.owner.individual,
     category: "alert",
     test: labelled("proxy"),
+  }),
+
+  // Countries are left out: whois gives a name or a code, the certificate a
+  // code, and the country of residence may differ from that of incorporation.
+  "owner.not-confirmed-organization": defineRule({
+    reads: keys.owner.organization,
+    category: "alert",
+    test: not_confirmed(same_name),
+  }),
+
+  "owner.not-confirmed-individual": defineRule({
+    reads: keys.owner.individual,
+    category: "alert",
+    test: not_confirmed(part_of_name),
+  }),
+
+  // A CA verified a previous registrant: the domain was deleted and registered
+  // again since its certificate was issued.
+  "owner.outdated-organization": defineRule({
+    reads: keys.owner.organization,
+    category: "alert",
+    test: outdated,
+  }),
+
+  "owner.outdated-individual": defineRule({
+    reads: keys.owner.individual,
+    category: "alert",
+    test: outdated,
   }),
 
   "domain.registered-6-months": defineRule({

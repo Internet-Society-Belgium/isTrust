@@ -1,6 +1,6 @@
-import { beforeEach, expect, test, vi } from "vitest";
+import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { Check, Env, Key, merge } from "./check";
-import { checks, history } from "./checks";
+import { CERTIFICATE_DEADLINE_MS, checks, history } from "./checks";
 import { keys } from "./keys";
 import { test_cache } from "./test_cache";
 
@@ -10,6 +10,13 @@ const PROXY = "Domains By Proxy, LLC";
 const VISITS = { value: ["2020-01-01T00:00:00.000Z"], sources: [] };
 
 let certificateOrganizations = [{ value: PROXY, sources: [CA] }];
+// What the certificate mock answers.
+let certificateAnswer: (...args: unknown[]) => Promise<unknown> = () =>
+  Promise.resolve({
+    individuals: [],
+    organizations: certificateOrganizations,
+    countries: [{ value: "BE", sources: [CA] }],
+  });
 
 vi.mock("./whois", () => ({
   get_data: () =>
@@ -21,12 +28,7 @@ vi.mock("./whois", () => ({
     }),
 }));
 vi.mock("./certificate", () => ({
-  get_data: () =>
-    Promise.resolve({
-      individuals: [],
-      organizations: certificateOrganizations,
-      countries: [{ value: "BE", sources: [CA] }],
-    }),
+  get_data: (...args: unknown[]) => certificateAnswer(...args),
 }));
 vi.mock("./dnssec", () => ({
   get_data: () =>
@@ -49,6 +51,16 @@ beforeEach(() => {
     canBypassCORS: true,
   };
   certificateOrganizations = [{ value: PROXY, sources: [CA] }];
+  certificateAnswer = () =>
+    Promise.resolve({
+      individuals: [],
+      organizations: certificateOrganizations,
+      countries: [{ value: "BE", sources: [CA] }],
+    });
+});
+
+afterEach(() => {
+  vi.useRealTimers();
 });
 
 const read_visits = () => Promise.resolve(VISITS);
@@ -111,4 +123,30 @@ test("a privacy name found only by the certificate keeps its label after merge",
     .get(keys.owner.organization)
     .find(({ value }) => value === "REDACTED FOR PRIVACY");
   expect(organization?.labels?.map(({ id }) => id)).toStrictEqual(["privacy"]);
+});
+
+test("only the certificate check verifies", () => {
+  expect(
+    Object.values(checks)
+      .filter((check) => "verifies" in check && check.verifies === true)
+      .map((check) => check.id),
+  ).toStrictEqual(["certificate"]);
+});
+
+test("the certificate check fails once its deadline passes, and stops its requests", async () => {
+  vi.useFakeTimers();
+  let signal: AbortSignal | undefined;
+  certificateAnswer = (...args) => {
+    signal = args[2] as AbortSignal;
+    return new Promise(() => {});
+  };
+
+  const run = checks.certificate.run("example.test", env);
+  const failed = expect(run).rejects.toMatchObject({ name: "SourceError" });
+  await vi.advanceTimersByTimeAsync(CERTIFICATE_DEADLINE_MS - 1);
+  expect(signal?.aborted).toBe(false);
+  await vi.advanceTimersByTimeAsync(1);
+
+  await failed;
+  expect(signal?.aborted).toBe(true);
 });

@@ -6,7 +6,8 @@ import {
   validate_merkelmap_search,
 } from "./type";
 
-export async function get_data(domain: string) {
+// Throws when the source can't be read, or once `signal` aborts.
+export async function get_data(domain: string, signal?: AbortSignal) {
   const data: X509Data[] = [];
 
   try {
@@ -17,6 +18,7 @@ export async function get_data(domain: string) {
     while (has_next_page) {
       const resSearch = await fetch(
         `https://api.merklemap.com/v1/certificates/${domain}?page=${page.toString()}`,
+        { signal },
       );
 
       if (!resSearch.ok) throw source_error("No certificate response");
@@ -43,6 +45,7 @@ export async function get_data(domain: string) {
 
       const resCertificate = await fetch(
         `https://api.merklemap.com/v1/certificates/hash/${result.fingerprint_sha256}`,
+        { signal },
       );
 
       if (!resCertificate.ok) throw source_error("No certificate response");
@@ -59,8 +62,9 @@ export async function get_data(domain: string) {
       data.push(x509.get_data(cert));
     }
   } catch (e) {
+    if (signal?.aborted === true) throw e;
     const error = e as Error;
-    console.error(`${error.message} from Merkelmap`);
+    throw source_error(`${error.message} from Merkelmap`);
   }
 
   return data;
