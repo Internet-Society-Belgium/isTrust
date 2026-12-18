@@ -5,6 +5,7 @@ import * as dnssec from "./dnssec";
 import { keys } from "./keys";
 import { label_owner } from "./owner/labels";
 import * as provider from "./provider";
+import type { Finding } from "./type";
 import * as whois from "./whois";
 
 const some = <T>(value: T | undefined) => (value === undefined ? [] : [value]);
@@ -83,18 +84,21 @@ export const checks = {
       return findings([keys.provider.type, data.providers]);
     },
   }),
+} as const;
 
-  history: defineCheck({
+// Reads the visits to a domain from the browser history (ADR-0004).
+export type VisitReader = (domain: string) => Promise<Finding<string[]>>;
+
+// The visit history, only where the platform has a reader for it: not one of
+// `checks`, since not every platform can run it.
+export const history = (read: VisitReader) =>
+  defineCheck({
     id: "history",
     scope: "effective",
     keys: {
       history: keys.domain.history,
     },
-    async run(name, env) {
-      return findings([
-        keys.domain.history,
-        env.visits ? [await env.visits(name)] : [],
-      ]);
+    async run(name) {
+      return findings([keys.domain.history, [await read(name)]]);
     },
-  }),
-} as const;
+  });

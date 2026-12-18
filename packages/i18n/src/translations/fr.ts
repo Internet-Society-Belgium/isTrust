@@ -1,6 +1,11 @@
 import { Translations } from "../types";
 
 export const fr: Translations = {
+  "Privacy service": "Service de confidentialité",
+  "Proxy service": "Service proxy",
+  declared: "déclaré",
+  "identity verified": "identité vérifiée",
+  "legitimacy verified": "légitimité vérifiée",
   "# day ago": "il y a # jour",
   "# day per month": "# jour par mois",
   "# day per week": "# jour par semaine",
@@ -27,6 +32,7 @@ export const fr: Translations = {
   "Analyze video": "Analyser la vidéo",
   "As we want to protect your privacy, NO personal data is processed nor stored on this website. Similarly, NO cookie is used for tracking purposes":
     "Comme nous souhaitons protéger votre vie privée, AUCUNE donnée personnelle n'est traitée ni stockée sur ce site web. De même, AUCUN cookie n'est utilisé à des fins de suivi",
+  "Browser doesn't share history": "Historique non partagé par le navigateur",
   Configuring: "Configuration",
   "Country of residence": "Pays de résidence",
   Domain: "Domaine",
@@ -44,9 +50,7 @@ export const fr: Translations = {
     "Pour toute question relative à la confidentialité ou à la protection des données, veuillez contacter",
   "Individual name": "Nom de l'individu",
   "Individual verified": "Individu vérifié",
-  "Information have been verified": "Information vérifiée",
   "Information provided": "Information fournie",
-  "Information without verification": "Information sans vérification",
   "Known to be malicious": "Connu pour être malveillant",
   "Known to provide disposable email":
     "Connu pour fournir des e-mails jetables",
@@ -62,9 +66,6 @@ export const fr: Translations = {
   "No fees, no subscriptions. We believe online safety should be a right, not a luxury.":
     "Pas de frais, pas d'abonnement. Nous pensons que la sécurité en ligne devrait être un droit, pas un luxe.",
   "No information available": "Pas d'information disponible",
-  "Not available in Firefox on Android":
-    "Non disponible dans Firefox sur Android",
-  "Not available in Safari": "Non disponible dans Safari",
   "Not enough history": "Pas assez d'historique",
   "Not protected with": "Pas protégé par",
   "Only available in the extension": "Disponible uniquement dans l'extension",

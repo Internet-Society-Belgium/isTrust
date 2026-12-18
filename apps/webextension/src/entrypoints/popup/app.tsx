@@ -1,42 +1,18 @@
 // https://github.com/PeculiarVentures/x509#%EF%B8%8F-reflect-polyfill-required
 import "reflect-metadata";
 import i18n from "@istrust/i18n";
-import * as lookup from "@istrust/lookup";
-import { AlertBanners, AlertRow } from "@istrust/ui/alert/index";
-import { Country } from "@istrust/ui/kit/country/index";
-import { DateFrequency, DatePastPeriod } from "@istrust/ui/kit/date/index";
+import {
+  Brief,
+  BriefDebug,
+  createBrief,
+  unavailable_error,
+  type Cache,
+} from "@istrust/ui/brief/index";
 import { FooterWebsiteAvailability } from "@istrust/ui/kit/footer/index";
-import { HeaderDomain, HeaderLogo } from "@istrust/ui/kit/header/index";
-import {
-  IconBriefcase,
-  IconCalendar1,
-  IconCalendarCheck,
-  IconMapPin,
-  IconShield,
-  IconShieldCheck,
-  IconShieldX,
-  IconUser,
-} from "@istrust/ui/kit/icon/index";
-import { Issue, IssueLink } from "@istrust/ui/kit/issue/index";
-import { ListAdditionalItem } from "@istrust/ui/kit/list/index";
-import { Source } from "@istrust/ui/kit/source/index";
-import { TermDNSSEC } from "@istrust/ui/kit/term/index";
-import {
-  Section,
-  SectionItem,
-  SectionItemNotAvailable,
-} from "@istrust/ui/section/index";
+import { HeaderLogo } from "@istrust/ui/kit/header/index";
+import { Issue } from "@istrust/ui/kit/issue/index";
 import { browser } from "#imports";
-import {
-  createResource,
-  createSignal,
-  ErrorBoundary,
-  Match,
-  onMount,
-  Show,
-  Suspense,
-  Switch,
-} from "solid-js";
+import { createSignal, ErrorBoundary, onMount, Show } from "solid-js";
 import { get_visits } from "./history";
 
 async function get_tab() {
@@ -59,7 +35,7 @@ export async function get_active_tab() {
   return tab;
 }
 
-const cache: lookup.Cache = {
+const cache: Cache = {
   set: async (key: string, value: string) => {
     return new Promise<void>((resolve) => {
       localStorage.setItem(key, value);
@@ -92,34 +68,18 @@ const cache: lookup.Cache = {
   },
 };
 
-const env: lookup.Env = {
-  cache,
-  canBypassCORS: true,
-  // Safari has no `history` permission and Firefox on Android no history API.
-  visits: "history" in browser ? get_visits : undefined,
-};
-
-// Runs a check on the domain name its scope asks for.
-function run(
-  check: lookup.Check<unknown>,
-  domain: { absolute: string; effective: string },
-) {
-  return check.run(domain[check.scope], env);
-}
-
 export function App() {
   const [searchQuery, setSearchQuery] = createSignal<string>();
 
   const [mode, setMode] = createSignal<"attached" | "detached">();
   const [os, setOs] = createSignal<string>();
-  const [lang, setLang] = createSignal<string>("en");
+  // The popup runs only in the browser: its language is known from the start.
+  const lang = navigator.language;
   const [debug, setDebug] = createSignal<boolean>(false);
 
   const base = "https://istrust.org/";
 
   onMount(() => {
-    setLang(navigator.language);
-
     const urlSearchParams = new URLSearchParams(window.location.search);
 
     const paramQuery = urlSearchParams.get("q");
@@ -153,61 +113,17 @@ export function App() {
       .catch(() => {});
   });
 
-  const [domain] = createResource(searchQuery, async (query) => {
-    return await lookup.get_domain(query, cache);
+  const brief = createBrief(searchQuery, {
+    lang,
+    base,
+    cache,
+    canBypassCORS: true,
+    // Safari and Firefox on Android give extensions no history API.
+    visits:
+      "history" in browser
+        ? get_visits
+        : unavailable_error(i18n("Browser doesn't share history", lang)),
   });
-
-  const [blacklistData] = createResource(
-    () => (domain.state === "ready" ? domain() : undefined),
-    async (domain) => {
-      return await run(lookup.checks.blacklist, domain);
-    },
-  );
-
-  const [providerData] = createResource(
-    () => (domain.state === "ready" ? domain() : undefined),
-    async (domain) => {
-      return await run(lookup.checks.provider, domain);
-    },
-  );
-
-  const [whoisData] = createResource(
-    () => (domain.state === "ready" ? domain() : undefined),
-    async (domain) => {
-      return await run(lookup.checks.whois, domain);
-    },
-  );
-
-  const [certificateData] = createResource(
-    () => (domain.state === "ready" ? domain() : undefined),
-    async (domain) => {
-      return await run(lookup.checks.certificate, domain);
-    },
-  );
-
-  const [dnssecData] = createResource(
-    () => (domain.state === "ready" ? domain() : undefined),
-    async (domain) => {
-      return await run(lookup.checks.dnssec, domain);
-    },
-  );
-
-  // The Owner findings of whois and the certificate, merged, once either has
-  // resolved.
-  const ownerFound = () => {
-    const found = [certificateData(), whoisData()].filter(
-      (data) => data !== undefined,
-    );
-    return found.length > 0 ? lookup.merge(...found) : undefined;
-  };
-  const owner = <F,>(k: lookup.Key<F>) => ownerFound()?.get(k);
-
-  const [historyData] = createResource(
-    () => (domain.state === "ready" ? domain() : undefined),
-    async (domain) => {
-      return await run(lookup.checks.history, domain);
-    },
-  );
 
   return (
     <div
@@ -232,387 +148,20 @@ export function App() {
         <div class="relative flex flex-col">
           <ErrorBoundary
             fallback={(error: Error) => (
-              <Issue base={base} lang={lang()} error={error} />
+              <Issue base={base} lang={lang} error={error} />
             )}
           >
-            <HeaderDomain base={base} lang={lang()} domain={domain()} />
-
-            <AlertBanners lang={lang()} found={blacklistData()} />
-
-            <AlertBanners lang={lang()} found={providerData()} />
-
-            <AlertBanners lang={lang()} found={certificateData()} />
-
-            <div class="flex flex-col gap-1">
-              <Section title={i18n("Owner", lang())}>
-                <SectionItem
-                  testid="individual"
-                  base={base}
-                  lang={lang()}
-                  title={i18n("Individual name", lang())}
-                  description={<>{i18n("Individual name", lang())}</>}
-                  prefix={<IconUser />}
-                  findings={owner(lookup.keys.owner.individual)}
-                  suffix={(individual) => (
-                    <Source lang={lang()} sources={individual.sources} owner />
-                  )}
-                >
-                  {(individual, index) => (
-                    <ListAdditionalItem index={index}>
-                      <AlertRow
-                        lang={lang()}
-                        finding={individual}
-                        rules={["owner.proxy-individual"]}
-                      >
-                        {individual.value}
-                      </AlertRow>
-                    </ListAdditionalItem>
-                  )}
-                </SectionItem>
-
-                <SectionItem
-                  testid="organization"
-                  base={base}
-                  lang={lang()}
-                  title={i18n("Organization name", lang())}
-                  description={<>{i18n("Organization name", lang())}</>}
-                  prefix={<IconBriefcase />}
-                  findings={owner(lookup.keys.owner.organization)}
-                  suffix={(organization) => (
-                    <Source
-                      lang={lang()}
-                      sources={organization.sources}
-                      owner
-                    />
-                  )}
-                >
-                  {(organization, index) => (
-                    <ListAdditionalItem index={index}>
-                      <AlertRow
-                        lang={lang()}
-                        finding={organization}
-                        rules={[
-                          "owner.privacy-organization",
-                          "owner.proxy-organization",
-                        ]}
-                      >
-                        {organization.value}
-                      </AlertRow>
-                    </ListAdditionalItem>
-                  )}
-                </SectionItem>
-
-                <SectionItem
-                  testid="country"
-                  base={base}
-                  lang={lang()}
-                  title={i18n("Country of residence", lang())}
-                  description={<>{i18n("Country of residence", lang())}</>}
-                  prefix={<IconMapPin />}
-                  findings={owner(lookup.keys.owner.country)}
-                  suffix={(country) => (
-                    <Source lang={lang()} sources={country.sources} owner />
-                  )}
-                >
-                  {(country, index) => (
-                    <ListAdditionalItem index={index}>
-                      <Country
-                        lang={lang()}
-                        value={country.value}
-                        type="text"
-                      />
-                    </ListAdditionalItem>
-                  )}
-                </SectionItem>
-              </Section>
-
-              <Section title={i18n("Domain", lang())}>
-                <SectionItem
-                  testid="registration"
-                  base={base}
-                  lang={lang()}
-                  title={i18n("Registration", lang())}
-                  description={<>{i18n("Registration", lang())}</>}
-                  prefix={<IconCalendar1 />}
-                  findings={whoisData()?.get(lookup.keys.domain.registration)}
-                  suffix={(registration) => (
-                    <Source lang={lang()} sources={registration.sources} />
-                  )}
-                >
-                  {(registration, index) => (
-                    <AlertRow
-                      lang={lang()}
-                      finding={registration}
-                      rules={[
-                        "domain.registered-6-months",
-                        "domain.registered-1-year",
-                      ]}
-                    >
-                      <Switch>
-                        <Match when={index === 0}>
-                          {i18n("Registered", lang())}{" "}
-                          <DatePastPeriod
-                            lang={lang()}
-                            date={registration.value}
-                          />
-                        </Match>
-                        <Match when={true}>
-                          {i18n("and", lang())}{" "}
-                          <DatePastPeriod
-                            lang={lang()}
-                            date={registration.value}
-                          />
-                        </Match>
-                      </Switch>
-                    </AlertRow>
-                  )}
-                </SectionItem>
-
-                <SectionItem
-                  testid="dnssec"
-                  base={base}
-                  lang={lang()}
-                  title={`${i18n("Protection with", lang())} DNSSEC`}
-                  description={
-                    <>
-                      {i18n("Protection with", lang())}{" "}
-                      <TermDNSSEC lang={lang()} />
-                    </>
-                  }
-                  prefix={
-                    <Suspense fallback={<IconShield />}>
-                      <Show
-                        when={dnssecData()
-                          ?.get(lookup.keys.server.dnssec)
-                          .at(0)}
-                        fallback={<IconShield />}
-                      >
-                        {(valid) => (
-                          <Switch>
-                            <Match when={valid().value}>
-                              <IconShieldCheck />
-                            </Match>
-                            <Match when={!valid().value}>
-                              <IconShieldX />
-                            </Match>
-                          </Switch>
-                        )}
-                      </Show>
-                    </Suspense>
-                  }
-                  findings={dnssecData()?.get(lookup.keys.server.dnssec).at(0)}
-                  suffix={(valid) => (
-                    <Source lang={lang()} sources={valid.sources} />
-                  )}
-                >
-                  {(valid) => (
-                    <Switch>
-                      <Match when={valid.value}>
-                        {i18n("Protected with", lang())}{" "}
-                        <TermDNSSEC lang={lang()} />
-                      </Match>
-                      <Match when={!valid.value}>
-                        {i18n("Not protected with", lang())}{" "}
-                        <TermDNSSEC lang={lang()} />
-                      </Match>
-                    </Switch>
-                  )}
-                </SectionItem>
-              </Section>
-
-              <Switch>
-                <Match when={!env.visits}>
-                  <Section
-                    title={i18n("Visit", lang())}
-                    suffix={
-                      <IssueLink href={`${base}#_get`}>
-                        {import.meta.env.BROWSER.startsWith("safari")
-                          ? i18n("Not available in Safari", lang())
-                          : i18n("Not available in Firefox on Android", lang())}
-                      </IssueLink>
-                    }
-                  >
-                    <SectionItemNotAvailable
-                      testid="first-visit"
-                      title={i18n("First visit", lang())}
-                      prefix={<IconCalendar1 />}
-                    />
-
-                    <SectionItemNotAvailable
-                      testid="visit-frequency"
-                      title={i18n("Frequency of visits", lang())}
-                      prefix={<IconCalendarCheck />}
-                    />
-                  </Section>
-                </Match>
-                <Match when={true}>
-                  <Section title={i18n("Visit", lang())}>
-                    <SectionItem
-                      testid="first-visit"
-                      base={base}
-                      lang={lang()}
-                      title={i18n("First visit", lang())}
-                      description={<>{i18n("First visit", lang())}</>}
-                      prefix={<IconCalendar1 />}
-                      findings={historyData()
-                        ?.get(lookup.keys.domain.history)
-                        .at(0)}
-                      suffix={(visits) => (
-                        <Source lang={lang()} sources={visits.sources} />
-                      )}
-                    >
-                      {(visits, index) => (
-                        <AlertRow
-                          lang={lang()}
-                          finding={visits}
-                          rules={[
-                            "domain.never-visited",
-                            "domain.first-visit-today",
-                          ]}
-                        >
-                          <Show when={visits.value.at(0)}>
-                            {(firstVisit) => (
-                              <Switch>
-                                <Match when={index === 0}>
-                                  {i18n("First visited", lang())}{" "}
-                                  <DatePastPeriod
-                                    lang={lang()}
-                                    date={firstVisit()}
-                                  />
-                                </Match>
-                                <Match when={true}>
-                                  {i18n("and", lang())}{" "}
-                                  <DatePastPeriod
-                                    lang={lang()}
-                                    date={firstVisit()}
-                                  />
-                                </Match>
-                              </Switch>
-                            )}
-                          </Show>
-                        </AlertRow>
-                      )}
-                    </SectionItem>
-
-                    <SectionItem
-                      testid="visit-frequency"
-                      base={base}
-                      lang={lang()}
-                      title={i18n("Frequency of visits", lang())}
-                      description={<>{i18n("Frequency of visits", lang())}</>}
-                      prefix={<IconCalendarCheck />}
-                      findings={historyData()
-                        ?.get(lookup.keys.domain.history)
-                        .at(0)}
-                      suffix={(visits) => (
-                        <Source lang={lang()} sources={visits.sources} />
-                      )}
-                    >
-                      {(visits, index) => (
-                        <AlertRow
-                          lang={lang()}
-                          finding={visits}
-                          rules={["domain.not-enough-history"]}
-                        >
-                          <Switch>
-                            <Match when={index === 0}>
-                              {i18n("Visited", lang())}{" "}
-                              <DateFrequency
-                                lang={lang()}
-                                dates={visits.value}
-                              />
-                            </Match>
-                            <Match when={true}>
-                              {i18n("and", lang())}{" "}
-                              <DateFrequency
-                                lang={lang()}
-                                dates={visits.value}
-                              />
-                            </Match>
-                          </Switch>
-                        </AlertRow>
-                      )}
-                    </SectionItem>
-                  </Section>
-                </Match>
-              </Switch>
-
+            <Brief brief={brief}>
               <FooterWebsiteAvailability
                 base={base}
-                lang={lang()}
+                lang={lang}
                 query={searchQuery()}
               />
 
               <Show when={debug()}>
-                <Section title="Debug">
-                  <details>
-                    <summary>blacklist raw data</summary>
-                    <Show when={blacklistData()}>
-                      {(data) => (
-                        <pre class="overflow-scroll">
-                          {JSON.stringify(data(), undefined, 2)}
-                        </pre>
-                      )}
-                    </Show>
-                  </details>
-
-                  <details>
-                    <summary>provider raw data</summary>
-                    <Show when={providerData()}>
-                      {(data) => (
-                        <pre class="overflow-scroll">
-                          {JSON.stringify(data(), undefined, 2)}
-                        </pre>
-                      )}
-                    </Show>
-                  </details>
-
-                  <details>
-                    <summary>WHOIS raw data</summary>
-                    <Show when={whoisData()}>
-                      {(data) => (
-                        <pre class="overflow-scroll">
-                          {JSON.stringify(data(), undefined, 2)}
-                        </pre>
-                      )}
-                    </Show>
-                  </details>
-
-                  <details>
-                    <summary>certificate raw data</summary>
-                    <Show when={certificateData()}>
-                      {(data) => (
-                        <pre class="overflow-scroll">
-                          {JSON.stringify(data(), undefined, 2)}
-                        </pre>
-                      )}
-                    </Show>
-                  </details>
-
-                  <details>
-                    <summary>DNSSEC raw data</summary>
-                    <Show when={dnssecData()}>
-                      {(data) => (
-                        <pre class="overflow-scroll">
-                          {JSON.stringify(data(), undefined, 2)}
-                        </pre>
-                      )}
-                    </Show>
-                  </details>
-
-                  <details>
-                    <summary>history raw data</summary>
-                    <Show when={historyData()}>
-                      {(data) => (
-                        <pre class="overflow-scroll">
-                          {JSON.stringify(data(), undefined, 2)}
-                        </pre>
-                      )}
-                    </Show>
-                  </details>
-                </Section>
+                <BriefDebug brief={brief} />
               </Show>
-            </div>
+            </Brief>
           </ErrorBoundary>
         </div>
       </div>

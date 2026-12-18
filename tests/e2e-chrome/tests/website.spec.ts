@@ -33,10 +33,12 @@ for (const lang of translatedLangs) {
         i18n("Not protected with", lang),
       );
       await expect(page.getByTestId("banner")).toHaveCount(0);
-      await expect(page.getByTestId("first-visit")).toHaveAttribute(
-        "data-state",
-        "not-available",
-      );
+      await expect(
+        page.getByTestId("first-visit").locator('[data-state="unavailable"]'),
+      ).toBeVisible();
+      await expect(
+        page.getByText(i18n("Only available in the extension", lang)),
+      ).toBeVisible();
     });
   });
 }
@@ -49,6 +51,54 @@ test("checks a domain typed in the search bar", async ({ page }) => {
   await expect(page).toHaveURL(new RegExp(`#${domain.replace(".", "\\.")}$`));
   await expect(page.getByTestId("header-domain")).toContainText(domain);
   await wait_for_results(page);
+});
+
+test("shows the owner from whois while the certificate is on its way", async ({
+  page,
+}) => {
+  let answer_certificate = () => {};
+  const held = new Promise<void>((resolve) => {
+    answer_certificate = resolve;
+  });
+  await page.route("https://api.certspotter.com/**", async (route) => {
+    await held;
+    await route.fallback();
+  });
+
+  await page.goto(`/en/#${domain}`);
+  const organization = ready(page, "organization");
+  const pending = organization.locator('[data-state="loading"]');
+  await expect(organization).toContainText("Internet Society");
+  await expect(pending).toBeVisible();
+
+  answer_certificate();
+  await expect(pending).toHaveCount(0);
+  await expect(organization).toContainText("Internet Society");
+  await wait_for_results(page);
+});
+
+test("reloads a brief, and searches another domain after an error", async ({
+  page,
+}) => {
+  await page.goto("/en/");
+  const search = page.locator('form input[type="q"]');
+  await search.fill("not a domain");
+  await search.press("Enter");
+  await expect(page.getByTestId("header-domain")).toContainText(
+    "Invalid domain name",
+  );
+
+  await search.fill(domain);
+  await search.press("Enter");
+  await expect(page.getByTestId("header-domain")).toContainText(domain);
+  await wait_for_results(page);
+
+  await page.getByTitle(i18n("Reload", "en")).click();
+  await expect(page.getByTestId("header-domain")).toContainText(domain);
+  await wait_for_results(page);
+  await expect(ready(page, "registration")).toContainText(
+    i18n("Registered", "en"),
+  );
 });
 
 test.describe("a domain protected with DNSSEC", () => {

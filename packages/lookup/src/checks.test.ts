@@ -1,6 +1,6 @@
 import { beforeEach, expect, test, vi } from "vitest";
 import { Check, Env, Key, merge } from "./check";
-import { checks } from "./checks";
+import { checks, history } from "./checks";
 import { keys } from "./keys";
 import { test_cache } from "./test_cache";
 
@@ -47,37 +47,29 @@ beforeEach(() => {
   env = {
     cache: test_cache(["Domains By Proxy"]),
     canBypassCORS: true,
-    visits: () => Promise.resolve(VISITS),
   };
   certificateOrganizations = [{ value: PROXY, sources: [CA] }];
 });
 
-test.each<Check<Record<string, Key<unknown>>>>(Object.values(checks))(
-  "$id writes only the keys it declares",
-  async (check) => {
-    const found = await check.run("example.test", env);
-    const declared = Object.values(check.keys).map(({ id }) => id);
+const read_visits = () => Promise.resolve(VISITS);
 
-    expect(found.entries().length).toBeGreaterThan(0);
-    for (const [k] of found.entries()) {
-      expect(declared).toContain(k.id);
-    }
-  },
-);
+test.each<Check<Record<string, Key<unknown>>>>([
+  ...Object.values(checks),
+  history(read_visits),
+])("$id writes only the keys it declares", async (check) => {
+  const found = await check.run("example.test", env);
+  const declared = Object.values(check.keys).map(({ id }) => id);
 
-test("history reads the visits from the browser", async () => {
-  const found = await checks.history.run("example.test", env);
-
-  expect(found.get(keys.domain.history)).toStrictEqual([VISITS]);
+  expect(found.entries().length).toBeGreaterThan(0);
+  for (const [k] of found.entries()) {
+    expect(declared).toContain(k.id);
+  }
 });
 
-test("history finds nothing without a browser history", async () => {
-  const found = await checks.history.run("example.test", {
-    ...env,
-    visits: undefined,
-  });
+test("history reads the visits with the reader it was given", async () => {
+  const found = await history(read_visits).run("example.test", env);
 
-  expect(found.has(keys.domain.history)).toBe(false);
+  expect(found.get(keys.domain.history)).toStrictEqual([VISITS]);
 });
 
 test("whois labels a proxy organization", async () => {

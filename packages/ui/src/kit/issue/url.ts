@@ -1,7 +1,8 @@
 /* global window */
 import { isServer } from "solid-js/web";
 
-export function issueBug(errorMessage: string) {
+// `check`, when known, is the check that failed.
+export function issueBug(errorMessage: string, check?: string) {
   const hostname = isServer ? undefined : window.location.hostname;
   const protocol = isServer ? undefined : window.location.protocol;
 
@@ -20,7 +21,7 @@ Where did the error happened
 
 # Error message
 ${errorMessage}
-`;
+${check === undefined ? "" : `\n# Check\n${check}\n`}`;
 }
 
 export function issueFeature(errorMessage: string) {

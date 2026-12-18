@@ -1,15 +1,17 @@
 import i18n from "@istrust/i18n";
-import { For, Match, Show, Switch } from "solid-js";
+import { For, Show } from "solid-js";
 import { Country } from "../country";
-import {
-  IconAlert,
-  IconBadgeCheck,
-  IconBadgeQuestion,
-  IconExternalLink,
-  IconInfo,
-} from "../icon";
+import { IconExternalLink, IconInfo } from "../icon";
 import { List } from "../list";
 import { Popover } from "../popover";
+
+// The trigger's hover colour: the colour of the rule it belongs to, if any.
+// Written out in full, so Tailwind finds the classes.
+const HOVER = {
+  good: "hover:bg-good/10",
+  warning: "hover:bg-warning/10",
+  bad: "hover:bg-bad/10",
+};
 
 // Where a finding comes from, and how far that source verified it.
 export interface SourceItem {
@@ -20,120 +22,82 @@ export interface SourceItem {
   verifier?: "ca" | "registry";
 }
 
+// A classification a source gave the finding, already named.
+export interface LabelItem {
+  name: string;
+  source: SourceItem;
+}
+
 export function Source(props: {
   sources: SourceItem[];
+  labels?: LabelItem[];
   lang: string;
-  // A claim about the owner: shows whether any source verified it.
+  // A claim about the owner: says, for each source, how far it verified it.
   owner?: boolean;
   type?: "good" | "warning" | "bad";
 }) {
-  const verified = () =>
-    props.sources.some((source) => source.verification !== undefined);
-
   return (
-    <Switch>
-      <Match when={props.owner === true || verified()}>
-        <Popover
-          trigger={
-            <Switch>
-              <Match when={verified()}>
-                <IconBadgeCheck />
-              </Match>
-              <Match when={true}>
-                <IconBadgeQuestion />
-              </Match>
-            </Switch>
-          }
-          triggerClass={
-            props.type === "good"
-              ? "hover:bg-good/10"
-              : props.type === "warning"
-                ? "hover:bg-warning/10"
-                : props.type === "bad"
-                  ? "hover:bg-bad/10"
-                  : "hover:bg-container-darker"
-          }
-        >
-          <Switch>
-            <Match when={!verified()}>
-              <div class="flex items-center gap-1">
-                <IconAlert />{" "}
-                {i18n("Information without verification", props.lang)}
-              </div>
-              <Show when={props.sources.length > 0}>
-                <Show when={props.sources}>
-                  {(sources) => (
-                    <div class="flex items-center gap-1">
-                      <span>{i18n("by", props.lang)}</span>
-                      <Sources lang={props.lang} sources={sources()} />
-                    </div>
-                  )}
-                </Show>
-              </Show>
-            </Match>
-            <Match when={verified()}>
-              {i18n("Information have been verified", props.lang)}
-              <Show when={props.sources.length > 0}>
-                <Show when={props.sources}>
-                  {(sources) => (
-                    <div class="flex items-center gap-1">
-                      <span>{i18n("by", props.lang)}</span>
-                      <Sources lang={props.lang} sources={sources()} />
-                    </div>
-                  )}
-                </Show>
-              </Show>
-            </Match>
-          </Switch>
-        </Popover>
-      </Match>
-
-      <Match when={true}>
-        <Show when={props.sources.length > 0}>
-          <Popover
-            trigger={<IconInfo />}
-            triggerClass={
-              props.type === "good"
-                ? "hover:bg-good/10"
-                : props.type === "warning"
-                  ? "hover:bg-warning/10"
-                  : props.type === "bad"
-                    ? "hover:bg-bad/10"
-                    : "hover:bg-container-darker"
-            }
-          >
-            <Show when={props.sources}>
-              {(sources) => (
-                <>
-                  <span>{i18n("Information provided", props.lang)}</span>
-                  <div class="flex items-center gap-1">
-                    <span>{i18n("by", props.lang)}</span>
-                    <Sources lang={props.lang} sources={sources()} />
-                  </div>
-                </>
-              )}
-            </Show>
-          </Popover>
-        </Show>
-      </Match>
-    </Switch>
+    <Show when={props.sources.length > 0}>
+      <Popover
+        trigger={<IconInfo />}
+        triggerClass={
+          props.type === undefined
+            ? "hover:bg-container-darker"
+            : HOVER[props.type]
+        }
+      >
+        <span>{i18n("Information provided", props.lang)}</span>
+        <div class="flex items-center gap-1">
+          <span>{i18n("by", props.lang)}</span>
+          <Sources
+            lang={props.lang}
+            sources={props.sources}
+            owner={props.owner}
+          />
+        </div>
+        <For each={props.labels}>
+          {(label) => (
+            <div class="flex items-center gap-1">
+              <span>{label.name}</span>
+              <span>{i18n("by", props.lang)}</span>
+              <Sources lang={props.lang} sources={[label.source]} />
+            </div>
+          )}
+        </For>
+      </Popover>
+    </Show>
   );
 }
 
-function Sources(props: { sources: SourceItem[]; lang: string }) {
+function Sources(props: {
+  sources: SourceItem[];
+  lang: string;
+  owner?: boolean;
+}) {
+  const verification = (source: SourceItem) => {
+    switch (source.verification) {
+      case "legitimacy":
+        return i18n("legitimacy verified", props.lang);
+      case "identity":
+        return i18n("identity verified", props.lang);
+      case undefined:
+        return i18n("declared", props.lang);
+    }
+  };
+
   return (
     <List each={props.sources}>
       {(source) => (
         <div class="flex items-center gap-1">
-          <Show when={source.organization}>
+          <Show when={source().organization}>
             {(organization) => <>{organization()}</>}
           </Show>
-          <Show when={source.country}>
+          <Show when={source().country}>
             {(country) => (
               <Country lang={props.lang} type="icon" value={country()} />
             )}
           </Show>
-          <Show when={source.links}>
+          <Show when={source().links}>
             {(links) => (
               <For each={links()}>
                 {(link) => (
@@ -143,6 +107,9 @@ function Sources(props: { sources: SourceItem[]; lang: string }) {
                 )}
               </For>
             )}
+          </Show>
+          <Show when={props.owner === true}>
+            <span class="text-muted">({verification(source())})</span>
           </Show>
         </div>
       )}

@@ -1,6 +1,6 @@
 import * as lookup from "@istrust/lookup";
 import { describe, expect, test } from "vitest";
-import { Context, evaluate, RuleId, rules } from ".";
+import { Context, fired, RuleId, rules } from ".";
 
 const CONTEXT: Context = { now: new Date() };
 
@@ -148,9 +148,11 @@ test("an individual verified at any level is verified", () => {
 });
 
 test("every key a rule reads is declared by a check", () => {
-  const declared = Object.values(lookup.checks).flatMap((check) =>
-    Object.values<lookup.Key<unknown>>(check.keys),
-  );
+  const read = () => Promise.resolve({ value: [], sources: [] });
+  const declared = [
+    ...Object.values(lookup.checks),
+    lookup.history(read),
+  ].flatMap((check) => Object.values<lookup.Key<unknown>>(check.keys));
   for (const [, rule] of entries) expect(declared).toContain(rule.reads);
 });
 
@@ -183,7 +185,7 @@ test("a first visit is never, today, or neither", () => {
   expect(at(from_now({ days: -1 }, 23, 59))).toStrictEqual([false, false]);
 });
 
-describe("evaluate", () => {
+describe("fired", () => {
   const whois = lookup.findings(
     [
       lookup.keys.owner.organization,
@@ -208,24 +210,30 @@ describe("evaluate", () => {
     ],
   ]);
 
-  test("gives one statement per rule and finding that fires", () => {
-    expect(evaluate(whois, CONTEXT)).toStrictEqual([
-      {
-        rule: "owner.proxy-organization",
-        finding: whois.get(lookup.keys.owner.organization)[0],
-      },
-    ]);
+  const { organization } = lookup.keys.owner;
+
+  test("gives the findings the rule fires on, and only those", () => {
+    expect(fired("owner.proxy-organization", whois, CONTEXT)).toStrictEqual(
+      whois.get(organization),
+    );
+    expect(fired("domain.registered-1-year", whois, CONTEXT)).toStrictEqual([]);
+    expect(fired("server.blacklisted", whois, CONTEXT)).toStrictEqual([]);
   });
 
-  test("gives one statement per merged finding, not one per check", () => {
-    const fired = (found: lookup.Findings) =>
-      evaluate(found, CONTEXT).map((statement) => statement.rule);
-    expect(fired(lookup.merge(whois, certificate))).toStrictEqual([
-      "owner.verified-organization",
-      "owner.proxy-organization",
-    ]);
-    expect(fired(lookup.merge(certificate, whois))).toStrictEqual(
-      fired(lookup.merge(whois, certificate)),
-    );
+  test("gives a finding of two checks once, whichever came first", () => {
+    for (const found of [
+      lookup.merge(whois, certificate),
+      lookup.merge(certificate, whois),
+    ]) {
+      for (const rule of [
+        "owner.verified-organization",
+        "owner.proxy-organization",
+      ] as const) {
+        expect(fired(rule, found, CONTEXT)).toStrictEqual(
+          found.get(organization),
+        );
+        expect(fired(rule, found, CONTEXT)).toHaveLength(1);
+      }
+    }
   });
 });

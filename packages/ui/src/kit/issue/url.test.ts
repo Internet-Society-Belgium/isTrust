@@ -27,4 +27,11 @@ describe("issue bodies", () => {
     expect(body).toContain("# Error message\nUnexpected token\n");
     expect(body).not.toContain("[x]");
   });
+
+  test("the bug report names the check that failed, when known", () => {
+    expect(issueBug("fetch failed", "whois")).toContain(
+      "# Error message\nfetch failed\n\n# Check\nwhois\n",
+    );
+    expect(issueBug("fetch failed")).not.toContain("# Check");
+  });
 });
