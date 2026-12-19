@@ -148,7 +148,7 @@ test("another domain after an invalid one runs the checks", async () => {
   b.dispose();
 });
 
-test("an item fails only when every check that declares its key failed", async () => {
+test("an item fails when a check failed and none found data", async () => {
   const whois = held("whois");
   const certificate = held("certificate");
   const b = brief([whois.check, certificate.check], "example.org");
@@ -157,7 +157,7 @@ test("an item fails only when every check that declares its key failed", async (
   expect(b.state()).toStrictEqual({ state: "loading" });
 
   await certificate.answer([]);
-  expect(b.state()).toStrictEqual({ state: "empty" });
+  expect(b.state()).toMatchObject({ state: "error", check: "whois" });
   b.dispose();
 
   const first = held("whois");

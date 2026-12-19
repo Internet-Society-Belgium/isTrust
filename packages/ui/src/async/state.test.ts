@@ -18,7 +18,11 @@ test.each<[string, CheckState[], ItemState]>([
   ["every check pending", [pending, pending], { state: "loading" }],
   ["some failed, the rest pending", [error, pending], { state: "loading" }],
   ["done without data", [empty, empty], { state: "empty" }],
-  ["done without data beside a failure", [empty, error], { state: "empty" }],
+  [
+    "done without data beside a failure",
+    [empty, whois],
+    { state: "error", error: failure, check: "whois" },
+  ],
   [
     "every check failed",
     [error, error],

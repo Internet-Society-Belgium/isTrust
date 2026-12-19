@@ -15,7 +15,8 @@ export type ItemState =
 
 // No check means this app can't find the key (`UnavailableError` says
 // why). Otherwise the first that applies: data (kept while it reloads), still
-// on its way, none found, failed, nothing to check yet.
+// on its way, failed, none found, nothing to check yet. A failure wins over
+// "none found": the failed check might have found something.
 export function item_state(checks: CheckState[]): ItemState {
   const any = (status: CheckState["status"]) =>
     checks.some((check) => check.status === status);
@@ -25,9 +26,10 @@ export function item_state(checks: CheckState[]): ItemState {
     return { state: "ready", more: any("pending") || any("refreshing") };
   }
   if (any("pending")) return { state: "loading" };
-  if (any("empty")) return { state: "empty" };
   const failed = checks.find((check) => check.status === "error");
-  return failed
-    ? { state: "error", error: failed.error, check: failed.check }
-    : { state: "idle" };
+  if (failed) {
+    return { state: "error", error: failed.error, check: failed.check };
+  }
+  if (any("empty")) return { state: "empty" };
+  return { state: "idle" };
 }
