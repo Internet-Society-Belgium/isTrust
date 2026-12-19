@@ -120,12 +120,31 @@ test("another domain drops what was found for the last one", async () => {
   await whois.answer(["A"]);
 
   b.setText("example.com");
+  // Before the new domain is known, not only once it is.
+  expect(b.model.names()).toBeUndefined();
+  expect(b.values()).toStrictEqual([]);
+  expect(b.state()).toStrictEqual({ state: "loading" });
+
   await tick();
   expect(b.values()).toStrictEqual([]);
   expect(b.state()).toStrictEqual({ state: "loading" });
 
   await whois.answer(["C"]);
   expect(b.values()).toStrictEqual(["C"]);
+  b.dispose();
+});
+
+test("another domain after an invalid one runs the checks", async () => {
+  const whois = held("whois");
+  const b = brief([whois.check], "not a domain");
+  await tick();
+  expect(b.model.names()).toBeUndefined();
+
+  b.setText("example.org");
+  expect(b.model.names()).toBeUndefined();
+  await whois.answer(["A"]);
+  expect(b.model.names()?.effective).toBe("example.org");
+  expect(b.values()).toStrictEqual(["A"]);
   b.dispose();
 });
 

@@ -19,16 +19,25 @@ export function run_checks(
   env: lookup.Env,
   all: AnyCheck[],
 ) {
-  const [domain, { refetch }] = createResource(query, (text) =>
-    lookup.get_domain(text, env.cache),
-  );
-  // The names the brief is about: the last ones while the next load, so what
-  // was found stays on screen during a reload. None after an error. (`latest`
-  // suspends before the first value and throws after an error.)
-  const names = () =>
-    domain.state === "ready" || domain.state === "refreshing"
-      ? domain.latest
-      : undefined;
+  // Each domain keeps the query it was found for, to tell a reload (same
+  // query) from another domain (new query).
+  const [domain, { refetch }] = createResource(query, async (text) => ({
+    query: text,
+    names: await lookup.get_domain(text, env.cache),
+  }));
+  // The names the brief is about: the last ones while the same query loads
+  // again, so what was found stays on screen during a reload. None while
+  // another query loads, so nothing of the last domain shows, and none after
+  // an error. (`latest` suspends before the first value and throws after an
+  // error. After an error it is `undefined` while the next query loads.)
+  const names = () => {
+    if (domain.state !== "ready" && domain.state !== "refreshing") {
+      return undefined;
+    }
+    const latest = domain.latest as typeof domain.latest | undefined;
+    if (latest === undefined || latest.query !== query()) return undefined;
+    return latest.names;
+  };
   // The date the rules are tested against: one for the whole brief, taken
   // each time it is about another domain or reloaded.
   const now = createMemo(() => (names(), new Date()));
@@ -90,7 +99,10 @@ export function run_checks(
   );
 
   return {
-    domain,
+    // The header's names, read the Solid way: it suspends while they load and
+    // throws their error, for the header's boundaries.
+    domain: () => domain()?.names,
+    names,
     now,
     runs,
     arrived,
