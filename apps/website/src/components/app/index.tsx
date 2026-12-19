@@ -5,8 +5,8 @@ import {
   Brief,
   BriefDebug,
   createBrief,
+  local_storage_cache,
   unavailable_error,
-  type Cache,
 } from "@istrust/ui/brief/index";
 import { Issue } from "@istrust/ui/kit/issue/index";
 import { SearchBar } from "@istrust/ui/kit/search/index";
@@ -17,32 +17,6 @@ import {
   resetErrorBoundaries,
   Show,
 } from "solid-js";
-
-const cache: Cache = {
-  set: async (key: string, value: string) => {
-    return new Promise<void>((resolve) => {
-      localStorage.setItem(key, value);
-      resolve();
-    });
-  },
-  get: async (key: string) => {
-    return new Promise<string | undefined>((resolve) => {
-      const item = localStorage.getItem(key);
-      if (item === null) {
-        resolve(undefined);
-      } else {
-        resolve(item);
-      }
-    });
-  },
-  clear: (prefix: string) => {
-    // The keys first: removing one while walking by index skips the next.
-    for (const key of Object.keys(localStorage)) {
-      if (key.startsWith(prefix)) localStorage.removeItem(key);
-    }
-    return Promise.resolve();
-  },
-};
 
 export function App(props: { lang: string }) {
   const [searchQuery, setSearchQuery] = createSignal<string>();
@@ -66,7 +40,7 @@ export function App(props: { lang: string }) {
     get lang() {
       return props.lang;
     },
-    cache,
+    cache: local_storage_cache,
     canBypassCORS: false,
     visits: unavailable_error(
       // Each language has its own page, so `lang` never changes here.
