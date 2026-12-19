@@ -11,14 +11,13 @@ function ca_verification(finding: lookup.OwnerFinding<string>) {
     .at(0)?.verification;
 }
 
-// A CA verifies an individual's identity, never their legitimacy.
-function verified(level?: lookup.OwnerVerification) {
-  return (finding: lookup.OwnerFinding<string>) => {
-    const verification = ca_verification(finding);
-    return level === undefined
-      ? verification !== undefined
-      : verification === level;
-  };
+// Whether a CA verified the owner at this level. A CA verifies an
+// individual's identity, never their legitimacy: only an individual
+// validation certificate names one, and extended validation is for
+// organizations.
+function verified(level: lookup.OwnerVerification) {
+  return (finding: lookup.OwnerFinding<string>) =>
+    ca_verification(finding) === level;
 }
 
 function labelled(id: lookup.LabelId) {
@@ -61,7 +60,7 @@ export const rules = {
   "owner.verified-individual": defineRule({
     reads: keys.owner.individual,
     category: "decision",
-    test: verified(),
+    test: verified("identity"),
   }),
 
   "owner.privacy-organization": defineRule({

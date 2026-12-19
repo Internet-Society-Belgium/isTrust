@@ -131,22 +131,6 @@ test("a decision reads only a source's verdict or a CA's owner verification", ()
   );
 });
 
-test("an individual verified at any level is verified", () => {
-  const rule = rules["owner.verified-individual"];
-  const at = (verification: "identity" | "legitimacy") =>
-    rule.test(
-      {
-        value: "Jane",
-        sources: [
-          { organization: "CA", links: [], verification, verifier: "ca" },
-        ],
-      },
-      CONTEXT,
-    );
-  expect(at("legitimacy")).toBe(true);
-  expect(at("identity")).toBe(true);
-});
-
 test("every key a rule reads is declared by a check", () => {
   const read = { browser: "Firefox", read: () => Promise.resolve([]) };
   const declared = [
