@@ -1,6 +1,6 @@
 import * as lookup from "@istrust/lookup";
 import { describe, expect, test } from "vitest";
-import { Context, fired, RuleId, rules } from ".";
+import { Context, findings_fired_on, RuleId, rules } from ".";
 
 const CONTEXT: Context = { now: new Date() };
 
@@ -185,7 +185,7 @@ test("a first visit is never, today, or neither", () => {
   expect(at(from_now({ days: -1 }, 23, 59))).toStrictEqual([false, false]);
 });
 
-describe("fired", () => {
+describe("findings_fired_on", () => {
   const whois = lookup.findings(
     [
       lookup.keys.owner.organization,
@@ -213,11 +213,15 @@ describe("fired", () => {
   const { organization } = lookup.keys.owner;
 
   test("gives the findings the rule fires on, and only those", () => {
-    expect(fired("owner.proxy-organization", whois, CONTEXT)).toStrictEqual(
-      whois.get(organization),
-    );
-    expect(fired("domain.registered-1-year", whois, CONTEXT)).toStrictEqual([]);
-    expect(fired("server.blacklisted", whois, CONTEXT)).toStrictEqual([]);
+    expect(
+      findings_fired_on("owner.proxy-organization", whois, CONTEXT),
+    ).toStrictEqual(whois.get(organization));
+    expect(
+      findings_fired_on("domain.registered-1-year", whois, CONTEXT),
+    ).toStrictEqual([]);
+    expect(
+      findings_fired_on("server.blacklisted", whois, CONTEXT),
+    ).toStrictEqual([]);
   });
 
   test("gives a finding of two checks once, whichever came first", () => {
@@ -229,10 +233,10 @@ describe("fired", () => {
         "owner.verified-organization",
         "owner.proxy-organization",
       ] as const) {
-        expect(fired(rule, found, CONTEXT)).toStrictEqual(
+        expect(findings_fired_on(rule, found, CONTEXT)).toStrictEqual(
           found.get(organization),
         );
-        expect(fired(rule, found, CONTEXT)).toHaveLength(1);
+        expect(findings_fired_on(rule, found, CONTEXT)).toHaveLength(1);
       }
     }
   });

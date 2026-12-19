@@ -4,7 +4,7 @@ import { createRoot, createSignal } from "solid-js";
 import { expect, test } from "vitest";
 import { item_state } from "../../async/state";
 import type { AnyCheck } from "../sections/section";
-import { by_arrival, runChecks } from "./run";
+import { by_arrival, run_checks } from "./run";
 
 const { keys } = lookup;
 
@@ -61,7 +61,7 @@ const tick = () => new Promise((resolve) => setTimeout(resolve, 0));
 function brief(all: AnyCheck[], query: string | undefined) {
   return createRoot((dispose) => {
     const [text, setText] = createSignal<string | undefined>(query);
-    const model = runChecks(text, env, all);
+    const model = run_checks(text, env, all);
     const item = model.item(keys.owner.organization);
     return {
       model,

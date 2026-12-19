@@ -14,7 +14,7 @@ export const by_arrival = <T>(prev: T[], now: T[]): T[] => [
 // the domain is known. Nothing waits for another check (ADR-0002), so this
 // never reads a resource in a way that suspends. Plain TypeScript, unlike the
 // sections, so the tests reach it with checks of their own.
-export function runChecks(
+export function run_checks(
   query: Accessor<string | undefined>,
   env: lookup.Env,
   all: AnyCheck[],

@@ -59,7 +59,7 @@ export function EvidenceBanners(props: { found: lookup.Findings }) {
     <For each={BANNER_RULES}>
       {(rule) => {
         const findings = () =>
-          rules.fired(rule, props.found, { now: env.now() });
+          rules.findings_fired_on(rule, props.found, { now: env.now() });
         return (
           <Show when={findings().length > 0}>
             <Banner type={STATEMENTS[rule].tone}>

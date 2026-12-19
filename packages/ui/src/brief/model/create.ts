@@ -2,7 +2,7 @@ import { Accessor } from "solid-js";
 import { sections } from "../sections";
 import { checks } from "./checks";
 import type { BriefEnv } from "./env";
-import { runChecks } from "./run";
+import { run_checks } from "./run";
 
 export type BriefModel = ReturnType<typeof createBrief>;
 
@@ -13,5 +13,5 @@ export function createBrief(
   env: BriefEnv,
 ) {
   const shown = sections(env);
-  return { ...runChecks(query, env, checks(shown)), env, sections: shown };
+  return { ...run_checks(query, env, checks(shown)), env, sections: shown };
 }

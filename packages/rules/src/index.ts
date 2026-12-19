@@ -11,7 +11,7 @@ export function fires(rule: RuleId, finding: Finding<unknown>, ctx: Context) {
 }
 
 // The findings a rule fires on.
-export function fired(
+export function findings_fired_on(
   rule: RuleId,
   found: Findings,
   ctx: Context,
