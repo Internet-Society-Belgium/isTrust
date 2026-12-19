@@ -27,6 +27,7 @@ export const nl: Translations = {
   "Analyze video": "Video analyseren",
   "As we want to protect your privacy, NO personal data is processed nor stored on this website. Similarly, NO cookie is used for tracking purposes":
     "Omdat wij uw privacy willen beschermen, worden er GEEN persoonlijke gegevens verwerkt of opgeslagen op deze website. Evenzo worden er GEEN cookies gebruikt voor trackingdoeleinden",
+  "Browser doesn't share history": "Browser deelt geschiedenis niet",
   Configuring: "Configureren",
   "Country of residence": "Land van verblijf",
   Domain: "Domein",
@@ -43,9 +44,7 @@ export const nl: Translations = {
     "Voor vragen over privacy of gegevensbescherming kunt u contact opnemen met",
   "Individual name": "Naam van individu",
   "Individual verified": "Individu geverifieerd",
-  "Information have been verified": "Informatie geverifieerd",
   "Information provided": "Informatie verstrekt",
-  "Information without verification": "Informatie zonder verificatie",
   "Known to be malicious": "Bekend als schadelijk",
   "Known to provide disposable email":
     "Bekend om wegwerp-e-mailadressen aan te bieden",
@@ -61,9 +60,6 @@ export const nl: Translations = {
   "No fees, no subscriptions. We believe online safety should be a right, not a luxury.":
     "Geen kosten, geen abonnementen. Wij geloven dat online veiligheid een recht moet zijn, geen luxe.",
   "No information available": "Geen informatie beschikbaar",
-  "Not available in Firefox on Android":
-    "Niet beschikbaar in Firefox op Android",
-  "Not available in Safari": "Niet beschikbaar in Safari",
   "Not enough history": "Niet genoeg geschiedenis",
   "Not protected with": "Niet beschermd met",
   "Only available in the extension": "Alleen beschikbaar in de extensie",
@@ -79,10 +75,12 @@ export const nl: Translations = {
   Platform: "Platform",
   Previous: "Vorige",
   Privacy: "Privacy",
-  "Privacy policy": "Privacybeleid",
   "Privacy by Design": "Ingebouwde privacy",
+  "Privacy policy": "Privacybeleid",
+  "Privacy service": "Privacydienst",
   "Protected with": "Beschermd met",
   "Protection with": "Bescherming met",
+  "Proxy service": "Proxydienst",
   Registered: "Geregistreerd",
   "Registered less than 1 year ago": "Minder dan 1 jaar geleden geregistreerd",
   "Registered less than 6 months ago":
@@ -115,10 +113,13 @@ export const nl: Translations = {
     "Uw gegevens blijven bij u. Wij tracken niets en sturen geen gegevens naar onze servers.",
   and: "en",
   by: "door",
+  declared: "opgegeven",
   "https://www.dnsbelgium.be/en/secure/dnssec":
     "https://www.dnsbelgium.be/nl/beveiligen/dnssec",
+  "identity verified": "identiteit geverifieerd",
   "is operated by Internet Society Chapter Belgium vzw/asbl (non-profit organization)":
     "wordt beheerd door Internet Society Chapter Belgium vzw/asbl (vereniging zonder winstoogmerk)",
+  "legitimacy verified": "legitimiteit geverifieerd",
   "less than 1 day a year": "minder dan 1 dag per jaar",
   now: "nu",
 };

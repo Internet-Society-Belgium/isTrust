@@ -1,88 +1,25 @@
 // https://github.com/PeculiarVentures/x509#%EF%B8%8F-reflect-polyfill-required
 import "reflect-metadata";
-import * as core from "@istrust/core";
 import i18n from "@istrust/i18n";
 import {
-  AlertBannerBlacklist,
-  AlertBannerCertificate,
-  AlertBannerPlatform,
-  AlertRegistration,
-  AlertWhoisPrivacyOrganization,
-  AlertWhoisProxy,
-} from "@istrust/ui/alert/index";
-import { Country } from "@istrust/ui/country/index";
-import { DatePastPeriod } from "@istrust/ui/date/index";
-import { HeaderDomain } from "@istrust/ui/header/index";
+  Brief,
+  BriefDebug,
+  createBrief,
+  local_storage_cache,
+  unavailable_error,
+} from "@istrust/ui/brief/index";
+import { Issue } from "@istrust/ui/kit/issue/index";
+import { SearchBar } from "@istrust/ui/kit/search/index";
 import {
-  IconBriefcase,
-  IconCalendar1,
-  IconCalendarCheck,
-  IconMapPin,
-  IconShield,
-  IconShieldCheck,
-  IconShieldX,
-  IconUser,
-} from "@istrust/ui/icon/index";
-import { Issue, IssueLink } from "@istrust/ui/issue/index";
-import { ListAdditionalItem } from "@istrust/ui/list/index";
-import { SearchBar } from "@istrust/ui/search/index";
-import {
-  Section,
-  SectionItem,
-  SectionItemNotAvailable,
-} from "@istrust/ui/section/index";
-import { Source } from "@istrust/ui/source/index";
-import { TermDNSSEC } from "@istrust/ui/term/index";
-import {
-  createResource,
   createSignal,
   ErrorBoundary,
-  Match,
   onMount,
   resetErrorBoundaries,
   Show,
-  Suspense,
-  Switch,
 } from "solid-js";
 
-const cache: core.Cache = {
-  set: async (key: string, value: string) => {
-    return new Promise<void>((resolve) => {
-      localStorage.setItem(key, value);
-      resolve();
-    });
-  },
-  get: async (key: string) => {
-    return new Promise<string | undefined>((resolve) => {
-      const item = localStorage.getItem(key);
-      if (item === null) {
-        resolve(undefined);
-      } else {
-        resolve(item);
-      }
-    });
-  },
-  clear: async (prefix: string) => {
-    return new Promise<void>((resolve) => {
-      for (let i = 0; i < localStorage.length; i++) {
-        const key = localStorage.key(i);
-        if (key === null) continue;
-
-        if (key.startsWith(prefix)) {
-          localStorage.removeItem(key);
-        }
-      }
-
-      resolve();
-    });
-  },
-};
-
 export function App(props: { lang: string }) {
-  const [searchQuery, setSearchQuery] = createSignal<{
-    text: string;
-    clearCache: boolean;
-  }>();
+  const [searchQuery, setSearchQuery] = createSignal<string>();
 
   const [initValue, setInitValue] = createSignal<string>();
   const [debug, setDebug] = createSignal<boolean>(false);
@@ -99,56 +36,19 @@ export function App(props: { lang: string }) {
     }
   });
 
-  const [domain, { mutate: mutateDomain }] = createResource(
-    searchQuery,
-    async (query) => {
-      if (query.clearCache) {
-        localStorage.clear();
-      }
-
-      try {
-        return await core.get_domain(query.text, cache);
-      } catch (error) {
-        reset();
-        throw error;
-      }
+  const brief = createBrief(searchQuery, {
+    get lang() {
+      return props.lang;
     },
-  );
-
-  const [blacklistData, { mutate: mutateBlacklistData }] = createResource(
-    () => (domain.state === "ready" ? domain() : undefined),
-    async (domain) => {
-      return await core.get_blacklist_data(domain.absolute);
-    },
-  );
-
-  const [platformData, { mutate: mutatePlatformData }] = createResource(
-    () => (domain.state === "ready" ? domain() : undefined),
-    async (domain) => {
-      return await core.get_platform_data(domain.absolute, cache);
-    },
-  );
-
-  const [whoisData, { mutate: mutateWhoisData }] = createResource(
-    () => (domain.state === "ready" ? domain() : undefined),
-    async (domain) => {
-      return await core.get_whois_data(domain.effective, cache, false);
-    },
-  );
-
-  const [certificateData, { mutate: mutateCertificateData }] = createResource(
-    () => (domain.state === "ready" ? domain() : undefined),
-    async (domain) => {
-      return await core.get_certificate_data(domain.effective, false);
-    },
-  );
-
-  const [dnssecData, { mutate: mutateDnssecData }] = createResource(
-    () => (domain.state === "ready" ? domain() : undefined),
-    async (domain) => {
-      return await core.get_dnssec_data(domain.absolute, false);
-    },
-  );
+    cache: local_storage_cache,
+    canBypassCORS: false,
+    visits: unavailable_error(
+      // Each language has its own page, so `lang` never changes here.
+      // eslint-disable-next-line solid/reactivity
+      i18n("Only available in the extension", props.lang),
+      "#_get",
+    ),
+  });
 
   const search = (text: string) => {
     if (
@@ -162,27 +62,23 @@ export function App(props: { lang: string }) {
 
     window.location.hash = text;
 
-    setSearchQuery({ text, clearCache: false });
+    // The same text again is not a new query, but the user asked for it.
+    if (text === searchQuery()) {
+      brief.reload();
+    } else {
+      setSearchQuery(text);
+    }
 
     resetErrorBoundaries();
   };
 
   const reload = () => {
-    const oldQuery = searchQuery();
-    if (oldQuery === undefined) return;
+    if (searchQuery() === undefined) return;
 
-    reset();
+    // A forced refresh: the cached lists download again too.
+    brief.reload({ force: true });
 
-    setSearchQuery({ text: oldQuery.text, clearCache: true });
-  };
-
-  const reset = () => {
-    mutateDomain();
-    mutateBlacklistData();
-    mutatePlatformData();
-    mutateWhoisData();
-    mutateCertificateData();
-    mutateDnssecData();
+    resetErrorBoundaries();
   };
 
   return (
@@ -209,313 +105,14 @@ export function App(props: { lang: string }) {
 
         <div class="bg-container ring-border rounded-lg p-4 ring-1">
           <div class="flex flex-col">
-            <HeaderDomain lang={props.lang} domain={domain()} />
-
-            <AlertBannerBlacklist
-              lang={props.lang}
-              blocked={blacklistData()?.blocked}
-            />
-
-            <AlertBannerPlatform
-              lang={props.lang}
-              platforms={platformData()?.platforms}
-            />
-
-            <AlertBannerCertificate
-              lang={props.lang}
-              types={certificateData()?.types}
-            />
-
-            <div class="flex flex-col gap-1">
-              <Section title={i18n("Owner", props.lang)}>
-                <SectionItem
-                  testid="individual"
-                  lang={props.lang}
-                  title={i18n("Individual name", props.lang)}
-                  description={<>{i18n("Individual name", props.lang)}</>}
-                  prefix={<IconUser />}
-                  findings={core.merge_findings(
-                    certificateData()?.individuals,
-                    whoisData()?.individuals,
-                  )}
-                  suffix={(individual) => (
-                    <Source lang={props.lang} finding={individual} />
-                  )}
-                >
-                  {(individual, index) => (
-                    <ListAdditionalItem index={index}>
-                      <WhoisProxy
-                        lang={props.lang}
-                        name={individual.value}
-                        domain={domain()?.effective}
-                      />
-                    </ListAdditionalItem>
-                  )}
-                </SectionItem>
-
-                <SectionItem
-                  testid="organization"
-                  lang={props.lang}
-                  title={i18n("Organization name", props.lang)}
-                  description={<>{i18n("Organization name", props.lang)}</>}
-                  prefix={<IconBriefcase />}
-                  findings={core.merge_findings(
-                    certificateData()?.organizations,
-                    whoisData()?.organizations,
-                  )}
-                  suffix={(organization) => (
-                    <Source lang={props.lang} finding={organization} />
-                  )}
-                >
-                  {(organization, index) => (
-                    <ListAdditionalItem index={index}>
-                      <WhoisPrivacyProxy
-                        lang={props.lang}
-                        name={organization.value}
-                        domain={domain()?.effective}
-                      />
-                    </ListAdditionalItem>
-                  )}
-                </SectionItem>
-
-                <SectionItem
-                  testid="country"
-                  lang={props.lang}
-                  title={i18n("Country of residence", props.lang)}
-                  description={<>{i18n("Country of residence", props.lang)}</>}
-                  prefix={<IconMapPin />}
-                  findings={core.merge_findings(
-                    certificateData()?.countries,
-                    whoisData()?.countries,
-                  )}
-                  suffix={(country) => (
-                    <Source lang={props.lang} finding={country} />
-                  )}
-                >
-                  {(country, index) => (
-                    <ListAdditionalItem index={index}>
-                      <Country
-                        lang={props.lang}
-                        value={country.value}
-                        type="text"
-                      />
-                    </ListAdditionalItem>
-                  )}
-                </SectionItem>
-              </Section>
-
-              <Section title={i18n("Domain", props.lang)}>
-                <SectionItem
-                  testid="registration"
-                  lang={props.lang}
-                  title={i18n("Registration", props.lang)}
-                  description={<>{i18n("Registration", props.lang)}</>}
-                  prefix={<IconCalendar1 />}
-                  findings={whoisData()?.registrations}
-                  suffix={(registration) => (
-                    <Source lang={props.lang} finding={registration} />
-                  )}
-                >
-                  {(registration, index) => (
-                    <AlertRegistration
-                      lang={props.lang}
-                      date={registration.value}
-                    >
-                      <Switch>
-                        <Match when={index === 0}>
-                          {i18n("Registered", props.lang)}{" "}
-                          <DatePastPeriod
-                            lang={props.lang}
-                            date={registration.value}
-                          />
-                        </Match>
-                        <Match when={true}>
-                          {i18n("and", props.lang)}{" "}
-                          <DatePastPeriod
-                            lang={props.lang}
-                            date={registration.value}
-                          />
-                        </Match>
-                      </Switch>
-                    </AlertRegistration>
-                  )}
-                </SectionItem>
-
-                <SectionItem
-                  testid="dnssec"
-                  lang={props.lang}
-                  title={`${i18n("Protection with", props.lang)} DNSSEC`}
-                  description={
-                    <>
-                      {i18n("Protection with", props.lang)}{" "}
-                      <TermDNSSEC lang={props.lang} />
-                    </>
-                  }
-                  prefix={
-                    <Suspense fallback={<IconShield />}>
-                      <Show
-                        when={dnssecData()?.valid}
-                        fallback={<IconShield />}
-                      >
-                        {(valid) => (
-                          <Switch>
-                            <Match when={valid().value}>
-                              <IconShieldCheck />
-                            </Match>
-                            <Match when={!valid().value}>
-                              <IconShieldX />
-                            </Match>
-                          </Switch>
-                        )}
-                      </Show>
-                    </Suspense>
-                  }
-                  findings={dnssecData()?.valid}
-                  suffix={(valid) => (
-                    <Source lang={props.lang} finding={valid} />
-                  )}
-                >
-                  {(valid) => (
-                    <Switch>
-                      <Match when={valid.value}>
-                        {i18n("Protected with", props.lang)}{" "}
-                        <TermDNSSEC lang={props.lang} />
-                      </Match>
-                      <Match when={!valid.value}>
-                        {i18n("Not protected with", props.lang)}{" "}
-                        <TermDNSSEC lang={props.lang} />
-                      </Match>
-                    </Switch>
-                  )}
-                </SectionItem>
-              </Section>
-
-              <Section
-                title={i18n("Visit", props.lang)}
-                suffix={
-                  <IssueLink href="#_get">
-                    {i18n("Only available in the extension", props.lang)}
-                  </IssueLink>
-                }
-              >
-                <SectionItemNotAvailable
-                  testid="first-visit"
-                  title={i18n("First visit", props.lang)}
-                  prefix={<IconCalendar1 />}
-                />
-
-                <SectionItemNotAvailable
-                  testid="visit-frequency"
-                  title={i18n("Frequency of visits", props.lang)}
-                  prefix={<IconCalendarCheck />}
-                />
-              </Section>
-
+            <Brief brief={brief}>
               <Show when={debug()}>
-                <Section title="Debug">
-                  <details>
-                    <summary>blacklist raw data</summary>
-                    <Show when={blacklistData()}>
-                      {(data) => (
-                        <pre class="overflow-scroll">
-                          {JSON.stringify(data(), undefined, 2)}
-                        </pre>
-                      )}
-                    </Show>
-                  </details>
-
-                  <details>
-                    <summary>platform raw data</summary>
-                    <Show when={platformData()}>
-                      {(data) => (
-                        <pre class="overflow-scroll">
-                          {JSON.stringify(data(), undefined, 2)}
-                        </pre>
-                      )}
-                    </Show>
-                  </details>
-
-                  <details>
-                    <summary>WHOIS raw data</summary>
-                    <Show when={whoisData()}>
-                      {(data) => (
-                        <pre class="overflow-scroll">
-                          {JSON.stringify(data(), undefined, 2)}
-                        </pre>
-                      )}
-                    </Show>
-                  </details>
-
-                  <details>
-                    <summary>certificate raw data</summary>
-                    <Show when={certificateData()}>
-                      {(data) => (
-                        <pre class="overflow-scroll">
-                          {JSON.stringify(data(), undefined, 2)}
-                        </pre>
-                      )}
-                    </Show>
-                  </details>
-
-                  <details>
-                    <summary>DNSSEC raw data</summary>
-                    <Show when={dnssecData()}>
-                      {(data) => (
-                        <pre class="overflow-scroll">
-                          {JSON.stringify(data(), undefined, 2)}
-                        </pre>
-                      )}
-                    </Show>
-                  </details>
-                </Section>
+                <BriefDebug brief={brief} />
               </Show>
-            </div>
+            </Brief>
           </div>
         </div>
       </ErrorBoundary>
     </div>
-  );
-}
-
-function WhoisProxy(props: { lang: string; name: string; domain?: string }) {
-  const [proxy] = createResource(async () => {
-    return await core.is_whois_proxy(props.name, cache);
-  });
-
-  return (
-    <Switch>
-      <Match when={proxy()}>
-        <AlertWhoisProxy lang={props.lang}>{props.name}</AlertWhoisProxy>
-      </Match>
-      <Match when={true}>{props.name}</Match>
-    </Switch>
-  );
-}
-
-function WhoisPrivacyProxy(props: {
-  lang: string;
-  name: string;
-  domain?: string;
-}) {
-  const [privacy] = createResource(async () => {
-    return await core.is_whois_privacy(props.name);
-  });
-
-  const [proxy] = createResource(async () => {
-    return await core.is_whois_proxy(props.name, cache);
-  });
-
-  return (
-    <Switch>
-      <Match when={privacy()}>
-        <AlertWhoisPrivacyOrganization lang={props.lang}>
-          {props.name}
-        </AlertWhoisPrivacyOrganization>
-      </Match>
-      <Match when={proxy()}>
-        <AlertWhoisProxy lang={props.lang}>{props.name}</AlertWhoisProxy>
-      </Match>
-      <Match when={true}>{props.name}</Match>
-    </Switch>
   );
 }

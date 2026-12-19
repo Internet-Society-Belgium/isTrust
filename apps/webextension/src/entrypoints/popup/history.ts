@@ -1,11 +1,8 @@
-import * as core from "@istrust/core";
+import type { VisitReader } from "@istrust/ui/brief/index";
 import { browser } from "#imports";
 
-export interface HistoryData {
-  visits: core.Finding<string[]>;
-}
-
-export async function get_history_data(domain: string) {
+// Reads the visits to a domain from the browser history.
+async function read(domain: string) {
   const historyItems = await browser.history.search({
     text: domain,
     startTime: 0,
@@ -41,51 +38,17 @@ export async function get_history_data(domain: string) {
     }
   }
 
-  let sources: core.Finding<unknown>["sources"];
-
-  if (import.meta.env.BROWSER === "firefox") {
-    sources = [
-      {
-        organization: "Firefox",
-        links: [],
-      },
-    ];
-  } else if (import.meta.env.BROWSER === "edge") {
-    sources = [
-      {
-        organization: "Microsoft Edge",
-        links: [],
-      },
-    ];
-  } else if (
-    import.meta.env.BROWSER === "safari-macos" ||
-    import.meta.env.BROWSER === "safari-ios"
-  ) {
-    sources = [
-      {
-        organization: "Safari",
-        links: [],
-      },
-    ];
-  } else {
-    sources = [
-      {
-        organization: "Google Chrome",
-        links: [],
-      },
-    ];
-  }
-
-  const visitsSorted = visits.sort(
-    (a, b) => new Date(a).getTime() - new Date(b).getTime(),
-  );
-
-  const data: HistoryData = {
-    visits: {
-      value: visitsSorted,
-      sources,
-    },
-  };
-
-  return data;
+  return visits;
 }
+
+const BROWSERS: Partial<Record<string, string>> = {
+  firefox: "Firefox",
+  edge: "Microsoft Edge",
+  "safari-macos": "Safari",
+  "safari-ios": "Safari",
+};
+
+export const visit_reader: VisitReader = {
+  browser: BROWSERS[import.meta.env.BROWSER] ?? "Google Chrome",
+  read,
+};

@@ -27,6 +27,7 @@ export const fr: Translations = {
   "Analyze video": "Analyser la vidéo",
   "As we want to protect your privacy, NO personal data is processed nor stored on this website. Similarly, NO cookie is used for tracking purposes":
     "Comme nous souhaitons protéger votre vie privée, AUCUNE donnée personnelle n'est traitée ni stockée sur ce site web. De même, AUCUN cookie n'est utilisé à des fins de suivi",
+  "Browser doesn't share history": "Historique non partagé par le navigateur",
   Configuring: "Configuration",
   "Country of residence": "Pays de résidence",
   Domain: "Domaine",
@@ -44,9 +45,7 @@ export const fr: Translations = {
     "Pour toute question relative à la confidentialité ou à la protection des données, veuillez contacter",
   "Individual name": "Nom de l'individu",
   "Individual verified": "Individu vérifié",
-  "Information have been verified": "Information vérifiée",
   "Information provided": "Information fournie",
-  "Information without verification": "Information sans vérification",
   "Known to be malicious": "Connu pour être malveillant",
   "Known to provide disposable email":
     "Connu pour fournir des e-mails jetables",
@@ -62,9 +61,6 @@ export const fr: Translations = {
   "No fees, no subscriptions. We believe online safety should be a right, not a luxury.":
     "Pas de frais, pas d'abonnement. Nous pensons que la sécurité en ligne devrait être un droit, pas un luxe.",
   "No information available": "Pas d'information disponible",
-  "Not available in Firefox on Android":
-    "Non disponible dans Firefox sur Android",
-  "Not available in Safari": "Non disponible dans Safari",
   "Not enough history": "Pas assez d'historique",
   "Not protected with": "Pas protégé par",
   "Only available in the extension": "Disponible uniquement dans l'extension",
@@ -80,10 +76,12 @@ export const fr: Translations = {
   Platform: "Plateforme",
   Previous: "Précédent",
   Privacy: "Vie privée",
-  "Privacy policy": "Politique de confidentialité",
   "Privacy by Design": "Respect de la vie privée",
+  "Privacy policy": "Politique de confidentialité",
+  "Privacy service": "Service de confidentialité",
   "Protected with": "Protégé par",
   "Protection with": "Protection avec",
+  "Proxy service": "Service proxy",
   Registered: "Enregistré",
   "Registered less than 1 year ago": "Enregistré il y a moins de 1 an",
   "Registered less than 6 months ago": "Enregistré il y a moins de 6 mois",
@@ -115,10 +113,13 @@ export const fr: Translations = {
     "Vos données restent avec vous. Nous ne suivons rien et n'envoyons aucune donnée à nos serveurs.",
   and: "et",
   by: "par",
+  declared: "déclaré",
   "https://www.dnsbelgium.be/en/secure/dnssec":
     "https://www.dnsbelgium.be/fr/securiser/dnssec",
+  "identity verified": "identité vérifiée",
   "is operated by Internet Society Chapter Belgium vzw/asbl (non-profit organization)":
     "est géré par Internet Society Chapter Belgium vzw/asbl (association sans but lucratif)",
+  "legitimacy verified": "légitimité vérifiée",
   "less than 1 day a year": "moins d'un jour par an",
   now: "maintenant",
 };
