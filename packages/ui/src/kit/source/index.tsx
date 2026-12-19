@@ -75,14 +75,13 @@ function Sources(props: {
   owner?: boolean;
 }) {
   const verification = (source: SourceItem) => {
-    switch (source.verification) {
-      case "legitimacy":
-        return i18n("legitimacy verified", props.lang);
-      case "identity":
-        return i18n("identity verified", props.lang);
-      case undefined:
-        return i18n("declared", props.lang);
+    if (source.verification === "legitimacy") {
+      return i18n("legitimacy verified", props.lang);
     }
+    if (source.verification === "identity") {
+      return i18n("identity verified", props.lang);
+    }
+    return i18n("declared", props.lang);
   };
 
   return (

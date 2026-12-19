@@ -6,17 +6,14 @@ import { BANNER_RULES, statement } from "./rules";
 test("decisions show as banners, alerts amber or red, hints plain", () => {
   for (const rule of Object.keys(rules) as RuleId[]) {
     const { show, tone } = statement(rule);
-    switch (rules[rule].category) {
-      case "decision":
-        expect(show, rule).toBe("banner");
-        expect(tone, rule).toBeDefined();
-        break;
-      case "alert":
-        expect(["warning", "bad"], rule).toContain(tone);
-        break;
-      case "hint":
-        expect(tone, rule).toBeUndefined();
-        break;
+    const { category } = rules[rule];
+    if (category === "decision") {
+      expect(show, rule).toBe("banner");
+      expect(tone, rule).toBeDefined();
+    } else if (category === "alert") {
+      expect(["warning", "bad"], rule).toContain(tone);
+    } else {
+      expect(tone, rule).toBeUndefined();
     }
   }
 });
