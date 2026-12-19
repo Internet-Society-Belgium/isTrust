@@ -1,11 +1,6 @@
 import { Translations } from "../types";
 
 export const nl: Translations = {
-  "Privacy service": "Privacydienst",
-  "Proxy service": "Proxydienst",
-  declared: "opgegeven",
-  "identity verified": "identiteit geverifieerd",
-  "legitimacy verified": "legitimiteit geverifieerd",
   "# day ago": "# dag geleden",
   "# day per month": "# dag per maand",
   "# day per week": "# dag per week",
@@ -80,10 +75,12 @@ export const nl: Translations = {
   Platform: "Platform",
   Previous: "Vorige",
   Privacy: "Privacy",
-  "Privacy policy": "Privacybeleid",
   "Privacy by Design": "Ingebouwde privacy",
+  "Privacy policy": "Privacybeleid",
+  "Privacy service": "Privacydienst",
   "Protected with": "Beschermd met",
   "Protection with": "Bescherming met",
+  "Proxy service": "Proxydienst",
   Registered: "Geregistreerd",
   "Registered less than 1 year ago": "Minder dan 1 jaar geleden geregistreerd",
   "Registered less than 6 months ago":
@@ -116,10 +113,13 @@ export const nl: Translations = {
     "Uw gegevens blijven bij u. Wij tracken niets en sturen geen gegevens naar onze servers.",
   and: "en",
   by: "door",
+  declared: "opgegeven",
   "https://www.dnsbelgium.be/en/secure/dnssec":
     "https://www.dnsbelgium.be/nl/beveiligen/dnssec",
+  "identity verified": "identiteit geverifieerd",
   "is operated by Internet Society Chapter Belgium vzw/asbl (non-profit organization)":
     "wordt beheerd door Internet Society Chapter Belgium vzw/asbl (vereniging zonder winstoogmerk)",
+  "legitimacy verified": "legitimiteit geverifieerd",
   "less than 1 day a year": "minder dan 1 dag per jaar",
   now: "nu",
 };
