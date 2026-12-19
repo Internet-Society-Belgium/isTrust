@@ -6,7 +6,7 @@ import { run_checks } from "./run";
 
 export type BriefModel = ReturnType<typeof createBrief>;
 
-// The model of a brief: what it shows for this platform, and the checks that
+// The model of a brief: what it shows for this app, and the checks that
 // run for it.
 export function createBrief(
   query: Accessor<string | undefined>,

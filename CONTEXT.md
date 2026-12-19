@@ -92,6 +92,10 @@ _Avoid_: Intelligence (in the UI), result
 All the evidence about one domain, ordered for the user. The extension popup and the website each show one brief.
 _Avoid_: Report, result, assessment
 
+**App**:
+Where a brief shows: the website or the browser extension. An app supplies what the brief needs, and says why when it can't (for example, the website has no visit history).
+_Avoid_: Platform, client
+
 **Category**:
 The place a piece of evidence takes in front of the user, by the level of situation awareness it serves: Information, Hint, Decision, or Alert. A finding that no rule fires on is Information. Otherwise a rule's category sets how its statement shows.
 _Avoid_: Severity, status

@@ -41,8 +41,8 @@ export type AnyItem = Item<Key<Finding<unknown>>>;
 export const defineItem = <K extends Key<Finding<unknown>>>(item: Item<K>) =>
   item as unknown as AnyItem;
 
-// A section shows what the checks every platform runs find, and may bring its
-// own `checks`, for what only some platforms have. Where the platform lacks it,
+// A section shows what the checks every app runs find, and may bring its
+// own `checks`, for what only some apps have. Where the app lacks it,
 // the section has no check for it and `unavailable` says why.
 export interface Section {
   // eslint-disable-next-line no-unused-vars
@@ -52,7 +52,7 @@ export interface Section {
   unavailable?: UnavailableError;
 }
 
-// A section for what the platform may lack: given what it needs, it brings the
+// A section for what the app may lack: given what it needs, it brings the
 // check that reads it; given the reason, it has no check and shows the reason.
 // Plain TypeScript, unlike the sections, so the tests reach it.
 export function requires<T>(

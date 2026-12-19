@@ -11,7 +11,7 @@ import type { UnavailableError } from "../model/env";
 import type { AnyItem, Section } from "../sections/section";
 import { Frame } from "./frame";
 
-// Any section: its items, under the reason why when this platform lacks what
+// Any section: its items, under the reason why when this app lacks what
 // they show. With no check for them, its items show as unavailable.
 export function SectionView(props: { brief: BriefModel; section: Section }) {
   const env = useContext(EnvContext);
@@ -41,7 +41,7 @@ export function SectionView(props: { brief: BriefModel; section: Section }) {
   );
 }
 
-// Why the platform can't find what a section shows, as the app gave it: a
+// Why the app can't find what a section shows, as the app gave it: a
 // link when it says where to get it, a note otherwise.
 function Unavailable(props: { error: UnavailableError }) {
   const env = useContext(EnvContext);

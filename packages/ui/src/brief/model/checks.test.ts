@@ -12,7 +12,7 @@ const read: lookup.VisitReader = {
 const visit = (visits: lookup.VisitReader) =>
   requires({ title: () => "Visit", items: [] }, visits, lookup.history);
 
-test("every key is declared by a check where the platform has everything", () => {
+test("every key is declared by a check where the app has everything", () => {
   const declared = checks([visit(read)]).flatMap((check) =>
     Object.values(check.keys).map(({ id }) => id),
   );

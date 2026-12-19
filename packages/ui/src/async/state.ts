@@ -13,7 +13,7 @@ export type ItemState =
   | { state: "error"; error: Error; check?: string }
   | { state: "idle" | "loading" | "empty" | "unavailable" };
 
-// No check means this platform can't find the key (`UnavailableError` says
+// No check means this app can't find the key (`UnavailableError` says
 // why). Otherwise the first that applies: data (kept while it reloads), still
 // on its way, none found, failed, nothing to check yet.
 export function item_state(checks: CheckState[]): ItemState {

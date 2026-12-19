@@ -92,8 +92,8 @@ export interface VisitReader {
   read: (domain: string) => Promise<string[]>;
 }
 
-// The visit history, only where the platform has a reader for it: not one of
-// `checks`, since not every platform can run it.
+// The visit history, only where the app has a reader for it: not one of
+// `checks`, since not every app can run it.
 export const history = (reader: VisitReader) =>
   defineCheck({
     id: "history",

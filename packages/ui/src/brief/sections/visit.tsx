@@ -38,7 +38,7 @@ const visit_frequency = defineItem({
   ),
 });
 
-// The visits, read with the app's reader, or why the platform has none.
+// The visits, read with the app's reader, or why the app has none.
 export const visit = (visits: VisitReader | UnavailableError): Section =>
   requires(
     {

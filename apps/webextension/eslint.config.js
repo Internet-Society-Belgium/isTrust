@@ -6,7 +6,7 @@ export default defineConfig([
   ...typescriptConfig,
   ...solidConfig,
   {
-    // The apps supply what the platform can do and lay out the page. The brief
+    // The apps supply what they can do and lay out the page. The brief
     // does the rest (ADR-0006).
     files: ["src/**/*.{ts,tsx}"],
     rules: {
