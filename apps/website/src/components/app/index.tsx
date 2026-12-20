@@ -13,22 +13,47 @@ import { SearchBar } from "@istrust/ui/kit/search/index";
 import {
   createSignal,
   ErrorBoundary,
+  onCleanup,
   onMount,
   resetErrorBoundaries,
   Show,
 } from "solid-js";
 
+// The search text in the URL hash, decoded so it matches what was searched.
+function hashSearch(): string {
+  const hash = window.location.hash.replace(/^#/, "").trim();
+  try {
+    return decodeURIComponent(hash);
+  } catch {
+    return hash;
+  }
+}
+
 export function App(props: { lang: string }) {
   const [searchQuery, setSearchQuery] = createSignal<string>();
 
-  const [initValue, setInitValue] = createSignal<string>();
+  // `equals: false`: the same text typed in the URL again is still a new search.
+  const [initValue, setInitValue] = createSignal<string>(undefined, {
+    equals: false,
+  });
   const [debug, setDebug] = createSignal<boolean>(false);
 
   onMount(() => {
-    const hash = window.location.hash.replace(/^#/, "").trim();
+    const hash = hashSearch();
     if (hash !== "" && !hash.startsWith("_")) {
       setInitValue(hash);
     }
+
+    // A domain typed into the URL after `#` searches too.
+    const onHashChange = () => {
+      const text = hashSearch();
+      if (text === "" || text.startsWith("_") || text === searchQuery()) return;
+      setInitValue(text);
+    };
+    window.addEventListener("hashchange", onHashChange);
+    onCleanup(() => {
+      window.removeEventListener("hashchange", onHashChange);
+    });
 
     const urlSearchParams = new URLSearchParams(window.location.search);
     if (urlSearchParams.get("debug") !== null) {

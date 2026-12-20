@@ -1,5 +1,5 @@
 import i18n from "@istrust/i18n";
-import { createSignal, onMount } from "solid-js";
+import { createEffect, createSignal, on, onMount } from "solid-js";
 import { IconIsTrust, IconNext, IconPrevious, IconReload } from "../icon";
 
 export function SearchBar(props: {
@@ -18,12 +18,19 @@ export function SearchBar(props: {
     input.focus({
       preventScroll: true,
     });
-
-    if (props.initValue !== undefined) {
-      input.value = props.initValue;
-      search(props.initValue);
-    }
   });
+
+  // Each new value, from the URL or at mount, fills the input and searches.
+  createEffect(
+    on(
+      () => props.initValue,
+      (value) => {
+        if (value === undefined) return;
+        input.value = value;
+        search(value);
+      },
+    ),
+  );
 
   const search = (text: string) => {
     const newHistory = [...history(), text];
