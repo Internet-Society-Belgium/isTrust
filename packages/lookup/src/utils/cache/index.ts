@@ -14,17 +14,23 @@ export async function updated(cache: Cache, key: string) {
   await cache.set(key, new Date().toISOString());
 }
 
-export async function waitMutex(cache: Cache, key: string) {
-  let loading = await cache.get(key);
+// A lock older than this was left by a context that closed mid-update (a tab,
+// the popup): it no longer holds.
+const MUTEX_STALE_MS = 30_000;
 
-  let retry = 500;
-  while (loading === "true" && retry > 0) {
+// The lock holds the time it was taken. Anything else, such as "false" or the
+// "true" older versions stored, is free.
+function held(value: string | undefined) {
+  const taken = Number(value);
+  return Number.isFinite(taken) && Date.now() - taken < MUTEX_STALE_MS;
+}
+
+export async function waitMutex(cache: Cache, key: string) {
+  while (held(await cache.get(key))) {
     await new Promise((resolve) => setTimeout(resolve, 100));
-    loading = await cache.get(key);
-    retry -= 1;
   }
 
-  await cache.set(key, "true");
+  await cache.set(key, String(Date.now()));
 }
 
 export async function releaseMutex(cache: Cache, key: string) {

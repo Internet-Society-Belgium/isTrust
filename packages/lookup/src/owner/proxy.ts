@@ -43,7 +43,6 @@ export async function update(cache: Cache) {
 
       const data = JSON.stringify(patterns);
 
-      await cache.clear(DATA_KEY);
       await cache.set(DATA_KEY, data);
 
       await updated(cache, LAST_UPDATE_KEY);
