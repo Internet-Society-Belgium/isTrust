@@ -146,9 +146,9 @@ const settled =
   '[data-state="ready"], [data-state="empty"], [data-state="error"]';
 
 /**
- * Waits until the checks have finished. Before its data arrives, an item shows
- * as `unavailable` (no data yet) or `loading`, so wait for the DNSSEC and
- * registration items to settle, then for nothing to be loading.
+ * Waits until the checks have finished. Before the domain is known, an item
+ * shows as `idle`, then `loading`, so wait for the DNSSEC and registration items
+ * to settle, then for nothing to be loading.
  */
 export async function wait_for_results(
   page: Page,

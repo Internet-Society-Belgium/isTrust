@@ -14,56 +14,76 @@ _Avoid_: Automatic detection, classifier
 
 ## The ladder
 
-Tasking → Check → **Finding** → evaluation → **Evidence** → **Brief** → the user decides (ADR-0001).
+Query → Check → **Finding** → evaluation → **Evidence** → **Brief** → the user decides (ADR-0001).
 
 A finding says what a source found. Evidence says what the user can act on. A brief shows all the evidence about one domain.
 
 ## Collection
 
-**Tasking**:
-What asks for a brief: a search, the active tab, or the context menu. Reloading a brief tasks the checks again.
-_Avoid_: Request, job
+**Query**:
+What asks for a brief, and the domain it names: a search, the active tab, or the context menu. Reloading a brief runs the checks again for the same query.
+_Avoid_: Tasking, request, job
 
 **Check**:
-One kind of collection about a domain: DNSSEC, certificate, registration (whois/RDAP), blacklist, or platform.
+One kind of collection about a domain: DNSSEC, certificate, registration (whois/RDAP), blacklist, provider, or history.
 _Avoid_: Test, scan, probe, whois (in the UI)
 
+**History**:
+The check on the user's own browser history: when they first visited the domain and how often. Its source is the user's browser, so only the extension can run it.
+_Avoid_: Tracking, visits
+
 **Source**:
-The organization that provided a finding, with the links where it can be seen.
-_Avoid_: Provider, origin
+The organization that provided a finding, with the links where it can be seen, and how far it verified a claim about the owner, if at all.
+_Avoid_: Provider (a subject), origin
 
 **Finding**:
 A single value found by a check, together with the sources that back it. A finding is not judged yet.
 _Avoid_: Result, data point
 
+**Label**:
+A classification a check attaches to a finding, for example a registrant that is a privacy or proxy service. A label has no source of its own.
+_Avoid_: Tag, flag
+
+**Subject**:
+What a finding is about: the Owner, the Domain, the Server, or the Provider. The subject sets the domain name a check runs on: the effective one for Owner and Domain, the absolute one for Server and Provider. It classifies the finding, not where the brief shows it.
+_Avoid_: Section
+
+**Owner**:
+The person or organization responsible for the effective domain name, as the registration and the certificate name them.
+_Avoid_: Holder, registrant (outside whois)
+
+**Domain** (subject):
+The registered name and its life: its registration and the user's history with it.
+_Avoid_: Website, site
+
+**Server**:
+The name the browser resolves and connects to, for example its DNSSEC protection or a blacklist entry.
+_Avoid_: Host, hosting
+
+**Provider**:
+The service a domain name runs on when it is not the owner's own, for example a URL shortener or a disposable email service.
+_Avoid_: Platform, host
+
 ## Evaluation
 
-**Grade**:
-How much weight a finding can bear: verified or unverified. A finding is unverified unless an authority vouched for it.
-_Avoid_: Score, trust level, confidence
+**Owner verification**:
+How far a source checked a claim about the owner: identity (name and address) or legitimacy (legal existence, under strict rules). A source that only passed on what the owner declared has no owner verification.
+_Avoid_: Validation (a format check), assurance level
 
-**Verified**:
-The grade of a finding that an authority vouched for, such as a certificate authority or a registry that approved the registrant, rather than one the owner only declared.
-_Avoid_: Confirmed, trusted
+**Rule**:
+One known condition that evaluation tests a finding for, with the category of what it says: an alert, a hint, or a decision.
+_Avoid_: Check (a check collects, a rule evaluates), heuristic
 
-**Corroborated**:
-Said of a finding that two or more independent sources gave, such as the same organization in the certificate and in the registration.
-_Avoid_: Confirmed, duplicated
-
-**First-party information**:
-What the website's owner says about themselves, for example registrant details in whois.
-_Avoid_: Self-reported data
-
-**Third-party rating**:
-What a trusted third party asserts about the website, for example a blacklist entry or a certificate authority's validation.
-_Avoid_: Reputation score
+**Statement**:
+What a rule says about a finding when its condition holds, for example "registered less than 6 months ago".
+_Avoid_: Message, result
 
 **Indicator**:
-A condition in a finding that attackers are known to exploit, for example a domain registered less than a year ago, a privacy or proxy registrant, or a disposable email platform. An indicator is always shown as an alert.
+A rule for a condition that attackers are known to exploit, for example a domain registered less than a year ago, a privacy or proxy registrant, a disposable email provider, or a domain never visited before today. An indicator is always shown as an alert: it is a rule whose category is alert.
 _Avoid_: Red flag, threat, risk
 
 **Evidence**:
-A finding the user can act on: the finding, with its grade, whether it is corroborated, its category, and its indicators. Evaluation grades the finding and its sources, never the website.
+A finding the user can act on: the finding, and the statements its rules make. Evaluation judges the finding, never the website.
 _Avoid_: Intelligence (in the UI), result
 
 ## Presentation
@@ -72,8 +92,12 @@ _Avoid_: Intelligence (in the UI), result
 All the evidence about one domain, ordered for the user. The extension popup and the website each show one brief.
 _Avoid_: Report, result, assessment
 
+**App**:
+Where a brief shows: the website or the browser extension. An app supplies what the brief needs, and says why when it can't (for example, the website has no visit history).
+_Avoid_: Platform, client
+
 **Category**:
-The place a piece of evidence takes in front of the user, by the level of situation awareness it serves: Information, Hint, Decision, or Alert.
+The place a piece of evidence takes in front of the user, by the level of situation awareness it serves: Information, Hint, Decision, or Alert. A finding that no rule fires on is Information. Otherwise a rule's category sets how its statement shows.
 _Avoid_: Severity, status
 
 **Information**:
@@ -81,11 +105,11 @@ A finding shown impartially, so the user builds their own understanding (for exa
 _Avoid_: Fact, detail
 
 **Hint**:
-A guide that explains what a finding means (for example, "registrant information is not verified by default").
+A statement that explains what a finding means (for example, "registrant information is not verified by default").
 _Avoid_: Tip, explanation
 
 **Decision**:
-A trustworthiness verdict already reached by the user or a trusted third party (for example, the domain is on a blacklist).
+A statement of a trustworthiness verdict already reached by the user or a trusted third party, favourable or not (for example, the domain is on a blacklist, or a certificate authority verified the legitimacy of the organization behind it).
 _Avoid_: Score, rating, verdict
 
 **Alert**:

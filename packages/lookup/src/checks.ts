@@ -1,0 +1,110 @@
+import * as blacklist from "./blacklist";
+import * as certificate from "./certificate";
+import { defineCheck, findings } from "./check";
+import * as dnssec from "./dnssec";
+import { keys } from "./keys";
+import { label_owner } from "./owner/labels";
+import * as provider from "./provider";
+import * as whois from "./whois";
+
+const some = <T>(value: T | undefined) => (value === undefined ? [] : [value]);
+
+export const checks = {
+  whois: defineCheck({
+    id: "whois",
+    scope: "effective",
+    keys: {
+      registration: keys.domain.registration,
+      ...keys.owner,
+    },
+    async run(name, env) {
+      const data = await whois.get_data(name, env.cache, env.canBypassCORS);
+      return await label_owner(
+        findings(
+          [keys.domain.registration, data.registrations],
+          [keys.owner.individual, data.individuals],
+          [keys.owner.organization, data.organizations],
+          [keys.owner.country, data.countries],
+        ),
+        env.cache,
+      );
+    },
+  }),
+
+  certificate: defineCheck({
+    id: "certificate",
+    scope: "effective",
+    keys: keys.owner,
+    async run(name, env) {
+      const data = await certificate.get_data(name, env.canBypassCORS);
+      return await label_owner(
+        findings(
+          [keys.owner.individual, data?.individuals ?? []],
+          [keys.owner.organization, data?.organizations ?? []],
+          [keys.owner.country, data?.countries ?? []],
+        ),
+        env.cache,
+      );
+    },
+  }),
+
+  dnssec: defineCheck({
+    id: "dnssec",
+    scope: "absolute",
+    keys: {
+      dnssec: keys.server.dnssec,
+    },
+    async run(name, env) {
+      const data = await dnssec.get_data(name, env.canBypassCORS);
+      return findings([keys.server.dnssec, some(data?.valid)]);
+    },
+  }),
+
+  blacklist: defineCheck({
+    id: "blacklist",
+    scope: "absolute",
+    keys: {
+      blacklist: keys.server.blacklist,
+    },
+    async run(name) {
+      const data = await blacklist.get_data(name);
+      return findings([keys.server.blacklist, some(data.blocked)]);
+    },
+  }),
+
+  provider: defineCheck({
+    id: "provider",
+    scope: "absolute",
+    keys: {
+      type: keys.provider.type,
+    },
+    async run(name, env) {
+      const data = await provider.get_data(name, env.cache);
+      return findings([keys.provider.type, data.providers]);
+    },
+  }),
+} as const;
+
+// Reads the visits to a domain from the browser history (ADR-0004): the
+// browser's name, which is the source of the visits, and the dates in ISO 8601.
+export interface VisitReader {
+  browser: string;
+  read: (domain: string) => Promise<string[]>;
+}
+
+// The visit history, only where the app has a reader for it: not one of
+// `checks`, since not every app can run it.
+export const history = (reader: VisitReader) =>
+  defineCheck({
+    id: "history",
+    scope: "effective",
+    keys: {
+      history: keys.domain.history,
+    },
+    async run(name) {
+      // ISO 8601 dates in UTC sort as text, earliest first.
+      const visits = (await reader.read(name)).sort();
+      const sources = [{ organization: reader.browser, links: [] }];
+      return findings([keys.domain.history, [{ value: visits, sources }]]);
+    },
+  });

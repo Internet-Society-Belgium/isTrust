@@ -1,0 +1,23 @@
+import type { Key } from "@istrust/lookup";
+
+// What a rule says: an indicator to notice (alert), what a finding means
+// (hint), or a verdict a source gave (decision).
+export type RuleCategory = "alert" | "hint" | "decision";
+
+export interface Context {
+  now: Date;
+}
+
+// Reads the findings of one key. `test` says whether the rule fires on a
+// finding. A rule has one outcome: two outcomes are two rules.
+export interface Rule<F, K extends Key<unknown> = Key<F>> {
+  reads: K;
+  category: RuleCategory;
+  test(finding: F, ctx: Context): boolean;
+}
+
+// Keeps the exact key the rule reads, so an item can only list rules that
+// read its own key.
+export const defineRule = <K extends Key<unknown>>(
+  rule: Rule<K extends Key<infer F> ? F : never, K>,
+) => rule;

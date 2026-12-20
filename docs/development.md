@@ -21,7 +21,7 @@ Run from the repo root.
 - Fix formatting: `npm run format`
 - Build release bundles: `npm run bundle`
 
-Scope any Turbo task to one workspace with a filter, e.g. `npx turbo test --filter=@istrust/core` or `npx turbo lint --filter=website`.
+Scope any Turbo task to one workspace with a filter, e.g. `npx turbo test --filter=@istrust/lookup` or `npx turbo lint --filter=website`.
 
 Before finishing a change, run `npm run verify`. It must pass.
 
@@ -43,4 +43,5 @@ Before finishing a change, run `npm run verify`. It must pass.
 - Commits follow [Conventional Commits](https://www.conventionalcommits.org/) (`feat(website): …`, `fix(webextension): …`). `npm run commit` opens the commitizen prompt. The changelog and releases are generated from these messages.
 - Formatting is Prettier. CI auto-commits formatting fixes, but run `npm run format` locally to keep diffs clean.
 - ESLint runs with `--max-warnings 0`, so warnings fail the check.
+- Functions and variables are `snake_case` (`get_domain`, `run_checks`). Components and types are `PascalCase`. Framework-style factories keep the framework's `camelCase` (Solid's `create*` and the `define*` helpers, Astro's `getStaticPaths`).
 - Releases are cut by the manual `CD` workflow (`release-it`). Don't bump versions by hand.
