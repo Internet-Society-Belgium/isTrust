@@ -48,17 +48,21 @@ export function run_checks(
       return { name, found: await check.run(name, env) };
     });
     // What the check found for the names the brief is about, kept while it
-    // runs again for them. `latest` suspends before the first value and throws
-    // after an error: it is only read once the check has resolved.
-    const found = () => {
-      const current = names();
-      if (current === undefined) return undefined;
-      if (data.state !== "ready" && data.state !== "refreshing") {
-        return undefined;
+    // runs again for them. Reads the value only once the run has ended well,
+    // so it never suspends or throws.
+    const run = createMemo<
+      { name: string; found: lookup.Findings } | undefined
+    >((prev) => {
+      const name = names()?.[check.scope];
+      if (name === undefined) return undefined;
+      if (data.state === "ready") {
+        const value = data();
+        return value.name === name ? value : undefined;
       }
-      const latest = data.latest;
-      return latest.name === current[check.scope] ? latest.found : undefined;
-    };
+      if (data.state === "refreshing" && prev?.name === name) return prev;
+      return undefined;
+    });
+    const found = () => run()?.found;
     const state = (key: lookup.Key<unknown>): CheckState => {
       if (names() === undefined) {
         return { status: domain.loading ? "pending" : "idle" };

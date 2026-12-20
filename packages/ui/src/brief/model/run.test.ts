@@ -169,6 +169,23 @@ test("an item fails when a check failed and none found data", async () => {
   both.dispose();
 });
 
+test("a check that failed runs again for another domain", async () => {
+  const whois = held("whois");
+  const b = brief([whois.check], "example.org");
+  await whois.answer(new Error("down"));
+  expect(b.state()).toMatchObject({ state: "error", check: "whois" });
+
+  b.setText("example.com");
+  await tick();
+  expect(whois.runs()).toBe(2);
+  expect(b.values()).toStrictEqual([]);
+  expect(b.state()).toStrictEqual({ state: "loading" });
+
+  await whois.answer(["C"]);
+  expect(b.values()).toStrictEqual(["C"]);
+  b.dispose();
+});
+
 test("a key no check declares is unavailable, and no query is idle", async () => {
   const b = brief([], undefined);
   await tick();
