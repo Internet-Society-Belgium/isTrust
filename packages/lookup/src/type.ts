@@ -22,7 +22,6 @@ export interface OwnerSource extends Source {
 
 export interface Label {
   id: LabelId;
-  source: Source;
 }
 
 export interface Finding<T, S extends Source = Source> {
@@ -75,14 +74,7 @@ export function improve_findings<T, S extends Source>(
 
   for (const label of finding.labels ?? []) {
     const labels = (match.labels ??= []);
-    if (
-      !labels.some(
-        (existing) =>
-          existing.id === label.id &&
-          normalize(existing.source.organization) ===
-            normalize(label.source.organization),
-      )
-    ) {
+    if (!labels.some((existing) => existing.id === label.id)) {
       labels.push(label);
     }
   }

@@ -41,7 +41,7 @@ A single value found by a check, together with the sources that back it. A findi
 _Avoid_: Result, data point
 
 **Label**:
-A classification a check attaches to a finding, with the source that supports it, for example a registrant that is a privacy or proxy service.
+A classification a check attaches to a finding, for example a registrant that is a privacy or proxy service. A label has no source of its own.
 _Avoid_: Tag, flag
 
 **Subject**:

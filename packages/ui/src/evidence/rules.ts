@@ -1,5 +1,4 @@
 import i18n from "@istrust/i18n";
-import type { LabelId } from "@istrust/lookup";
 import type { RuleId } from "@istrust/rules";
 
 // The colour a statement takes, named after the colour tokens. It is not the
@@ -99,10 +98,3 @@ export const statement = (rule: RuleId): Statement => STATEMENTS[rule];
 export const BANNER_RULES = (Object.keys(STATEMENTS) as RuleId[]).filter(
   (rule): rule is BannerRuleId => STATEMENTS[rule].show === "banner",
 );
-
-// What each label is, in the user's language.
-// eslint-disable-next-line no-unused-vars
-export const labels: Record<LabelId, (lang: string) => string> = {
-  privacy: (lang) => i18n("Privacy service", lang),
-  proxy: (lang) => i18n("Proxy service", lang),
-};

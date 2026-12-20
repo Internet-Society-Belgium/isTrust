@@ -44,7 +44,6 @@ test("findings reads values by key", () => {
 test("merge combines each key separately, with sources and labels", () => {
   const registry: Source = { organization: "Registry", links: [] };
   const ca: Source = { organization: "CA", links: [] };
-  const list: Source = { organization: "List", links: [] };
   const registration = keys.domain.registration;
 
   const whois = findings(
@@ -55,7 +54,7 @@ test("merge combines each key separately, with sources and labels", () => {
         {
           value: "Proxy Inc",
           sources: [registry],
-          labels: [{ id: "proxy", source: list }],
+          labels: [{ id: "proxy" }],
         },
       ],
     ],
@@ -74,7 +73,7 @@ test("merge combines each key separately, with sources and labels", () => {
     {
       value: "Proxy Inc",
       sources: [registry, ca],
-      labels: [{ id: "proxy", source: list }],
+      labels: [{ id: "proxy" }],
     },
   ]);
   expect(merged.get(keys.owner.country)).toStrictEqual([

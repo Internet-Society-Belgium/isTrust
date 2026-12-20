@@ -77,10 +77,8 @@ export const nl: Translations = {
   Privacy: "Privacy",
   "Privacy by Design": "Ingebouwde privacy",
   "Privacy policy": "Privacybeleid",
-  "Privacy service": "Privacydienst",
   "Protected with": "Beschermd met",
   "Protection with": "Bescherming met",
-  "Proxy service": "Proxydienst",
   Registered: "Geregistreerd",
   "Registered less than 1 year ago": "Minder dan 1 jaar geleden geregistreerd",
   "Registered less than 6 months ago":

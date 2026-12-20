@@ -15,8 +15,7 @@ test("labels a privacy organization", async () => {
   );
 
   const [organization] = found.get(keys.owner.organization);
-  expect(ids(organization)).toStrictEqual(["privacy"]);
-  expect(organization.labels?.[0].source.organization).toBe("isTrust");
+  expect(organization.labels).toStrictEqual([{ id: "privacy" }]);
 });
 
 test("labels proxy organizations and individuals", async () => {
@@ -32,10 +31,9 @@ test("labels proxy organizations and individuals", async () => {
     ["proxy"],
     undefined,
   ]);
-  expect(found.get(keys.owner.individual).map(ids)).toStrictEqual([["proxy"]]);
-  expect(
-    found.get(keys.owner.individual)[0].labels?.[0].source.organization,
-  ).toBe("Internet Society Belgium");
+  expect(found.get(keys.owner.individual)[0].labels).toStrictEqual([
+    { id: "proxy" },
+  ]);
 });
 
 test("never labels an individual privacy", async () => {

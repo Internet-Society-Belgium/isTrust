@@ -28,8 +28,8 @@ const owner = (value: string, ...sources: lookup.OwnerSource[]) => ({
   sources,
 });
 const finding = <T>(value: T) => ({ value, sources: [REGISTRY] });
-const privacy = { id: "privacy" as const, source: REGISTRY };
-const proxy = { id: "proxy" as const, source: REGISTRY };
+const privacy = { id: "privacy" as const };
+const proxy = { id: "proxy" as const };
 
 // One finding each rule fires on and one it stays quiet on. Type checking
 // fails until a new rule has its cases.
@@ -177,7 +177,7 @@ describe("findings_fired_on", () => {
         {
           value: "Proxy Ltd",
           sources: [{ organization: "RDAP", links: [] }],
-          labels: [{ id: "proxy", source: CA }],
+          labels: [{ id: "proxy" }],
         },
       ],
     ],
@@ -189,7 +189,7 @@ describe("findings_fired_on", () => {
       {
         value: "PROXY LTD.",
         sources: [{ ...CA, verification: "identity", verifier: "ca" }],
-        labels: [{ id: "proxy", source: CA }],
+        labels: [{ id: "proxy" }],
       },
     ],
   ]);

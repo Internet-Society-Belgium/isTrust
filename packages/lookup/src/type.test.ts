@@ -322,7 +322,7 @@ test("merge_findings leaves its inputs unchanged", () => {
           verifier: "registry",
         },
       ],
-      labels: [{ id: "proxy", source: { organization: "List", links: [] } }],
+      labels: [{ id: "proxy" }],
     },
   ];
 
@@ -421,21 +421,15 @@ test("merge keeps a declared source next to a verifying one", () => {
   ]);
 });
 
-test("merge combines labels once per id and label source", () => {
-  const list: Source = { organization: "List", links: [] };
-  const other: Source = { organization: "Other", links: [] };
+test("merge combines labels once per id", () => {
   const array1: Finding<string>[] = [
-    { value: "Org", sources: [], labels: [{ id: "proxy", source: list }] },
+    { value: "Org", sources: [], labels: [{ id: "proxy" }] },
   ];
   const array2: Finding<string>[] = [
     {
       value: "org",
       sources: [],
-      labels: [
-        { id: "proxy", source: { organization: "list", links: [] } },
-        { id: "proxy", source: other },
-        { id: "privacy", source: list },
-      ],
+      labels: [{ id: "proxy" }, { id: "privacy" }],
     },
   ];
 
@@ -443,18 +437,12 @@ test("merge combines labels once per id and label source", () => {
     {
       value: "Org",
       sources: [],
-      labels: [
-        { id: "proxy", source: list },
-        { id: "proxy", source: other },
-        { id: "privacy", source: list },
-      ],
+      labels: [{ id: "proxy" }, { id: "privacy" }],
     },
   ]);
 });
 
 test("merge adds labels to a finding that had none", () => {
-  const list: Source = { organization: "List", links: [] };
-
   expect(
     merge_findings<string, Source>(
       [{ value: "Org", sources: [] }],
@@ -462,13 +450,11 @@ test("merge adds labels to a finding that had none", () => {
         {
           value: "Org",
           sources: [],
-          labels: [{ id: "privacy", source: list }],
+          labels: [{ id: "privacy" }],
         },
       ],
     ),
-  ).toStrictEqual([
-    { value: "Org", sources: [], labels: [{ id: "privacy", source: list }] },
-  ]);
+  ).toStrictEqual([{ value: "Org", sources: [], labels: [{ id: "privacy" }] }]);
 });
 
 test("a plain source has no verification", () => {

@@ -22,15 +22,8 @@ export interface SourceItem {
   verifier?: "ca" | "registry";
 }
 
-// A classification a source gave the finding, already named.
-export interface LabelItem {
-  name: string;
-  source: SourceItem;
-}
-
 export function Source(props: {
   sources: SourceItem[];
-  labels?: LabelItem[];
   lang: string;
   // A claim about the owner: says, for each source, how far it verified it.
   owner?: boolean;
@@ -55,15 +48,6 @@ export function Source(props: {
             owner={props.owner}
           />
         </div>
-        <For each={props.labels}>
-          {(label) => (
-            <div class="flex items-center gap-1">
-              <span>{label.name}</span>
-              <span>{i18n("by", props.lang)}</span>
-              <Sources lang={props.lang} sources={[label.source]} />
-            </div>
-          )}
-        </For>
       </Popover>
     </Show>
   );

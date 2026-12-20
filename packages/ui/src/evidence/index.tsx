@@ -3,14 +3,7 @@ import * as rules from "@istrust/rules";
 import { createContext, For, Index, JSX, Show, useContext } from "solid-js";
 import { Banner } from "../kit/banner";
 import { Source } from "../kit/source";
-import {
-  BANNER_RULES,
-  labels,
-  RowRuleId,
-  statement,
-  STATEMENTS,
-  Tone,
-} from "./rules";
+import { BANNER_RULES, RowRuleId, statement, STATEMENTS, Tone } from "./rules";
 
 export type { RowRuleId };
 
@@ -28,7 +21,7 @@ export const EnvContext = createContext<EvidenceEnv>({
   now: () => new Date(),
 });
 
-// Where a finding comes from, with its labels.
+// Where a finding comes from.
 export function EvidenceSource(props: {
   finding: lookup.Finding<unknown, lookup.OwnerSource>;
   // A claim about the owner: shows how far each source verified it.
@@ -40,10 +33,6 @@ export function EvidenceSource(props: {
     <Source
       lang={env.lang}
       sources={props.finding.sources}
-      labels={props.finding.labels?.map((label) => ({
-        name: labels[label.id](env.lang),
-        source: label.source,
-      }))}
       owner={props.owner}
       type={props.type}
     />
