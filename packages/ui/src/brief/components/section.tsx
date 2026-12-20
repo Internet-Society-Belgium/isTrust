@@ -1,25 +1,47 @@
+import i18n from "@istrust/i18n";
 import type * as lookup from "@istrust/lookup";
-import { For, Show, useContext } from "solid-js";
+import { createMemo, For, Show, useContext } from "solid-js";
 import { Dynamic } from "solid-js/web";
 import { Slot, type CheckState } from "../../async";
 import { EnvContext, EvidenceRow, EvidenceSource } from "../../evidence";
 import { IssueGetLink, IssueNote } from "../../kit/issue";
 import { List } from "../../kit/list";
 import type { BriefModel } from "../model/create";
-import type { UnavailableError } from "../model/env";
-import type { AnyItem, Section } from "../sections/section";
+import { unavailable_error, type UnavailableError } from "../model/env";
+import {
+  needs_extension,
+  type AnyItem,
+  type Section,
+} from "../sections/section";
 import { Frame } from "./frame";
 
 // Any section: its items, under the reason why when this app lacks what
 // they show. With no check for them, its items show as unavailable.
+// When every item needs the extension, the section says so once.
 export function SectionView(props: { brief: BriefModel; section: Section }) {
   const env = useContext(EnvContext);
+
+  const all_need_extension = createMemo(
+    () =>
+      props.section.items.length > 0 &&
+      props.section.items.every((item) =>
+        needs_extension(props.brief.item(item.shows).checks),
+      ),
+  );
+  const unavailable = () =>
+    props.section.unavailable ??
+    (all_need_extension()
+      ? unavailable_error(
+          i18n("Only available in the extension", env.lang),
+          "#_get",
+        )
+      : undefined);
 
   return (
     <Frame
       title={props.section.title(env.lang)}
       overlay={
-        <Show when={props.section.unavailable}>
+        <Show when={unavailable()}>
           {(error) => <Unavailable error={error()} />}
         </Show>
       }
@@ -32,6 +54,7 @@ export function SectionView(props: { brief: BriefModel; section: Section }) {
               item={item}
               findings={view.findings}
               checks={view.checks}
+              covered={all_need_extension()}
             />
           );
         }}
@@ -65,6 +88,7 @@ function ItemView(props: {
   item: AnyItem;
   findings: lookup.Finding<unknown>[];
   checks: CheckState[];
+  covered: boolean;
 }) {
   const env = useContext(EnvContext);
   const title = () => props.item.title(env.lang);
@@ -88,6 +112,7 @@ function ItemView(props: {
           </Show>
         }
         checks={props.checks}
+        covered={props.covered}
       >
         <List
           each={props.findings}

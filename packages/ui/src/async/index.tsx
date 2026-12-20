@@ -58,6 +58,8 @@ export function Slot(props: {
   lang: string;
   description: JSX.Element;
   checks: CheckState[];
+  // A failure the section already explains over its rows: no link per row.
+  covered?: boolean;
   children: JSX.Element;
 }) {
   const view = () => item_state(props.checks);
@@ -96,6 +98,9 @@ export function Slot(props: {
           <Quiet state="empty">
             {i18n("No information available", props.lang)}
           </Quiet>
+        </Match>
+        <Match when={failure() && props.covered}>
+          <Quiet state="error">{props.description}</Quiet>
         </Match>
         <Match when={failure()}>
           {(failure) => fault(failure().error, failure().check)}

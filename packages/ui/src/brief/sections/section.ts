@@ -1,6 +1,7 @@
 import type { Check, Finding, Key } from "@istrust/lookup";
 import type { rules } from "@istrust/rules";
 import type { Component } from "solid-js";
+import { item_state, type CheckState } from "../../async/state";
 import type { RowRuleId } from "../../evidence";
 import type { UnavailableError } from "../model/env";
 
@@ -64,4 +65,14 @@ export function requires<T>(
   return given instanceof Error
     ? { ...section, unavailable: given }
     : { ...section, checks: [check(given)] };
+}
+
+// An item the app can't fill: its checks failed because only the extension
+// reaches the source.
+export function needs_extension(checks: CheckState[]): boolean {
+  const state = item_state(checks);
+  return (
+    state.state === "error" &&
+    state.error.name === "FeatureRequireWebextensionError"
+  );
 }

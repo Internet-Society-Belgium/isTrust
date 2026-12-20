@@ -6,7 +6,7 @@ import {
   type BriefEnv,
   type UnavailableError,
 } from "../model/env";
-import { requires } from "./section";
+import { needs_extension as needs_the_extension, requires } from "./section";
 
 const cache: lookup.Cache = {
   get: () => Promise.resolve(undefined),
@@ -55,4 +55,19 @@ test("an app must give the reader or a reason", () => {
   // @ts-expect-error: a text is not a reason
   const text: BriefEnv = { ...website, visits: "No history" };
   expect([website, missing, plain, text]).toHaveLength(4);
+});
+
+test("an item needs the extension only when that is why its checks failed", () => {
+  const extension = Object.assign(new Error("Source require webextension"), {
+    name: "FeatureRequireWebextensionError",
+  });
+  const failed = { status: "error", error: extension } as const;
+
+  expect(needs_the_extension([failed])).toBe(true);
+  expect(needs_the_extension([failed, { status: "empty" }])).toBe(true);
+  expect(needs_the_extension([failed, { status: "found" }])).toBe(false);
+  expect(needs_the_extension([failed, { status: "pending" }])).toBe(false);
+  expect(
+    needs_the_extension([{ status: "error", error: new Error("down") }]),
+  ).toBe(false);
 });
