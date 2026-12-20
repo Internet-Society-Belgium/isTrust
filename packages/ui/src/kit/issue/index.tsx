@@ -1,6 +1,12 @@
 import i18n from "@istrust/i18n";
-import { JSX, Match, onMount, Switch } from "solid-js";
-import { IconGitHub, IconInfo, IconOctagonAlert } from "../icon";
+import { JSX, Match, onMount, Show, Switch } from "solid-js";
+import {
+  IconArrowDown,
+  IconExternalLink,
+  IconGitHub,
+  IconInfo,
+  IconOctagonAlert,
+} from "../icon";
 import { issueBug, issueFeature, issueURL } from "./url";
 
 // `check`, when given, names what failed in the bug report.
@@ -23,9 +29,9 @@ export function Issue(props: {
         </div>
       </Match>
       <Match when={props.error.name === "FeatureRequireWebextensionError"}>
-        <IssueLink href={`${props.base ?? ""}#_get`}>
+        <IssueGetLink href={`${props.base ?? ""}#_get`}>
           {i18n("Only available in the extension", props.lang)}
-        </IssueLink>
+        </IssueGetLink>
       </Match>
       <Match when={props.error.name === "FeatureMissingError"}>
         <IssueFeatureMissing lang={props.lang} message={props.error.message} />
@@ -77,6 +83,18 @@ export function IssueNote(props: { children: JSX.Element }) {
         </p>
       </div>
     </div>
+  );
+}
+
+// Where to get what is missing: down the same page, or out to another site.
+export function IssueGetLink(props: { href: string; children: JSX.Element }) {
+  return (
+    <IssueLink href={props.href}>
+      {props.children}
+      <Show when={props.href.startsWith("#")} fallback={<IconExternalLink />}>
+        <IconArrowDown />
+      </Show>
+    </IssueLink>
   );
 }
 

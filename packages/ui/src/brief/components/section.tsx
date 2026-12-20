@@ -3,8 +3,7 @@ import { For, Show, useContext } from "solid-js";
 import { Dynamic } from "solid-js/web";
 import { Slot, type CheckState } from "../../async";
 import { EnvContext, EvidenceRow, EvidenceSource } from "../../evidence";
-import { IconArrowDown } from "../../kit/icon";
-import { IssueLink, IssueNote } from "../../kit/issue";
+import { IssueGetLink, IssueNote } from "../../kit/issue";
 import { List } from "../../kit/list";
 import type { BriefModel } from "../model/create";
 import type { UnavailableError } from "../model/env";
@@ -52,10 +51,9 @@ function Unavailable(props: { error: UnavailableError }) {
       fallback={<IssueNote>{props.error.description}</IssueNote>}
     >
       {(link) => (
-        <IssueLink href={`${env.base ?? ""}${link()}`}>
+        <IssueGetLink href={`${env.base ?? ""}${link()}`}>
           {props.error.description}
-          <IconArrowDown />
-        </IssueLink>
+        </IssueGetLink>
       )}
     </Show>
   );
