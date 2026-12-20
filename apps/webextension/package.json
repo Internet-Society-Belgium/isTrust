@@ -39,6 +39,7 @@
     "prettier": "^3.10.1",
     "tailwindcss": "^4.3.5",
     "typescript": "^7.0.2",
+    "web-ext": "^10.9.0",
     "wxt": "^0.21.5"
   }
 }
