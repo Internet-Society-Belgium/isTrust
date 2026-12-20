@@ -6,7 +6,7 @@ import {
   type BriefEnv,
   type UnavailableError,
 } from "../model/env";
-import { needs_extension as needs_the_extension, requires } from "./section";
+import { cover, covers, requires } from "./section";
 
 const cache: lookup.Cache = {
   get: () => Promise.resolve(undefined),
@@ -57,17 +57,39 @@ test("an app must give the reader or a reason", () => {
   expect([website, missing, plain, text]).toHaveLength(4);
 });
 
-test("an item needs the extension only when that is why its checks failed", () => {
-  const extension = Object.assign(new Error("Source require webextension"), {
-    name: "FeatureRequireWebextensionError",
-  });
-  const failed = { status: "error", error: extension } as const;
+const section = { title: () => "Owner", items: [] };
+const failed = (error: Error, check = "whois") =>
+  ({ status: "error", error, check }) as const;
 
-  expect(needs_the_extension([failed])).toBe(true);
-  expect(needs_the_extension([failed, { status: "empty" }])).toBe(true);
-  expect(needs_the_extension([failed, { status: "found" }])).toBe(false);
-  expect(needs_the_extension([failed, { status: "pending" }])).toBe(false);
-  expect(
-    needs_the_extension([{ status: "error", error: new Error("down") }]),
-  ).toBe(false);
+test("an item is covered by the failure of its checks, unless it has data", () => {
+  const error = new Error("down");
+
+  expect(cover(section, [failed(error)])).toMatchObject({
+    error,
+    check: "whois",
+  });
+  expect(cover(section, [failed(error), { status: "found" }])).toBeUndefined();
+  expect(cover(section, [{ status: "empty" }])).toBeUndefined();
+});
+
+test("every item of a section the app lacks is covered by the reason", () => {
+  expect(cover(visit(needs_extension), [])).toEqual({
+    error: needs_extension,
+  });
+});
+
+test("items next to each other with the same error share one cover", () => {
+  const whois = { error: new Error("whois down"), check: "whois" };
+  const dnssec = { error: new Error("dnssec down"), check: "dnssec" };
+
+  expect(covers([whois, whois, whois])).toEqual([{ ...whois, from: 0, to: 2 }]);
+  expect(covers([whois, dnssec])).toEqual([
+    { ...whois, from: 0, to: 0 },
+    { ...dnssec, from: 1, to: 1 },
+  ]);
+  expect(covers([whois, undefined, whois])).toEqual([
+    { ...whois, from: 0, to: 0 },
+    { ...whois, from: 2, to: 2 },
+  ]);
+  expect(covers([undefined, undefined])).toEqual([]);
 });

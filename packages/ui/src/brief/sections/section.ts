@@ -67,12 +67,31 @@ export function requires<T>(
     : { ...section, checks: [check(given)] };
 }
 
-// An item the app can't fill: its checks failed because only the extension
-// reaches the source.
-export function needs_extension(checks: CheckState[]): boolean {
+// What keeps an item from showing its data: why the app lacks the section,
+// or the failure of its checks.
+export interface Cover {
+  error: Error;
+  check?: string;
+}
+
+export function cover(
+  section: Section,
+  checks: CheckState[],
+): Cover | undefined {
+  if (section.unavailable) return { error: section.unavailable };
   const state = item_state(checks);
-  return (
-    state.state === "error" &&
-    state.error.name === "FeatureRequireWebextensionError"
-  );
+  return state.state === "error" ? state : undefined;
+}
+
+// Items next to each other kept from their data by the same error share one
+// cover, over the rows `from` to `to`.
+export function covers(items: (Cover | undefined)[]) {
+  const runs: (Cover & { from: number; to: number })[] = [];
+  items.forEach((item, index) => {
+    if (item === undefined) return;
+    const last = runs.at(-1);
+    if (last?.error === item.error && last.to === index - 1) last.to = index;
+    else runs.push({ ...item, from: index, to: index });
+  });
+  return runs;
 }

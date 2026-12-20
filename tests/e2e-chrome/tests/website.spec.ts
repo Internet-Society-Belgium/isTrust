@@ -130,3 +130,23 @@ test.describe("a malicious domain", () => {
     ]);
   });
 });
+
+test("shows one link over rows that failed the same way", async ({ page }) => {
+  // Without the RDAP bootstrap, whois knows no source for .org.
+  await page.route("https://data.iana.org/rdap/dns.json", (route) =>
+    route.fulfill({ status: 500 }),
+  );
+
+  await page.goto(`/en/#${domain}`);
+  await wait_for_results(page);
+
+  for (const testid of ["individual", "organization", "country"]) {
+    await expect(
+      page.getByTestId(testid).locator('[data-state="error"]'),
+    ).toBeVisible();
+  }
+  // One over the owner's three rows, one over the registration.
+  await expect(
+    page.getByRole("link", { name: i18n("Feature not available", "en") }),
+  ).toHaveCount(2);
+});

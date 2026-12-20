@@ -1,64 +1,72 @@
-import i18n from "@istrust/i18n";
 import type * as lookup from "@istrust/lookup";
 import { createMemo, For, Show, useContext } from "solid-js";
 import { Dynamic } from "solid-js/web";
 import { Slot, type CheckState } from "../../async";
 import { EnvContext, EvidenceRow, EvidenceSource } from "../../evidence";
-import { IssueGetLink, IssueNote } from "../../kit/issue";
+import { Issue, IssueGetLink, IssueNote } from "../../kit/issue";
 import { List } from "../../kit/list";
 import type { BriefModel } from "../model/create";
-import { unavailable_error, type UnavailableError } from "../model/env";
-import {
-  needs_extension,
-  type AnyItem,
-  type Section,
-} from "../sections/section";
+import type { UnavailableError } from "../model/env";
+import { cover, covers, type AnyItem, type Section } from "../sections/section";
 import { Frame } from "./frame";
 
-// Any section: its items, under the reason why when this app lacks what
-// they show. With no check for them, its items show as unavailable.
-// When every item needs the extension, the section says so once.
+// Any section: its items, and over them what keeps them from their data
+// (ADR-0006). Rows next to each other kept by the same error share one cover,
+// a grid item spanning them, so the rows stay in place as checks arrive.
 export function SectionView(props: { brief: BriefModel; section: Section }) {
   const env = useContext(EnvContext);
 
-  const all_need_extension = createMemo(
-    () =>
-      props.section.items.length > 0 &&
-      props.section.items.every((item) =>
-        needs_extension(props.brief.item(item.shows).checks),
+  const runs = createMemo(() =>
+    covers(
+      props.section.items.map((item) =>
+        cover(props.section, props.brief.item(item.shows).checks),
       ),
+    ),
   );
-  const unavailable = () =>
-    props.section.unavailable ??
-    (all_need_extension()
-      ? unavailable_error(
-          i18n("Only available in the extension", env.lang),
-          "#_get",
-        )
-      : undefined);
 
   return (
-    <Frame
-      title={props.section.title(env.lang)}
-      overlay={
-        <Show when={unavailable()}>
-          {(error) => <Unavailable error={error()} />}
-        </Show>
-      }
-    >
-      <For each={props.section.items}>
-        {(item) => {
-          const view = props.brief.item(item.shows);
-          return (
-            <ItemView
-              item={item}
-              findings={view.findings}
-              checks={view.checks}
-              covered={all_need_extension()}
-            />
-          );
-        }}
-      </For>
+    <Frame title={props.section.title(env.lang)}>
+      <div class="grid grid-cols-1">
+        <For each={props.section.items}>
+          {(item, index) => {
+            const view = props.brief.item(item.shows);
+            return (
+              <ItemView
+                item={item}
+                findings={view.findings}
+                checks={view.checks}
+                row={index() + 1}
+              />
+            );
+          }}
+        </For>
+        <For each={runs()}>
+          {(run) => (
+            <div
+              class="relative"
+              style={{
+                "grid-column": "1",
+                "grid-row-start": String(run.from + 1),
+                "grid-row-end": String(run.to + 2),
+              }}
+            >
+              <Show
+                when={run.error.name === "UnavailableError"}
+                fallback={
+                  <Issue
+                    base={env.base}
+                    lang={env.lang}
+                    error={run.error}
+                    check={run.check}
+                  />
+                }
+              >
+                <Unavailable error={run.error as UnavailableError} />
+              </Show>
+            </div>
+          )}
+        </For>
+      </div>
     </Frame>
   );
 }
@@ -88,7 +96,7 @@ function ItemView(props: {
   item: AnyItem;
   findings: lookup.Finding<unknown>[];
   checks: CheckState[];
-  covered: boolean;
+  row: number;
 }) {
   const env = useContext(EnvContext);
   const title = () => props.item.title(env.lang);
@@ -97,6 +105,7 @@ function ItemView(props: {
     <div
       data-testid={props.item.testid}
       class="relative flex items-center gap-2"
+      style={{ "grid-column": "1", "grid-row": String(props.row) }}
     >
       <div title={title()}>
         <Dynamic component={props.item.Icon} finding={props.findings.at(0)} />
@@ -112,7 +121,6 @@ function ItemView(props: {
           </Show>
         }
         checks={props.checks}
-        covered={props.covered}
       >
         <List
           each={props.findings}

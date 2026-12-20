@@ -58,32 +58,25 @@ export function Slot(props: {
   lang: string;
   description: JSX.Element;
   checks: CheckState[];
-  // A failure the section already explains over its rows: no link per row.
-  covered?: boolean;
   children: JSX.Element;
 }) {
   const view = () => item_state(props.checks);
   const state = () => view().state;
-  const failure = () => {
-    const current = view();
-    return current.state === "error" ? current : undefined;
-  };
   const more = () => {
     const current = view();
     return current.state === "ready" && current.more;
   };
-  const fault = (error: Error, check?: string) => (
-    <Fault
-      base={props.base}
-      lang={props.lang}
-      description={props.description}
-      error={error}
-      check={check}
-    />
-  );
-
   return (
-    <ErrorBoundary fallback={(error: Error) => fault(error)}>
+    <ErrorBoundary
+      fallback={(error: Error) => (
+        <Fault
+          base={props.base}
+          lang={props.lang}
+          description={props.description}
+          error={error}
+        />
+      )}
+    >
       <Switch>
         <Match when={state() === "idle" || state() === "unavailable"}>
           <Quiet state={state()}>{props.description}</Quiet>
@@ -99,11 +92,9 @@ export function Slot(props: {
             {i18n("No information available", props.lang)}
           </Quiet>
         </Match>
-        <Match when={failure() && props.covered}>
+        {/* The section draws the failure's link over the rows it covers. */}
+        <Match when={state() === "error"}>
           <Quiet state="error">{props.description}</Quiet>
-        </Match>
-        <Match when={failure()}>
-          {(failure) => fault(failure().error, failure().check)}
         </Match>
         <Match when={state() === "ready"}>
           <div data-state="ready" class="contents">
