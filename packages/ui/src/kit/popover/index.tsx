@@ -178,11 +178,8 @@ export function Popover(props: {
             <svg width="16px" height="8px" viewBox="0 0 255 127.5">
               <path
                 d="M 0,0 L 127.5,127.5 L 255,0"
-                // Through `style`: an SVG attribute takes no `var()`.
-                style={{
-                  fill: "var(--color-surface)",
-                  stroke: "var(--color-border)",
-                }}
+                fill="#fff" // var(--color-popover)
+                stroke="#e2e8f0" // var(--color-border)
                 stroke-width="20"
               />
             </svg>
@@ -204,11 +201,11 @@ export function Popover(props: {
               // stay with the box.
               style={{
                 background: `
-                  linear-gradient(var(--color-surface) 40%, transparent) center top / 100% 28px no-repeat local,
-                  linear-gradient(transparent, var(--color-surface) 60%) center bottom / 100% 28px no-repeat local,
+                  linear-gradient(var(--color-popover) 40%, transparent) center top / 100% 28px no-repeat local,
+                  linear-gradient(transparent, var(--color-popover) 60%) center bottom / 100% 28px no-repeat local,
                   linear-gradient(rgb(15 23 42 / 0.1), rgb(15 23 42 / 0)) center top / 100% 8px no-repeat scroll,
                   linear-gradient(rgb(15 23 42 / 0), rgb(15 23 42 / 0.1)) center bottom / 100% 8px no-repeat scroll,
-                  var(--color-surface)`,
+                  var(--color-popover)`,
               }}
               tabIndex={-1}
             >
