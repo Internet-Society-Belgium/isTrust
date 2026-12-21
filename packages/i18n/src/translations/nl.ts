@@ -17,7 +17,6 @@ export const nl: Translations = {
   "# months ago": "# maanden geleden",
   "# year ago": "# jaar geleden",
   "# years ago": "# jaren geleden",
-  "Allow access to history": "Toegang tot geschiedenis toestaan",
   "Also available on": "Ook beschikbaar op",
   "Analyze audio": "Audio analyseren",
   "Analyze frame": "Frame analyseren",

@@ -15,9 +15,6 @@
   --color-muted: oklch(44.6% 0.043 257.281); /* slate 600 */
 
   --color-primary: #07f;
-  /* The primary colour dark enough for white text: 6.5:1, and 7.6:1 hovered. */
-  --color-primary-dark: #0058c7;
-  --color-primary-darker: #004aa8;
 
   --color-good: oklch(62.7% 0.194 149.214); /* green 600 */
   --color-warning: oklch(66.6% 0.179 58.318); /* amber 600 */

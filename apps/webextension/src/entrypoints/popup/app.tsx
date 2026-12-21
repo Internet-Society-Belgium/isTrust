@@ -1,27 +1,19 @@
 // https://github.com/PeculiarVentures/x509#%EF%B8%8F-reflect-polyfill-required
 import "reflect-metadata";
+import i18n from "@istrust/i18n";
 import {
   Brief,
   BriefDebug,
   createBrief,
   local_storage_cache,
-  type UnavailableError,
-  type VisitReader,
+  unavailable_error,
 } from "@istrust/ui/brief/index";
 import { FooterWebsiteAvailability } from "@istrust/ui/kit/footer/index";
 import { HeaderLogo } from "@istrust/ui/kit/header/index";
 import { Issue } from "@istrust/ui/kit/issue/index";
-import { browser, type Browser } from "#imports";
-import {
-  createResource,
-  createSignal,
-  ErrorBoundary,
-  onCleanup,
-  onMount,
-  Show,
-  type Accessor,
-} from "solid-js";
-import { history_access } from "./history";
+import { browser } from "#imports";
+import { createSignal, ErrorBoundary, onMount, Show } from "solid-js";
+import { visit_reader } from "./history";
 
 async function get_tab() {
   const tabs = await browser.tabs.query({
@@ -88,22 +80,16 @@ export function App() {
       .catch(() => {});
   });
 
-  // Whether the browser lets isTrust read the history is known before the
-  // brief starts: its sections depend on it.
-  const [visits_or_reason] = createResource(() => history_access(lang));
-
-  // Granted from the button or revoked in the browser's settings: open the
-  // popup again, so the Visit section reads the history or offers it.
-  const reopen = (changed: Browser.permissions.Permissions) => {
-    if (changed.permissions?.includes("history") === true) {
-      window.location.reload();
-    }
-  };
-  browser.permissions.onAdded.addListener(reopen);
-  browser.permissions.onRemoved.addListener(reopen);
-  onCleanup(() => {
-    browser.permissions.onAdded.removeListener(reopen);
-    browser.permissions.onRemoved.removeListener(reopen);
+  const brief = createBrief(searchQuery, {
+    lang,
+    base,
+    cache: local_storage_cache,
+    canBypassCORS: true,
+    // Safari and Firefox on Android give extensions no history API.
+    visits:
+      "history" in browser
+        ? visit_reader
+        : unavailable_error(i18n("Browser doesn't share history", lang)),
   });
 
   return (
@@ -132,53 +118,20 @@ export function App() {
               <Issue base={base} lang={lang} error={error} />
             )}
           >
-            <Show when={visits_or_reason()}>
-              {(visits) => (
-                <PopupBrief
-                  base={base}
-                  lang={lang}
-                  query={searchQuery}
-                  visits={visits()}
-                  debug={debug()}
-                />
-              )}
-            </Show>
+            <Brief brief={brief}>
+              <FooterWebsiteAvailability
+                base={base}
+                lang={lang}
+                query={searchQuery()}
+              />
+
+              <Show when={debug()}>
+                <BriefDebug brief={brief} />
+              </Show>
+            </Brief>
           </ErrorBoundary>
         </div>
       </div>
     </div>
-  );
-}
-
-function PopupBrief(props: {
-  base: string;
-  lang: string;
-  query: Accessor<string | undefined>;
-  visits: VisitReader | UnavailableError;
-  debug: boolean;
-}) {
-  // The popup's language, base and history access are fixed once it opens.
-  /* eslint-disable solid/reactivity */
-  const brief = createBrief(props.query, {
-    lang: props.lang,
-    base: props.base,
-    cache: local_storage_cache,
-    canBypassCORS: true,
-    visits: props.visits,
-  });
-  /* eslint-enable solid/reactivity */
-
-  return (
-    <Brief brief={brief}>
-      <FooterWebsiteAvailability
-        base={props.base}
-        lang={props.lang}
-        query={props.query()}
-      />
-
-      <Show when={props.debug}>
-        <BriefDebug brief={brief} />
-      </Show>
-    </Brief>
   );
 }

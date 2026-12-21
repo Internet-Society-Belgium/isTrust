@@ -5,7 +5,6 @@ import {
   IconExternalLink,
   IconGitHub,
   IconInfo,
-  IconKey,
   IconOctagonAlert,
 } from "../icon";
 import { issueBug, issueFeature, issueURL } from "./url";
@@ -65,13 +64,13 @@ export function Issue(props: {
   );
 }
 
-// The pills share their shape. Their sizes, shadow and focus gap are in `em`,
-// so they keep their look when the user enlarges the text. The browser's focus
-// ring (`base` layer) sits outside the pill, so it shows on the dark one too.
+// A link's pill. Its sizes, shadow and focus gap are in `em`, so it keeps its
+// look when the user enlarges the text. The focus ring (`base` layer) sits
+// outside the pill, clear of its shadow.
 const pill =
   "pointer-events-auto inline-flex min-h-6 max-w-full items-center gap-[0.4em] rounded-full border-0 py-[0.14em] pr-[0.8em] pl-[0.65em] text-left text-sm leading-[1.3] font-semibold text-balance focus-visible:outline-offset-[max(2px,0.12em)]";
 
-// A link's or a button's icon: decorative, its text says what it does.
+// A pill's icon: decorative, its text says what the link does.
 function PillIcon(props: { children: JSX.Element }) {
   return (
     <span aria-hidden="true" class="shrink-0">
@@ -116,33 +115,6 @@ export function IssueGetLink(props: {
     >
       {props.children}
     </IssueLink>
-  );
-}
-
-// What the app can get on a click, such as a permission the browser asks the
-// user for: the one pill in the primary colour, as it is the one to act on.
-export function IssueGetButton(props: {
-  onClick: () => void;
-  describedby?: string;
-  children: JSX.Element;
-}) {
-  return (
-    <IssueOverlay>
-      <button
-        type="button"
-        aria-describedby={props.describedby}
-        // Read at the click, not when bound: Solid binds handlers once.
-        onClick={() => {
-          props.onClick();
-        }}
-        class={`${pill} bg-primary-dark hover:bg-primary-darker cursor-pointer text-white shadow-[0_0.05em_0.14em_rgb(15_23_42/0.22)] transition-[background-color,box-shadow] hover:shadow-[0_0.08em_0.24em_rgb(15_23_42/0.26)]`}
-      >
-        <PillIcon>
-          <IconKey />
-        </PillIcon>
-        {props.children}
-      </button>
-    </IssueOverlay>
   );
 }
 

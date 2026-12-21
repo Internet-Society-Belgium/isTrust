@@ -18,13 +18,11 @@ export default defineConfig({
     description: "__MSG_description__",
     // https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions/manifest.json/permissions
     permissions:
-      browser === "safari-ios" ? ["activeTab"] : ["activeTab", "contextMenus"],
-    // Safari has no history API. Elsewhere the user grants it from the popup,
-    // so installing isTrust doesn't ask to read their whole history (ADR-0004).
-    optional_permissions:
-      browser === "safari-ios" || browser === "safari-macos"
-        ? undefined
-        : ["history"],
+      browser === "safari-ios"
+        ? ["activeTab"]
+        : browser === "safari-macos"
+          ? ["activeTab", "contextMenus"]
+          : ["activeTab", "contextMenus", "history"],
     // https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions/manifest.json/permissions#host_permissions
     // prevent CORS errors
     host_permissions: ["http://*/*", "https://*/*"],

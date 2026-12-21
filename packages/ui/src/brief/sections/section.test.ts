@@ -13,9 +13,10 @@ const cache: lookup.Cache = {
   set: () => Promise.resolve(),
   clear: () => Promise.resolve(),
 };
-const needs_extension = unavailable_error("Only available in the extension", {
-  link: "#_get",
-});
+const needs_extension = unavailable_error(
+  "Only available in the extension",
+  "#_get",
+);
 const read: lookup.VisitReader = {
   browser: "Firefox",
   read: () => Promise.resolve([]),
@@ -34,26 +35,10 @@ test("given the reason, a section has no check and gives the reason", () => {
   const section = visit(needs_extension);
 
   expect(section.unavailable).toBe(needs_extension);
-  expect(section.unavailable?.remedy).toEqual({ link: "#_get" });
+  expect(section.unavailable?.link).toBe("#_get");
   const ids = checks([section]).map((check) => check.id);
   expect(ids).not.toContain("history");
   expect(ids).toContain("whois");
-});
-
-test("given a reason the user can act on, a section keeps the action", () => {
-  let asked = 0;
-  const needs_permission = unavailable_error("Allow access to history", {
-    action: () => {
-      asked++;
-    },
-  });
-  const section = visit(needs_permission);
-
-  const remedy = section.unavailable?.remedy;
-  expect(remedy !== undefined && "action" in remedy).toBe(true);
-  if (remedy !== undefined && "action" in remedy) remedy.action();
-  expect(asked).toBe(1);
-  expect(checks([section]).map((check) => check.id)).not.toContain("history");
 });
 
 test("an app must give the reader or a reason", () => {
