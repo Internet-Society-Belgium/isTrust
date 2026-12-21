@@ -109,11 +109,7 @@ function ItemView(props: {
       style={{ "grid-column": "1", "grid-row": String(props.row) }}
     >
       <div title={title()}>
-        <Dynamic
-          component={props.item.Icon}
-          finding={props.findings.at(0)}
-          state={state().state}
-        />
+        <Dynamic component={props.item.Icon} finding={props.findings.at(0)} />
       </div>
       {/* `async` builds on `kit` only (ADR-0006), so `Slot` takes the env as
           props, not from `EnvContext`. */}

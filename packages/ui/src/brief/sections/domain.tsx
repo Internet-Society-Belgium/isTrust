@@ -6,12 +6,10 @@ import {
   IconCalendarPlus,
   IconShield,
   IconShieldCheck,
-  IconShieldQuestionMark,
   IconShieldX,
 } from "../../kit/icon";
 import { TermDNSSEC } from "../../kit/term";
 import { defineItem, type Section } from "./section";
-import { shield, type Shield } from "./shield";
 
 const registration = defineItem({
   testid: "registration",
@@ -29,12 +27,20 @@ const registration = defineItem({
   ),
 });
 
-const SHIELDS: Record<Shield, typeof IconShield> = {
+// A plain shield until DNSSEC answers.
+const SHIELDS = {
   unknown: IconShield,
   protected: IconShieldCheck,
   unprotected: IconShieldX,
-  unanswered: IconShieldQuestionMark,
 };
+type Shield = keyof typeof SHIELDS;
+
+const shield = (protection?: boolean): Shield =>
+  protection === undefined
+    ? "unknown"
+    : protection
+      ? "protected"
+      : "unprotected";
 
 const dnssec = defineItem({
   testid: "dnssec",
@@ -49,7 +55,7 @@ const dnssec = defineItem({
   // names is shown, the others fade out. Transitions don't run on the first
   // render, so nothing moves until the shield changes.
   Icon: (props) => {
-    const current = () => shield(props.finding?.value, props.state);
+    const current = () => shield(props.finding?.value);
     return (
       <span class="grid">
         <For each={Object.keys(SHIELDS) as Shield[]}>

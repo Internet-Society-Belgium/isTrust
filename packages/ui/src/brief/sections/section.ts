@@ -1,7 +1,7 @@
 import type { Check, Finding, Key } from "@istrust/lookup";
 import type { rules } from "@istrust/rules";
 import type { Component } from "solid-js";
-import { item_state, type CheckState, type ItemState } from "../../async/state";
+import { item_state, type CheckState } from "../../async/state";
 import type { RowRuleId } from "../../evidence";
 import type { UnavailableError } from "../model/env";
 
@@ -30,9 +30,8 @@ export interface Item<K extends Key<Finding<unknown>>> {
   title: (lang: string) => string;
   // The title, when it needs markup.
   Description?: Component<{ lang: string }>;
-  // `finding` is the first one, once it has arrived. `state` tells a check
-  // still on its way from one done without a finding.
-  Icon: Component<{ finding?: FindingOf<K>; state: ItemState["state"] }>;
+  // `finding` is the first one, once it has arrived.
+  Icon: Component<{ finding?: FindingOf<K> }>;
   Content: Component<{ finding: FindingOf<K>; index: number; lang: string }>;
 }
 
