@@ -200,3 +200,39 @@ test("a key no check declares is unavailable, and no query is idle", async () =>
   b.dispose();
   idle.dispose();
 });
+
+test("the rules' registration is pending until a check gives it", async () => {
+  // eslint-disable-next-line no-unused-vars
+  let answer: (value: string[]) => void = () => undefined;
+  const whois: AnyCheck = {
+    id: "whois",
+    scope: "effective",
+    keys: { registration: keys.domain.registration },
+    run: () =>
+      new Promise((resolve) => {
+        answer = (dates) => {
+          resolve(
+            lookup.findings([
+              keys.domain.registration,
+              dates.map((value) => ({ value, sources: [] })),
+            ]),
+          );
+        };
+      }),
+  };
+  const b = brief([whois], "example.org");
+  await tick();
+  expect(b.model.context().registered).toBe("pending");
+
+  answer(["2024-01-15"]);
+  await tick();
+  expect(b.model.context().registered).toStrictEqual(new Date("2024-01-15"));
+  b.dispose();
+
+  const none = brief([whois], "example.org");
+  await tick();
+  answer([]);
+  await tick();
+  expect(none.model.context().registered).toBeUndefined();
+  none.dispose();
+});

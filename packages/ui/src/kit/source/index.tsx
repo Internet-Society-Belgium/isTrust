@@ -20,16 +20,17 @@ const HOVER = {
   bad: "hover:bg-bad/10",
 };
 
-export function Source(props: {
-  sources: SourceItem[];
+export function Source<S extends SourceItem>(props: {
+  sources: S[];
   lang: string;
-  // A claim about the owner: sources that verified it come first.
-  owner?: boolean;
+  // The sources that verified the claim: they come first.
+  // eslint-disable-next-line no-unused-vars
+  verified?: (source: S) => boolean;
   // Read from the browser on this device, as the visit history.
   local?: boolean;
   type?: "good" | "warning" | "bad";
 }) {
-  const split = () => split_sources(props.sources, props.owner === true);
+  const split = () => split_sources(props.sources, props.verified);
 
   return (
     <Show when={props.sources.length > 0}>

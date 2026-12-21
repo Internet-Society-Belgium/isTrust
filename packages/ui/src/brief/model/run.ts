@@ -1,4 +1,5 @@
 import * as lookup from "@istrust/lookup";
+import * as rules from "@istrust/rules";
 import { Accessor, createMemo, createResource } from "solid-js";
 import type { CheckState } from "../../async";
 import type { AnyCheck } from "../sections/section";
@@ -102,12 +103,25 @@ export function run_checks(
     lookup.merge(...resolved().map((run) => run.found() as lookup.Findings)),
   );
 
+  // What the rules are tested against: the brief's date, and the domain's
+  // registration, `pending` while a check that declares it still runs. Read
+  // where it is used, like `item`, so it never runs before a check resolves.
+  const context = (): rules.Context => {
+    const registered = rules.registration(arrived());
+    if (registered !== undefined) return { now: now(), registered };
+    const key = lookup.keys.domain.registration;
+    const running = (declaring.get(key.id) ?? []).some(
+      (run) => run.state(key).status === "pending",
+    );
+    return running ? { now: now(), registered: "pending" } : { now: now() };
+  };
+
   return {
     // The header's names, read the Solid way: it suspends while they load and
     // throws their error, for the header's boundaries.
     domain: () => domain()?.names,
     names,
-    now,
+    context,
     runs,
     arrived,
     // One item's view: the findings of its key, and how each check that

@@ -5,7 +5,8 @@ import type { BriefModel } from "../model/create";
 import { SectionView } from "./section";
 
 // The env of the brief's evidence: the app's language and base URL, read
-// through so they stay reactive, and the brief's date.
+// through so they stay reactive, and what the brief's rules are tested
+// against.
 function evidence_env(brief: BriefModel): EvidenceEnv {
   return {
     get lang() {
@@ -14,7 +15,7 @@ function evidence_env(brief: BriefModel): EvidenceEnv {
     get base() {
       return brief.env.base;
     },
-    now: brief.now,
+    context: brief.context,
   };
 }
 

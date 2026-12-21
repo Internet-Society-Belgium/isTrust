@@ -9,15 +9,16 @@ const CA = {
 const REGISTRY = { organization: "Registry", links: [] };
 const REGISTRAR = { organization: "Registrar", links: [] };
 
-test("an owner claim splits the verifying sources from the others", () => {
-  expect(split_sources([REGISTRY, CA, REGISTRAR], true)).toStrictEqual({
+test("the sources `verified` accepts come apart from the others", () => {
+  const verified = (source: typeof CA | typeof REGISTRY) => source === CA;
+  expect(split_sources([REGISTRY, CA, REGISTRAR], verified)).toStrictEqual({
     verified: [CA],
     others: [REGISTRY, REGISTRAR],
   });
 });
 
-test("other findings never show a verification", () => {
-  expect(split_sources([CA, REGISTRY], false)).toStrictEqual({
+test("without `verified`, every source is another", () => {
+  expect(split_sources([CA, REGISTRY])).toStrictEqual({
     verified: [],
     others: [CA, REGISTRY],
   });
