@@ -30,7 +30,7 @@ beforeEach(() => {
   failing = [];
 });
 
-const CA_IDENTITY = { ...ISSUER, verification: "identity", verifier: "ca" };
+const CA_IDENTITY = { ...ISSUER, verification: "identity" };
 
 function individual(value: string) {
   return { value, sources: [CA_IDENTITY] };
@@ -134,7 +134,7 @@ test("maps the policy to the CA's owner verification", async () => {
   expect(data?.organizations).toStrictEqual([
     {
       value: "Legit",
-      sources: [{ ...ISSUER, verification: "legitimacy", verifier: "ca" }],
+      sources: [{ ...ISSUER, verification: "legitimacy" }],
     },
     { value: "Identity", sources: [CA_IDENTITY] },
     { value: "Declared", sources: [ISSUER] },
@@ -152,7 +152,7 @@ test("keeps the strictest verification of a name in several certificates", async
   expect(data?.organizations).toStrictEqual([
     {
       value: "Org",
-      sources: [{ ...ISSUER, verification: "legitimacy", verifier: "ca" }],
+      sources: [{ ...ISSUER, verification: "legitimacy" }],
     },
   ]);
 });
@@ -202,7 +202,6 @@ test("certificates of one CA issued on different days stay apart", async () => {
         {
           ...ISSUER,
           verification: "legitimacy",
-          verifier: "ca",
           issued: "2023-05-01",
         },
         { ...CA_IDENTITY, issued: "2024-02-01" },

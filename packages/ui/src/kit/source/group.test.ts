@@ -5,7 +5,6 @@ const CA = {
   organization: "CA",
   links: [],
   verification: "legitimacy" as const,
-  verifier: "ca" as const,
 };
 const REGISTRY = { organization: "Registry", links: [] };
 const REGISTRAR = { organization: "Registrar", links: [] };

@@ -4,15 +4,14 @@ export interface SourceItem {
   country?: string;
   links: string[];
   verification?: "identity" | "legitimacy";
-  verifier?: "ca";
 }
 
 // On a claim about the owner, the sources that verified it, and the others;
-// elsewhere, every source is another. Only a certificate authority
-// verifies, as in the rules.
+// elsewhere, every source is another. Only a certificate authority sets
+// `verification`.
 export function split_sources(sources: SourceItem[], owner: boolean) {
   const verified = owner
-    ? sources.filter((source) => source.verifier === "ca")
+    ? sources.filter((source) => source.verification !== undefined)
     : [];
   const others = sources.filter((source) => !verified.includes(source));
   return { verified, others };

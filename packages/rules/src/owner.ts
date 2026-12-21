@@ -12,14 +12,12 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 const dated = (
   source: lookup.OwnerSource,
 ): source is lookup.OwnerSource & { issued: string } =>
-  source.verifier === "ca" &&
-  source.verification !== undefined &&
-  source.issued !== undefined;
+  source.verification !== undefined && source.issued !== undefined;
 
-// Whether a source verified the current owner. A registry's verification
-// always does. A CA's does when its certificate was issued after the domain's
-// registration: one issued before was issued to an earlier owner (the
-// domain was deleted and registered again). Without either date, it counts.
+// Whether a source verified the current owner: a CA's verification does when
+// its certificate was issued after the domain's registration. One issued
+// before was issued to an earlier owner (the domain was deleted and registered
+// again). Without either date, it counts.
 // While the registration date may still come, a dated one doesn't count yet.
 export function current(source: lookup.OwnerSource, ctx: Context) {
   if (source.verification === undefined) return false;
@@ -58,13 +56,7 @@ export function uncompared(
   finding: lookup.OwnerFinding<unknown>,
   ctx: Context,
 ) {
-  return (
-    ctx.registered === undefined &&
-    finding.sources.some(dated) &&
-    !finding.sources.some(
-      (source) => source.verifier !== "ca" && source.verification !== undefined,
-    )
-  );
+  return ctx.registered === undefined && finding.sources.some(dated);
 }
 
 // The date the rules compare a CA's verification with: the earliest

@@ -42,7 +42,6 @@ const finding = <T>(value: T) => ({ value, sources: [REGISTRY] });
 const CA_IDENTITY: lookup.OwnerSource = {
   ...CA,
   verification: "identity",
-  verifier: "ca",
 };
 const privacy = { id: "privacy" as const };
 const proxy = { id: "proxy" as const };
@@ -56,15 +55,15 @@ const CASES: {
   >;
 } = {
   "owner.verified-legitimacy": {
-    fires: owner("Org", { ...CA, verification: "legitimacy", verifier: "ca" }),
-    quiet: owner("Org", { ...CA, verification: "identity", verifier: "ca" }),
+    fires: owner("Org", { ...CA, verification: "legitimacy" }),
+    quiet: owner("Org", { ...CA, verification: "identity" }),
   },
   "owner.verified-organization": {
-    fires: owner("Org", { ...CA, verification: "identity", verifier: "ca" }),
-    quiet: owner("Org", { ...CA, verification: "legitimacy", verifier: "ca" }),
+    fires: owner("Org", { ...CA, verification: "identity" }),
+    quiet: owner("Org", { ...CA, verification: "legitimacy" }),
   },
   "owner.verified-individual": {
-    fires: owner("Jane", { ...CA, verification: "identity", verifier: "ca" }),
+    fires: owner("Jane", { ...CA, verification: "identity" }),
     quiet: owner("Jane", REGISTRY),
   },
   "owner.privacy-organization": {
@@ -168,17 +167,6 @@ describe("not confirmed", () => {
     const verified = owner("XYZ Trading Ltd", CA_IDENTITY);
     expect(organization.test(verified, CONTEXT, [declared, verified])).toBe(
       false,
-    );
-  });
-
-  test("a registry's verification counts", () => {
-    const verified = owner("XYZ", {
-      ...REGISTRY,
-      verification: "identity",
-      verifier: "registry",
-    });
-    expect(organization.test(declared, CONTEXT, [declared, verified])).toBe(
-      true,
     );
   });
 
@@ -305,7 +293,7 @@ describe("findings_fired_on", () => {
     [
       {
         value: "PROXY LTD.",
-        sources: [{ ...CA, verification: "identity", verifier: "ca" }],
+        sources: [{ ...CA, verification: "identity" }],
         labels: [{ id: "proxy" }],
       },
     ],
@@ -422,32 +410,12 @@ describe("verification before the registration", () => {
     ).toBe(false);
   });
 
-  test("a registry's verification doesn't wait", () => {
-    const registry = owner("Org", {
-      ...REGISTRY,
-      verification: "identity",
-      verifier: "registry",
-    });
-    expect(standing(registry, { ...CONTEXT, registered: "pending" })).toBe(
-      "verified",
-    );
-  });
-
   test("a CA's dated verification is uncompared without a registration date", () => {
     const recent = ca("2024-02-01");
     const undated = { now: CONTEXT.now };
     expect(uncompared(recent, undated)).toBe(true);
     expect(uncompared(recent, CONTEXT)).toBe(false);
     expect(uncompared(ca(), undated)).toBe(false);
-  });
-
-  test("a registry's verification has no date to compare", () => {
-    const registry = owner("Org", {
-      ...REGISTRY,
-      verification: "identity",
-      verifier: "registry",
-    });
-    expect(standing(registry, CONTEXT)).toBe("verified");
   });
 
   test("a declared finding is neither verified nor outdated", () => {
