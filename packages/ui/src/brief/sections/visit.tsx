@@ -44,12 +44,17 @@ const visit_frequency = defineItem({
 });
 
 // The visits, read with the app's reader, or why the app has none.
-export const visit = (visits: VisitReader | UnavailableError): Section =>
+export const visit = (
+  visits: VisitReader | UnavailableError,
+  lang: string,
+): Section =>
   requires(
     {
       title: (lang) => i18n("Visit", lang),
       items: [first_visit, visit_frequency],
     },
     visits,
-    history,
+    // "Your browser": a build can't tell a Chromium browser, such as Brave or
+    // Opera, from Google Chrome.
+    (read) => history(read, i18n("Your browser", lang)),
   );

@@ -13,7 +13,7 @@ import { HeaderLogo } from "@istrust/ui/kit/header/index";
 import { Issue } from "@istrust/ui/kit/issue/index";
 import { browser } from "#imports";
 import { createSignal, ErrorBoundary, onMount, Show } from "solid-js";
-import { visit_reader } from "./history";
+import { read_visits } from "./history";
 
 async function get_tab() {
   const tabs = await browser.tabs.query({
@@ -88,7 +88,7 @@ export function App() {
     // Safari and Firefox on Android give extensions no history API.
     visits:
       "history" in browser
-        ? visit_reader(lang)
+        ? read_visits
         : unavailable_error(i18n("Browser doesn't share history", lang)),
   });
 

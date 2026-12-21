@@ -1,9 +1,8 @@
-import i18n from "@istrust/i18n";
 import type { VisitReader } from "@istrust/ui/brief/index";
 import { browser } from "#imports";
 
 // Reads the visits to a domain from the browser history.
-async function read(domain: string) {
+export const read_visits: VisitReader = async (domain) => {
   const historyItems = await browser.history.search({
     text: domain,
     startTime: 0,
@@ -40,11 +39,4 @@ async function read(domain: string) {
   }
 
   return visits;
-}
-
-// The source is named "Your browser": a build can't tell a Chromium browser,
-// such as Brave or Opera, from Google Chrome.
-export const visit_reader = (lang: string): VisitReader => ({
-  browser: i18n("Your browser", lang),
-  read,
-});
+};

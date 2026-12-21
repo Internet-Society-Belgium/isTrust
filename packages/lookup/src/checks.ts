@@ -120,16 +120,13 @@ export const checks = {
   }),
 } as const;
 
-// Reads the visits to a domain from the browser history (ADR-0004): the
-// browser's name, which is the source of the visits, and the dates in ISO 8601.
-export interface VisitReader {
-  browser: string;
-  read: (domain: string) => Promise<string[]>;
-}
+// Reads the visits to a domain from the browser history (ADR-0004), as dates
+// in ISO 8601.
+export type VisitReader = (domain: string) => Promise<string[]>;
 
 // The visit history, only where the app has a reader for it: not one of
-// `checks`, since not every app can run it.
-export const history = (reader: VisitReader) =>
+// `checks`, since not every app can run it. `browser` names its source.
+export const history = (read: VisitReader, browser: string) =>
   defineCheck({
     id: "history",
     scope: "effective",
@@ -138,8 +135,8 @@ export const history = (reader: VisitReader) =>
     },
     async run(name) {
       // ISO 8601 dates in UTC sort as text, earliest first.
-      const visits = (await reader.read(name)).sort();
-      const sources = [{ organization: reader.browser, links: [] }];
+      const visits = (await read(name)).sort();
+      const sources = [{ organization: browser, links: [] }];
       return findings([keys.domain.history, [{ value: visits, sources }]]);
     },
   });
