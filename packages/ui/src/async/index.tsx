@@ -1,17 +1,11 @@
 import i18n from "@istrust/i18n";
-import {
-  createComputed,
-  ErrorBoundary,
-  JSX,
-  Match,
-  Show,
-  Switch,
-} from "solid-js";
+import { ErrorBoundary, JSX, Match, Show, Switch } from "solid-js";
 import { Issue } from "../kit/issue";
+import { after_mount } from "../kit/motion";
 import { Spinner } from "../kit/spinner";
-import { CheckState, item_state, ItemState } from "./state";
+import { ItemState } from "./state";
 
-export type { CheckState } from "./state";
+export { item_state, type CheckState, type ItemState } from "./state";
 
 // The `data-state` markers (idle, loading, error, empty, ready, unavailable)
 // are hooks for the E2E tests in tests/e2e-chrome: they don't
@@ -48,48 +42,43 @@ function Fault(props: {
   );
 }
 
-// Nothing to show: muted text.
+// Nothing to show: muted text. It fades in when it arrives after a wait.
 function Quiet(props: {
   state: ItemState["state"];
-  class?: string;
+  fade?: boolean;
   children: JSX.Element;
 }) {
   return (
     <p
       data-state={props.state}
-      class={["text-muted", props.class].filter(Boolean).join(" ")}
+      class="text-muted"
+      classList={{ "animate-fade-in": props.fade }}
     >
       {props.children}
     </p>
   );
 }
 
-// One item's slot: the state it is in, from the checks that declare its key,
-// and its children once one of them found data. The boundary catches what fails
-// while drawing the children.
+// One item's slot: the state it is in (`item_state` of the checks that
+// declare its key), and its children once one of them found data. The
+// boundary catches what fails while drawing the children.
 export function Slot(props: {
   base?: string;
   lang: string;
   description: JSX.Element;
-  checks: CheckState[];
+  state: ItemState;
   children: JSX.Element;
 }) {
-  const view = () => item_state(props.checks);
-  const state = () => view().state;
+  const state = () => props.state.state;
   const more = () => {
-    const current = view();
+    const current = props.state;
     return current.state === "ready" && current.more;
   };
-  // What arrives after a wait fades in where the spinner was. The spinner
-  // leaves at once, so nothing moves while it is visible. What is there from
-  // the start (no domain yet, a reload's kept data) shows without motion.
-  // `waited` is a plain variable, read once as each branch is created: a CSS
-  // animation runs when its element is inserted, so the class is enough.
-  let waited = false;
-  createComputed(() => {
-    if (state() === "loading") waited = true;
-  });
-  const arriving = () => (waited ? "animate-fade-in" : "");
+  // What arrives after the slot is on screen fades in where the spinner was.
+  // The spinner leaves at once, so nothing moves while it is visible. What is
+  // there from the start shows without motion, and a reload keeps the ready
+  // box, so its kept data doesn't move either.
+  const arrived = after_mount();
   return (
     <ErrorBoundary
       fallback={(error: Error) => (
@@ -112,7 +101,7 @@ export function Slot(props: {
           </div>
         </Match>
         <Match when={state() === "empty"}>
-          <Quiet state="empty" class={arriving()}>
+          <Quiet state="empty" fade={arrived()}>
             {i18n("No information available", props.lang)}
           </Quiet>
         </Match>
@@ -126,7 +115,8 @@ export function Slot(props: {
               value, where the next one will appear. */}
           <div
             data-state="ready"
-            class={`flex min-w-0 items-end gap-[inherit] ${arriving()}`}
+            class="flex min-w-0 items-end gap-[inherit]"
+            classList={{ "animate-fade-in": arrived() }}
           >
             {props.children}
             <Show when={more()}>

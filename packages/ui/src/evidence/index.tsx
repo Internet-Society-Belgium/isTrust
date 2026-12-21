@@ -1,15 +1,8 @@
 import * as lookup from "@istrust/lookup";
 import * as rules from "@istrust/rules";
-import {
-  createContext,
-  For,
-  Index,
-  JSX,
-  onMount,
-  Show,
-  useContext,
-} from "solid-js";
+import { createContext, For, Index, JSX, Show, useContext } from "solid-js";
 import { Banner } from "../kit/banner";
+import { after_mount } from "../kit/motion";
 import { Source } from "../kit/source";
 import { BANNER_RULES, RowRuleId, statement, STATEMENTS, Tone } from "./rules";
 
@@ -52,11 +45,8 @@ export function EvidenceSource(props: {
 export function EvidenceBanners(props: { found: lookup.Findings }) {
   const env = useContext(EnvContext);
   // A banner there from the start (findings already known) just shows; one
-  // whose findings come in later arrives. Read once, as each banner is made.
-  let rendered = false;
-  onMount(() => {
-    rendered = true;
-  });
+  // whose findings come in later arrives.
+  const arrived = after_mount();
 
   return (
     <For each={BANNER_RULES}>
@@ -65,7 +55,7 @@ export function EvidenceBanners(props: { found: lookup.Findings }) {
           rules.findings_fired_on(rule, props.found, { now: env.now() });
         return (
           <Show when={findings().length > 0}>
-            <Banner type={STATEMENTS[rule].tone} arrives={rendered}>
+            <Banner type={STATEMENTS[rule].tone} arrives={arrived()}>
               {STATEMENTS[rule].text(env.lang)}
               <Index each={findings()}>
                 {(finding) => (
