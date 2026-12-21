@@ -19,6 +19,9 @@ export async function get_data(domain: string, signal?: AbortSignal) {
     const jsonSearch: unknown = await res.json();
     const resultsSearch = validate_sslmate_search(jsonSearch);
 
+    // A certificate that can't be read is skipped; the source fails only when
+    // every one failed, so an empty answer always means no certificate.
+    let failure: Error | undefined;
     const now = new Date();
 
     for (const resultSearch of resultsSearch) {
@@ -32,12 +35,19 @@ export async function get_data(domain: string, signal?: AbortSignal) {
         console.error(error);
       }
 
-      const cert = x509.parse_cert(resultSearch.cert_der);
+      try {
+        const cert = x509.parse_cert(resultSearch.cert_der);
 
-      if (!(await x509.is_valid_cert(cert, domain))) continue;
+        if (!(await x509.is_valid_cert(cert, domain))) continue;
 
-      data.push(x509.get_data(cert));
+        data.push(x509.get_data(cert));
+      } catch (error) {
+        console.error(error);
+        failure = error as Error;
+      }
     }
+
+    if (data.length === 0 && failure !== undefined) throw failure;
   } catch (e) {
     if (signal?.aborted === true) throw e;
     const error = e as Error;

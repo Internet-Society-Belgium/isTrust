@@ -34,7 +34,7 @@ describe("parse_cert", () => {
 describe("get_data", () => {
   test("EV certificate", () => {
     expect(get_data(parse_cert(EV))).toStrictEqual({
-      issued: parse_cert(EV).notBefore.toISOString(),
+      issued: parse_cert(EV).notBefore.toISOString().slice(0, 10),
       verification: "legitimacy",
       issuer: {
         organization: "isTrust Test CA",
@@ -49,7 +49,7 @@ describe("get_data", () => {
 
   test("IV certificate", () => {
     expect(get_data(parse_cert(IV))).toStrictEqual({
-      issued: parse_cert(IV).notBefore.toISOString(),
+      issued: parse_cert(IV).notBefore.toISOString().slice(0, 10),
       verification: "identity",
       issuer: {
         organization: "isTrust Test CA",
@@ -63,7 +63,7 @@ describe("get_data", () => {
 
   test("certificate with several given names", () => {
     expect(get_data(parse_cert(MULTI_GIVEN_NAME))).toStrictEqual({
-      issued: parse_cert(MULTI_GIVEN_NAME).notBefore.toISOString(),
+      issued: parse_cert(MULTI_GIVEN_NAME).notBefore.toISOString().slice(0, 10),
       verification: "identity",
       individualNames: [
         "Internet Society Belgium",
@@ -76,7 +76,7 @@ describe("get_data", () => {
 
   test("DV certificate", () => {
     expect(get_data(parse_cert(DV))).toStrictEqual({
-      issued: parse_cert(DV).notBefore.toISOString(),
+      issued: parse_cert(DV).notBefore.toISOString().slice(0, 10),
       issuer: {
         organization: "isTrust Test CA",
         country: "BE",

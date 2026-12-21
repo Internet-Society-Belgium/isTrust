@@ -47,17 +47,20 @@ function not_confirmed(
     // Only a declared finding: an outdated one has its own alert, and one still
     // being checked may turn out verified.
     if (standing(finding, ctx) !== "declared") return false;
+    // A name `normalize` leaves no words of can't be compared.
+    if (words(finding.value).length === 0) return false;
     const verified = all
       .filter((other) => other !== finding && verified_by_any(other, ctx))
-      .map((other) => other.value);
+      .map((other) => other.value)
+      .filter((name) => words(name).length > 0);
     return verified.length > 0 && !confirms(verified, finding.value);
   };
 }
 
 // The words of a name, compared the way findings merge (case, accents and
-// punctuation ignored).
+// punctuation ignored); a hyphen separates words.
 function words(value: string) {
-  return String(lookup.normalize(value))
+  return String(lookup.normalize(value.replaceAll("-", " ")))
     .split(/\s+/)
     .filter((word) => word !== "");
 }
@@ -69,15 +72,19 @@ const same_name = (verified: string[], declared: string) =>
     (name) => lookup.normalize(name) === lookup.normalize(declared),
   );
 
+const contains = (outer: string[], inner: string[]) =>
+  inner.length > 0 && inner.every((word) => outer.includes(word));
+
 // A certificate lists an individual's given name and surname as separate
-// names: together they confirm a declared full name that contains all of them.
+// names, or a full name with a middle name: each verified name confirms a
+// declared one when the words of one contain the other's.
 const part_of_name = (verified: string[], declared: string) => {
   const declared_words = words(declared);
   return verified.every((name) => {
     const verified_words = words(name);
     return (
-      verified_words.length > 0 &&
-      verified_words.every((word) => declared_words.includes(word))
+      contains(declared_words, verified_words) ||
+      contains(verified_words, declared_words)
     );
   });
 };

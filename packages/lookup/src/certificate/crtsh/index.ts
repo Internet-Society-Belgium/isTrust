@@ -18,36 +18,47 @@ export async function get_data(domain: string, signal?: AbortSignal) {
     const jsonSearch: unknown = await res.json();
     const resultsSearch = validate_crtsh_search(jsonSearch);
 
+    // A certificate that can't be read is skipped; the source fails only when
+    // every one failed, so an empty answer always means no certificate.
+    let failure: Error | undefined;
     for (const resultSearch of resultsSearch) {
-      let textCertificate: string | undefined = undefined;
+      try {
+        let textCertificate: string | undefined = undefined;
 
-      let retries = 0;
-      while (textCertificate === undefined && retries < 2) {
-        try {
-          const resCertificate = await fetch(
-            `https://crt.sh/?d=${resultSearch.id.toString()}`,
-            { signal },
-          );
-          textCertificate = await resCertificate.text();
-        } catch (error) {
-          if (signal?.aborted === true) throw error;
-          console.error(error);
+        let retries = 0;
+        while (textCertificate === undefined && retries < 2) {
+          try {
+            const resCertificate = await fetch(
+              `https://crt.sh/?d=${resultSearch.id.toString()}`,
+              { signal },
+            );
+            textCertificate = await resCertificate.text();
+          } catch (error) {
+            if (signal?.aborted === true) throw error;
+            console.error(error);
+          }
+
+          retries += 1;
+
+          await new Promise((resolve) => setTimeout(resolve, 100));
         }
 
-        retries += 1;
+        if (textCertificate === undefined)
+          throw new Error("certificate fetch failed");
 
-        await new Promise((resolve) => setTimeout(resolve, 100));
+        const cert = x509.parse_cert(textCertificate);
+
+        if (!(await x509.is_valid_cert(cert, domain))) continue;
+
+        data.push(x509.get_data(cert));
+      } catch (error) {
+        if (signal?.aborted === true) throw error;
+        console.error(error);
+        failure = error as Error;
       }
-
-      if (textCertificate === undefined)
-        throw new Error("certificate fetch failed");
-
-      const cert = x509.parse_cert(textCertificate);
-
-      if (!(await x509.is_valid_cert(cert, domain))) continue;
-
-      data.push(x509.get_data(cert));
     }
+
+    if (data.length === 0 && failure !== undefined) throw failure;
   } catch (e) {
     if (signal?.aborted === true) throw e;
     const error = e as Error;

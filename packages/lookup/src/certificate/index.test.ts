@@ -163,7 +163,7 @@ test("a CA's verification carries its certificate's issue date", async () => {
       verification: "identity",
       issuer: ISSUER,
       organization: "Owner",
-      issued: "2024-02-01T00:00:00.000Z",
+      issued: "2024-02-01",
     },
   ];
 
@@ -172,7 +172,7 @@ test("a CA's verification carries its certificate's issue date", async () => {
   expect(data?.organizations).toStrictEqual([
     {
       value: "Owner",
-      sources: [{ ...CA_IDENTITY, issued: "2024-02-01T00:00:00.000Z" }],
+      sources: [{ ...CA_IDENTITY, issued: "2024-02-01" }],
     },
   ]);
 });
@@ -183,13 +183,13 @@ test("certificates of one CA issued on different days stay apart", async () => {
       verification: "legitimacy",
       issuer: ISSUER,
       organization: "Owner",
-      issued: "2023-05-01T00:00:00.000Z",
+      issued: "2023-05-01",
     },
     {
       verification: "identity",
       issuer: ISSUER,
       organization: "Owner",
-      issued: "2024-02-01T00:00:00.000Z",
+      issued: "2024-02-01",
     },
   ];
 
@@ -203,9 +203,9 @@ test("certificates of one CA issued on different days stay apart", async () => {
           ...ISSUER,
           verification: "legitimacy",
           verifier: "ca",
-          issued: "2023-05-01T00:00:00.000Z",
+          issued: "2023-05-01",
         },
-        { ...CA_IDENTITY, issued: "2024-02-01T00:00:00.000Z" },
+        { ...CA_IDENTITY, issued: "2024-02-01" },
       ],
     },
   ]);

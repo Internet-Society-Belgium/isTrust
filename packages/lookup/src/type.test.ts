@@ -3,6 +3,7 @@ import {
   Finding,
   improve_findings,
   merge_findings,
+  normalize,
   OwnerFinding,
   Source,
 } from "./type";
@@ -465,4 +466,11 @@ test("a plain source has no verification", () => {
     verification: "identity",
   };
   expect(source.organization).toBe("Registry");
+});
+
+test("normalize ignores case, accents and punctuation in every script", () => {
+  expect(normalize("José, S.A.")).toBe("jose sa");
+  expect(normalize("Łukasz")).toBe("łukasz");
+  expect(normalize("Газпром")).toBe("газпром");
+  expect(normalize("Газпром")).not.toBe(normalize("Роснефть"));
 });

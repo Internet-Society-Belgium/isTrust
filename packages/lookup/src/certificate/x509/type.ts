@@ -15,6 +15,6 @@ export interface X509Data {
   organization?: string;
   country?: string;
   incCountry?: string;
-  // When the certificate became valid (its notBefore), as an ISO date.
+  // The day the certificate became valid (its notBefore), as YYYY-MM-DD.
   issued?: string;
 }

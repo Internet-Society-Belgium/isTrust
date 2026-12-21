@@ -95,7 +95,7 @@ export function verification_rank(source: {
 
 // Certificates of the same CA issued on different days stay apart: the rules
 // judge each one by its date, and merging an older, stricter verification with
-// a newer date would pass a previous registrant's verification as current.
+// a newer date would pass a previous owner's verification as current.
 const issued = (source: Source) => (source as OwnerSource).issued;
 
 function improve_sources<S extends Source>(sources: S[], source: S) {
@@ -172,11 +172,15 @@ export function improve_links(links: string[], link: string) {
 // The form two values are compared in: same letters, case and accents ignored.
 export function normalize(value: unknown) {
   if (typeof value === "string") {
-    return value
-      .normalize("NFKD")
-      .replaceAll(/[^\w\d\s]/g, "")
-      .trim()
-      .toLowerCase();
+    return (
+      value
+        .normalize("NFKD")
+        // Accents go, letters and digits of every script stay.
+        .replaceAll(/\p{M}/gu, "")
+        .replaceAll(/[^\p{L}\p{N}\s]/gu, "")
+        .trim()
+        .toLowerCase()
+    );
   }
 
   return value;

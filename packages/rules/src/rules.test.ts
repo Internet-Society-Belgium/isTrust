@@ -195,6 +195,37 @@ describe("not confirmed", () => {
     expect(individual.test(full, CONTEXT, [full, given, surname])).toBe(true);
   });
 
+  test("a verified full name with a middle name confirms a shorter one", () => {
+    const full = owner("Jane Doe", REGISTRY);
+    const verified = owner("Jane Marie Doe", CA_IDENTITY);
+    expect(individual.test(full, CONTEXT, [full, verified])).toBe(false);
+  });
+
+  test("a hyphen separates the words of a name", () => {
+    const full = owner("Jean Pierre Dupont", REGISTRY);
+    const given = owner("Jean-Pierre", CA_IDENTITY);
+    expect(individual.test(full, CONTEXT, [full, given])).toBe(false);
+  });
+
+  test("a name without words to compare neither confirms nor differs", () => {
+    const full = owner("Jane Doe", REGISTRY);
+    const empty = owner("...", CA_IDENTITY);
+    expect(individual.test(full, CONTEXT, [full, empty])).toBe(false);
+    const declared = owner("...", REGISTRY);
+    const verified = owner("Jane Doe", CA_IDENTITY);
+    expect(individual.test(declared, CONTEXT, [declared, verified])).toBe(
+      false,
+    );
+  });
+
+  test("names in other scripts are compared", () => {
+    const declared = owner("Иван Петров", REGISTRY);
+    const same = owner("Иван", CA_IDENTITY);
+    const other = owner("Пётр", CA_IDENTITY);
+    expect(individual.test(declared, CONTEXT, [declared, same])).toBe(false);
+    expect(individual.test(declared, CONTEXT, [declared, other])).toBe(true);
+  });
+
   test("a full name is not confirmed by another person's name", () => {
     const full = owner("Jane Smith", REGISTRY);
     const other = owner("Mallory", CA_IDENTITY);
