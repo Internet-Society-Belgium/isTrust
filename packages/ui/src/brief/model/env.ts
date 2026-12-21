@@ -18,3 +18,23 @@ export interface BriefEnv extends lookup.Env {
   base?: string;
   visits: lookup.VisitReader | UnavailableError;
 }
+
+// The Chromium browsers named by the brand they report.
+const BRANDS = ["Google Chrome", "Microsoft Edge", "Opera"];
+
+// The browser's name, for the major browsers only: from the build target where
+// a build runs in one browser only, Brave from `navigator.brave` (it may hide
+// its brand), else the brand a Chromium browser reports. Any other browser,
+// such as Vivaldi, has no name.
+export function browser_name(
+  target: string,
+  brands: { brand: string }[] = [],
+  brave = false,
+): string | undefined {
+  if (target === "firefox") return "Firefox";
+  if (target.startsWith("safari")) return "Safari";
+  if (brave) return "Brave";
+  return brands
+    .map(({ brand }) => brand)
+    .find((brand) => BRANDS.includes(brand));
+}

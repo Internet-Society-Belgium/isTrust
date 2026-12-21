@@ -5,11 +5,12 @@ import { checks } from "./checks";
 
 const { keys } = lookup;
 
-const read: lookup.VisitReader = () => Promise.resolve([]);
+const read: lookup.VisitReader = {
+  browser: "Firefox",
+  read: () => Promise.resolve([]),
+};
 const visit = (visits: lookup.VisitReader) =>
-  requires({ title: () => "Visit", items: [] }, visits, (read) =>
-    lookup.history(read, "Firefox"),
-  );
+  requires({ title: () => "Visit", items: [] }, visits, lookup.history);
 
 test("every key is declared by a check where the app has everything", () => {
   const declared = checks([visit(read)]).flatMap((check) =>

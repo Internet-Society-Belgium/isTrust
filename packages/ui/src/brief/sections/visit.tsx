@@ -44,15 +44,12 @@ const visit_frequency = defineItem({
 });
 
 // The visits, read with the app's reader, or why the app has none.
-export const visit = (
-  visits: VisitReader | UnavailableError,
-  lang: string,
-): Section =>
+export const visit = (visits: VisitReader | UnavailableError): Section =>
   requires(
     {
       title: (lang) => i18n("Visit", lang),
       items: [first_visit, visit_frequency],
     },
     visits,
-    (read) => history(read, i18n("This browser", lang)),
+    history,
   );

@@ -63,11 +63,11 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-const read_visits = () => Promise.resolve(VISITS);
+const read_visits = { browser: "Firefox", read: () => Promise.resolve(VISITS) };
 
 test.each<Check<Record<string, Key<unknown>>>>([
   ...Object.values(checks),
-  history(read_visits, "Firefox"),
+  history(read_visits),
 ])("$id writes only the keys it declares", async (check) => {
   const found = await check.run("example.test", env);
   const declared = Object.values(check.keys).map(({ id }) => id);
@@ -79,7 +79,7 @@ test.each<Check<Record<string, Key<unknown>>>>([
 });
 
 test("history reads the visits with the reader it was given, earliest first", async () => {
-  const found = await history(read_visits, "Firefox").run("example.test", env);
+  const found = await history(read_visits).run("example.test", env);
 
   expect(found.get(keys.domain.history)).toStrictEqual([
     {

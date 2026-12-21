@@ -1,8 +1,10 @@
-import type { VisitReader } from "@istrust/ui/brief/index";
+/* global navigator */
+import i18n from "@istrust/i18n";
+import { browser_name, type VisitReader } from "@istrust/ui/brief/index";
 import { browser } from "#imports";
 
 // Reads the visits to a domain from the browser history.
-export const read_visits: VisitReader = async (domain) => {
+async function read(domain: string) {
   const historyItems = await browser.history.search({
     text: domain,
     startTime: 0,
@@ -39,4 +41,17 @@ export const read_visits: VisitReader = async (domain) => {
   }
 
   return visits;
-};
+}
+
+// The visits' source: this browser, named where it can be told.
+export const visit_reader = (lang: string): VisitReader => ({
+  browser:
+    browser_name(
+      import.meta.env.BROWSER,
+      // `userAgentData` is Chromium's only, and not yet in TypeScript's types.
+      (navigator as { userAgentData?: { brands: { brand: string }[] } })
+        .userAgentData?.brands,
+      "brave" in navigator,
+    ) ?? i18n("This browser", lang),
+  read,
+});

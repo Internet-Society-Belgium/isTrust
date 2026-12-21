@@ -17,11 +17,12 @@ const needs_extension = unavailable_error(
   "Only available in the extension",
   "#_get",
 );
-const read: lookup.VisitReader = () => Promise.resolve([]);
+const read: lookup.VisitReader = {
+  browser: "Firefox",
+  read: () => Promise.resolve([]),
+};
 const visit = (visits: lookup.VisitReader | UnavailableError) =>
-  requires({ title: () => "Visit", items: [] }, visits, (read) =>
-    lookup.history(read, "Firefox"),
-  );
+  requires({ title: () => "Visit", items: [] }, visits, lookup.history);
 
 test("given what it needs, a section brings its check", () => {
   const section = visit(read);

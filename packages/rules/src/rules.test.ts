@@ -233,10 +233,10 @@ test("a decision reads only a source's verdict or a CA's owner verification", ()
 });
 
 test("every key a rule reads is declared by a check", () => {
-  const read = () => Promise.resolve([]);
+  const read = { browser: "Firefox", read: () => Promise.resolve([]) };
   const declared = [
     ...Object.values(lookup.checks),
-    lookup.history(read, "Firefox"),
+    lookup.history(read),
   ].flatMap((check) => Object.values<lookup.Key<unknown>>(check.keys));
   for (const [, rule] of entries) expect(declared).toContain(rule.reads);
 });
