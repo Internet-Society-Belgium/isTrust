@@ -57,11 +57,6 @@ export function Issue(props: {
   );
 }
 
-// The shape of a link and of a note: icon first, sizes in `em`, so it keeps its
-// look when the user enlarges the text, and it wraps a long translation.
-const label =
-  "inline-flex max-w-full items-center gap-[0.4em] py-[0.14em] pr-[0.8em] pl-[0.65em] text-left text-sm leading-[1.3] text-balance";
-
 // Where there is nowhere useful to go: a flat label, not a pill, so it
 // doesn't look like a button.
 export function IssueNote(props: { children: JSX.Element }) {
@@ -69,7 +64,7 @@ export function IssueNote(props: { children: JSX.Element }) {
     <IssueOverlay>
       <p
         role="note"
-        class={`${label} ring-accented rounded-[0.45em] bg-white font-medium ring-1 ring-inset`}
+        class="ring-accented inline-flex max-w-full items-center gap-[0.4em] rounded-[0.45em] bg-white py-[0.14em] pr-[0.8em] pl-[0.65em] text-left text-sm leading-[1.3] font-medium text-balance ring-1 ring-inset"
       >
         <span aria-hidden="true" class="text-muted shrink-0">
           <IconInfo />
@@ -96,7 +91,9 @@ export function IssueGetLink(props: { href: string; children: JSX.Element }) {
   );
 }
 
-// A pill. The focus ring (`base` layer) sits outside it, clear of its shadow.
+// A pill. Its sizes, shadow and focus gap are in `em`, so it keeps its look
+// when the user enlarges the text; the focus ring (`base` layer) sits outside
+// it, clear of its shadow.
 export function IssueLink(props: {
   href: string;
   icon: JSX.Element;
@@ -106,7 +103,7 @@ export function IssueLink(props: {
     <IssueOverlay>
       <a
         href={props.href}
-        class={`${label} shadow-pill hover:shadow-pill-hover pointer-events-auto min-h-6 rounded-full bg-white font-semibold transition-shadow focus-visible:outline-offset-[max(2px,0.12em)]`}
+        class="pointer-events-auto inline-flex min-h-6 max-w-full items-center gap-[0.4em] rounded-full bg-white py-[0.14em] pr-[0.8em] pl-[0.65em] text-left text-sm leading-[1.3] font-semibold text-balance shadow-[0_0_0_0.06em_rgb(15_23_42/0.08),0_0.05em_0.14em_rgb(15_23_42/0.14)] transition-shadow hover:shadow-[0_0_0_0.06em_rgb(15_23_42/0.12),0_0.08em_0.24em_rgb(15_23_42/0.18)] focus-visible:outline-offset-[max(2px,0.12em)]"
         target={!props.href.startsWith("#") ? "_blank" : undefined}
       >
         {/* Decorative: the text says what the link does. */}

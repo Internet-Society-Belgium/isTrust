@@ -11,16 +11,9 @@
   --color-elevated: oklch(96.8% 0.007 247.896); /* slate 100 */
   --color-accented: oklch(86.9% 0.022 252.894); /* slate 300 */
   --color-dimmed: oklch(70.4% 0.04 256.788); /* slate 400 */
-  /* slate 600: secondary text, 6.9:1 on the container (WCAG AA). */
   --color-muted: oklch(44.6% 0.043 257.281); /* slate 600 */
 
   --color-primary: #07f;
-
-  /* In em, so they grow with the text they surround. */
-  --shadow-pill:
-    0 0 0 0.06em rgb(15 23 42 / 0.08), 0 0.05em 0.14em rgb(15 23 42 / 0.14);
-  --shadow-pill-hover:
-    0 0 0 0.06em rgb(15 23 42 / 0.12), 0 0.08em 0.24em rgb(15 23 42 / 0.18);
 
   --color-good: oklch(62.7% 0.194 149.214); /* green 600 */
   --color-warning: oklch(66.6% 0.179 58.318); /* amber 600 */
