@@ -19,7 +19,7 @@ export interface SourceItem {
   country?: string;
   links: string[];
   verification?: "identity" | "legitimacy";
-  verifier?: "ca" | "registry";
+  verifier?: "ca";
 }
 
 export function Source(props: {

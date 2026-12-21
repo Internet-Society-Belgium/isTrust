@@ -20,7 +20,6 @@ export function validate_registration(json: unknown) {
 const contactSchema = z.object({
   companyName: z.nullable(z.string()),
   country: z.nullable(z.string()),
-  verificationStatus: z.nullable(z.string()),
 });
 
 export function validate_contact(json: unknown) {

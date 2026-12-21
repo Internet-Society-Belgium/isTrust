@@ -242,21 +242,6 @@ test("a decision reads only a source's verdict or a CA's owner verification", ()
   for (const [, rule] of entries) {
     if (rule.category === "decision") expect(verdicts).toContain(rule.reads);
   }
-  // A registry's verification is not a CA's.
-  const registry = {
-    value: "Org",
-    sources: [
-      {
-        organization: "Registry",
-        links: [],
-        verification: "legitimacy" as const,
-        verifier: "registry" as const,
-      },
-    ],
-  };
-  expect(
-    rules["owner.verified-legitimacy"].test(registry, CONTEXT, [registry]),
-  ).toBe(false);
 });
 
 test("every key a rule reads is declared by a check", () => {

@@ -317,10 +317,10 @@ test("merge_findings leaves its inputs unchanged", () => {
       value: "value1",
       sources: [
         {
-          organization: "Registry",
+          organization: "CA",
           links: [],
           verification: "identity",
-          verifier: "registry",
+          verifier: "ca",
         },
       ],
       labels: [{ id: "proxy" }],

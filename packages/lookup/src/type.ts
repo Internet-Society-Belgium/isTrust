@@ -8,8 +8,8 @@ export interface Source {
 // owner is) or `legitimacy` (that the owner legally exists and operates).
 export type OwnerVerification = "identity" | "legitimacy";
 
-// Who verified it: a certificate authority or a domain registry.
-export type OwnerVerifier = "ca" | "registry";
+// Who verified it: a certificate authority.
+export type OwnerVerifier = "ca";
 
 export type LabelId = "privacy" | "proxy";
 
