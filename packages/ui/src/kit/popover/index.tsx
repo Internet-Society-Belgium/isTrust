@@ -58,18 +58,7 @@ export function Popover(props: {
   });
 
   const resize = () => {
-    if (isServer) return;
-
-    if (
-      // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
-      container === undefined ||
-      // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
-      anchor === undefined ||
-      // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
-      content === undefined
-    ) {
-      return;
-    }
+    if (isServer || !open()) return;
 
     const windowVisibleWidth = window.innerWidth;
     const windowVisibleHeight = window.innerHeight;
@@ -144,14 +133,10 @@ export function Popover(props: {
   const closeOnEscape = (event: KeyboardEvent) => {
     if (!open()) return;
 
+    // An open popover holds the focus: focus leaving it closes it.
     if (event.key === "Escape") {
-      // Focus goes back to the trigger only if it was in the popover.
-      const focused = document.activeElement;
-      const inside =
-        focused !== null &&
-        (trigger.contains(focused) || content.contains(focused));
       setOpen(false);
-      if (inside) trigger.focus();
+      trigger.focus();
     }
   };
 
