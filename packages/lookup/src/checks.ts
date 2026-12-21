@@ -5,9 +5,39 @@ import * as dnssec from "./dnssec";
 import { keys } from "./keys";
 import { label_owner } from "./owner/labels";
 import * as provider from "./provider";
+import { source_error } from "./utils/error";
 import * as whois from "./whois";
 
 const some = <T>(value: T | undefined) => (value === undefined ? [] : [value]);
+
+// How long the certificate check may take before it counts as failed: some of
+// its sources (crt.sh in particular) have no time limit of their own, and a
+// check that never ends would leave the owner's verification pending forever.
+export const CERTIFICATE_DEADLINE_MS = 30_000;
+
+// `run`, or a failure once `ms` have passed: `run` gets a signal that aborts
+// then, which stops the requests it started.
+async function within<T>(
+  ms: number,
+  run: (signal: AbortSignal) => Promise<T>,
+  message: string,
+) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => {
+    controller.abort(source_error(message));
+  }, ms);
+  // Even a source that doesn't listen to the signal can't outlast it.
+  const late = new Promise<never>((_, reject) => {
+    controller.signal.addEventListener("abort", () => {
+      reject(controller.signal.reason as Error);
+    });
+  });
+  try {
+    return await Promise.race([run(controller.signal), late]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
 
 export const checks = {
   whois: defineCheck({
@@ -35,8 +65,13 @@ export const checks = {
     id: "certificate",
     scope: "effective",
     keys: keys.owner,
+    verifies: true,
     async run(name, env) {
-      const data = await certificate.get_data(name, env.canBypassCORS);
+      const data = await within(
+        CERTIFICATE_DEADLINE_MS,
+        (signal) => certificate.get_data(name, env.canBypassCORS, signal),
+        `No certificate answer within ${String(CERTIFICATE_DEADLINE_MS / 1000)} s`,
+      );
       return await label_owner(
         findings(
           [keys.owner.individual, data?.individuals ?? []],

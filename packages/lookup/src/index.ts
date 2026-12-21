@@ -17,6 +17,7 @@ import { ProviderType } from "./provider/type";
 import * as urlShortener from "./provider/url_shortener";
 import * as psl from "./psl";
 import {
+  same,
   verification_rank,
   type Cache,
   type Finding,
@@ -59,6 +60,7 @@ export {
   findings,
   key,
   merge,
+  same,
   verification_rank,
   keys,
 };

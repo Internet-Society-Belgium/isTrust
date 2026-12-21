@@ -14,10 +14,12 @@ export type OwnerVerifier = "ca" | "registry";
 export type LabelId = "privacy" | "proxy";
 
 // A source of a claim about the owner. Without `verification` and `verifier`,
-// the source only passed on what the owner declared.
+// the source only passed on what the owner declared. `issued` is when the
+// verification was given (a certificate's issue date), as an ISO date.
 export interface OwnerSource extends Source {
   verification?: OwnerVerification;
   verifier?: OwnerVerifier;
+  issued?: string;
 }
 
 export interface Label {
@@ -54,7 +56,7 @@ export function improve_findings<T, S extends Source>(
 ) {
   let match: Finding<T, S> | undefined;
   for (const existing of findings) {
-    if (normalize(existing.value) === normalize(finding.value)) {
+    if (same(existing.value, finding.value)) {
       match = existing;
       break;
     }
@@ -91,14 +93,20 @@ export function verification_rank(source: {
   return source.verification ? VERIFICATION_RANK[source.verification] : 0;
 }
 
+// Certificates of the same CA issued on different days stay apart: the rules
+// judge each one by its date, and merging an older, stricter verification with
+// a newer date would pass a previous owner's verification as current.
+const issued = (source: Source) => (source as OwnerSource).issued;
+
 function improve_sources<S extends Source>(sources: S[], source: S) {
   let match: S | undefined;
   for (const existing of sources) {
     if (
-      normalize(existing.organization) === normalize(source.organization) &&
+      issued(existing) === issued(source) &&
+      same(existing.organization, source.organization) &&
       (existing.country === undefined ||
         source.country === undefined ||
-        normalize(existing.country) === normalize(source.country))
+        same(existing.country, source.country))
     ) {
       match = existing;
       break;
@@ -161,17 +169,17 @@ export function improve_links(links: string[], link: string) {
   return links;
 }
 
-// The form two values are compared in: same letters, case and accents ignored.
-export function normalize(value: unknown) {
-  if (typeof value === "string") {
-    return value
-      .normalize("NFKD")
-      .replaceAll(/[^\w\d\s]/g, "")
-      .trim()
-      .toLowerCase();
-  }
+// Whether two values are the same: names ignore case, accents, punctuation and
+// spaces. The locale is fixed so every user merges findings the same way.
+const NAMES = new Intl.Collator("en", {
+  sensitivity: "base",
+  ignorePunctuation: true,
+});
 
-  return value;
+export function same(a: unknown, b: unknown) {
+  return typeof a === "string" && typeof b === "string"
+    ? NAMES.compare(a, b) === 0
+    : a === b;
 }
 
 export interface Cache {

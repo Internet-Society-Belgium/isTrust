@@ -84,13 +84,14 @@ const tone_class = (tone?: Tone) =>
 // it: in colour, explaining the value on hover or replacing it.
 export function EvidenceRow(props: {
   finding: lookup.Finding<unknown>;
+  all: lookup.Finding<unknown>[];
   rules?: RowRuleId[];
   children: JSX.Element;
 }) {
   const env = useContext(EnvContext);
   const rule = () =>
     props.rules?.find((rule) =>
-      rules.fires(rule, props.finding, { now: env.now() }),
+      rules.fires(rule, props.finding, { now: env.now() }, props.all),
     );
 
   return (

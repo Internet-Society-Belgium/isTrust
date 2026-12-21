@@ -6,7 +6,8 @@ import {
   validate_merkelmap_search,
 } from "./type";
 
-export async function get_data(domain: string) {
+// Throws when the source can't be read, or once `signal` aborts.
+export async function get_data(domain: string, signal?: AbortSignal) {
   const data: X509Data[] = [];
 
   try {
@@ -17,6 +18,7 @@ export async function get_data(domain: string) {
     while (has_next_page) {
       const resSearch = await fetch(
         `https://api.merklemap.com/v1/certificates/${domain}?page=${page.toString()}`,
+        { signal },
       );
 
       if (!resSearch.ok) throw source_error("No certificate response");
@@ -30,6 +32,9 @@ export async function get_data(domain: string) {
       page += 1;
     }
 
+    // A certificate that can't be read is skipped; the source fails only when
+    // every one failed, so an empty answer always means no certificate.
+    let failure: Error | undefined;
     const now = new Date();
 
     for (const result of results) {
@@ -41,26 +46,37 @@ export async function get_data(domain: string) {
         console.error(error);
       }
 
-      const resCertificate = await fetch(
-        `https://api.merklemap.com/v1/certificates/hash/${result.fingerprint_sha256}`,
-      );
+      try {
+        const resCertificate = await fetch(
+          `https://api.merklemap.com/v1/certificates/hash/${result.fingerprint_sha256}`,
+          { signal },
+        );
 
-      if (!resCertificate.ok) throw source_error("No certificate response");
+        if (!resCertificate.ok) throw source_error("No certificate response");
 
-      const jsonCertificate: unknown = await resCertificate.json();
-      const resultCertificate = validate_merkelmap_certificate(jsonCertificate);
+        const jsonCertificate: unknown = await resCertificate.json();
+        const resultCertificate =
+          validate_merkelmap_certificate(jsonCertificate);
 
-      if (!resultCertificate.x509_info.is_valid) continue;
+        if (!resultCertificate.x509_info.is_valid) continue;
 
-      const cert = x509.parse_cert(resultCertificate.raw_certificate_der);
+        const cert = x509.parse_cert(resultCertificate.raw_certificate_der);
 
-      if (!(await x509.is_valid_cert(cert, domain))) continue;
+        if (!(await x509.is_valid_cert(cert, domain))) continue;
 
-      data.push(x509.get_data(cert));
+        data.push(x509.get_data(cert));
+      } catch (error) {
+        if (signal?.aborted === true) throw error;
+        console.error(error);
+        failure = error as Error;
+      }
     }
+
+    if (data.length === 0 && failure !== undefined) throw failure;
   } catch (e) {
+    if (signal?.aborted === true) throw e;
     const error = e as Error;
-    console.error(`${error.message} from Merkelmap`);
+    throw source_error(`${error.message} from Merkelmap`);
   }
 
   return data;
