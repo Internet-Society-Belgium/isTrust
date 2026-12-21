@@ -16,6 +16,12 @@
 
   --color-primary: #07f;
 
+  /* In em, so they grow with the text they surround. */
+  --shadow-pill:
+    0 0 0 0.06em rgb(15 23 42 / 0.08), 0 0.05em 0.14em rgb(15 23 42 / 0.14);
+  --shadow-pill-hover:
+    0 0 0 0.06em rgb(15 23 42 / 0.12), 0 0.08em 0.24em rgb(15 23 42 / 0.18);
+
   --color-good: oklch(62.7% 0.194 149.214); /* green 600 */
   --color-warning: oklch(66.6% 0.179 58.318); /* amber 600 */
   --color-bad: oklch(57.7% 0.245 27.325); /* red 600 */

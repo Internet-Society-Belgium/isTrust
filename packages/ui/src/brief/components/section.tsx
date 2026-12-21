@@ -1,5 +1,5 @@
 import type * as lookup from "@istrust/lookup";
-import { createMemo, createUniqueId, For, Show, useContext } from "solid-js";
+import { createMemo, For, Show, useContext } from "solid-js";
 import { Dynamic } from "solid-js/web";
 import { item_state, Slot, type CheckState } from "../../async";
 import { EnvContext, EvidenceRow, EvidenceSource } from "../../evidence";
@@ -15,13 +15,6 @@ import { Frame } from "./frame";
 // a grid item spanning them, so the rows stay in place as checks arrive.
 export function SectionView(props: { brief: BriefModel; section: Section }) {
   const env = useContext(EnvContext);
-  // Each row's id, so a cover can name the rows it stands for.
-  const id = createUniqueId();
-  const row_id = (index: number) => `${id}-${String(index)}`;
-  const rows_of = (run: { from: number; to: number }) =>
-    Array.from({ length: run.to - run.from + 1 }, (_, i) =>
-      row_id(run.from + i),
-    ).join(" ");
 
   const runs = createMemo(() =>
     covers(
@@ -41,7 +34,6 @@ export function SectionView(props: { brief: BriefModel; section: Section }) {
             const view = props.brief.item(item.shows);
             return (
               <ItemView
-                id={row_id(index())}
                 item={item}
                 findings={view.findings}
                 checks={view.checks}
@@ -68,14 +60,10 @@ export function SectionView(props: { brief: BriefModel; section: Section }) {
                     lang={env.lang}
                     error={run.error}
                     check={run.check}
-                    describedby={rows_of(run)}
                   />
                 }
               >
-                <Unavailable
-                  error={run.error as UnavailableError}
-                  describedby={rows_of(run)}
-                />
+                <Unavailable error={run.error as UnavailableError} />
               </Show>
             </div>
           )}
@@ -87,7 +75,7 @@ export function SectionView(props: { brief: BriefModel; section: Section }) {
 
 // Why the app can't find what a section shows, as the app gave it: a
 // link when it says where to get it, a note otherwise.
-function Unavailable(props: { error: UnavailableError; describedby: string }) {
+function Unavailable(props: { error: UnavailableError }) {
   const env = useContext(EnvContext);
 
   return (
@@ -96,10 +84,7 @@ function Unavailable(props: { error: UnavailableError; describedby: string }) {
       fallback={<IssueNote>{props.error.description}</IssueNote>}
     >
       {(link) => (
-        <IssueGetLink
-          href={`${env.base ?? ""}${link()}`}
-          describedby={props.describedby}
-        >
+        <IssueGetLink href={`${env.base ?? ""}${link()}`}>
           {props.error.description}
         </IssueGetLink>
       )}
@@ -110,7 +95,6 @@ function Unavailable(props: { error: UnavailableError; describedby: string }) {
 // Any item: the findings of its key, each marked by the item's rules and with
 // its sources, in the state of the checks that declare the key.
 function ItemView(props: {
-  id: string;
   item: AnyItem;
   findings: lookup.Finding<unknown>[];
   checks: CheckState[];
@@ -122,7 +106,6 @@ function ItemView(props: {
 
   return (
     <div
-      id={props.id}
       data-testid={props.item.testid}
       class="relative flex items-center gap-2"
       style={{ "grid-column": "1", "grid-row": String(props.row) }}

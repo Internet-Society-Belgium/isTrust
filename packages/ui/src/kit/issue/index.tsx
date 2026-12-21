@@ -9,14 +9,12 @@ import {
 } from "../icon";
 import { issueBug, issueFeature, issueURL } from "./url";
 
-// `check`, when given, names what failed in the bug report. `describedby`,
-// when given, names the rows the link covers, for screen readers.
+// `check`, when given, names what failed in the bug report.
 export function Issue(props: {
   base?: string;
   lang: string;
   error: Error;
   check?: string;
-  describedby?: string;
 }) {
   onMount(() => {
     console.error(props.error);
@@ -31,10 +29,7 @@ export function Issue(props: {
         </div>
       </Match>
       <Match when={props.error.name === "FeatureRequireWebextensionError"}>
-        <IssueGetLink
-          href={`${props.base ?? ""}#_get`}
-          describedby={props.describedby}
-        >
+        <IssueGetLink href={`${props.base ?? ""}#_get`}>
           {i18n("Only available in the extension", props.lang)}
         </IssueGetLink>
       </Match>
@@ -42,7 +37,6 @@ export function Issue(props: {
         <IssueLink
           href={issueURL("enhancement", issueFeature(props.error.message))}
           icon={<IconGitHub />}
-          describedby={props.describedby}
         >
           {i18n("Feature not available", props.lang)}
         </IssueLink>
@@ -55,7 +49,6 @@ export function Issue(props: {
               <IconOctagonAlert />
             </span>
           }
-          describedby={props.describedby}
         >
           {i18n("Unexpected error", props.lang)}
         </IssueLink>
@@ -64,20 +57,10 @@ export function Issue(props: {
   );
 }
 
-// A link's pill. Its sizes, shadow and focus gap are in `em`, so it keeps its
-// look when the user enlarges the text. The focus ring (`base` layer) sits
-// outside the pill, clear of its shadow.
-const pill =
-  "pointer-events-auto inline-flex min-h-6 max-w-full items-center gap-[0.4em] rounded-full border-0 py-[0.14em] pr-[0.8em] pl-[0.65em] text-left text-sm leading-[1.3] font-semibold text-balance focus-visible:outline-offset-[max(2px,0.12em)]";
-
-// A pill's icon: decorative, its text says what the link does.
-function PillIcon(props: { children: JSX.Element }) {
-  return (
-    <span aria-hidden="true" class="shrink-0">
-      {props.children}
-    </span>
-  );
-}
+// The shape of a link and of a note: icon first, sizes in `em`, so it keeps its
+// look when the user enlarges the text, and it wraps a long translation.
+const label =
+  "inline-flex max-w-full items-center gap-[0.4em] py-[0.14em] pr-[0.8em] pl-[0.65em] text-left text-sm leading-[1.3] text-balance";
 
 // Where there is nowhere useful to go: a flat label, not a pill, so it
 // doesn't look like a button.
@@ -86,7 +69,7 @@ export function IssueNote(props: { children: JSX.Element }) {
     <IssueOverlay>
       <p
         role="note"
-        class="ring-accented inline-flex max-w-full items-center gap-[0.4em] rounded-[0.45em] bg-white py-[0.14em] pr-[0.8em] pl-[0.65em] text-left text-sm leading-[1.3] font-medium text-balance ring-1 ring-inset"
+        class={`${label} ring-accented rounded-[0.45em] bg-white font-medium ring-1 ring-inset`}
       >
         <span aria-hidden="true" class="text-muted shrink-0">
           <IconInfo />
@@ -98,11 +81,7 @@ export function IssueNote(props: { children: JSX.Element }) {
 }
 
 // Where to get what is missing: down the same page, or out to another site.
-export function IssueGetLink(props: {
-  href: string;
-  describedby?: string;
-  children: JSX.Element;
-}) {
+export function IssueGetLink(props: { href: string; children: JSX.Element }) {
   return (
     <IssueLink
       href={props.href}
@@ -111,28 +90,29 @@ export function IssueGetLink(props: {
           <IconArrowDown />
         </Show>
       }
-      describedby={props.describedby}
     >
       {props.children}
     </IssueLink>
   );
 }
 
+// A pill. The focus ring (`base` layer) sits outside it, clear of its shadow.
 export function IssueLink(props: {
   href: string;
   icon: JSX.Element;
-  describedby?: string;
   children: JSX.Element;
 }) {
   return (
     <IssueOverlay>
       <a
         href={props.href}
-        aria-describedby={props.describedby}
-        class={`${pill} bg-white shadow-[0_0_0_0.06em_rgb(15_23_42/0.08),0_0.05em_0.14em_rgb(15_23_42/0.14)] transition-shadow hover:shadow-[0_0_0_0.06em_rgb(15_23_42/0.12),0_0.08em_0.24em_rgb(15_23_42/0.18)]`}
+        class={`${label} shadow-pill hover:shadow-pill-hover pointer-events-auto min-h-6 rounded-full bg-white font-semibold transition-shadow focus-visible:outline-offset-[max(2px,0.12em)]`}
         target={!props.href.startsWith("#") ? "_blank" : undefined}
       >
-        <PillIcon>{props.icon}</PillIcon>
+        {/* Decorative: the text says what the link does. */}
+        <span aria-hidden="true" class="shrink-0">
+          {props.icon}
+        </span>
         {props.children}
       </a>
     </IssueOverlay>
@@ -142,14 +122,11 @@ export function IssueLink(props: {
 // Over the rows a link stands for: their titles fade behind an 80% mask, and
 // the link sits in the middle. The mask starts at `--issue-inset`, which a
 // brief's rows set to their icon's width, so the icons stay clear and show
-// what is behind. Clicks pass through to the icons' titles.
+// what is behind; the pointer passes through to their titles.
 function IssueOverlay(props: { children: JSX.Element }) {
   return (
-    <div class="pointer-events-none absolute inset-0 z-1 flex items-center justify-center py-0.5 pl-[var(--issue-inset,0px)]">
-      <div class="bg-container/80 absolute inset-y-0 right-0 left-[var(--issue-inset,0px)]" />
-      <div class="relative flex max-w-full justify-center">
-        {props.children}
-      </div>
+    <div class="bg-container/80 pointer-events-none absolute inset-y-0 right-0 left-[var(--issue-inset,0px)] z-1 flex items-center justify-center py-0.5">
+      {props.children}
     </div>
   );
 }
