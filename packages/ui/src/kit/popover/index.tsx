@@ -11,11 +11,11 @@ import { isServer, Portal } from "solid-js/web";
 // A white background with a shadow on each edge that hides content: white
 // covers scroll with the content, the shadows stay with the box.
 const SCROLL_SHADOWS = [
-  "linear-gradient(#fff 40%, rgb(255 255 255 / 0)) center top / 100% 28px no-repeat local",
-  "linear-gradient(rgb(255 255 255 / 0), #fff 60%) center bottom / 100% 28px no-repeat local",
+  "linear-gradient(var(--color-surface) 40%, transparent) center top / 100% 28px no-repeat local",
+  "linear-gradient(transparent, var(--color-surface) 60%) center bottom / 100% 28px no-repeat local",
   "linear-gradient(rgb(15 23 42 / 0.1), rgb(15 23 42 / 0)) center top / 100% 8px no-repeat scroll",
   "linear-gradient(rgb(15 23 42 / 0), rgb(15 23 42 / 0.1)) center bottom / 100% 8px no-repeat scroll",
-  "#fff",
+  "var(--color-surface)",
 ].join(", ");
 
 export function Popover(props: {
@@ -42,6 +42,7 @@ export function Popover(props: {
     document.addEventListener("pointerdown", closeOnEvent, {
       passive: true,
     });
+    // An open popover holds the focus: focus leaving it closes it.
     document.addEventListener("focus", closeOnEvent, {
       capture: true,
       passive: true,
@@ -133,7 +134,7 @@ export function Popover(props: {
   const closeOnEscape = (event: KeyboardEvent) => {
     if (!open()) return;
 
-    // An open popover holds the focus: focus leaving it closes it.
+    // Escape closes it and gives the focus back to the trigger.
     if (event.key === "Escape") {
       setOpen(false);
       trigger.focus();
@@ -187,8 +188,11 @@ export function Popover(props: {
             <svg width="16px" height="8px" viewBox="0 0 255 127.5">
               <path
                 d="M 0,0 L 127.5,127.5 L 255,0"
-                fill="#fff"
-                stroke="#e2e8f0" // var(--color-border)
+                // Through `style`: an SVG attribute takes no `var()`.
+                style={{
+                  fill: "var(--color-surface)",
+                  stroke: "var(--color-border)",
+                }}
                 stroke-width="20"
               />
             </svg>
