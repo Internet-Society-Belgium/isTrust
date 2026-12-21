@@ -78,7 +78,7 @@ function SourceGroup(props: {
   return (
     <div class="border-border px-2.5 py-1.75 not-first:border-t">
       <div
-        class={`mb-px flex items-center gap-1 text-[11px] leading-4 ${props.verified === true ? "text-good font-semibold" : "text-muted font-medium"}`}
+        class={`mb-1.5 flex items-center gap-1 text-[11px] leading-4 ${props.verified === true ? "text-good font-semibold" : "text-muted font-medium"}`}
       >
         <span
           class={`flex-none text-[13px] ${props.verified === true ? "" : "text-dimmed"}`}
