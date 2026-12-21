@@ -18,7 +18,7 @@ export const nl: Translations = {
   "# year ago": "# jaar geleden",
   "# years ago": "# jaren geleden",
   "Also available on": "Ook beschikbaar op",
-  "Also declared to": "Ook opgegeven aan",
+  "Also stated by": "Ook vermeld door",
   "Analyze audio": "Audio analyseren",
   "Analyze frame": "Frame analyseren",
   "Analyze image": "Afbeelding analyseren",

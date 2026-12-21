@@ -18,7 +18,7 @@ export const fr: Translations = {
   "# year ago": "il y a # an",
   "# years ago": "il y a # ans",
   "Also available on": "Aussi disponible sur",
-  "Also declared to": "Également déclaré auprès de",
+  "Also stated by": "Également indiqué par",
   "Analyze audio": "Analyser l'audio",
   "Analyze frame": "Analyser la sous-page",
   "Analyze image": "Analyser l'image",

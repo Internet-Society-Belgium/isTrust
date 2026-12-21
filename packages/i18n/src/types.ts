@@ -18,7 +18,7 @@ export type Translated =
   | "# year ago"
   | "# years ago"
   | "Also available on"
-  | "Also declared to"
+  | "Also stated by"
   | "Analyze audio"
   | "Analyze frame"
   | "Analyze image"
