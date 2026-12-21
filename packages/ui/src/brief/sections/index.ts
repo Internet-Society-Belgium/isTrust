@@ -9,5 +9,5 @@ import { visit } from "./visit";
 export const sections = (env: BriefEnv): Section[] => [
   owner,
   domain,
-  visit(env.visits, env.lang),
+  visit(env.visits, env.lang, env.browser),
 ];

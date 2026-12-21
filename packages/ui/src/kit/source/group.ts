@@ -1,6 +1,7 @@
 // Where a finding comes from, and how far that source verified it.
 export interface SourceItem {
   organization: string;
+  detail?: string;
   country?: string;
   links: string[];
   verification?: "identity" | "legitimacy";

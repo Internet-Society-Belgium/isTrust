@@ -125,8 +125,9 @@ export const checks = {
 export type VisitReader = (domain: string) => Promise<string[]>;
 
 // The visit history, only where the app has a reader for it: not one of
-// `checks`, since not every app can run it. `browser` names its source.
-export const history = (read: VisitReader, browser: string) =>
+// `checks`, since not every app can run it. `browser` names its source, and
+// `detail` which browser it is, when known.
+export const history = (read: VisitReader, browser: string, detail?: string) =>
   defineCheck({
     id: "history",
     scope: "effective",
@@ -136,7 +137,13 @@ export const history = (read: VisitReader, browser: string) =>
     async run(name) {
       // ISO 8601 dates in UTC sort as text, earliest first.
       const visits = (await read(name)).sort();
-      const sources = [{ organization: browser, links: [] }];
+      const sources = [
+        {
+          organization: browser,
+          ...(detail === undefined ? {} : { detail }),
+          links: [],
+        },
+      ];
       return findings([keys.domain.history, [{ value: visits, sources }]]);
     },
   });

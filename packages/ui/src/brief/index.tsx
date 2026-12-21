@@ -5,6 +5,7 @@ export { BriefDebug } from "./components/debug";
 export { local_storage_cache } from "./model/local_storage_cache";
 export { createBrief } from "./model/create";
 export {
+  browser_name,
   unavailable_error,
   type BriefEnv,
   type UnavailableError,

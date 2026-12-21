@@ -1,5 +1,7 @@
 export interface Source {
   organization: string;
+  // Shown after the organization, muted, such as which browser.
+  detail?: string;
   country?: string;
   links: string[];
 }

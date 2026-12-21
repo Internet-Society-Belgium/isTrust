@@ -47,6 +47,7 @@ const visit_frequency = defineItem({
 export const visit = (
   visits: VisitReader | UnavailableError,
   lang: string,
+  browser?: string,
 ): Section =>
   requires(
     {
@@ -54,7 +55,5 @@ export const visit = (
       items: [first_visit, visit_frequency],
     },
     visits,
-    // "Your browser": a build can't tell a Chromium browser, such as Brave or
-    // Opera, from Google Chrome.
-    (read) => history(read, i18n("Your browser", lang)),
+    (read) => history(read, i18n("This browser", lang), browser),
   );
