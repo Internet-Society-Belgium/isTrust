@@ -18,6 +18,7 @@ export const fr: Translations = {
   "# year ago": "il y a # an",
   "# years ago": "il y a # ans",
   "Also available on": "Aussi disponible sur",
+  "Also declared to": "Également déclaré auprès de",
   "Analyze audio": "Analyser l'audio",
   "Analyze frame": "Analyser la sous-page",
   "Analyze image": "Analyser l'image",
@@ -55,6 +56,7 @@ export const fr: Translations = {
   "Legal mention": "Mentions légales",
   "Legitimacy formally verified": "Légitimité formellement vérifiée",
   Mission: "Mission",
+  "Never leaves this device.": "Ne quitte jamais cet appareil.",
   "Never visited": "Jamais visité",
   "New improved version": "Nouvelle version améliorée",
   Next: "Suivant",
@@ -85,7 +87,6 @@ export const fr: Translations = {
   "Registered less than 6 months ago": "Enregistré il y a moins de 6 mois",
   Registration: "Enregistrement",
   Reload: "Recharger",
-  "Same in other sources": "Identique dans d'autres sources",
   "Scientific research": "Recherche scientifique",
   Sources: "Sources",
   Submit: "Soumettre",
@@ -110,12 +111,11 @@ export const fr: Translations = {
   "Which personal data do we process":
     "Quelles sont les données personnelles que nous traitons ?",
   "Who we are": "Qui nous sommes",
+  "Your browser": "Votre navigateur",
   "Your browser does not support this video":
     "Votre navigateur ne prend pas en charge cette vidéo",
   "Your data stays with you. We track nothing and send zero data to our servers.":
     "Vos données restent avec vous. Nous ne suivons rien et n'envoyons aucune donnée à nos serveurs.",
-  "Your history on this device. Not shared.":
-    "Votre historique sur cet appareil. Non partagé.",
   and: "et",
   "https://www.dnsbelgium.be/en/secure/dnssec":
     "https://www.dnsbelgium.be/fr/securiser/dnssec",

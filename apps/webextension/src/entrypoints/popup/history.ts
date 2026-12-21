@@ -1,3 +1,4 @@
+import i18n from "@istrust/i18n";
 import type { VisitReader } from "@istrust/ui/brief/index";
 import { browser } from "#imports";
 
@@ -41,14 +42,9 @@ async function read(domain: string) {
   return visits;
 }
 
-const BROWSERS: Partial<Record<string, string>> = {
-  firefox: "Firefox",
-  edge: "Microsoft Edge",
-  "safari-macos": "Safari",
-  "safari-ios": "Safari",
-};
-
-export const visit_reader: VisitReader = {
-  browser: BROWSERS[import.meta.env.BROWSER] ?? "Google Chrome",
+// The source is named "Your browser": a build can't tell a Chromium browser,
+// such as Brave or Opera, from Google Chrome.
+export const visit_reader = (lang: string): VisitReader => ({
+  browser: i18n("Your browser", lang),
   read,
-};
+});

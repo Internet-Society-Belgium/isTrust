@@ -18,6 +18,7 @@ export const nl: Translations = {
   "# year ago": "# jaar geleden",
   "# years ago": "# jaren geleden",
   "Also available on": "Ook beschikbaar op",
+  "Also declared to": "Ook opgegeven aan",
   "Analyze audio": "Audio analyseren",
   "Analyze frame": "Frame analyseren",
   "Analyze image": "Afbeelding analyseren",
@@ -54,6 +55,7 @@ export const nl: Translations = {
   "Legal mention": "Wettelijke vermeldingen",
   "Legitimacy formally verified": "Legitimiteit formeel geverifieerd",
   Mission: "Missie",
+  "Never leaves this device.": "Verlaat dit apparaat nooit.",
   "Never visited": "Nooit bezocht",
   "New improved version": "Nieuwe verbeterde versie",
   Next: "Volgende",
@@ -85,7 +87,6 @@ export const nl: Translations = {
     "Minder dan 6 maanden geleden geregistreerd",
   Registration: "Registratie",
   Reload: "Vernieuwen",
-  "Same in other sources": "Hetzelfde in andere bronnen",
   "Scientific research": "Wetenschappelijk onderzoek",
   Sources: "Bronnen",
   Submit: "Verzenden",
@@ -110,12 +111,11 @@ export const nl: Translations = {
   "Which personal data do we process":
     "Welke persoonlijke gegevens verwerken wij?",
   "Who we are": "Wie wij zijn",
+  "Your browser": "Uw browser",
   "Your browser does not support this video":
     "Uw browser ondersteunt deze video niet",
   "Your data stays with you. We track nothing and send zero data to our servers.":
     "Uw gegevens blijven bij u. Wij tracken niets en sturen geen gegevens naar onze servers.",
-  "Your history on this device. Not shared.":
-    "Uw geschiedenis op dit apparaat. Niet gedeeld.",
   and: "en",
   "https://www.dnsbelgium.be/en/secure/dnssec":
     "https://www.dnsbelgium.be/nl/beveiligen/dnssec",

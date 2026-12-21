@@ -88,7 +88,7 @@ export function App() {
     // Safari and Firefox on Android give extensions no history API.
     visits:
       "history" in browser
-        ? visit_reader
+        ? visit_reader(lang)
         : unavailable_error(i18n("Browser doesn't share history", lang)),
   });
 

@@ -6,9 +6,8 @@ import { IconCalendar1, IconHistory } from "../../kit/icon";
 import type { UnavailableError } from "../model/env";
 import { defineItem, requires, type Section } from "./section";
 
-// Where the visits come from, under their source.
-const history_note = (lang: string) =>
-  i18n("Your history on this device. Not shared.", lang);
+// What happens to the visits, under their source: the user's browser.
+const history_note = (lang: string) => i18n("Never leaves this device.", lang);
 
 const first_visit = defineItem({
   testid: "first-visit",
