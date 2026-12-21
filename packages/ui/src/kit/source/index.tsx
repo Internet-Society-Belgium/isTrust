@@ -44,7 +44,7 @@ export function Source<S extends SourceItem>(props: {
         }
       >
         <Show when={split().verified.length > 0}>
-          <Group
+          <SourceGroup
             verified
             heading={i18n("Verified by", props.lang)}
             sources={split().verified}
@@ -52,7 +52,7 @@ export function Source<S extends SourceItem>(props: {
           />
         </Show>
         <Show when={split().others.length > 0}>
-          <Group
+          <SourceGroup
             heading={
               split().verified.length > 0
                 ? i18n("Same in other sources", props.lang)
@@ -68,7 +68,7 @@ export function Source<S extends SourceItem>(props: {
   );
 }
 
-function Group(props: {
+function SourceGroup(props: {
   verified?: boolean;
   heading: string;
   sources: SourceItem[];
