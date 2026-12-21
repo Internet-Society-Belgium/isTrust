@@ -47,7 +47,6 @@ const visit_frequency = defineItem({
 export const visit = (
   visits: VisitReader | UnavailableError,
   lang: string,
-  browser?: string,
 ): Section =>
   requires(
     {
@@ -55,5 +54,5 @@ export const visit = (
       items: [first_visit, visit_frequency],
     },
     visits,
-    (read) => history(read, i18n("This browser", lang), browser),
+    (read) => history(read, i18n("This browser", lang)),
   );

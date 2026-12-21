@@ -4,7 +4,6 @@ import i18n from "@istrust/i18n";
 import {
   Brief,
   BriefDebug,
-  browser_name,
   createBrief,
   local_storage_cache,
   unavailable_error,
@@ -91,13 +90,6 @@ export function App() {
       "history" in browser
         ? read_visits
         : unavailable_error(i18n("Browser doesn't share history", lang)),
-    // `userAgentData` is Chromium's only, and not yet in TypeScript's types.
-    browser: browser_name(
-      import.meta.env.BROWSER,
-      (navigator as { userAgentData?: { brands: { brand: string }[] } })
-        .userAgentData?.brands,
-      "brave" in navigator,
-    ),
   });
 
   return (

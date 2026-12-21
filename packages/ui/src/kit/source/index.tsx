@@ -94,14 +94,7 @@ function SourceGroup(props: {
           {(source) => (
             <div class="min-w-0">
               <div class="flex flex-wrap items-center gap-x-1.5 text-[13px] leading-4.25 font-medium">
-                <span class="min-w-0 wrap-anywhere">
-                  {source.organization}
-                  <Show when={source.detail}>
-                    {(detail) => (
-                      <span class="text-muted font-normal"> ({detail()})</span>
-                    )}
-                  </Show>
-                </span>
+                <span class="min-w-0 wrap-anywhere">{source.organization}</span>
                 <Show when={source.country}>
                   {(country) => (
                     <Country lang={props.lang} type="icon" value={country()} />
