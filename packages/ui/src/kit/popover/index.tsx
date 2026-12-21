@@ -8,16 +8,6 @@ import {
 } from "solid-js";
 import { isServer, Portal } from "solid-js/web";
 
-// A white background with a shadow on each edge that hides content: white
-// covers scroll with the content, the shadows stay with the box.
-const SCROLL_SHADOWS = [
-  "linear-gradient(var(--color-surface) 40%, transparent) center top / 100% 28px no-repeat local",
-  "linear-gradient(transparent, var(--color-surface) 60%) center bottom / 100% 28px no-repeat local",
-  "linear-gradient(rgb(15 23 42 / 0.1), rgb(15 23 42 / 0)) center top / 100% 8px no-repeat scroll",
-  "linear-gradient(rgb(15 23 42 / 0), rgb(15 23 42 / 0.1)) center bottom / 100% 8px no-repeat scroll",
-  "var(--color-surface)",
-].join(", ");
-
 export function Popover(props: {
   trigger: JSX.Element;
   triggerClass?: string;
@@ -209,7 +199,17 @@ export function Popover(props: {
               role="dialog"
               aria-label={props.label}
               class="ring-border max-h-59 w-max max-w-[min(17.5rem,100%)] min-w-30 overflow-y-auto overscroll-contain rounded-lg shadow-lg ring outline-none"
-              style={{ background: SCROLL_SHADOWS }}
+              // A white background with a shadow on each edge that hides
+              // content: white covers scroll with the content, the shadows
+              // stay with the box.
+              style={{
+                background: `
+                  linear-gradient(var(--color-surface) 40%, transparent) center top / 100% 28px no-repeat local,
+                  linear-gradient(transparent, var(--color-surface) 60%) center bottom / 100% 28px no-repeat local,
+                  linear-gradient(rgb(15 23 42 / 0.1), rgb(15 23 42 / 0)) center top / 100% 8px no-repeat scroll,
+                  linear-gradient(rgb(15 23 42 / 0), rgb(15 23 42 / 0.1)) center bottom / 100% 8px no-repeat scroll,
+                  var(--color-surface)`,
+              }}
               tabIndex={-1}
             >
               {props.children}
