@@ -26,9 +26,7 @@ export function SectionView(props: { brief: BriefModel; section: Section }) {
 
   return (
     <Frame title={props.section.title(env.lang)}>
-      {/* A cover's mask starts after the rows' icon (1em, then gap-2), so the
-          icons show what is behind it. */}
-      <div class="grid grid-cols-1 [--issue-inset:calc(1em+0.5rem)]">
+      <div class="grid grid-cols-1">
         <For each={props.section.items}>
           {(item, index) => {
             const view = props.brief.item(item.shows);
@@ -110,7 +108,8 @@ function ItemView(props: {
       class="relative flex items-center gap-2"
       style={{ "grid-column": "1", "grid-row": String(props.row) }}
     >
-      <div title={title()}>
+      {/* Above a cover's mask (z-1), so it still shows what is behind it. */}
+      <div title={title()} class="relative z-2">
         <Dynamic component={props.item.Icon} finding={props.findings.at(0)} />
       </div>
       {/* `async` builds on `kit` only (ADR-0006), so `Slot` takes the env as

@@ -116,13 +116,11 @@ export function IssueLink(props: {
   );
 }
 
-// Over the rows a link stands for: their titles fade behind an 80% mask, and
-// the link sits in the middle. The mask starts at `--issue-inset`, which a
-// brief's rows set to their icon's width, so the icons stay clear and show
-// what is behind; the pointer passes through to their titles.
+// Over the rows a link stands for: they fade behind an 80% mask, and the link
+// sits in the middle.
 function IssueOverlay(props: { children: JSX.Element }) {
   return (
-    <div class="bg-container/80 pointer-events-none absolute inset-y-0 right-0 left-[var(--issue-inset,0px)] z-1 flex items-center justify-center py-0.5">
+    <div class="bg-container/80 absolute inset-0 z-1 flex items-center justify-center py-0.5">
       {props.children}
     </div>
   );
