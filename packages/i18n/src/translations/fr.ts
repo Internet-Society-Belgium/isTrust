@@ -87,7 +87,6 @@ export const fr: Translations = {
   Reload: "Recharger",
   "Same in other sources": "Identique dans d'autres sources",
   "Scientific research": "Recherche scientifique",
-  Source: "Source",
   Sources: "Sources",
   Submit: "Soumettre",
   "Supported by": "Soutenu par",

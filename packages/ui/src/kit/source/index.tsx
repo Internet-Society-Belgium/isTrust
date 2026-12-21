@@ -55,9 +55,7 @@ export function Source(props: {
             heading={
               split().verified.length > 0
                 ? i18n("Same in other sources", props.lang)
-                : split().others.length > 1
-                  ? i18n("Sources", props.lang)
-                  : i18n("Source", props.lang)
+                : i18n("Sources", props.lang)
             }
             sources={split().others}
             lang={props.lang}

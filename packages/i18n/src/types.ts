@@ -79,7 +79,6 @@ export type Translated =
   | "Reload"
   | "Same in other sources"
   | "Scientific research"
-  | "Source"
   | "Sources"
   | "Submit"
   | "Supported by"

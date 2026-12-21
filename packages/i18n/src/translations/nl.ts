@@ -87,7 +87,6 @@ export const nl: Translations = {
   Reload: "Vernieuwen",
   "Same in other sources": "Hetzelfde in andere bronnen",
   "Scientific research": "Wetenschappelijk onderzoek",
-  Source: "Bron",
   Sources: "Bronnen",
   Submit: "Verzenden",
   "Supported by": "Ondersteund door",
