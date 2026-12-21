@@ -2,21 +2,23 @@ import * as lookup from "@istrust/lookup";
 import type { Context } from "./rule";
 
 // How many days a certificate authority may date a certificate before it was
-// issued: some backdate it, by up to a day.
+// issued: some backdate it by up to a day, and one more day is a margin.
 export const BACKDATED_DAYS = 2;
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 // A CA's verification with the date of its certificate: it is compared with
 // the domain's registration.
-const dated = (source: lookup.OwnerSource) =>
+const dated = (
+  source: lookup.OwnerSource,
+): source is lookup.OwnerSource & { issued: string } =>
   source.verifier === "ca" &&
   source.verification !== undefined &&
   source.issued !== undefined;
 
-// Whether a source verified the current registrant. A registry's verification
+// Whether a source verified the current owner. A registry's verification
 // always does. A CA's does when its certificate was issued after the domain's
-// registration: one issued before was issued to an earlier registrant (the
+// registration: one issued before was issued to an earlier owner (the
 // domain was deleted and registered again). Without either date, it counts.
 // While the registration date may still come, a dated one doesn't count yet.
 export function current(source: lookup.OwnerSource, ctx: Context) {
@@ -24,12 +26,12 @@ export function current(source: lookup.OwnerSource, ctx: Context) {
   if (!dated(source) || ctx.registered === undefined) return true;
   if (ctx.registered === "pending") return false;
   return (
-    new Date(source.issued ?? "").getTime() >=
+    new Date(source.issued).getTime() >=
     ctx.registered.getTime() - BACKDATED_DAYS * DAY_MS
   );
 }
 
-// How far a finding about the owner is verified for the current registrant:
+// How far a finding about the owner is verified for the current owner:
 // `verified` by a current source; `pending` while only a CA verified it and
 // the registration date may still come; `outdated` when only a CA verified it,
 // before the registration; `declared` otherwise.

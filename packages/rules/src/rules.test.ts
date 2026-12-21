@@ -188,6 +188,13 @@ describe("not confirmed", () => {
     expect(individual.test(full, CONTEXT, [full, given])).toBe(false);
   });
 
+  test("a full name is not confirmed when one verified name is not part of it", () => {
+    const full = owner("Jane Smith", REGISTRY);
+    const given = owner("JANE", CA_IDENTITY);
+    const surname = owner("DOE", CA_IDENTITY);
+    expect(individual.test(full, CONTEXT, [full, given, surname])).toBe(true);
+  });
+
   test("a full name is not confirmed by another person's name", () => {
     const full = owner("Jane Smith", REGISTRY);
     const other = owner("Mallory", CA_IDENTITY);
