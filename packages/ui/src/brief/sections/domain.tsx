@@ -1,13 +1,14 @@
 import i18n from "@istrust/i18n";
 import { keys } from "@istrust/lookup";
-import { Match, Show, Switch } from "solid-js";
+import { Show } from "solid-js";
 import { DatePastPeriod } from "../../kit/date";
 import {
-  IconCalendar1,
+  IconCalendarPlus,
   IconShield,
   IconShieldCheck,
   IconShieldX,
 } from "../../kit/icon";
+import { after_mount } from "../../kit/motion";
 import { TermDNSSEC } from "../../kit/term";
 import { defineItem, type Section } from "./section";
 
@@ -16,7 +17,7 @@ const registration = defineItem({
   shows: keys.domain.registration,
   rules: ["domain.registered-6-months", "domain.registered-1-year"],
   title: (lang) => i18n("Registration", lang),
-  Icon: IconCalendar1,
+  Icon: IconCalendarPlus,
   Content: (props) => (
     <>
       <Show when={props.index === 0} fallback={i18n("and", props.lang)}>
@@ -36,16 +37,25 @@ const dnssec = defineItem({
       {i18n("Protection with", props.lang)} <TermDNSSEC lang={props.lang} />
     </>
   ),
-  Icon: (props) => (
-    <Switch fallback={<IconShield />}>
-      <Match when={props.finding?.value === true}>
-        <IconShieldCheck />
-      </Match>
-      <Match when={props.finding?.value === false}>
-        <IconShieldX />
-      </Match>
-    </Switch>
-  ),
+  // A plain shield until DNSSEC answers. A shield that changes after the
+  // first render fades in (`keyed` makes a new one for each icon).
+  Icon: (props) => {
+    const arrived = after_mount();
+    const shield = () => {
+      const value = props.finding?.value;
+      if (value === undefined) return IconShield;
+      return value ? IconShieldCheck : IconShieldX;
+    };
+    return (
+      <Show when={shield()} keyed>
+        {(Shield) => (
+          <span class="flex" classList={{ "animate-fade-in": arrived() }}>
+            <Shield />
+          </span>
+        )}
+      </Show>
+    );
+  },
   Content: (props) => (
     <>
       <Show

@@ -40,7 +40,7 @@ export function IconUser() {
   );
 }
 
-export function IconBriefcase() {
+export function IconBuilding() {
   return (
     <svg
       xmlns="http://www.w3.org/2000/svg"
@@ -56,14 +56,17 @@ export function IconBriefcase() {
         stroke-linejoin="round"
         stroke-width="2"
       >
-        <path d="M12 12h.01M16 6V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2m14 7a18.15 18.15 0 0 1-20 0" />
-        <rect width="20" height="14" x="2" y="6" rx="2" />
+        <path d="M10 12h4" />
+        <path d="M10 8h4" />
+        <path d="M14 21v-3a2 2 0 0 0-4 0v3" />
+        <path d="M6 10H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-2" />
+        <path d="M6 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16" />
       </g>
     </svg>
   );
 }
 
-export function IconMapPin() {
+export function IconEarth() {
   return (
     <svg
       xmlns="http://www.w3.org/2000/svg"
@@ -79,8 +82,10 @@ export function IconMapPin() {
         stroke-linejoin="round"
         stroke-width="2"
       >
-        <path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0" />
-        <circle cx="12" cy="10" r="3" />
+        <path d="M21.54 15H17a2 2 0 0 0-2 2v4.54" />
+        <path d="M7 3.34V5a3 3 0 0 0 3 3 2 2 0 0 1 2 2c0 1.1.9 2 2 2a2 2 0 0 0 2-2c0-1.1.9-2 2-2h3.17" />
+        <path d="M11 21.95V18a2 2 0 0 0-2-2 2 2 0 0 1-2-2v-1a2 2 0 0 0-2-2H2.05" />
+        <circle cx="12" cy="12" r="10" />
       </g>
     </svg>
   );
@@ -174,7 +179,7 @@ export function IconShield() {
   );
 }
 
-export function IconCalendarCheck() {
+export function IconHistory() {
   return (
     <svg
       xmlns="http://www.w3.org/2000/svg"
@@ -190,9 +195,9 @@ export function IconCalendarCheck() {
         stroke-linejoin="round"
         stroke-width="2"
       >
-        <path d="M8 2v4m8-4v4" />
-        <rect width="18" height="18" x="3" y="4" rx="2" />
-        <path d="M3 10h18M9 16l2 2l4-4" />
+        <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+        <path d="M3 3v5h5" />
+        <path d="M12 7v5l4 2" />
       </g>
     </svg>
   );
@@ -450,6 +455,33 @@ export function IconOctagonAlert() {
         stroke-width="2"
         d="M12 16h.01M12 8v4m3.312-10a2 2 0 0 1 1.414.586l4.688 4.688A2 2 0 0 1 22 8.688v6.624a2 2 0 0 1-.586 1.414l-4.688 4.688a2 2 0 0 1-1.414.586H8.688a2 2 0 0 1-1.414-.586l-4.688-4.688A2 2 0 0 1 2 15.312V8.688a2 2 0 0 1 .586-1.414l4.688-4.688A2 2 0 0 1 8.688 2z"
       />
+    </svg>
+  );
+}
+
+export function IconCalendarPlus() {
+  return (
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      width="1em"
+      height="1em"
+      viewBox="0 0 24 24"
+      data-copyright="Icon from Lucide by Lucide Contributors - https://github.com/lucide-icons/lucide/blob/main/LICENSE"
+    >
+      <g
+        fill="none"
+        stroke="currentColor"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        stroke-width="2"
+      >
+        <path d="M16 18h6" />
+        <path d="M16 2v3" />
+        <path d="M19 15v6" />
+        <path d="M21 11.5V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h8.3" />
+        <path d="M3 9h18" />
+        <path d="M8 2v3" />
+      </g>
     </svg>
   );
 }

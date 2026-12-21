@@ -1,7 +1,7 @@
 import i18n from "@istrust/i18n";
 import { keys } from "@istrust/lookup";
 import { Country } from "../../kit/country";
-import { IconBriefcase, IconMapPin, IconUser } from "../../kit/icon";
+import { IconBuilding, IconEarth, IconUser } from "../../kit/icon";
 import { ListAdditionalItem } from "../../kit/list";
 import { defineItem, type Section } from "./section";
 
@@ -23,7 +23,7 @@ const organization = defineItem({
   shows: keys.owner.organization,
   rules: ["owner.privacy-organization", "owner.proxy-organization"],
   title: (lang) => i18n("Organization name", lang),
-  Icon: IconBriefcase,
+  Icon: IconBuilding,
   Content: (props) => (
     <ListAdditionalItem index={props.index}>
       {props.finding.value}
@@ -35,7 +35,7 @@ const country = defineItem({
   testid: "country",
   shows: keys.owner.country,
   title: (lang) => i18n("Country of residence", lang),
-  Icon: IconMapPin,
+  Icon: IconEarth,
   Content: (props) => (
     <ListAdditionalItem index={props.index}>
       <Country lang={props.lang} value={props.finding.value} type="text" />

@@ -1,10 +1,11 @@
 import i18n from "@istrust/i18n";
 import { ErrorBoundary, JSX, Match, Show, Switch } from "solid-js";
 import { Issue } from "../kit/issue";
+import { after_mount } from "../kit/motion";
 import { Spinner } from "../kit/spinner";
-import { CheckState, item_state, ItemState } from "./state";
+import { ItemState } from "./state";
 
-export type { CheckState } from "./state";
+export { item_state, type CheckState, type ItemState } from "./state";
 
 // The `data-state` markers (idle, loading, error, empty, ready, unavailable)
 // are hooks for the E2E tests in tests/e2e-chrome: they don't
@@ -41,31 +42,43 @@ function Fault(props: {
   );
 }
 
-// Nothing to show: muted text.
-function Quiet(props: { state: ItemState["state"]; children: JSX.Element }) {
+// Nothing to show: muted text. It fades in when it arrives after a wait.
+function Quiet(props: {
+  state: ItemState["state"];
+  fade?: boolean;
+  children: JSX.Element;
+}) {
   return (
-    <p data-state={props.state} class="text-muted">
+    <p
+      data-state={props.state}
+      class="text-muted"
+      classList={{ "animate-fade-in": props.fade }}
+    >
       {props.children}
     </p>
   );
 }
 
-// One item's slot: the state it is in, from the checks that declare its key,
-// and its children once one of them found data. The boundary catches what fails
-// while drawing the children.
+// One item's slot: the state it is in (`item_state` of the checks that
+// declare its key), and its children once one of them found data. The
+// boundary catches what fails while drawing the children.
 export function Slot(props: {
   base?: string;
   lang: string;
   description: JSX.Element;
-  checks: CheckState[];
+  state: ItemState;
   children: JSX.Element;
 }) {
-  const view = () => item_state(props.checks);
-  const state = () => view().state;
+  const state = () => props.state.state;
   const more = () => {
-    const current = view();
+    const current = props.state;
     return current.state === "ready" && current.more;
   };
+  // What arrives after the slot is on screen fades in where the spinner was.
+  // The spinner leaves at once, so nothing moves while it is visible. What is
+  // there from the start shows without motion, and a reload keeps the ready
+  // box, so its kept data doesn't move either.
+  const arrived = after_mount();
   return (
     <ErrorBoundary
       fallback={(error: Error) => (
@@ -88,7 +101,7 @@ export function Slot(props: {
           </div>
         </Match>
         <Match when={state() === "empty"}>
-          <Quiet state="empty">
+          <Quiet state="empty" fade={arrived()}>
             {i18n("No information available", props.lang)}
           </Quiet>
         </Match>
@@ -97,7 +110,14 @@ export function Slot(props: {
           <Quiet state="error">{props.description}</Quiet>
         </Match>
         <Match when={state() === "ready"}>
-          <div data-state="ready" class="contents">
+          {/* A box of its own, so it fades as one. It takes the row's gap
+              (`gap-[inherit]`), and a spinner for more data sits by the last
+              value, where the next one will appear. */}
+          <div
+            data-state="ready"
+            class="flex min-w-0 items-end gap-[inherit]"
+            classList={{ "animate-fade-in": arrived() }}
+          >
             {props.children}
             <Show when={more()}>
               <Pending />

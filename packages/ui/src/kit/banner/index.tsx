@@ -18,24 +18,35 @@ const TONE = {
   },
 };
 
-// A message above the brief, coloured by its tone.
+// A message above the brief, coloured by its tone. When it `arrives` (rather
+// than being there from the start), it opens its own space, so what is below
+// glides down instead of jumping; for users who ask for less motion, it fades.
 export function Banner(props: {
   type: "good" | "warning" | "bad";
+  arrives?: boolean;
   children: JSX.Element;
 }) {
   return (
     <div
       data-testid="banner"
       data-type={props.type}
-      class="mb-2 flex items-center justify-center"
+      class="mb-2 grid grid-rows-[1fr]"
+      classList={{
+        "motion-safe:animate-open motion-reduce:animate-fade-in": props.arrives,
+      }}
     >
-      <div class={`${TONE[props.type].class} rounded-lg border px-2.5 py-1.5`}>
-        <div class="flex items-center justify-center gap-0.5">
-          <div class="p-1">
-            <Dynamic component={TONE[props.type].Icon} />
-          </div>
+      {/* The row that opens clips what it holds while it is smaller. */}
+      <div class="flex min-h-0 items-center justify-center overflow-hidden">
+        <div
+          class={`${TONE[props.type].class} rounded-lg border px-2.5 py-1.5`}
+        >
+          <div class="flex items-center justify-center gap-0.5">
+            <div class="p-1">
+              <Dynamic component={TONE[props.type].Icon} />
+            </div>
 
-          {props.children}
+            {props.children}
+          </div>
         </div>
       </div>
     </div>
