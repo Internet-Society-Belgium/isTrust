@@ -88,6 +88,8 @@ export async function get_data(
   }
 
   if (!answered && failure !== undefined) throw failure;
+
+  return certificateData;
 }
 
 // A new source object per finding: merging updates sources in place. A CA's

@@ -74,9 +74,9 @@ export const checks = {
       );
       return await label_owner(
         findings(
-          [keys.owner.individual, data?.individuals ?? []],
-          [keys.owner.organization, data?.organizations ?? []],
-          [keys.owner.country, data?.countries ?? []],
+          [keys.owner.individual, data.individuals],
+          [keys.owner.organization, data.organizations],
+          [keys.owner.country, data.countries],
         ),
         env.cache,
       );
