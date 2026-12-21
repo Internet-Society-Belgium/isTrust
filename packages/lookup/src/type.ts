@@ -56,7 +56,7 @@ export function improve_findings<T, S extends Source>(
 ) {
   let match: Finding<T, S> | undefined;
   for (const existing of findings) {
-    if (normalize(existing.value) === normalize(finding.value)) {
+    if (same(existing.value, finding.value)) {
       match = existing;
       break;
     }
@@ -103,10 +103,10 @@ function improve_sources<S extends Source>(sources: S[], source: S) {
   for (const existing of sources) {
     if (
       issued(existing) === issued(source) &&
-      normalize(existing.organization) === normalize(source.organization) &&
+      same(existing.organization, source.organization) &&
       (existing.country === undefined ||
         source.country === undefined ||
-        normalize(existing.country) === normalize(source.country))
+        same(existing.country, source.country))
     ) {
       match = existing;
       break;
@@ -169,21 +169,17 @@ export function improve_links(links: string[], link: string) {
   return links;
 }
 
-// The form two values are compared in: same letters, case and accents ignored.
-export function normalize(value: unknown) {
-  if (typeof value === "string") {
-    return (
-      value
-        .normalize("NFKD")
-        // Accents go, letters and digits of every script stay.
-        .replaceAll(/\p{M}/gu, "")
-        .replaceAll(/[^\p{L}\p{N}\s]/gu, "")
-        .trim()
-        .toLowerCase()
-    );
-  }
+// Whether two values are the same: names ignore case, accents, punctuation and
+// spaces. The locale is fixed so every user merges findings the same way.
+const NAMES = new Intl.Collator("en", {
+  sensitivity: "base",
+  ignorePunctuation: true,
+});
 
-  return value;
+export function same(a: unknown, b: unknown) {
+  return typeof a === "string" && typeof b === "string"
+    ? NAMES.compare(a, b) === 0
+    : a === b;
 }
 
 export interface Cache {

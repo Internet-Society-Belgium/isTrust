@@ -400,6 +400,12 @@ describe("verification before the registration", () => {
     expect(standing(ca("2024-01-12T12:00:00.000Z"), CONTEXT)).toBe("outdated");
   });
 
+  test("the margin counts in days, whatever the registration's time", () => {
+    const late = { ...CONTEXT, registered: new Date("2024-01-15T10:00:00Z") };
+    expect(standing(ca("2024-01-13"), late)).toBe("verified");
+    expect(standing(ca("2024-01-12"), late)).toBe("outdated");
+  });
+
   test("without a registration date, a CA's verification counts", () => {
     const old = ca("2023-05-01");
     const undated = { now: CONTEXT.now };

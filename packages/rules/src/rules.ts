@@ -47,7 +47,7 @@ function not_confirmed(
     // Only a declared finding: an outdated one has its own alert, and one still
     // being checked may turn out verified.
     if (standing(finding, ctx) !== "declared") return false;
-    // A name `normalize` leaves no words of can't be compared.
+    // A name of punctuation only can't be compared.
     if (words(finding.value).length === 0) return false;
     const verified = all
       .filter((other) => other !== finding && verified_by_any(other, ctx))
@@ -57,23 +57,19 @@ function not_confirmed(
   };
 }
 
-// The words of a name, compared the way findings merge (case, accents and
-// punctuation ignored); a hyphen separates words.
-function words(value: string) {
-  return String(lookup.normalize(value.replaceAll("-", " ")))
-    .split(/\s+/)
-    .filter((word) => word !== "");
-}
+// The words of a name; a hyphen separates words, and a word of punctuation
+// only is none.
+const words = (value: string) =>
+  value.split(/[\s\p{Pd}]+/u).filter((word) => !lookup.same(word, ""));
 
 // One of the verified names, compared the way findings merge: a domain may have
 // several verified organizations.
 const same_name = (verified: string[], declared: string) =>
-  verified.some(
-    (name) => lookup.normalize(name) === lookup.normalize(declared),
-  );
+  verified.some((name) => lookup.same(name, declared));
 
 const contains = (outer: string[], inner: string[]) =>
-  inner.length > 0 && inner.every((word) => outer.includes(word));
+  inner.length > 0 &&
+  inner.every((word) => outer.some((other) => lookup.same(other, word)));
 
 // A certificate lists an individual's given name and surname as separate
 // names, or a full name with a middle name: each verified name confirms a

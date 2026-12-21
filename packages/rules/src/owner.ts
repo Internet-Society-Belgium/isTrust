@@ -25,9 +25,12 @@ export function current(source: lookup.OwnerSource, ctx: Context) {
   if (source.verification === undefined) return false;
   if (!dated(source) || ctx.registered === undefined) return true;
   if (ctx.registered === "pending") return false;
+  // Both dates as days: `issued` is a day, and a registration's time of day
+  // must not shrink the margin.
+  const registered_day = Math.floor(ctx.registered.getTime() / DAY_MS) * DAY_MS;
   return (
     new Date(source.issued).getTime() >=
-    ctx.registered.getTime() - BACKDATED_DAYS * DAY_MS
+    registered_day - BACKDATED_DAYS * DAY_MS
   );
 }
 
