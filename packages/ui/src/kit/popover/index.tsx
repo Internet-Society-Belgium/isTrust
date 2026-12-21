@@ -1,4 +1,11 @@
-import { createSignal, JSX, onCleanup, onMount, Show } from "solid-js";
+import {
+  createSignal,
+  createUniqueId,
+  JSX,
+  onCleanup,
+  onMount,
+  Show,
+} from "solid-js";
 import { isServer, Portal } from "solid-js/web";
 
 // A white background with a shadow on each edge that hides content: white
@@ -14,9 +21,12 @@ const SCROLL_SHADOWS = [
 export function Popover(props: {
   trigger: JSX.Element;
   triggerClass?: string;
+  // Names the trigger and the dialog for screen readers.
+  label: string;
   children: JSX.Element;
 }) {
   const [open, setOpen] = createSignal<boolean>(false);
+  const id = createUniqueId();
 
   let trigger!: HTMLButtonElement;
   let container!: HTMLDivElement;
@@ -24,7 +34,8 @@ export function Popover(props: {
   let content!: HTMLDivElement;
 
   onMount(() => {
-    document.addEventListener("resize", resize, { passive: true });
+    // Only `window` receives `resize`.
+    window.addEventListener("resize", resize, { passive: true });
     document.addEventListener("scroll", resize, { passive: true });
 
     document.addEventListener("keydown", closeOnEscape, { passive: true });
@@ -38,7 +49,7 @@ export function Popover(props: {
   });
 
   onCleanup(() => {
-    document.removeEventListener("resize", resize);
+    window.removeEventListener("resize", resize);
     document.removeEventListener("scroll", resize);
 
     document.removeEventListener("keydown", closeOnEscape);
@@ -134,7 +145,13 @@ export function Popover(props: {
     if (!open()) return;
 
     if (event.key === "Escape") {
+      // Focus goes back to the trigger only if it was in the popover.
+      const focused = document.activeElement;
+      const inside =
+        focused !== null &&
+        (trigger.contains(focused) || content.contains(focused));
       setOpen(false);
+      if (inside) trigger.focus();
     }
   };
 
@@ -162,8 +179,14 @@ export function Popover(props: {
             setOpen(true);
 
             resize();
+            // Into the popover, so Tab reaches its links next.
+            content.focus({ preventScroll: true });
           }
         }}
+        aria-label={props.label}
+        aria-haspopup="dialog"
+        aria-expanded={open()}
+        aria-controls={open() ? id : undefined}
         class={`${props.triggerClass !== undefined ? props.triggerClass : ""} rounded-full p-1 transition-colors`}
       >
         {props.trigger}
@@ -193,7 +216,10 @@ export function Popover(props: {
           >
             <div
               ref={content}
-              class="ring-border max-h-59 w-60 max-w-full overflow-y-auto overscroll-contain rounded-lg shadow-lg ring"
+              id={id}
+              role="dialog"
+              aria-label={props.label}
+              class="ring-border max-h-59 w-60 max-w-full overflow-y-auto overscroll-contain rounded-lg shadow-lg ring outline-none"
               style={{ background: SCROLL_SHADOWS }}
               tabIndex={-1}
             >

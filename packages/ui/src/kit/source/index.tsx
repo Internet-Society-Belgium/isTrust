@@ -52,6 +52,7 @@ export function Source(props: {
     <Show when={props.sources.length > 0}>
       <Popover
         trigger={<IconInfo />}
+        label={i18n("Sources", props.lang)}
         triggerClass={
           props.type === undefined
             ? "hover:bg-container-darker"
