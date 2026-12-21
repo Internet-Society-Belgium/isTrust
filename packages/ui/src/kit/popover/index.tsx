@@ -204,7 +204,7 @@ export function Popover(props: {
               id={id}
               role="dialog"
               aria-label={props.label}
-              class="ring-border max-h-59 w-60 max-w-full overflow-y-auto overscroll-contain rounded-lg shadow-lg ring outline-none"
+              class="ring-border max-h-59 w-max max-w-[min(17.5rem,100%)] min-w-30 overflow-y-auto overscroll-contain rounded-lg shadow-lg ring outline-none"
               style={{ background: SCROLL_SHADOWS }}
               tabIndex={-1}
             >

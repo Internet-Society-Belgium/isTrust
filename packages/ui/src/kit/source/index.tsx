@@ -1,12 +1,7 @@
 import i18n from "@istrust/i18n";
 import { For, Show } from "solid-js";
 import { Country } from "../country";
-import {
-  IconArrowUpRight,
-  IconInfo,
-  IconSearch,
-  IconShieldCheck,
-} from "../icon";
+import { IconArrowUpRight, IconInfo, IconShieldCheck } from "../icon";
 import { Popover } from "../popover";
 import { link_label, split_sources, type SourceItem } from "./group";
 
@@ -75,54 +70,54 @@ function Group(props: {
   local?: boolean;
 }) {
   return (
-    <div class="border-border px-2.5 pt-2 pb-1.5 not-first:border-t">
+    <div class="border-border px-2.5 py-1.75 not-first:border-t">
       <div
-        class={`mb-0.5 flex items-center gap-1.5 text-[11.5px] leading-4 ${props.verified === true ? "text-good font-semibold" : "text-muted font-medium"}`}
+        class={`mb-px flex items-center gap-1 text-[11px] leading-4 ${props.verified === true ? "text-good font-semibold" : "text-muted font-medium"}`}
       >
-        <span
-          class={`flex-none text-base ${props.verified === true ? "" : "text-dimmed"}`}
-        >
-          <Show when={props.verified} fallback={<IconSearch />}>
+        <Show when={props.verified}>
+          <span class="flex-none text-[13px]">
             <IconShieldCheck />
-          </Show>
-        </span>
+          </span>
+        </Show>
         <span class="min-w-0 wrap-anywhere">{props.heading}</span>
       </div>
-      <For each={props.sources}>
-        {(source) => (
-          <div class="min-w-0 py-0.75 pl-5.5">
-            <div class="flex flex-wrap items-center gap-x-1.5 text-[13px] leading-4.5 font-medium">
-              <span class="min-w-0 wrap-anywhere">{source.organization}</span>
-              <Show when={source.country}>
-                {(country) => (
-                  <Country lang={props.lang} type="icon" value={country()} />
-                )}
+      <div class="flex flex-col gap-1.25">
+        <For each={props.sources}>
+          {(source) => (
+            <div class="min-w-0">
+              <div class="flex flex-wrap items-center gap-x-1.5 text-[13px] leading-4.25 font-medium">
+                <span class="min-w-0 wrap-anywhere">{source.organization}</span>
+                <Show when={source.country}>
+                  {(country) => (
+                    <Country lang={props.lang} type="icon" value={country()} />
+                  )}
+                </Show>
+              </div>
+              <Show when={props.local === true}>
+                <span class="text-muted block text-[11.5px] leading-4">
+                  {i18n("Your history on this device. Not shared.", props.lang)}
+                </span>
               </Show>
+              <For each={source.links}>
+                {(link) => (
+                  <a
+                    href={link}
+                    target="_blank"
+                    class="group text-muted flex w-fit max-w-full items-center gap-0.75 text-[11.5px] leading-4.25"
+                  >
+                    <span class="min-w-0 truncate underline-offset-2 group-hover:underline">
+                      {link_label(link)}
+                    </span>
+                    <span class="flex-none text-[9px]">
+                      <IconArrowUpRight />
+                    </span>
+                  </a>
+                )}
+              </For>
             </div>
-            <Show when={props.local === true}>
-              <span class="text-muted block text-[11.5px] leading-4">
-                {i18n("Your history on this device. Not shared.", props.lang)}
-              </span>
-            </Show>
-            <For each={source.links}>
-              {(link) => (
-                <a
-                  href={link}
-                  target="_blank"
-                  class="group text-muted flex w-fit max-w-full items-center gap-0.75 text-[11.5px] leading-4.25"
-                >
-                  <span class="min-w-0 truncate underline-offset-2 group-hover:underline">
-                    {link_label(link)}
-                  </span>
-                  <span class="flex-none text-[9px]">
-                    <IconArrowUpRight />
-                  </span>
-                </a>
-              )}
-            </For>
-          </div>
-        )}
-      </For>
+          )}
+        </For>
+      </div>
     </div>
   );
 }
