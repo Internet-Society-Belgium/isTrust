@@ -44,11 +44,7 @@ export function Issue(props: {
       <Match when={true}>
         <IssueLink
           href={issueURL("bug", issueBug(props.error.message, props.check))}
-          icon={
-            <span class="text-bad">
-              <IconOctagonAlert />
-            </span>
-          }
+          icon={<IconGitHub />}
         >
           {i18n("Unexpected error", props.lang)}
         </IssueLink>
@@ -93,7 +89,7 @@ export function IssueGetLink(props: { href: string; children: JSX.Element }) {
 
 // A pill. Its sizes, shadow and focus gap are in `em`, so it keeps its look
 // when the user enlarges the text; the focus ring (`base` layer) sits outside
-// it, clear of its shadow.
+// it, clear of its shadow. Its icon, after the text, shows where it goes.
 export function IssueLink(props: {
   href: string;
   icon: JSX.Element;
@@ -103,14 +99,14 @@ export function IssueLink(props: {
     <IssueOverlay>
       <a
         href={props.href}
-        class="pointer-events-auto inline-flex min-h-6 max-w-full items-center gap-[0.4em] rounded-full bg-white py-[0.14em] pr-[0.8em] pl-[0.65em] text-left text-sm leading-[1.3] font-semibold text-balance shadow-[0_0_0_0.06em_rgb(15_23_42/0.08),0_0.05em_0.14em_rgb(15_23_42/0.14)] transition-shadow hover:shadow-[0_0_0_0.06em_rgb(15_23_42/0.12),0_0.08em_0.24em_rgb(15_23_42/0.18)] focus-visible:outline-offset-[max(2px,0.12em)]"
+        class="pointer-events-auto inline-flex min-h-6 max-w-full items-center gap-[0.4em] rounded-full bg-white py-[0.14em] pr-[0.65em] pl-[0.8em] text-left text-sm leading-[1.3] font-semibold text-balance shadow-[0_0_0_0.06em_rgb(15_23_42/0.08),0_0.05em_0.14em_rgb(15_23_42/0.14)] transition-shadow hover:shadow-[0_0_0_0.06em_rgb(15_23_42/0.12),0_0.08em_0.24em_rgb(15_23_42/0.18)] focus-visible:outline-offset-[max(2px,0.12em)]"
         target={!props.href.startsWith("#") ? "_blank" : undefined}
       >
+        {props.children}
         {/* Decorative: the text says what the link does. */}
         <span aria-hidden="true" class="shrink-0">
           {props.icon}
         </span>
-        {props.children}
       </a>
     </IssueOverlay>
   );
