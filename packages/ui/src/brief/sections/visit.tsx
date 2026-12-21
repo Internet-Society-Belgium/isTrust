@@ -6,11 +6,16 @@ import { IconCalendar1, IconHistory } from "../../kit/icon";
 import type { UnavailableError } from "../model/env";
 import { defineItem, requires, type Section } from "./section";
 
+// Where the visits come from, under their source.
+const history_note = (lang: string) =>
+  i18n("Your history on this device. Not shared.", lang);
+
 const first_visit = defineItem({
   testid: "first-visit",
   shows: keys.domain.history,
   rules: ["domain.never-visited", "domain.first-visit-today"],
   title: (lang) => i18n("First visit", lang),
+  sourceNote: history_note,
   Icon: IconCalendar1,
   Content: (props) => (
     <Show when={props.finding.value.at(0)}>
@@ -29,6 +34,7 @@ const visit_frequency = defineItem({
   shows: keys.domain.history,
   rules: ["domain.not-enough-history"],
   title: (lang) => i18n("Frequency of visits", lang),
+  sourceNote: history_note,
   Icon: IconHistory,
   Content: (props) => (
     <>

@@ -26,8 +26,8 @@ export function Source<S extends SourceItem>(props: {
   // The sources that verified the claim: they come first.
   // eslint-disable-next-line no-unused-vars
   verified?: (source: S) => boolean;
-  // Read from the browser on this device, as the visit history.
-  local?: boolean;
+  // Said under each source, such as where its data stays.
+  note?: string;
   type?: "good" | "warning" | "bad";
 }) {
   const split = () => split_sources(props.sources, props.verified);
@@ -60,7 +60,7 @@ export function Source<S extends SourceItem>(props: {
             }
             sources={split().others}
             lang={props.lang}
-            local={props.local}
+            note={props.note}
           />
         </Show>
       </Popover>
@@ -73,7 +73,7 @@ function SourceGroup(props: {
   heading: string;
   sources: SourceItem[];
   lang: string;
-  local?: boolean;
+  note?: string;
 }) {
   return (
     <div class="border-border px-2.5 py-1.75 not-first:border-t">
@@ -101,10 +101,12 @@ function SourceGroup(props: {
                   )}
                 </Show>
               </div>
-              <Show when={props.local === true}>
-                <span class="text-muted block text-[11.5px] leading-4">
-                  {i18n("Your history on this device. Not shared.", props.lang)}
-                </span>
+              <Show when={props.note}>
+                {(note) => (
+                  <span class="text-muted block text-[11.5px] leading-4">
+                    {note()}
+                  </span>
+                )}
               </Show>
               <For each={source.links}>
                 {(link) => (

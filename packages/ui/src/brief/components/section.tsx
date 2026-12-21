@@ -1,4 +1,4 @@
-import * as lookup from "@istrust/lookup";
+import type * as lookup from "@istrust/lookup";
 import { createMemo, For, Show, useContext } from "solid-js";
 import { Dynamic } from "solid-js/web";
 import { item_state, Slot, type CheckState } from "../../async";
@@ -130,7 +130,7 @@ function ItemView(props: {
             <EvidenceSource
               finding={finding()}
               owner={props.item.shows.subject === "owner"}
-              local={props.item.shows === lookup.keys.domain.history}
+              note={props.item.sourceNote?.(env.lang)}
             />
           )}
         >
