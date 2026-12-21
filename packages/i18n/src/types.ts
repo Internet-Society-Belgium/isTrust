@@ -17,6 +17,7 @@ export type Translated =
   | "# months ago"
   | "# year ago"
   | "# years ago"
+  | "Allow access to history"
   | "Also available on"
   | "Analyze audio"
   | "Analyze frame"

@@ -71,7 +71,7 @@ export function App(props: { lang: string }) {
       // Each language has its own page, so `lang` never changes here.
       // eslint-disable-next-line solid/reactivity
       i18n("Only available in the extension", props.lang),
-      "#_get",
+      { link: "#_get" },
     ),
   });
 

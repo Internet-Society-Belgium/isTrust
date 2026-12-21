@@ -1,6 +1,7 @@
 // The Chrome extension (apps/webextension, MV3 build), offline: every service
 // answers from scenarios/istrust.org.json. Chromium also covers Edge.
 import i18n from "@istrust/i18n";
+import { fake_history } from "../fixtures/history";
 import {
   domain,
   expect,
@@ -27,6 +28,38 @@ test("checks the active tab", async ({ context, open_popup }) => {
     i18n("Not protected with", lang),
   );
   await expect(popup.getByTestId("first-visit")).toBeVisible();
+});
+
+// History is an optional permission: a new install hasn't granted it, so the
+// Visit section offers it instead of the visits.
+test("asks before reading the history", async ({ open_popup }) => {
+  const popup = await open_popup(domain);
+  await wait_for_results(popup);
+  await expect(
+    popup.getByRole("button", { name: i18n("Allow access to history", lang) }),
+  ).toBeVisible();
+});
+
+test("reads the history once the user allows it", async ({
+  context,
+  open_popup,
+}) => {
+  await fake_history(context, `https://${domain}/`, 30);
+  const popup = await open_popup(domain);
+  await wait_for_results(popup);
+  await expect(ready(popup, "first-visit")).toHaveCount(0);
+
+  await popup
+    .getByRole("button", { name: i18n("Allow access to history", lang) })
+    .click();
+
+  await wait_for_results(popup);
+  await expect(ready(popup, "first-visit")).toContainText(
+    i18n("First visited", lang),
+  );
+  await expect(
+    popup.getByRole("button", { name: i18n("Allow access to history", lang) }),
+  ).toHaveCount(0);
 });
 
 test("checks a domain from the context menu", async ({ open_popup }) => {

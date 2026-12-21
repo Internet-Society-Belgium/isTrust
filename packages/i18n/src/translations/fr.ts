@@ -17,6 +17,7 @@ export const fr: Translations = {
   "# months ago": "il y a # mois",
   "# year ago": "il y a # an",
   "# years ago": "il y a # ans",
+  "Allow access to history": "Autoriser l'accès à l'historique",
   "Also available on": "Aussi disponible sur",
   "Analyze audio": "Analyser l'audio",
   "Analyze frame": "Analyser la sous-page",

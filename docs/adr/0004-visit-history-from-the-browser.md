@@ -5,6 +5,7 @@ Past interactions build trust, and a first visit to a site the user believes the
 ## Consequences
 
 - A visit finding is an estimate from known data. Its source is the browser (Firefox, Google Chrome, Microsoft Edge, Safari), so the user can see where it comes from.
+- Reading the history is an optional permission. Installing the extension doesn't ask for it: until the user grants it with the button in the Visit section, the section shows that button in place of the visits, and the history check doesn't run. The popup opens again when the permission is granted or revoked. A user who updates from a version that required the permission keeps it. The Firefox build also runs on Android, so its manifest offers the permission there too, where the popup doesn't ask for it.
 - Where the browser has no history API for extensions (Safari, Firefox on Android), the extension has no visit history and says the browser doesn't share it. We don't fill the gap with our own storage.
 - The website has no visit history at all, and points to the extension.
 - The history check is not one of the checks every app runs: `lookup.history(reader)` builds it from the reader the extension gives, and the Visit section runs it (ADR-0006). The reader gives only the browser's name and the dates: the check builds the finding and its source.

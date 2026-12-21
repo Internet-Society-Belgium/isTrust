@@ -3,7 +3,12 @@ import { createMemo, For, Show, useContext } from "solid-js";
 import { Dynamic } from "solid-js/web";
 import { item_state, Slot, type CheckState } from "../../async";
 import { EnvContext, EvidenceRow, EvidenceSource } from "../../evidence";
-import { Issue, IssueGetLink, IssueNote } from "../../kit/issue";
+import {
+  Issue,
+  IssueGetButton,
+  IssueGetLink,
+  IssueNote,
+} from "../../kit/issue";
 import { List } from "../../kit/list";
 import type { BriefModel } from "../model/create";
 import type { UnavailableError } from "../model/env";
@@ -71,21 +76,29 @@ export function SectionView(props: { brief: BriefModel; section: Section }) {
   );
 }
 
-// Why the app can't find what a section shows, as the app gave it: a
-// link when it says where to get it, a note otherwise.
+// Why the app can't find what a section shows, as the app gave it: a link
+// when it says where to get it, a button when the app can get it on a click,
+// a note otherwise.
 function Unavailable(props: { error: UnavailableError }) {
   const env = useContext(EnvContext);
 
   return (
     <Show
-      when={props.error.link}
+      when={props.error.remedy}
       fallback={<IssueNote>{props.error.description}</IssueNote>}
     >
-      {(link) => (
-        <IssueGetLink href={`${env.base ?? ""}${link()}`}>
-          {props.error.description}
-        </IssueGetLink>
-      )}
+      {(remedy) => {
+        const given = remedy();
+        return "link" in given ? (
+          <IssueGetLink href={`${env.base ?? ""}${given.link}`}>
+            {props.error.description}
+          </IssueGetLink>
+        ) : (
+          <IssueGetButton onClick={given.action}>
+            {props.error.description}
+          </IssueGetButton>
+        );
+      }}
     </Show>
   );
 }

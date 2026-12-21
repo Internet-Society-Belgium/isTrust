@@ -7,5 +7,6 @@ export { createBrief } from "./model/create";
 export {
   unavailable_error,
   type BriefEnv,
+  type Remedy,
   type UnavailableError,
 } from "./model/env";
