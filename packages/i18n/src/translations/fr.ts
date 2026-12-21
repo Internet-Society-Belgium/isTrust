@@ -30,6 +30,7 @@ export const fr: Translations = {
   "Browser doesn't share history": "Historique non partagé par le navigateur",
   Configuring: "Configuration",
   "Country of residence": "Pays de résidence",
+  "Differs from the verified name": "Diffère du nom vérifié",
   Domain: "Domaine",
   "Domain name": "Nom de domaine",
   "Feature not available": "Fonctionnalité non disponible",
@@ -95,6 +96,8 @@ export const fr: Translations = {
   "Unexpected error": "Erreur inattendue",
   "Used to mask the real owner":
     "Utilisé pour masquer le véritable propriétaire",
+  "Verified before the current registration":
+    "Vérifié avant l'enregistrement actuel",
   "Verify the trustworthiness of any website":
     "Vérifiez la fiabilité de n'importe quel site web",
   "View document": "Voir le document",

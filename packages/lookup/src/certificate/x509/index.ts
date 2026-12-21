@@ -32,7 +32,9 @@ export function get_data(cert: X509Certificate) {
     verification = "identity";
   }
 
-  const data: X509Data = {};
+  // The day the certificate became valid: certificates of one CA issued that
+  // day are one source.
+  const data: X509Data = { issued: cert.notBefore.toISOString().slice(0, 10) };
   if (verification !== undefined) {
     data.verification = verification;
   }

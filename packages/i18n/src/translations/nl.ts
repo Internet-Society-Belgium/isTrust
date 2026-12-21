@@ -30,6 +30,7 @@ export const nl: Translations = {
   "Browser doesn't share history": "Browser deelt geschiedenis niet",
   Configuring: "Configureren",
   "Country of residence": "Land van verblijf",
+  "Differs from the verified name": "Verschilt van de geverifieerde naam",
   Domain: "Domein",
   "Domain name": "Domeinnaam",
   "Feature not available": "Functie niet beschikbaar",
@@ -95,6 +96,8 @@ export const nl: Translations = {
   "Unexpected error": "Onverwachte fout",
   "Used to mask the real owner":
     "Gebruikt om de werkelijke eigenaar te maskeren",
+  "Verified before the current registration":
+    "Geverifieerd vóór de huidige registratie",
   "Verify the trustworthiness of any website":
     "Controleer de betrouwbaarheid van elke website",
   "View document": "Bekijk document",

@@ -11,7 +11,7 @@ import { CertificateData } from "./type";
 import { X509Data } from "./x509/type";
 
 const DATA_SOURCE: {
-  get: (domain: string) => Promise<X509Data[]>;
+  get: (domain: string, signal?: AbortSignal) => Promise<X509Data[]>;
   cors: boolean;
 }[] = [
   {
@@ -28,7 +28,13 @@ const DATA_SOURCE: {
   },
 ];
 
-export async function get_data(domain: string, canBypassCORS: boolean) {
+// The certificates of the first source that has some. Throws when no source
+// could be read (none said there are no certificates), or once `signal` aborts.
+export async function get_data(
+  domain: string,
+  canBypassCORS: boolean,
+  signal?: AbortSignal,
+) {
   const certificateData: CertificateData = {
     individuals: [],
     organizations: [],
@@ -45,8 +51,19 @@ export async function get_data(domain: string, canBypassCORS: boolean) {
     .sort((a, b) => a.sort - b.sort)
     .map(({ value }) => value);
 
+  let failure: Error | undefined;
+  let answered = false;
   for (const dataSource of dataSources) {
-    const x509sData = await dataSource.get(domain);
+    let x509sData: X509Data[];
+    try {
+      x509sData = await dataSource.get(domain, signal);
+    } catch (error) {
+      if (signal?.aborted === true) throw error;
+      console.error(error);
+      failure = error as Error;
+      continue;
+    }
+    answered = true;
 
     if (x509sData.length === 0) continue;
 
@@ -69,17 +86,22 @@ export async function get_data(domain: string, canBypassCORS: boolean) {
 
     return certificateData;
   }
+
+  if (!answered && failure !== undefined) throw failure;
 }
 
-// A new source object per finding: merging updates sources in place.
+// A new source object per finding: merging updates sources in place. A CA's
+// verification carries the issue date of its certificate: the rules compare it
+// with the domain's registration (a certificate issued before it verified an
+// earlier owner).
 function ca_sources(x509Data: X509Data): OwnerSource[] {
   if (x509Data.issuer === undefined) return [];
   if (x509Data.verification === undefined) return [{ ...x509Data.issuer }];
-  return [
-    {
-      ...x509Data.issuer,
-      verification: x509Data.verification,
-      verifier: "ca",
-    },
-  ];
+  const source: OwnerSource = {
+    ...x509Data.issuer,
+    verification: x509Data.verification,
+    verifier: "ca",
+  };
+  if (x509Data.issued !== undefined) source.issued = x509Data.issued;
+  return [source];
 }

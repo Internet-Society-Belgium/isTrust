@@ -1,9 +1,10 @@
-import { expect, test } from "vitest";
+import { describe, expect, test } from "vitest";
 import {
   Finding,
   improve_findings,
   merge_findings,
   OwnerFinding,
+  same,
   Source,
 } from "./type";
 
@@ -465,4 +466,33 @@ test("a plain source has no verification", () => {
     verification: "identity",
   };
   expect(source.organization).toBe("Registry");
+});
+
+describe("same", () => {
+  test.each([
+    ["José", "Jose"],
+    ["S.A.", "SA"],
+    ["Coca-Cola", "Coca Cola"],
+    ["Shop & Co", "Shop  Co"],
+    ["Straße", "Strasse"],
+    ["Łukasz", "Lukasz"],
+    ["ΟΔΟΣ", "οδοσ"],
+  ])("%s is %s", (a, b) => {
+    expect(same(a, b)).toBe(true);
+  });
+
+  test.each([
+    ["Газпром", "Роснефть"],
+    ["किताब", "कताब"],
+    ["Shop БВ", "Shop BV"],
+  ])("%s is not %s", (a, b) => {
+    expect(same(a, b)).toBe(false);
+  });
+
+  test("compares other values as they are", () => {
+    const value = ["a"];
+    expect(same(value, value)).toBe(true);
+    expect(same(["a"], ["a"])).toBe(false);
+    expect(same(1, "1")).toBe(false);
+  });
 });
