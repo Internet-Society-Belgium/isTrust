@@ -22,6 +22,30 @@
   --breakpoint-xs: 26rem;
 }
 
+/* One motion: quick to start, slow to settle, so what changes comes to rest
+   instead of drawing the eye. What arrives fades in; a banner also opens its
+   own space, so what is below glides down. For users who ask for less motion,
+   use `motion-reduce:` to keep the fade and drop the rest. */
+@theme {
+  --ease-settle: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --animate-fade-in: fade-in 220ms var(--ease-settle);
+  --animate-open: open 320ms var(--ease-settle);
+
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @keyframes open {
+    from {
+      grid-template-rows: 0fr;
+      margin-bottom: 0;
+      opacity: 0;
+    }
+  }
+}
+
 @layer base {
   html {
     color: oklch(20.8% 0.042 265.755); /* slate 900 */

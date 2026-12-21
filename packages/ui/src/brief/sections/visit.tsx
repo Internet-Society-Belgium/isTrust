@@ -2,7 +2,7 @@ import i18n from "@istrust/i18n";
 import { history, keys, type VisitReader } from "@istrust/lookup";
 import { Show } from "solid-js";
 import { DateFrequency, DatePastPeriod } from "../../kit/date";
-import { IconCalendar1, IconCalendarCheck } from "../../kit/icon";
+import { IconCalendar1, IconHistory } from "../../kit/icon";
 import type { UnavailableError } from "../model/env";
 import { defineItem, requires, type Section } from "./section";
 
@@ -29,7 +29,7 @@ const visit_frequency = defineItem({
   shows: keys.domain.history,
   rules: ["domain.not-enough-history"],
   title: (lang) => i18n("Frequency of visits", lang),
-  Icon: IconCalendarCheck,
+  Icon: IconHistory,
   Content: (props) => (
     <>
       {i18n("Visited", props.lang)}{" "}

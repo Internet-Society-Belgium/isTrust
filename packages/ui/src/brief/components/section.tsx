@@ -2,6 +2,7 @@ import type * as lookup from "@istrust/lookup";
 import { createMemo, For, Show, useContext } from "solid-js";
 import { Dynamic } from "solid-js/web";
 import { Slot, type CheckState } from "../../async";
+import { item_state } from "../../async/state";
 import { EnvContext, EvidenceRow, EvidenceSource } from "../../evidence";
 import { Issue, IssueGetLink, IssueNote } from "../../kit/issue";
 import { List } from "../../kit/list";
@@ -108,7 +109,11 @@ function ItemView(props: {
       style={{ "grid-column": "1", "grid-row": String(props.row) }}
     >
       <div title={title()}>
-        <Dynamic component={props.item.Icon} finding={props.findings.at(0)} />
+        <Dynamic
+          component={props.item.Icon}
+          finding={props.findings.at(0)}
+          state={item_state(props.checks).state}
+        />
       </div>
       {/* `async` builds on `kit` only (ADR-0006), so `Slot` takes the env as
           props, not from `EnvContext`. */}

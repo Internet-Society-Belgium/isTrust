@@ -1,5 +1,12 @@
 import i18n from "@istrust/i18n";
-import { ErrorBoundary, JSX, Match, Show, Switch } from "solid-js";
+import {
+  createComputed,
+  ErrorBoundary,
+  JSX,
+  Match,
+  Show,
+  Switch,
+} from "solid-js";
 import { Issue } from "../kit/issue";
 import { Spinner } from "../kit/spinner";
 import { CheckState, item_state, ItemState } from "./state";
@@ -42,9 +49,16 @@ function Fault(props: {
 }
 
 // Nothing to show: muted text.
-function Quiet(props: { state: ItemState["state"]; children: JSX.Element }) {
+function Quiet(props: {
+  state: ItemState["state"];
+  class?: string;
+  children: JSX.Element;
+}) {
   return (
-    <p data-state={props.state} class="text-muted">
+    <p
+      data-state={props.state}
+      class={["text-muted", props.class].filter(Boolean).join(" ")}
+    >
       {props.children}
     </p>
   );
@@ -66,6 +80,16 @@ export function Slot(props: {
     const current = view();
     return current.state === "ready" && current.more;
   };
+  // What arrives after a wait fades in where the spinner was. The spinner
+  // leaves at once, so nothing moves while it is visible. What is there from
+  // the start (no domain yet, a reload's kept data) shows without motion.
+  // `waited` is a plain variable, read once as each branch is created: a CSS
+  // animation runs when its element is inserted, so the class is enough.
+  let waited = false;
+  createComputed(() => {
+    if (state() === "loading") waited = true;
+  });
+  const arriving = () => (waited ? "animate-fade-in" : "");
   return (
     <ErrorBoundary
       fallback={(error: Error) => (
@@ -88,7 +112,7 @@ export function Slot(props: {
           </div>
         </Match>
         <Match when={state() === "empty"}>
-          <Quiet state="empty">
+          <Quiet state="empty" class={arriving()}>
             {i18n("No information available", props.lang)}
           </Quiet>
         </Match>
@@ -97,7 +121,13 @@ export function Slot(props: {
           <Quiet state="error">{props.description}</Quiet>
         </Match>
         <Match when={state() === "ready"}>
-          <div data-state="ready" class="contents">
+          {/* A box of its own, so it fades as one. It takes the row's gap
+              (`gap-[inherit]`), and a spinner for more data sits by the last
+              value, where the next one will appear. */}
+          <div
+            data-state="ready"
+            class={`flex min-w-0 items-end gap-[inherit] ${arriving()}`}
+          >
             {props.children}
             <Show when={more()}>
               <Pending />

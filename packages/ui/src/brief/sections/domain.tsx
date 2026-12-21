@@ -1,22 +1,24 @@
 import i18n from "@istrust/i18n";
 import { keys } from "@istrust/lookup";
-import { Match, Show, Switch } from "solid-js";
+import { For, Show } from "solid-js";
 import { DatePastPeriod } from "../../kit/date";
 import {
-  IconCalendar1,
+  IconCalendarPlus,
   IconShield,
   IconShieldCheck,
+  IconShieldQuestionMark,
   IconShieldX,
 } from "../../kit/icon";
 import { TermDNSSEC } from "../../kit/term";
 import { defineItem, type Section } from "./section";
+import { shield, type Shield } from "./shield";
 
 const registration = defineItem({
   testid: "registration",
   shows: keys.domain.registration,
   rules: ["domain.registered-6-months", "domain.registered-1-year"],
   title: (lang) => i18n("Registration", lang),
-  Icon: IconCalendar1,
+  Icon: IconCalendarPlus,
   Content: (props) => (
     <>
       <Show when={props.index === 0} fallback={i18n("and", props.lang)}>
@@ -27,6 +29,13 @@ const registration = defineItem({
   ),
 });
 
+const SHIELDS: Record<Shield, typeof IconShield> = {
+  unknown: IconShield,
+  protected: IconShieldCheck,
+  unprotected: IconShieldX,
+  unanswered: IconShieldQuestionMark,
+};
+
 const dnssec = defineItem({
   testid: "dnssec",
   shows: keys.server.dnssec,
@@ -36,16 +45,34 @@ const dnssec = defineItem({
       {i18n("Protection with", props.lang)} <TermDNSSEC lang={props.lang} />
     </>
   ),
-  Icon: (props) => (
-    <Switch fallback={<IconShield />}>
-      <Match when={props.finding?.value === true}>
-        <IconShieldCheck />
-      </Match>
-      <Match when={props.finding?.value === false}>
-        <IconShieldX />
-      </Match>
-    </Switch>
-  ),
+  // All the shields share one cell, so a change cross-fades: the one `current`
+  // names is shown, the others fade out. Transitions don't run on the first
+  // render, so nothing moves until the shield changes.
+  Icon: (props) => {
+    const current = () => shield(props.finding?.value, props.state);
+    return (
+      <span class="grid">
+        <For each={Object.keys(SHIELDS) as Shield[]}>
+          {(key) => {
+            const Icon = SHIELDS[key];
+            return (
+              <span
+                aria-hidden={key !== current()}
+                class="ease-settle col-start-1 row-start-1 flex transition"
+                classList={{
+                  "opacity-100 duration-240": key === current(),
+                  "opacity-0 scale-92 duration-160 motion-reduce:scale-100":
+                    key !== current(),
+                }}
+              >
+                <Icon />
+              </span>
+            );
+          }}
+        </For>
+      </span>
+    );
+  },
   Content: (props) => (
     <>
       <Show
