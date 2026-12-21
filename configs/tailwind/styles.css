@@ -11,9 +11,13 @@
   --color-elevated: oklch(96.8% 0.007 247.896); /* slate 100 */
   --color-accented: oklch(86.9% 0.022 252.894); /* slate 300 */
   --color-dimmed: oklch(70.4% 0.04 256.788); /* slate 400 */
-  --color-muted: oklch(55.4% 0.046 257.417); /* slate 500 */
+  /* slate 600: secondary text, 6.9:1 on the container (WCAG AA). */
+  --color-muted: oklch(44.6% 0.043 257.281); /* slate 600 */
 
   --color-primary: #07f;
+  /* The primary colour dark enough for white text: 6.5:1, and 7.6:1 hovered. */
+  --color-primary-dark: #0058c7;
+  --color-primary-darker: #004aa8;
 
   --color-good: oklch(62.7% 0.194 149.214); /* green 600 */
   --color-warning: oklch(66.6% 0.179 58.318); /* amber 600 */
