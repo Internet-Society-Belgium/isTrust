@@ -45,7 +45,6 @@ export const nl: Translations = {
     "Voor vragen over privacy of gegevensbescherming kunt u contact opnemen met",
   "Individual name": "Naam van individu",
   "Individual verified": "Individu geverifieerd",
-  "Information provided": "Informatie verstrekt",
   "Known to be malicious": "Bekend als schadelijk",
   "Known to provide disposable email":
     "Bekend om wegwerp-e-mailadressen aan te bieden",
@@ -86,7 +85,10 @@ export const nl: Translations = {
     "Minder dan 6 maanden geleden geregistreerd",
   Registration: "Registratie",
   Reload: "Vernieuwen",
+  "Same in other sources": "Hetzelfde in andere bronnen",
   "Scientific research": "Wetenschappelijk onderzoek",
+  Source: "Bron",
+  Sources: "Bronnen",
   Submit: "Verzenden",
   "Supported by": "Ondersteund door",
   "The tool was improved with concepts developed in the context of a master thesis in the field of cyber security":
@@ -98,6 +100,7 @@ export const nl: Translations = {
     "Gebruikt om de werkelijke eigenaar te maskeren",
   "Verified before the current registration":
     "Geverifieerd vóór de huidige registratie",
+  "Verified by": "Geverifieerd door",
   "Verify the trustworthiness of any website":
     "Controleer de betrouwbaarheid van elke website",
   "View document": "Bekijk document",
@@ -112,15 +115,13 @@ export const nl: Translations = {
     "Uw browser ondersteunt deze video niet",
   "Your data stays with you. We track nothing and send zero data to our servers.":
     "Uw gegevens blijven bij u. Wij tracken niets en sturen geen gegevens naar onze servers.",
+  "Your history on this device. Not shared.":
+    "Uw geschiedenis op dit apparaat. Niet gedeeld.",
   and: "en",
-  by: "door",
-  declared: "opgegeven",
   "https://www.dnsbelgium.be/en/secure/dnssec":
     "https://www.dnsbelgium.be/nl/beveiligen/dnssec",
-  "identity verified": "identiteit geverifieerd",
   "is operated by Internet Society Chapter Belgium vzw/asbl (non-profit organization)":
     "wordt beheerd door Internet Society Chapter Belgium vzw/asbl (vereniging zonder winstoogmerk)",
-  "legitimacy verified": "legitimiteit geverifieerd",
   "less than 1 day a year": "minder dan 1 dag per jaar",
   now: "nu",
 };

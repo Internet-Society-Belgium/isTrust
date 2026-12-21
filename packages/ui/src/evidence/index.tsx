@@ -25,8 +25,10 @@ export const EnvContext = createContext<EvidenceEnv>({
 // Where a finding comes from.
 export function EvidenceSource(props: {
   finding: lookup.Finding<unknown, lookup.OwnerSource>;
-  // A claim about the owner: shows how far each source verified it.
+  // A claim about the owner: shows the sources that verified it first.
   owner?: boolean;
+  // Read from the browser on this device.
+  local?: boolean;
   type?: Tone;
 }) {
   const env = useContext(EnvContext);
@@ -35,6 +37,7 @@ export function EvidenceSource(props: {
       lang={env.lang}
       sources={props.finding.sources}
       owner={props.owner}
+      local={props.local}
       type={props.type}
     />
   );

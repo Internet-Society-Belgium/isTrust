@@ -1,6 +1,16 @@
 import { createSignal, JSX, onCleanup, onMount, Show } from "solid-js";
 import { isServer, Portal } from "solid-js/web";
 
+// A white background with a shadow on each edge that hides content: white
+// covers scroll with the content, the shadows stay with the box.
+const SCROLL_SHADOWS = [
+  "linear-gradient(#fff 40%, rgb(255 255 255 / 0)) center top / 100% 28px no-repeat local",
+  "linear-gradient(rgb(255 255 255 / 0), #fff 60%) center bottom / 100% 28px no-repeat local",
+  "linear-gradient(rgb(15 23 42 / 0.1), rgb(15 23 42 / 0)) center top / 100% 8px no-repeat scroll",
+  "linear-gradient(rgb(15 23 42 / 0), rgb(15 23 42 / 0.1)) center bottom / 100% 8px no-repeat scroll",
+  "#fff",
+].join(", ");
+
 export function Popover(props: {
   trigger: JSX.Element;
   triggerClass?: string;
@@ -169,7 +179,7 @@ export function Popover(props: {
             <svg width="16px" height="8px" viewBox="0 0 255 127.5">
               <path
                 d="M 0,0 L 127.5,127.5 L 255,0"
-                fill="#f8fafc" // var(--color-background)
+                fill="#fff"
                 stroke="#e2e8f0" // var(--color-border)
                 stroke-width="20"
               />
@@ -183,7 +193,8 @@ export function Popover(props: {
           >
             <div
               ref={content}
-              class="bg-background ring-border rounded-lg p-2 shadow-lg ring"
+              class="ring-border max-h-59 w-60 max-w-full overflow-y-auto overscroll-contain rounded-lg shadow-lg ring"
+              style={{ background: SCROLL_SHADOWS }}
               tabIndex={-1}
             >
               {props.children}

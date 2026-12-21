@@ -46,7 +46,6 @@ export const fr: Translations = {
     "Pour toute question relative à la confidentialité ou à la protection des données, veuillez contacter",
   "Individual name": "Nom de l'individu",
   "Individual verified": "Individu vérifié",
-  "Information provided": "Information fournie",
   "Known to be malicious": "Connu pour être malveillant",
   "Known to provide disposable email":
     "Connu pour fournir des e-mails jetables",
@@ -86,7 +85,10 @@ export const fr: Translations = {
   "Registered less than 6 months ago": "Enregistré il y a moins de 6 mois",
   Registration: "Enregistrement",
   Reload: "Recharger",
+  "Same in other sources": "Identique dans d'autres sources",
   "Scientific research": "Recherche scientifique",
+  Source: "Source",
+  Sources: "Sources",
   Submit: "Soumettre",
   "Supported by": "Soutenu par",
   "The tool was improved with concepts developed in the context of a master thesis in the field of cyber security":
@@ -98,6 +100,7 @@ export const fr: Translations = {
     "Utilisé pour masquer le véritable propriétaire",
   "Verified before the current registration":
     "Vérifié avant l'enregistrement actuel",
+  "Verified by": "Vérifié par",
   "Verify the trustworthiness of any website":
     "Vérifiez la fiabilité de n'importe quel site web",
   "View document": "Voir le document",
@@ -112,15 +115,13 @@ export const fr: Translations = {
     "Votre navigateur ne prend pas en charge cette vidéo",
   "Your data stays with you. We track nothing and send zero data to our servers.":
     "Vos données restent avec vous. Nous ne suivons rien et n'envoyons aucune donnée à nos serveurs.",
+  "Your history on this device. Not shared.":
+    "Votre historique sur cet appareil. Non partagé.",
   and: "et",
-  by: "par",
-  declared: "déclaré",
   "https://www.dnsbelgium.be/en/secure/dnssec":
     "https://www.dnsbelgium.be/fr/securiser/dnssec",
-  "identity verified": "identité vérifiée",
   "is operated by Internet Society Chapter Belgium vzw/asbl (non-profit organization)":
     "est géré par Internet Society Chapter Belgium vzw/asbl (association sans but lucratif)",
-  "legitimacy verified": "légitimité vérifiée",
   "less than 1 day a year": "moins d'un jour par an",
   now: "maintenant",
 };
