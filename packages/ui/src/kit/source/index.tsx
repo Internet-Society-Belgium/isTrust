@@ -55,7 +55,7 @@ export function Source<S extends SourceItem>(props: {
           <SourceGroup
             heading={
               split().verified.length > 0
-                ? i18n("Same in other sources", props.lang)
+                ? i18n("Also declared to", props.lang)
                 : i18n("Sources", props.lang)
             }
             sources={split().others}
