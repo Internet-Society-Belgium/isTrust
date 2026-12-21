@@ -52,3 +52,15 @@ test("digicert.com", async () => {
     }
   }
 });
+
+// google.com has hundreds of thousands of certificates: listing them takes
+// more than 10 minutes.
+test("google.com", { timeout: 20 * 60 * 1000 }, async () => {
+  const data = await get_data("google.com", true);
+
+  expect(data).toStrictEqual({
+    countries: [],
+    individuals: [],
+    organizations: [],
+  } satisfies typeof data);
+});
