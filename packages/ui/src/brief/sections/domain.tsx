@@ -27,20 +27,12 @@ const registration = defineItem({
   ),
 });
 
-// A plain shield until DNSSEC answers.
-const SHIELDS = {
-  unknown: IconShield,
-  protected: IconShieldCheck,
-  unprotected: IconShieldX,
-};
-type Shield = keyof typeof SHIELDS;
-
-const shield = (protection?: boolean): Shield =>
-  protection === undefined
-    ? "unknown"
-    : protection
-      ? "protected"
-      : "unprotected";
+// Each DNSSEC answer and its shield: a plain one until DNSSEC answers.
+const SHIELDS = [
+  [undefined, IconShield],
+  [true, IconShieldCheck],
+  [false, IconShieldX],
+] as const;
 
 const dnssec = defineItem({
   testid: "dnssec",
@@ -51,34 +43,31 @@ const dnssec = defineItem({
       {i18n("Protection with", props.lang)} <TermDNSSEC lang={props.lang} />
     </>
   ),
-  // All the shields share one cell, so a change cross-fades: the one `current`
-  // names is shown, the others fade out. Transitions don't run on the first
+  // All the shields share one cell, so a change cross-fades: the one for the
+  // answer is shown, the others fade out. Transitions don't run on the first
   // render, so nothing moves until the shield changes.
-  Icon: (props) => {
-    const current = () => shield(props.finding?.value);
-    return (
-      <span class="grid">
-        <For each={Object.keys(SHIELDS) as Shield[]}>
-          {(key) => {
-            const Icon = SHIELDS[key];
-            return (
-              <span
-                aria-hidden={key !== current()}
-                class="ease-settle col-start-1 row-start-1 flex transition"
-                classList={{
-                  "opacity-100 duration-240": key === current(),
-                  "opacity-0 scale-92 duration-160 motion-reduce:scale-100":
-                    key !== current(),
-                }}
-              >
-                <Icon />
-              </span>
-            );
-          }}
-        </For>
-      </span>
-    );
-  },
+  Icon: (props) => (
+    <span class="grid">
+      <For each={SHIELDS}>
+        {([answer, Icon]) => {
+          const shown = () => props.finding?.value === answer;
+          return (
+            <span
+              aria-hidden={!shown()}
+              class="ease-settle col-start-1 row-start-1 flex transition"
+              classList={{
+                "opacity-100 duration-240": shown(),
+                "opacity-0 scale-92 duration-160 motion-reduce:scale-100":
+                  !shown(),
+              }}
+            >
+              <Icon />
+            </span>
+          );
+        }}
+      </For>
+    </span>
+  ),
   Content: (props) => (
     <>
       <Show
