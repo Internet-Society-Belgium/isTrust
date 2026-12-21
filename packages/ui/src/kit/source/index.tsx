@@ -1,7 +1,12 @@
 import i18n from "@istrust/i18n";
 import { For, Show } from "solid-js";
 import { Country } from "../country";
-import { IconArrowUpRight, IconInfo, IconShieldCheck } from "../icon";
+import {
+  IconArrowUpRight,
+  IconInfo,
+  IconSearch,
+  IconShieldCheck,
+} from "../icon";
 import { Popover } from "../popover";
 import { link_label, split_sources, type SourceItem } from "./group";
 
@@ -74,11 +79,13 @@ function Group(props: {
       <div
         class={`mb-px flex items-center gap-1 text-[11px] leading-4 ${props.verified === true ? "text-good font-semibold" : "text-muted font-medium"}`}
       >
-        <Show when={props.verified}>
-          <span class="flex-none text-[13px]">
+        <span
+          class={`flex-none text-[13px] ${props.verified === true ? "" : "text-dimmed"}`}
+        >
+          <Show when={props.verified} fallback={<IconSearch />}>
             <IconShieldCheck />
-          </span>
-        </Show>
+          </Show>
+        </span>
         <span class="min-w-0 wrap-anywhere">{props.heading}</span>
       </div>
       <div class="flex flex-col gap-1.25">
