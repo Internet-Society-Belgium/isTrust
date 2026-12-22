@@ -18,3 +18,18 @@ export interface BriefEnv extends lookup.Env {
   base?: string;
   visits: lookup.VisitReader | UnavailableError;
 }
+
+// The browser each build of the app is made for. The Chrome build runs in any
+// Chromium browser, such as Google Chrome, Brave or Opera.
+const BUILDS: Partial<Record<string, string>> = {
+  chrome: "Chrome",
+  edge: "Microsoft Edge",
+  firefox: "Firefox",
+  "safari-macos": "Safari",
+  "safari-ios": "Safari",
+};
+
+// The browser the build is made for, else the build target itself.
+export function browser_name(target: string): string {
+  return BUILDS[target] ?? target;
+}

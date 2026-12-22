@@ -23,32 +23,21 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-test("an approved registrant is verified by the registry", async () => {
-  stub_api("APPROVED");
+// DNS Belgium's approval is a fraud check on the registrant, not a
+// verification of the owner shown.
+test.each(["APPROVED", "NOT_VERIFIED", null])(
+  "a registrant %s is only declared",
+  async (verificationStatus) => {
+    stub_api(verificationStatus);
 
-  const data = await get_data("example.be", true);
+    const data = await get_data("example.be", true);
 
-  const verified = {
-    ...DNS_BELGIUM,
-    verification: "identity",
-    verifier: "registry",
-  };
-  expect(data.organizations).toStrictEqual([
-    { value: "Example vzw", sources: [verified] },
-  ]);
-  expect(data.countries).toStrictEqual([{ value: "BE", sources: [verified] }]);
-  expect(data.registrations[0].sources).toStrictEqual([DNS_BELGIUM]);
-});
-
-test("any other registrant is only declared", async () => {
-  stub_api(null);
-
-  const data = await get_data("example.be", true);
-
-  expect(data.organizations).toStrictEqual([
-    { value: "Example vzw", sources: [DNS_BELGIUM] },
-  ]);
-  expect(data.countries).toStrictEqual([
-    { value: "BE", sources: [DNS_BELGIUM] },
-  ]);
-});
+    expect(data.organizations).toStrictEqual([
+      { value: "Example vzw", sources: [DNS_BELGIUM] },
+    ]);
+    expect(data.countries).toStrictEqual([
+      { value: "BE", sources: [DNS_BELGIUM] },
+    ]);
+    expect(data.registrations[0].sources).toStrictEqual([DNS_BELGIUM]);
+  },
+);

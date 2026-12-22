@@ -1,12 +1,22 @@
-import { createSignal, JSX, onCleanup, onMount, Show } from "solid-js";
+import {
+  createSignal,
+  createUniqueId,
+  JSX,
+  onCleanup,
+  onMount,
+  Show,
+} from "solid-js";
 import { isServer, Portal } from "solid-js/web";
 
 export function Popover(props: {
   trigger: JSX.Element;
   triggerClass?: string;
+  // Names the trigger and the dialog for screen readers.
+  label: string;
   children: JSX.Element;
 }) {
   const [open, setOpen] = createSignal<boolean>(false);
+  const id = createUniqueId();
 
   let trigger!: HTMLButtonElement;
   let container!: HTMLDivElement;
@@ -14,13 +24,15 @@ export function Popover(props: {
   let content!: HTMLDivElement;
 
   onMount(() => {
-    document.addEventListener("resize", resize, { passive: true });
+    // Only `window` receives `resize`.
+    window.addEventListener("resize", resize, { passive: true });
     document.addEventListener("scroll", resize, { passive: true });
 
     document.addEventListener("keydown", closeOnEscape, { passive: true });
     document.addEventListener("pointerdown", closeOnEvent, {
       passive: true,
     });
+    // An open popover holds the focus: focus leaving it closes it.
     document.addEventListener("focus", closeOnEvent, {
       capture: true,
       passive: true,
@@ -28,7 +40,7 @@ export function Popover(props: {
   });
 
   onCleanup(() => {
-    document.removeEventListener("resize", resize);
+    window.removeEventListener("resize", resize);
     document.removeEventListener("scroll", resize);
 
     document.removeEventListener("keydown", closeOnEscape);
@@ -37,18 +49,7 @@ export function Popover(props: {
   });
 
   const resize = () => {
-    if (isServer) return;
-
-    if (
-      // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
-      container === undefined ||
-      // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
-      anchor === undefined ||
-      // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
-      content === undefined
-    ) {
-      return;
-    }
+    if (isServer || !open()) return;
 
     const windowVisibleWidth = window.innerWidth;
     const windowVisibleHeight = window.innerHeight;
@@ -123,8 +124,10 @@ export function Popover(props: {
   const closeOnEscape = (event: KeyboardEvent) => {
     if (!open()) return;
 
+    // Escape closes it and gives the focus back to the trigger.
     if (event.key === "Escape") {
       setOpen(false);
+      trigger.focus();
     }
   };
 
@@ -152,8 +155,14 @@ export function Popover(props: {
             setOpen(true);
 
             resize();
+            // Into the popover, so Tab reaches its links next.
+            content.focus({ preventScroll: true });
           }
         }}
+        aria-label={props.label}
+        aria-haspopup="dialog"
+        aria-expanded={open()}
+        aria-controls={open() ? id : undefined}
         class={`${props.triggerClass !== undefined ? props.triggerClass : ""} rounded-full p-1 transition-colors`}
       >
         {props.trigger}
@@ -169,7 +178,7 @@ export function Popover(props: {
             <svg width="16px" height="8px" viewBox="0 0 255 127.5">
               <path
                 d="M 0,0 L 127.5,127.5 L 255,0"
-                fill="#f8fafc" // var(--color-background)
+                fill="#fff" // var(--color-popover)
                 stroke="#e2e8f0" // var(--color-border)
                 stroke-width="20"
               />
@@ -183,7 +192,21 @@ export function Popover(props: {
           >
             <div
               ref={content}
-              class="bg-background ring-border rounded-lg p-2 shadow-lg ring"
+              id={id}
+              role="dialog"
+              aria-label={props.label}
+              class="ring-border max-h-59 w-max max-w-[min(17.5rem,100%)] min-w-30 overflow-y-auto overscroll-contain rounded-lg shadow-lg ring outline-none"
+              // A white background with a shadow on each edge that hides
+              // content: white covers scroll with the content, the shadows
+              // stay with the box.
+              style={{
+                background: `
+                  linear-gradient(var(--color-popover) 40%, transparent) center top / 100% 28px no-repeat local,
+                  linear-gradient(transparent, var(--color-popover) 60%) center bottom / 100% 28px no-repeat local,
+                  linear-gradient(rgb(15 23 42 / 0.1), rgb(15 23 42 / 0)) center top / 100% 8px no-repeat scroll,
+                  linear-gradient(rgb(15 23 42 / 0), rgb(15 23 42 / 0.1)) center bottom / 100% 8px no-repeat scroll,
+                  var(--color-popover)`,
+              }}
               tabIndex={-1}
             >
               {props.children}

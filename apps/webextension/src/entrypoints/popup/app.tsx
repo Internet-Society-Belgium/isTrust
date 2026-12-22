@@ -1,19 +1,17 @@
 // https://github.com/PeculiarVentures/x509#%EF%B8%8F-reflect-polyfill-required
 import "reflect-metadata";
-import i18n from "@istrust/i18n";
 import {
   Brief,
   BriefDebug,
   createBrief,
   local_storage_cache,
-  unavailable_error,
 } from "@istrust/ui/brief/index";
 import { FooterWebsiteAvailability } from "@istrust/ui/kit/footer/index";
 import { HeaderLogo } from "@istrust/ui/kit/header/index";
 import { Issue } from "@istrust/ui/kit/issue/index";
 import { browser } from "#imports";
 import { createSignal, ErrorBoundary, onMount, Show } from "solid-js";
-import { visit_reader } from "./history";
+import { visits } from "./history";
 
 async function get_tab() {
   const tabs = await browser.tabs.query({
@@ -85,11 +83,7 @@ export function App() {
     base,
     cache: local_storage_cache,
     canBypassCORS: true,
-    // Safari and Firefox on Android give extensions no history API.
-    visits:
-      "history" in browser
-        ? visit_reader
-        : unavailable_error(i18n("Browser doesn't share history", lang)),
+    visits: visits(lang),
   });
 
   return (

@@ -1,4 +1,9 @@
-import type { VisitReader } from "@istrust/ui/brief/index";
+import {
+  browser_name,
+  history_unavailable,
+  type UnavailableError,
+  type VisitReader,
+} from "@istrust/ui/brief/index";
 import { browser } from "#imports";
 
 // Reads the visits to a domain from the browser history.
@@ -41,14 +46,9 @@ async function read(domain: string) {
   return visits;
 }
 
-const BROWSERS: Partial<Record<string, string>> = {
-  firefox: "Firefox",
-  edge: "Microsoft Edge",
-  "safari-macos": "Safari",
-  "safari-ios": "Safari",
-};
-
-export const visit_reader: VisitReader = {
-  browser: BROWSERS[import.meta.env.BROWSER] ?? "Google Chrome",
-  read,
-};
+// The visits, read from the user's browser where it gives extensions its
+// history: Safari and Firefox on Android don't.
+export const visits = (lang: string): VisitReader | UnavailableError =>
+  "history" in browser
+    ? { browser: browser_name(import.meta.env.BROWSER), read }
+    : history_unavailable(lang);

@@ -8,17 +8,14 @@ export interface Source {
 // owner is) or `legitimacy` (that the owner legally exists and operates).
 export type OwnerVerification = "identity" | "legitimacy";
 
-// Who verified it: a certificate authority or a domain registry.
-export type OwnerVerifier = "ca" | "registry";
-
 export type LabelId = "privacy" | "proxy";
 
-// A source of a claim about the owner. Without `verification` and `verifier`,
-// the source only passed on what the owner declared. `issued` is when the
-// verification was given (a certificate's issue date), as an ISO date.
+// A source of a claim about the owner. Only a certificate authority sets
+// `verification`; without it, the source only passed on what the owner
+// declared. `issued` is when the verification was given (a certificate's
+// issue date), as an ISO date.
 export interface OwnerSource extends Source {
   verification?: OwnerVerification;
-  verifier?: OwnerVerifier;
   issued?: string;
 }
 
@@ -123,7 +120,6 @@ function improve_sources<S extends Source>(sources: S[], source: S) {
   const ownerSource: OwnerSource = source;
   if (verification_rank(ownerSource) > verification_rank(ownerMatch)) {
     ownerMatch.verification = ownerSource.verification;
-    ownerMatch.verifier = ownerSource.verifier;
   }
 
   if (match.country === undefined && source.country !== undefined) {

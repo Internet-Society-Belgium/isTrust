@@ -74,9 +74,9 @@ export const checks = {
       );
       return await label_owner(
         findings(
-          [keys.owner.individual, data?.individuals ?? []],
-          [keys.owner.organization, data?.organizations ?? []],
-          [keys.owner.country, data?.countries ?? []],
+          [keys.owner.individual, data.individuals],
+          [keys.owner.organization, data.organizations],
+          [keys.owner.country, data.countries],
         ),
         env.cache,
       );
@@ -120,8 +120,8 @@ export const checks = {
   }),
 } as const;
 
-// Reads the visits to a domain from the browser history (ADR-0004): the
-// browser's name, which is the source of the visits, and the dates in ISO 8601.
+// Reads the visits to a domain (ADR-0004), as dates in ISO 8601, and names
+// where they come from: the browser, as the visits' source.
 export interface VisitReader {
   browser: string;
   read: (domain: string) => Promise<string[]>;

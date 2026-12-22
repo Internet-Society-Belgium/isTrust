@@ -88,6 +88,8 @@ export async function get_data(
   }
 
   if (!answered && failure !== undefined) throw failure;
+
+  return certificateData;
 }
 
 // A new source object per finding: merging updates sources in place. A CA's
@@ -100,7 +102,6 @@ function ca_sources(x509Data: X509Data): OwnerSource[] {
   const source: OwnerSource = {
     ...x509Data.issuer,
     verification: x509Data.verification,
-    verifier: "ca",
   };
   if (x509Data.issued !== undefined) source.issued = x509Data.issued;
   return [source];

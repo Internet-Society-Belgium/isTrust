@@ -1,4 +1,4 @@
-import { OwnerSource, Source } from "../../../type";
+import { Source } from "../../../type";
 import {
   feature_require_webextension_error,
   source_error,
@@ -54,23 +54,15 @@ export async function get_data(domain: string, canBypassCORS: boolean) {
 
     const contact = validate_contact(jsonContact);
 
-    // Identity verified by the registry only when DNS Belgium approved the
-    // registrant.
-    const ownerSources = (): OwnerSource[] =>
-      sources.map((source) =>
-        contact.verificationStatus === "APPROVED"
-          ? { ...source, verification: "identity", verifier: "registry" }
-          : { ...source },
-      );
-
+    // DNS Belgium's "APPROVED" status is not an owner verification: it checks
+    // the registrant's identity only on suspicious registrations, not the
+    // organization or country shown, and a registrar can set it itself.
     if (contact.companyName !== null) {
-      data.organizations = [
-        { value: contact.companyName, sources: ownerSources() },
-      ];
+      data.organizations = [{ value: contact.companyName, sources }];
     }
 
     if (contact.country !== null) {
-      data.countries = [{ value: contact.country, sources: ownerSources() }];
+      data.countries = [{ value: contact.country, sources }];
     }
   } catch (e) {
     const error = e as Error;

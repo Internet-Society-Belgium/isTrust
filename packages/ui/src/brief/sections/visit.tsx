@@ -3,14 +3,23 @@ import { history, keys, type VisitReader } from "@istrust/lookup";
 import { Show } from "solid-js";
 import { DateFrequency, DatePastPeriod } from "../../kit/date";
 import { IconCalendar1, IconHistory } from "../../kit/icon";
-import type { UnavailableError } from "../model/env";
+import { unavailable_error, type UnavailableError } from "../model/env";
 import { defineItem, requires, type Section } from "./section";
+
+// What the visits are, under their source: the user's browser.
+const history_note = (lang: string) =>
+  i18n("Read locally from this browser", lang);
+
+// Why an app that can read the history has no visits: the browser keeps them.
+export const history_unavailable = (lang: string) =>
+  unavailable_error(i18n("Browser doesn't share history", lang));
 
 const first_visit = defineItem({
   testid: "first-visit",
   shows: keys.domain.history,
   rules: ["domain.never-visited", "domain.first-visit-today"],
   title: (lang) => i18n("First visit", lang),
+  sourceNote: history_note,
   Icon: IconCalendar1,
   Content: (props) => (
     <Show when={props.finding.value.at(0)}>
@@ -29,6 +38,7 @@ const visit_frequency = defineItem({
   shows: keys.domain.history,
   rules: ["domain.not-enough-history"],
   title: (lang) => i18n("Frequency of visits", lang),
+  sourceNote: history_note,
   Icon: IconHistory,
   Content: (props) => (
     <>

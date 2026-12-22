@@ -8,7 +8,9 @@ const { keys } = lookup;
 // for the current owner.
 function ca_verification(finding: lookup.OwnerFinding<string>, ctx: Context) {
   return finding.sources
-    .filter((source) => source.verifier === "ca" && current(source, ctx))
+    .filter(
+      (source) => source.verification !== undefined && current(source, ctx),
+    )
     .sort((a, b) => lookup.verification_rank(b) - lookup.verification_rank(a))
     .at(0)?.verification;
 }
@@ -22,8 +24,7 @@ function verified(level: lookup.OwnerVerification) {
     ca_verification(finding, ctx) === level;
 }
 
-// Whether a source verified the finding for the current owner: a
-// certificate authority or a registry.
+// Whether a certificate authority verified the finding for the current owner.
 function verified_by_any(finding: lookup.OwnerFinding<string>, ctx: Context) {
   return standing(finding, ctx) === "verified";
 }

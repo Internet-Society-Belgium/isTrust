@@ -18,6 +18,7 @@ export const nl: Translations = {
   "# year ago": "# jaar geleden",
   "# years ago": "# jaren geleden",
   "Also available on": "Ook beschikbaar op",
+  "Also stated by": "Ook vermeld door",
   "Analyze audio": "Audio analyseren",
   "Analyze frame": "Frame analyseren",
   "Analyze image": "Afbeelding analyseren",
@@ -45,7 +46,6 @@ export const nl: Translations = {
     "Voor vragen over privacy of gegevensbescherming kunt u contact opnemen met",
   "Individual name": "Naam van individu",
   "Individual verified": "Individu geverifieerd",
-  "Information provided": "Informatie verstrekt",
   "Known to be malicious": "Bekend als schadelijk",
   "Known to provide disposable email":
     "Bekend om wegwerp-e-mailadressen aan te bieden",
@@ -80,6 +80,7 @@ export const nl: Translations = {
   "Privacy policy": "Privacybeleid",
   "Protected with": "Beschermd met",
   "Protection with": "Bescherming met",
+  "Read locally from this browser": "Lokaal gelezen uit deze browser",
   Registered: "Geregistreerd",
   "Registered less than 1 year ago": "Minder dan 1 jaar geleden geregistreerd",
   "Registered less than 6 months ago":
@@ -87,6 +88,7 @@ export const nl: Translations = {
   Registration: "Registratie",
   Reload: "Vernieuwen",
   "Scientific research": "Wetenschappelijk onderzoek",
+  Sources: "Bronnen",
   Submit: "Verzenden",
   "Supported by": "Ondersteund door",
   "The tool was improved with concepts developed in the context of a master thesis in the field of cyber security":
@@ -98,6 +100,7 @@ export const nl: Translations = {
     "Gebruikt om de werkelijke eigenaar te maskeren",
   "Verified before the current registration":
     "Geverifieerd vóór de huidige registratie",
+  "Verified by": "Geverifieerd door",
   "Verify the trustworthiness of any website":
     "Controleer de betrouwbaarheid van elke website",
   "View document": "Bekijk document",
@@ -113,14 +116,10 @@ export const nl: Translations = {
   "Your data stays with you. We track nothing and send zero data to our servers.":
     "Uw gegevens blijven bij u. Wij tracken niets en sturen geen gegevens naar onze servers.",
   and: "en",
-  by: "door",
-  declared: "opgegeven",
   "https://www.dnsbelgium.be/en/secure/dnssec":
     "https://www.dnsbelgium.be/nl/beveiligen/dnssec",
-  "identity verified": "identiteit geverifieerd",
   "is operated by Internet Society Chapter Belgium vzw/asbl (non-profit organization)":
     "wordt beheerd door Internet Society Chapter Belgium vzw/asbl (vereniging zonder winstoogmerk)",
-  "legitimacy verified": "legitimiteit geverifieerd",
   "less than 1 day a year": "minder dan 1 dag per jaar",
   now: "nu",
 };

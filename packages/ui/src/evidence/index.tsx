@@ -9,32 +9,38 @@ import { BANNER_RULES, RowRuleId, statement, STATEMENTS, Tone } from "./rules";
 export type { RowRuleId };
 
 // What every evidence component needs: the user's language, the base URL for
-// links back to the website, and the date the rules are tested against, one
-// for the whole brief.
+// links back to the website, and what the rules are tested against, one for
+// the whole brief.
 export interface EvidenceEnv {
   lang: string;
   base?: string;
-  now: () => Date;
+  context: () => rules.Context;
 }
 
 export const EnvContext = createContext<EvidenceEnv>({
   lang: "en",
-  now: () => new Date(),
+  context: () => ({ now: new Date() }),
 });
 
 // Where a finding comes from.
 export function EvidenceSource(props: {
   finding: lookup.Finding<unknown, lookup.OwnerSource>;
-  // A claim about the owner: shows how far each source verified it.
-  owner?: boolean;
+  // Said under each source.
+  note?: string;
   type?: Tone;
 }) {
   const env = useContext(EnvContext);
+  // The sources that verified it come first. Only a CA verifies, and only a
+  // claim about the owner; it counts as the rules count it: only for the
+  // current owner.
+  const verified = (source: lookup.OwnerSource) =>
+    rules.current(source, env.context());
   return (
     <Source
       lang={env.lang}
       sources={props.finding.sources}
-      owner={props.owner}
+      verified={verified}
+      note={props.note}
       type={props.type}
     />
   );
@@ -52,7 +58,7 @@ export function EvidenceBanners(props: { found: lookup.Findings }) {
     <For each={BANNER_RULES}>
       {(rule) => {
         const findings = () =>
-          rules.findings_fired_on(rule, props.found, { now: env.now() });
+          rules.findings_fired_on(rule, props.found, env.context());
         return (
           <Show when={findings().length > 0}>
             <Banner type={STATEMENTS[rule].tone} arrives={arrived()}>
@@ -61,7 +67,6 @@ export function EvidenceBanners(props: { found: lookup.Findings }) {
                 {(finding) => (
                   <EvidenceSource
                     finding={finding()}
-                    owner={rules.rules[rule].reads.subject === "owner"}
                     type={STATEMENTS[rule].tone}
                   />
                 )}
@@ -95,7 +100,7 @@ export function EvidenceRow(props: {
   const env = useContext(EnvContext);
   const rule = () =>
     props.rules?.find((rule) =>
-      rules.fires(rule, props.finding, { now: env.now() }, props.all),
+      rules.fires(rule, props.finding, env.context(), props.all),
     );
 
   return (

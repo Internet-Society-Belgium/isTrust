@@ -30,7 +30,7 @@ beforeEach(() => {
   failing = [];
 });
 
-const CA_IDENTITY = { ...ISSUER, verification: "identity", verifier: "ca" };
+const CA_IDENTITY = { ...ISSUER, verification: "identity" };
 
 function individual(value: string) {
   return { value, sources: [CA_IDENTITY] };
@@ -47,7 +47,7 @@ test("lists the given name and the surname separately", async () => {
 
   const data = await get_data("iv.example.test", true);
 
-  expect(data?.individuals).toStrictEqual([
+  expect(data.individuals).toStrictEqual([
     individual("Internet Society"),
     individual("ISOC"),
   ]);
@@ -64,7 +64,7 @@ test("lists a given name only", async () => {
 
   const data = await get_data("iv.example.test", true);
 
-  expect(data?.individuals).toStrictEqual([individual("Internet Society")]);
+  expect(data.individuals).toStrictEqual([individual("Internet Society")]);
 });
 
 test("lists a surname only", async () => {
@@ -74,7 +74,7 @@ test("lists a surname only", async () => {
 
   const data = await get_data("iv.example.test", true);
 
-  expect(data?.individuals).toStrictEqual([individual("ISOC")]);
+  expect(data.individuals).toStrictEqual([individual("ISOC")]);
 });
 
 test("lists a shared name once", async () => {
@@ -93,7 +93,7 @@ test("lists a shared name once", async () => {
 
   const data = await get_data("iv.example.test", true);
 
-  expect(data?.individuals).toStrictEqual([
+  expect(data.individuals).toStrictEqual([
     individual("Internet Society"),
     individual("ISOC"),
     individual("Internet Society Belgium"),
@@ -116,7 +116,7 @@ test("lists the same person once", async () => {
 
   const data = await get_data("iv.example.test", true);
 
-  expect(data?.individuals).toStrictEqual([
+  expect(data.individuals).toStrictEqual([
     individual("Internet Society"),
     individual("ISOC"),
   ]);
@@ -131,10 +131,10 @@ test("maps the policy to the CA's owner verification", async () => {
 
   const data = await get_data("ev.example.test", true);
 
-  expect(data?.organizations).toStrictEqual([
+  expect(data.organizations).toStrictEqual([
     {
       value: "Legit",
-      sources: [{ ...ISSUER, verification: "legitimacy", verifier: "ca" }],
+      sources: [{ ...ISSUER, verification: "legitimacy" }],
     },
     { value: "Identity", sources: [CA_IDENTITY] },
     { value: "Declared", sources: [ISSUER] },
@@ -149,10 +149,10 @@ test("keeps the strictest verification of a name in several certificates", async
 
   const data = await get_data("ev.example.test", true);
 
-  expect(data?.organizations).toStrictEqual([
+  expect(data.organizations).toStrictEqual([
     {
       value: "Org",
-      sources: [{ ...ISSUER, verification: "legitimacy", verifier: "ca" }],
+      sources: [{ ...ISSUER, verification: "legitimacy" }],
     },
   ]);
 });
@@ -169,7 +169,7 @@ test("a CA's verification carries its certificate's issue date", async () => {
 
   const data = await get_data("ov.example.test", true);
 
-  expect(data?.organizations).toStrictEqual([
+  expect(data.organizations).toStrictEqual([
     {
       value: "Owner",
       sources: [{ ...CA_IDENTITY, issued: "2024-02-01" }],
@@ -195,14 +195,13 @@ test("certificates of one CA issued on different days stay apart", async () => {
 
   const data = await get_data("ov.example.test", true);
 
-  expect(data?.organizations).toStrictEqual([
+  expect(data.organizations).toStrictEqual([
     {
       value: "Owner",
       sources: [
         {
           ...ISSUER,
           verification: "legitimacy",
-          verifier: "ca",
           issued: "2023-05-01",
         },
         { ...CA_IDENTITY, issued: "2024-02-01" },
@@ -220,7 +219,11 @@ test("fails when no source can be read", async () => {
 test("finds no certificate when a source says so, even if others fail", async () => {
   failing = ["merkelmap", "crtsh"];
 
-  await expect(get_data("ov.example.test", true)).resolves.toBeUndefined();
+  await expect(get_data("ov.example.test", true)).resolves.toStrictEqual({
+    individuals: [],
+    organizations: [],
+    countries: [],
+  });
 });
 
 test("takes the certificates of a source that answers when another fails", async () => {
@@ -231,7 +234,7 @@ test("takes the certificates of a source that answers when another fails", async
 
   const data = await get_data("ov.example.test", true);
 
-  expect(data?.organizations).toStrictEqual([
+  expect(data.organizations).toStrictEqual([
     { value: "Owner", sources: [CA_IDENTITY] },
   ]);
 });

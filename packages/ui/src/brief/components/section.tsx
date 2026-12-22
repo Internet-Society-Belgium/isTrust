@@ -129,7 +129,7 @@ function ItemView(props: {
           suffix={(finding) => (
             <EvidenceSource
               finding={finding()}
-              owner={props.item.shows.subject === "owner"}
+              note={props.item.sourceNote?.(env.lang)}
             />
           )}
         >
