@@ -4,7 +4,7 @@ Past interactions build trust, and a first visit to a site the user believes the
 
 ## Consequences
 
-- A visit finding is an estimate from known data. Its source is the user's browser, named where the extension can tell it (Firefox, Safari, Google Chrome, Microsoft Edge, Opera, Brave) and "This browser" otherwise, so the user can see where it comes from.
+- A visit finding is an estimate from known data. Its source is the user's browser, named where the browser tells it (Brave, or the Chromium brands Google Chrome, Microsoft Edge and Opera), else after the browser the extension is built for (Google Chrome, Microsoft Edge, Firefox, Safari), so the user can see where it comes from.
 - Where the browser has no history API for extensions (Safari, Firefox on Android), the extension has no visit history and says the browser doesn't share it. We don't fill the gap with our own storage.
 - The website has no visit history at all, and points to the extension.
 - The history check is not one of the checks every app runs: `lookup.history(reader)` builds it from the reader the extension gives, and the Visit section runs it (ADR-0006). The reader gives only the browser's name and the dates: the check builds the finding and its source.

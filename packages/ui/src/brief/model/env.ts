@@ -21,24 +21,33 @@ export interface BriefEnv extends lookup.Env {
   visits: lookup.VisitReader | UnavailableError;
 }
 
+// The browser each build of the app is made for.
+const BUILDS: Partial<Record<string, string>> = {
+  chrome: "Google Chrome",
+  edge: "Microsoft Edge",
+  firefox: "Firefox",
+  "safari-macos": "Safari",
+  "safari-ios": "Safari",
+};
+
 // The Chromium browsers named by the brand they report.
 const BRANDS = ["Google Chrome", "Microsoft Edge", "Opera"];
 
-// The browser's name, for the major browsers only: from the app's build target
-// where a build runs in one browser only, Brave from `navigator.brave` (it may
-// hide its brand), else the brand a Chromium browser reports. Any other
-// browser, such as Vivaldi, is "This browser".
-export function browser_name(target: string, lang: string): string {
-  if (target === "firefox") return "Firefox";
-  if (target.startsWith("safari")) return "Safari";
+// The browser the app runs in, where it tells: Brave from `navigator.brave`
+// (it may hide its brand), else the brand a Chromium browser reports.
+function detect_browser(): string | undefined {
   if ("brave" in navigator) return "Brave";
   // `userAgentData` is Chromium's only, and not yet in TypeScript's types.
   const { userAgentData } = navigator as {
     userAgentData?: { brands: { brand: string }[] };
   };
-  return (
-    userAgentData?.brands
-      .map(({ brand }) => brand)
-      .find((brand) => BRANDS.includes(brand)) ?? i18n("This browser", lang)
-  );
+  return userAgentData?.brands
+    .map(({ brand }) => brand)
+    .find((brand) => BRANDS.includes(brand));
+}
+
+// The browser's name: the one detected, else the one the build is made for,
+// else "This browser". The Chrome build runs in any Chromium browser.
+export function browser_name(target: string, lang: string): string {
+  return detect_browser() ?? BUILDS[target] ?? i18n("This browser", lang);
 }
