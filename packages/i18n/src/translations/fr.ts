@@ -122,4 +122,7 @@ export const fr: Translations = {
     "est géré par Internet Society Chapter Belgium vzw/asbl (association sans but lucratif)",
   "less than 1 day a year": "moins d'un jour par an",
   now: "maintenant",
+  "DNSSEC signs the domain's records, so a visitor reaches the real site and not a forged copy.":
+    "DNSSEC signe les enregistrements du domaine : le visiteur arrive sur le vrai site, pas sur une copie falsifiée.",
+  "Learn more": "En savoir plus",
 };

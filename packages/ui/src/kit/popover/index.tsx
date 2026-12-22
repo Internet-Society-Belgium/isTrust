@@ -40,6 +40,8 @@ export function Popover(props: {
   });
 
   onCleanup(() => {
+    // Nothing was set up: `onMount` doesn't run on the server.
+    if (isServer) return;
     window.removeEventListener("resize", resize);
     document.removeEventListener("scroll", resize);
 

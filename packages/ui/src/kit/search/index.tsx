@@ -1,6 +1,7 @@
 import i18n from "@istrust/i18n";
 import { createEffect, createSignal, on, onMount } from "solid-js";
 import { IconIsTrust, IconNext, IconPrevious, IconReload } from "../icon";
+import { Tip } from "../tip";
 
 export function SearchBar(props: {
   lang: string;
@@ -57,36 +58,42 @@ export function SearchBar(props: {
 
   return (
     <div class="bg-container ring-border flex items-center gap-1 rounded-md p-1.5 ring-1">
-      <button
-        title={i18n("Previous", props.lang)}
-        class="enabled:hover:bg-container-darker disabled:text-dimmed flex-none rounded p-1.5 transition-colors disabled:cursor-not-allowed pointer-coarse:p-2.5"
-        disabled={historyIndex() <= 0}
-        onClick={() => {
-          searchFromHistoryIndex(-1);
-        }}
-      >
-        <IconPrevious />
-      </button>
-      <button
-        title={i18n("Next", props.lang)}
-        class="enabled:hover:bg-container-darker disabled:text-dimmed flex-none rounded p-1.5 transition-colors disabled:cursor-not-allowed pointer-coarse:p-2.5"
-        disabled={historyIndex() >= history().length - 1}
-        onClick={() => {
-          searchFromHistoryIndex(1);
-        }}
-      >
-        <IconNext />
-      </button>
-      <button
-        title={i18n("Reload", props.lang)}
-        class="enabled:hover:bg-container-darker disabled:text-dimmed flex-none rounded p-1.5 transition-colors disabled:cursor-not-allowed pointer-coarse:p-2.5"
-        disabled={history().length <= 0}
-        onClick={() => {
-          props.reload();
-        }}
-      >
-        <IconReload />
-      </button>
+      <Tip text={i18n("Previous", props.lang)} class="flex flex-none">
+        <button
+          aria-label={i18n("Previous", props.lang)}
+          class="enabled:hover:bg-container-darker disabled:text-dimmed flex-none rounded p-1.5 transition-colors disabled:cursor-not-allowed pointer-coarse:p-2.5"
+          disabled={historyIndex() <= 0}
+          onClick={() => {
+            searchFromHistoryIndex(-1);
+          }}
+        >
+          <IconPrevious />
+        </button>
+      </Tip>
+      <Tip text={i18n("Next", props.lang)} class="flex flex-none">
+        <button
+          aria-label={i18n("Next", props.lang)}
+          class="enabled:hover:bg-container-darker disabled:text-dimmed flex-none rounded p-1.5 transition-colors disabled:cursor-not-allowed pointer-coarse:p-2.5"
+          disabled={historyIndex() >= history().length - 1}
+          onClick={() => {
+            searchFromHistoryIndex(1);
+          }}
+        >
+          <IconNext />
+        </button>
+      </Tip>
+      <Tip text={i18n("Reload", props.lang)} class="flex flex-none">
+        <button
+          aria-label={i18n("Reload", props.lang)}
+          class="enabled:hover:bg-container-darker disabled:text-dimmed flex-none rounded p-1.5 transition-colors disabled:cursor-not-allowed pointer-coarse:p-2.5"
+          disabled={history().length <= 0}
+          onClick={() => {
+            props.reload();
+          }}
+        >
+          <IconReload />
+        </button>
+      </Tip>
       <form
         class="flex flex-1 gap-1 pl-1.5"
         onSubmit={(e) => {
@@ -108,13 +115,15 @@ export function SearchBar(props: {
           class="bg-container-darker placeholder:text-dimmed w-full flex-1 rounded-md border-0 px-2.5 py-1 text-sm"
           placeholder="https://istrust.org/"
         />
-        <button
-          title={i18n("Submit", props.lang)}
-          type="submit"
-          class="hover:bg-container-darker flex-none rounded p-1.5 transition-colors pointer-coarse:p-2.5"
-        >
-          <IconIsTrust />
-        </button>
+        <Tip text={i18n("Submit", props.lang)} class="flex flex-none">
+          <button
+            aria-label={i18n("Submit", props.lang)}
+            type="submit"
+            class="hover:bg-container-darker flex-none rounded p-1.5 transition-colors pointer-coarse:p-2.5"
+          >
+            <IconIsTrust />
+          </button>
+        </Tip>
       </form>
     </div>
   );

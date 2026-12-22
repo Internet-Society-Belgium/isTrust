@@ -93,7 +93,7 @@ test("reloads a brief, and searches another domain after an error", async ({
   await expect(page.getByTestId("header-domain")).toContainText(domain);
   await wait_for_results(page);
 
-  await page.getByTitle(i18n("Reload", "en")).click();
+  await page.getByRole("button", { name: i18n("Reload", "en") }).click();
   await expect(page.getByTestId("header-domain")).toContainText(domain);
   await wait_for_results(page);
   await expect(ready(page, "registration")).toContainText(
@@ -149,4 +149,40 @@ test("shows one link over rows that failed the same way", async ({ page }) => {
   await expect(
     page.getByRole("link", { name: i18n("Feature not available", "en") }),
   ).toHaveCount(2);
+});
+
+test("explains a row's icon on hover and keyboard focus", async ({ page }) => {
+  await page.goto(`/en/#${domain}`);
+  await wait_for_results(page);
+  const tip = page.getByTestId("tip");
+  const icon = page
+    .getByTestId("registration")
+    .locator("[aria-describedby]")
+    .first();
+
+  await icon.hover();
+  await expect(tip).toHaveText(i18n("Registration", "en"));
+  await page.mouse.move(0, 0);
+  await expect(tip).toBeHidden();
+
+  await icon.focus();
+  await page.keyboard.press("Shift+Tab");
+  await page.keyboard.press("Tab");
+  await expect(tip).toHaveText(i18n("Registration", "en"));
+  await page.keyboard.press("Escape");
+  await expect(tip).toBeHidden();
+});
+
+test("explains DNSSEC in a popover", async ({ page }) => {
+  await page.goto(`/en/#${domain}`);
+  await wait_for_results(page);
+
+  await page
+    .getByTestId("dnssec")
+    .getByRole("button", { name: "DNSSEC" })
+    .first()
+    .click();
+  await expect(
+    page.getByRole("dialog", { name: "DNSSEC" }).getByRole("link"),
+  ).toHaveText(i18n("Learn more", "en"));
 });

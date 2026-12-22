@@ -4,6 +4,7 @@ import { createContext, For, Index, JSX, Show, useContext } from "solid-js";
 import { Banner } from "../kit/banner";
 import { after_mount } from "../kit/motion";
 import { Source } from "../kit/source";
+import { Tip } from "../kit/tip";
 import { BANNER_RULES, RowRuleId, statement, STATEMENTS, Tone } from "./rules";
 
 export type { RowRuleId };
@@ -90,7 +91,7 @@ const tone_class = (tone?: Tone) =>
   tone === undefined ? undefined : TEXT[tone];
 
 // A finding's row, with the statement of the first of `rules` that fires on
-// it: in colour, explaining the value on hover or replacing it.
+// it: in colour, explaining the value in a tip or replacing it.
 export function EvidenceRow(props: {
   finding: lookup.Finding<unknown>;
   all: lookup.Finding<unknown>[];
@@ -109,12 +110,23 @@ export function EvidenceRow(props: {
         const entry = () => statement(rule());
         const text = () => entry().text(env.lang);
         return (
-          <div
-            class={tone_class(entry().tone)}
-            title={entry().show === "hover" ? text() : undefined}
+          <Show
+            when={entry().show === "hover"}
+            fallback={
+              <div class={tone_class(entry().tone)}>
+                {entry().show === "text" ? text() : props.children}
+              </div>
+            }
           >
-            {entry().show === "text" ? text() : props.children}
-          </div>
+            <Tip
+              text={text()}
+              tap
+              focusable
+              class={`cursor-help ${tone_class(entry().tone) ?? ""}`}
+            >
+              {props.children}
+            </Tip>
+          </Show>
         );
       }}
     </Show>

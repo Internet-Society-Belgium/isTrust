@@ -5,6 +5,7 @@ import { item_state, Slot, type CheckState } from "../../async";
 import { EnvContext, EvidenceRow, EvidenceSource } from "../../evidence";
 import { Issue, IssueGetLink, IssueNote } from "../../kit/issue";
 import { List } from "../../kit/list";
+import { Tip } from "../../kit/tip";
 import type { BriefModel } from "../model/create";
 import type { UnavailableError } from "../model/env";
 import { cover, covers, type AnyItem, type Section } from "../sections/section";
@@ -109,9 +110,9 @@ function ItemView(props: {
       style={{ "grid-column": "1", "grid-row": String(props.row) }}
     >
       {/* Above a cover's mask (z-1), so it still shows what is behind it. */}
-      <div title={title()} class="relative z-2">
+      <Tip text={title()} tap focusable class="relative z-2 cursor-help">
         <Dynamic component={props.item.Icon} finding={props.findings.at(0)} />
-      </div>
+      </Tip>
       {/* `async` builds on `kit` only (ADR-0006), so `Slot` takes the env as
           props, not from `EnvContext`. */}
       <Slot
