@@ -28,6 +28,10 @@ export interface Item<K extends Key<Finding<unknown>>> {
   // has no findings, unless `Description` gives it with markup.
   // eslint-disable-next-line no-unused-vars
   title: (lang: string) => string;
+  // Said as each source's name, the source's own muted in brackets, such as
+  // "Your browser (Chrome)".
+  // eslint-disable-next-line no-unused-vars
+  sourceName?: (lang: string) => string;
   // Said under each source of its findings, such as where their data stays.
   // eslint-disable-next-line no-unused-vars
   sourceNote?: (lang: string) => string;

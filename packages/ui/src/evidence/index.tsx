@@ -27,6 +27,8 @@ export function EvidenceSource(props: {
   finding: lookup.Finding<unknown, lookup.OwnerSource>;
   // A claim about the owner: shows the sources that verified it first.
   owner?: boolean;
+  // Said as each source's name, the source's own muted in brackets.
+  name?: string;
   // Said under each source.
   note?: string;
   type?: Tone;
@@ -41,6 +43,7 @@ export function EvidenceSource(props: {
       lang={env.lang}
       sources={props.finding.sources}
       verified={props.owner === true ? verified : undefined}
+      name={props.name}
       note={props.note}
       type={props.type}
     />

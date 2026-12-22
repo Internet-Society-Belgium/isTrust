@@ -1,4 +1,4 @@
-import { browser_source, type VisitReader } from "@istrust/ui/brief/index";
+import { browser_name, type VisitReader } from "@istrust/ui/brief/index";
 import { browser } from "#imports";
 
 // Reads the visits to a domain from the browser history.
@@ -42,7 +42,7 @@ async function read(domain: string) {
 }
 
 // Reads the visits, from the user's browser.
-export const visit_reader = (lang: string): VisitReader => ({
-  ...browser_source(import.meta.env.BROWSER, lang),
+export const visit_reader: VisitReader = {
+  browser: browser_name(import.meta.env.BROWSER),
   read,
-});
+};

@@ -85,8 +85,7 @@ export function App() {
     cache: local_storage_cache,
     canBypassCORS: true,
     // Safari and Firefox on Android give extensions no history API.
-    visits:
-      "history" in browser ? visit_reader(lang) : history_unavailable(lang),
+    visits: "history" in browser ? visit_reader : history_unavailable(lang),
   });
 
   return (

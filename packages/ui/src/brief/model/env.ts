@@ -1,4 +1,3 @@
-import i18n from "@istrust/i18n";
 import type * as lookup from "@istrust/lookup";
 
 // Why the app lacks something a section shows, translated by the app. The
@@ -30,13 +29,7 @@ const BUILDS: Partial<Record<string, string>> = {
   "safari-ios": "Safari",
 };
 
-// The visits' source: the user's browser, with the name of the one the build
-// is made for as its detail.
-export function browser_source(
-  target: string,
-  lang: string,
-): Pick<lookup.VisitReader, "browser" | "detail"> {
-  const detail = BUILDS[target];
-  const browser = i18n("Your browser", lang);
-  return detail === undefined ? { browser } : { browser, detail };
+// The browser the build is made for, else the build target itself.
+export function browser_name(target: string): string {
+  return BUILDS[target] ?? target;
 }

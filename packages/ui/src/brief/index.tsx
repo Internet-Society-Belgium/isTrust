@@ -6,7 +6,7 @@ export { local_storage_cache } from "./model/local_storage_cache";
 export { createBrief } from "./model/create";
 export { history_unavailable } from "./sections/visit";
 export {
-  browser_source,
+  browser_name,
   unavailable_error,
   type BriefEnv,
   type UnavailableError,

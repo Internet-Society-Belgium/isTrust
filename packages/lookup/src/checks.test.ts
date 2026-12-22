@@ -63,11 +63,7 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-const read_visits = {
-  browser: "Your browser",
-  detail: "Firefox",
-  read: () => Promise.resolve(VISITS),
-};
+const read_visits = { browser: "Firefox", read: () => Promise.resolve(VISITS) };
 
 test.each<Check<Record<string, Key<unknown>>>>([
   ...Object.values(checks),
@@ -88,7 +84,7 @@ test("history reads the visits with the reader it was given, earliest first", as
   expect(found.get(keys.domain.history)).toStrictEqual([
     {
       value: ["2020-01-01T00:00:00.000Z", "2021-01-01T00:00:00.000Z"],
-      sources: [{ organization: "Your browser", detail: "Firefox", links: [] }],
+      sources: [{ organization: "Firefox", links: [] }],
     },
   ]);
 });
