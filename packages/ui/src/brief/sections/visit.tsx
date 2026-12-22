@@ -3,11 +3,15 @@ import { history, keys, type VisitReader } from "@istrust/lookup";
 import { Show } from "solid-js";
 import { DateFrequency, DatePastPeriod } from "../../kit/date";
 import { IconCalendar1, IconHistory } from "../../kit/icon";
-import type { UnavailableError } from "../model/env";
+import { unavailable_error, type UnavailableError } from "../model/env";
 import { defineItem, requires, type Section } from "./section";
 
 // What happens to the visits, under their source: the user's browser.
 const history_note = (lang: string) => i18n("Never leaves this device.", lang);
+
+// Why an app that can read the history has no visits: the browser keeps them.
+export const history_unavailable = (lang: string) =>
+  unavailable_error(i18n("Browser doesn't share history", lang));
 
 const first_visit = defineItem({
   testid: "first-visit",

@@ -1,5 +1,3 @@
-/* global navigator */
-import i18n from "@istrust/i18n";
 import { browser_name, type VisitReader } from "@istrust/ui/brief/index";
 import { browser } from "#imports";
 
@@ -45,13 +43,6 @@ async function read(domain: string) {
 
 // The visits' source: this browser, named where it can be told.
 export const visit_reader = (lang: string): VisitReader => ({
-  browser:
-    browser_name(
-      import.meta.env.BROWSER,
-      // `userAgentData` is Chromium's only, and not yet in TypeScript's types.
-      (navigator as { userAgentData?: { brands: { brand: string }[] } })
-        .userAgentData?.brands,
-      "brave" in navigator,
-    ) ?? i18n("This browser", lang),
+  browser: browser_name(import.meta.env.BROWSER, lang),
   read,
 });

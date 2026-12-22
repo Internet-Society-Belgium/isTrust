@@ -1,12 +1,11 @@
 // https://github.com/PeculiarVentures/x509#%EF%B8%8F-reflect-polyfill-required
 import "reflect-metadata";
-import i18n from "@istrust/i18n";
 import {
   Brief,
   BriefDebug,
   createBrief,
+  history_unavailable,
   local_storage_cache,
-  unavailable_error,
 } from "@istrust/ui/brief/index";
 import { FooterWebsiteAvailability } from "@istrust/ui/kit/footer/index";
 import { HeaderLogo } from "@istrust/ui/kit/header/index";
@@ -87,9 +86,7 @@ export function App() {
     canBypassCORS: true,
     // Safari and Firefox on Android give extensions no history API.
     visits:
-      "history" in browser
-        ? visit_reader(lang)
-        : unavailable_error(i18n("Browser doesn't share history", lang)),
+      "history" in browser ? visit_reader(lang) : history_unavailable(lang),
   });
 
   return (
