@@ -112,7 +112,6 @@ export const fr: Translations = {
     "Quelles sont les données personnelles que nous traitons ?",
   "Who we are": "Qui nous sommes",
   "Your browser": "Votre navigateur",
-  "Your browser (#)": "Votre navigateur (#)",
   "Your browser does not support this video":
     "Votre navigateur ne prend pas en charge cette vidéo",
   "Your data stays with you. We track nothing and send zero data to our servers.":

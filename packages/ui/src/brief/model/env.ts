@@ -30,10 +30,13 @@ const BUILDS: Partial<Record<string, string>> = {
   "safari-ios": "Safari",
 };
 
-// The user's browser, with the name of the one the build is made for.
-export function browser_name(target: string, lang: string): string {
-  const name = BUILDS[target];
-  return name === undefined
-    ? i18n("Your browser", lang)
-    : i18n("Your browser (#)", lang, [name]);
+// The visits' source: the user's browser, with the name of the one the build
+// is made for as its detail.
+export function browser_source(
+  target: string,
+  lang: string,
+): Pick<lookup.VisitReader, "browser" | "detail"> {
+  const detail = BUILDS[target];
+  const browser = i18n("Your browser", lang);
+  return detail === undefined ? { browser } : { browser, detail };
 }

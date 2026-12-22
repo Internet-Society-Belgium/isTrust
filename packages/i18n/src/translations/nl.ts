@@ -112,7 +112,6 @@ export const nl: Translations = {
     "Welke persoonlijke gegevens verwerken wij?",
   "Who we are": "Wie wij zijn",
   "Your browser": "Uw browser",
-  "Your browser (#)": "Uw browser (#)",
   "Your browser does not support this video":
     "Uw browser ondersteunt deze video niet",
   "Your data stays with you. We track nothing and send zero data to our servers.":

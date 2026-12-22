@@ -1,13 +1,23 @@
 import { expect, test } from "vitest";
-import { browser_name } from "./env";
+import { browser_source } from "./env";
 
-test("the browser is named after the build, in brackets", () => {
-  expect(browser_name("chrome", "en")).toBe("Your browser (Chrome)");
-  expect(browser_name("edge", "en")).toBe("Your browser (Microsoft Edge)");
-  expect(browser_name("firefox", "fr")).toBe("Votre navigateur (Firefox)");
-  expect(browser_name("safari-ios", "nl")).toBe("Uw browser (Safari)");
+test("the source is your browser, detailed with the build's browser", () => {
+  expect(browser_source("chrome", "en")).toStrictEqual({
+    browser: "Your browser",
+    detail: "Chrome",
+  });
+  expect(browser_source("edge", "fr")).toStrictEqual({
+    browser: "Votre navigateur",
+    detail: "Microsoft Edge",
+  });
+  expect(browser_source("safari-ios", "nl")).toStrictEqual({
+    browser: "Uw browser",
+    detail: "Safari",
+  });
 });
 
-test("a build for no known browser is your browser", () => {
-  expect(browser_name("other", "en")).toBe("Your browser");
+test("a build for no known browser has no detail", () => {
+  expect(browser_source("other", "en")).toStrictEqual({
+    browser: "Your browser",
+  });
 });

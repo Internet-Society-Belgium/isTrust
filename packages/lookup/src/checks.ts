@@ -124,6 +124,8 @@ export const checks = {
 // where they come from: the browser, as the visits' source.
 export interface VisitReader {
   browser: string;
+  // Which browser, when known: shown muted after `browser`.
+  detail?: string;
   read: (domain: string) => Promise<string[]>;
 }
 
@@ -139,7 +141,14 @@ export const history = (reader: VisitReader) =>
     async run(name) {
       // ISO 8601 dates in UTC sort as text, earliest first.
       const visits = (await reader.read(name)).sort();
-      const sources = [{ organization: reader.browser, links: [] }];
+      const { browser, detail } = reader;
+      const sources = [
+        {
+          organization: browser,
+          ...(detail === undefined ? {} : { detail }),
+          links: [],
+        },
+      ];
       return findings([keys.domain.history, [{ value: visits, sources }]]);
     },
   });

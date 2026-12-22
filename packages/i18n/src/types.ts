@@ -99,7 +99,6 @@ export type Translated =
   | "Which personal data do we process"
   | "Who we are"
   | "Your browser"
-  | "Your browser (#)"
   | "Your browser does not support this video"
   | "Your data stays with you. We track nothing and send zero data to our servers."
   | "and"
