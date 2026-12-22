@@ -23,7 +23,7 @@ export interface BriefEnv extends lookup.Env {
 // The browser each build of the app is made for. The Chrome build runs in any
 // Chromium browser, such as Google Chrome, Brave or Opera.
 const BUILDS: Partial<Record<string, string>> = {
-  chrome: "Chromium",
+  chrome: "Chrome",
   edge: "Microsoft Edge",
   firefox: "Firefox",
   "safari-macos": "Safari",
