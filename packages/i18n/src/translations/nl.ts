@@ -94,7 +94,6 @@ export const nl: Translations = {
   "The tool was improved with concepts developed in the context of a master thesis in the field of cyber security":
     "De tool is verbeterd met concepten ontwikkeld in het kader van een masterscriptie op het gebied van cyberbeveiliging",
   Trailer: "Trailer",
-  "This browser": "Deze browser",
   "Try it": "Probeer het",
   "Unexpected error": "Onverwachte fout",
   "Used to mask the real owner":
@@ -112,6 +111,8 @@ export const nl: Translations = {
   "Which personal data do we process":
     "Welke persoonlijke gegevens verwerken wij?",
   "Who we are": "Wie wij zijn",
+  "Your browser": "Uw browser",
+  "Your browser (#)": "Uw browser (#)",
   "Your browser does not support this video":
     "Uw browser ondersteunt deze video niet",
   "Your data stays with you. We track nothing and send zero data to our servers.":

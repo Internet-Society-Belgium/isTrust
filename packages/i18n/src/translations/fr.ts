@@ -94,7 +94,6 @@ export const fr: Translations = {
   "The tool was improved with concepts developed in the context of a master thesis in the field of cyber security":
     "L'outil a été amélioré grâce à des concepts développés dans le cadre d'un mémoire de master dans le domaine de la cybersécurité",
   Trailer: "Bande-annonce",
-  "This browser": "Ce navigateur",
   "Try it": "Essayez-le",
   "Unexpected error": "Erreur inattendue",
   "Used to mask the real owner":
@@ -112,6 +111,8 @@ export const fr: Translations = {
   "Which personal data do we process":
     "Quelles sont les données personnelles que nous traitons ?",
   "Who we are": "Qui nous sommes",
+  "Your browser": "Votre navigateur",
+  "Your browser (#)": "Votre navigateur (#)",
   "Your browser does not support this video":
     "Votre navigateur ne prend pas en charge cette vidéo",
   "Your data stays with you. We track nothing and send zero data to our servers.":

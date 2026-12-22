@@ -30,7 +30,10 @@ const BUILDS: Partial<Record<string, string>> = {
   "safari-ios": "Safari",
 };
 
-// The browser's name: the one the build is made for, else "This browser".
+// The user's browser, with the name of the one the build is made for.
 export function browser_name(target: string, lang: string): string {
-  return BUILDS[target] ?? i18n("This browser", lang);
+  const name = BUILDS[target];
+  return name === undefined
+    ? i18n("Your browser", lang)
+    : i18n("Your browser (#)", lang, [name]);
 }
