@@ -134,8 +134,9 @@ export function Overflow(props: { direction?: "rtl"; children: JSX.Element }) {
         class="pointer-events-none absolute inset-y-0 right-0 h-full w-4 transition-colors"
       />
 
-      {/* The slider: over the gap below the line, so nothing moves when it
-          shows. The text itself is what screen readers and the keyboard use. */}
+      {/* The slider: on the line's bottom edge, inside its own box, so nothing
+          moves when it shows and it never covers the next row. The text itself
+          is what screen readers and the keyboard use. */}
       <div
         aria-hidden="true"
         data-dragging={dragging() ? "" : undefined}
@@ -143,7 +144,7 @@ export function Overflow(props: { direction?: "rtl"; children: JSX.Element }) {
           "opacity-100": shown(),
           "pointer-events-none opacity-0": !shown(),
         }}
-        class="group absolute inset-x-0 -bottom-[7px] h-3 cursor-pointer touch-none transition-opacity"
+        class="group absolute inset-x-0 bottom-0 h-2.5 cursor-pointer touch-none transition-opacity"
         onPointerDown={(event) => {
           const bar = event.currentTarget;
           const rect = bar.getBoundingClientRect();
@@ -178,10 +179,10 @@ export function Overflow(props: { direction?: "rtl"; children: JSX.Element }) {
           reveal();
         }}
       >
-        {/* Thin until grabbed or pointed at. */}
-        <div class="bg-border absolute inset-x-0 top-[5px] h-0.5 rounded-full transition-all group-hover:top-[3px] group-hover:h-1.5 group-data-dragging:top-[3px] group-data-dragging:h-1.5" />
+        {/* Thin until grabbed or pointed at, then thicker upward. */}
+        <div class="bg-border absolute inset-x-0 top-2 h-0.5 rounded-full transition-all group-hover:top-1.5 group-hover:h-1 group-data-dragging:top-1.5 group-data-dragging:h-1" />
         <div
-          class="bg-dimmed group-hover:bg-primary group-data-dragging:bg-primary absolute top-[5px] h-0.5 rounded-full transition-all group-hover:top-[3px] group-hover:h-1.5 group-data-dragging:top-[3px] group-data-dragging:h-1.5"
+          class="bg-dimmed group-hover:bg-primary group-data-dragging:bg-primary absolute top-2 h-0.5 rounded-full transition-all group-hover:top-1.5 group-hover:h-1 group-data-dragging:top-1.5 group-data-dragging:h-1"
           style={{
             left: `${thumb().left.toString()}px`,
             width: `${thumb().width.toString()}px`,
