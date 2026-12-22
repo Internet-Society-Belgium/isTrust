@@ -22,12 +22,16 @@ export const EnvContext = createContext<EvidenceEnv>({
   context: () => ({ now: new Date() }),
 });
 
-// Where a finding comes from.
+// Where a finding comes from, read in the env's language. `trigger` replaces
+// the info icon and `heading` heads the sources (a value's verification, from
+// `brief`).
 export function EvidenceSource(props: {
   finding: lookup.Finding<unknown, lookup.OwnerSource>;
   // Said under each source.
   note?: string;
   type?: Tone;
+  trigger?: JSX.Element;
+  heading?: JSX.Element;
 }) {
   const env = useContext(EnvContext);
   // The sources that verified it come first. Only a CA verifies, and only a
@@ -42,6 +46,8 @@ export function EvidenceSource(props: {
       verified={verified}
       note={props.note}
       type={props.type}
+      trigger={props.trigger}
+      heading={props.heading}
     />
   );
 }
@@ -90,7 +96,8 @@ const tone_class = (tone?: Tone) =>
   tone === undefined ? undefined : TEXT[tone];
 
 // A finding's row, with the statement of the first of `rules` that fires on
-// it: in colour, explaining the value on hover or replacing it.
+// it: in colour, explaining the value on hover or replacing it. `all` is every
+// finding of the key, for the rules that compare them.
 export function EvidenceRow(props: {
   finding: lookup.Finding<unknown>;
   all: lookup.Finding<unknown>[];

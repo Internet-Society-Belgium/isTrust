@@ -4,6 +4,8 @@ export interface SourceItem {
   country?: string;
   links: string[];
   verification?: "identity" | "legitimacy";
+  // When a CA gave the verification, as an ISO date (YYYY-MM-DD).
+  issued?: string;
 }
 
 // The sources that `verified` accepts, and the others. Without `verified`,

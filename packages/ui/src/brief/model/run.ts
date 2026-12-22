@@ -1,6 +1,6 @@
 import * as lookup from "@istrust/lookup";
 import * as rules from "@istrust/rules";
-import { Accessor, createMemo, createResource } from "solid-js";
+import { Accessor, createMemo, createResource, untrack } from "solid-js";
 import type { CheckState } from "../../async";
 import type { AnyCheck } from "../sections/section";
 
@@ -64,7 +64,12 @@ export function run_checks(
       return undefined;
     });
     const found = () => run()?.found;
-    const state = (key: lookup.Key<unknown>): CheckState => {
+    // How the check stands for the key, marked when it can verify the owner.
+    const state = (key: lookup.Key<unknown>): CheckState => ({
+      ...status(key),
+      verifies: check.verifies,
+    });
+    const status = (key: lookup.Key<unknown>): CheckState => {
       if (names() === undefined) {
         return { status: domain.loading ? "pending" : "idle" };
       }
@@ -102,18 +107,41 @@ export function run_checks(
   const arrived = createMemo(() =>
     lookup.merge(...resolved().map((run) => run.found() as lookup.Findings)),
   );
+  // How each check that declares the key stands.
+  const states = (key: lookup.Key<unknown>) =>
+    (declaring.get(key.id) ?? []).map((run) => run.state(key));
+  // When the domain was registered (ADR-0002), for the query it was found
+  // for: `pending` until the checks that declare the registration date first
+  // end for the query. A reload keeps what they said, a date or none (not
+  // found, or failed), until they end again, so a verification counted
+  // without a date doesn't go back to being checked.
+  const registered = createMemo<{
+    query: string | undefined;
+    value: rules.Context["registered"];
+  }>(
+    (prev) => {
+      const running = states(lookup.keys.domain.registration).some(
+        ({ status }) => status === "pending",
+      );
+      // Read, not tracked: the checks' states already follow the query, and
+      // tracking it would run this before them when it changes.
+      const current = untrack(query);
+      if (!running) {
+        return { query: current, value: rules.registration(arrived()) };
+      }
+      if (prev.query === current && prev.value !== "pending") return prev;
+      return { query: current, value: "pending" };
+    },
+    { query: undefined, value: "pending" },
+  );
 
   // What the rules are tested against: the brief's date, and the domain's
-  // registration, `pending` while a check that declares it still runs. Read
-  // where it is used, like `item`, so it never runs before a check resolves.
+  // registration.
   const context = (): rules.Context => {
-    const registered = rules.registration(arrived());
-    if (registered !== undefined) return { now: now(), registered };
-    const key = lookup.keys.domain.registration;
-    const running = (declaring.get(key.id) ?? []).some(
-      (run) => run.state(key).status === "pending",
-    );
-    return running ? { now: now(), registered: "pending" } : { now: now() };
+    const value = registered().value;
+    return value === undefined
+      ? { now: now() }
+      : { now: now(), registered: value };
   };
 
   return {
@@ -131,7 +159,7 @@ export function run_checks(
         return arrived().get(key);
       },
       get checks() {
-        return (declaring.get(key.id) ?? []).map((run) => run.state(key));
+        return states(key);
       },
     }),
     // Runs every check again for the same query. `force` also marks the

@@ -29,8 +29,10 @@ export const nl: Translations = {
   "As we want to protect your privacy, NO personal data is processed nor stored on this website. Similarly, NO cookie is used for tracking purposes":
     "Omdat wij uw privacy willen beschermen, worden er GEEN persoonlijke gegevens verwerkt of opgeslagen op deze website. Evenzo worden er GEEN cookies gebruikt voor trackingdoeleinden",
   "Browser doesn't share history": "Browser deelt geschiedenis niet",
+  "Checking verification": "Verificatie wordt gecontroleerd",
   Configuring: "Configureren",
   "Country of residence": "Land van verblijf",
+  "Declared, not verified": "Opgegeven, niet geverifieerd",
   "Differs from the verified name": "Verschilt van de geverifieerde naam",
   Domain: "Domein",
   "Domain name": "Domeinnaam",
@@ -46,6 +48,7 @@ export const nl: Translations = {
     "Voor vragen over privacy of gegevensbescherming kunt u contact opnemen met",
   "Individual name": "Naam van individu",
   "Individual verified": "Individu geverifieerd",
+  "Issued #": "Uitgegeven op #",
   "Known to be malicious": "Bekend als schadelijk",
   "Known to provide disposable email":
     "Bekend om wegwerp-e-mailadressen aan te bieden",
@@ -86,6 +89,8 @@ export const nl: Translations = {
   "Registered less than 6 months ago":
     "Minder dan 6 maanden geleden geregistreerd",
   Registration: "Registratie",
+  "Registration date unknown: certificate not compared":
+    "Registratiedatum onbekend: certificaat niet vergeleken",
   Reload: "Vernieuwen",
   "Scientific research": "Wetenschappelijk onderzoek",
   Sources: "Bronnen",
@@ -98,6 +103,9 @@ export const nl: Translations = {
   "Unexpected error": "Onverwachte fout",
   "Used to mask the real owner":
     "Gebruikt om de werkelijke eigenaar te maskeren",
+  "Verification could not be checked":
+    "Verificatie kon niet worden gecontroleerd",
+  Verified: "Geverifieerd",
   "Verified before the current registration":
     "Geverifieerd vóór de huidige registratie",
   "Verified by": "Geverifieerd door",
