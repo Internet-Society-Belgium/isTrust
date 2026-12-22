@@ -55,8 +55,6 @@ export const fr: Translations = {
   Legal: "Légal",
   "Legal mention": "Mentions légales",
   "Legitimacy formally verified": "Légitimité formellement vérifiée",
-  "Local history of this browser. Never leaves this device.":
-    "Historique local de ce navigateur. Ne quitte jamais cet appareil.",
   Mission: "Mission",
   "Never visited": "Jamais visité",
   "New improved version": "Nouvelle version améliorée",
@@ -83,6 +81,7 @@ export const fr: Translations = {
   "Privacy policy": "Politique de confidentialité",
   "Protected with": "Protégé par",
   "Protection with": "Protection avec",
+  "Read locally from this browser.": "Lu localement dans ce navigateur.",
   Registered: "Enregistré",
   "Registered less than 1 year ago": "Enregistré il y a moins de 1 an",
   "Registered less than 6 months ago": "Enregistré il y a moins de 6 mois",

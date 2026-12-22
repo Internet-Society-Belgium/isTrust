@@ -54,8 +54,6 @@ export const nl: Translations = {
   Legal: "Wettelijke vermeldingen",
   "Legal mention": "Wettelijke vermeldingen",
   "Legitimacy formally verified": "Legitimiteit formeel geverifieerd",
-  "Local history of this browser. Never leaves this device.":
-    "Lokale geschiedenis van deze browser. Verlaat dit apparaat nooit.",
   Mission: "Missie",
   "Never visited": "Nooit bezocht",
   "New improved version": "Nieuwe verbeterde versie",
@@ -82,6 +80,7 @@ export const nl: Translations = {
   "Privacy policy": "Privacybeleid",
   "Protected with": "Beschermd met",
   "Protection with": "Bescherming met",
+  "Read locally from this browser.": "Lokaal gelezen uit deze browser.",
   Registered: "Geregistreerd",
   "Registered less than 1 year ago": "Minder dan 1 jaar geleden geregistreerd",
   "Registered less than 6 months ago":
