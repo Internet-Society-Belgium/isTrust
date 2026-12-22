@@ -1,6 +1,7 @@
 import i18n from "@istrust/i18n";
-import { For, Show } from "solid-js";
+import { For, JSX, Show } from "solid-js";
 import { Country } from "../country";
+import { day_text } from "../date/text";
 import {
   IconArrowUpRight,
   IconInfo,
@@ -29,13 +30,16 @@ export function Source<S extends SourceItem>(props: {
   // Said under each source, such as where its data stays.
   note?: string;
   type?: "good" | "warning" | "bad";
+  // What opens the sources, in place of the info icon, and what heads them.
+  trigger?: JSX.Element;
+  heading?: JSX.Element;
 }) {
   const split = () => split_sources(props.sources, props.verified);
 
   return (
-    <Show when={props.sources.length > 0}>
+    <Show when={props.sources.length > 0 || props.trigger !== undefined}>
       <Popover
-        trigger={<IconInfo />}
+        trigger={props.trigger ?? <IconInfo />}
         label={i18n("Sources", props.lang)}
         triggerClass={
           props.type === undefined
@@ -43,6 +47,9 @@ export function Source<S extends SourceItem>(props: {
             : HOVER[props.type]
         }
       >
+        <Show when={props.heading}>
+          <div class="px-2.5 py-1.75">{props.heading}</div>
+        </Show>
         <Show when={split().verified.length > 0}>
           <SourceGroup
             verified
@@ -101,6 +108,15 @@ function SourceGroup(props: {
                   )}
                 </Show>
               </div>
+              <Show when={source.issued}>
+                {(issued) => (
+                  <span class="text-muted block text-[11.5px] leading-4">
+                    {i18n("Issued #", props.lang, [
+                      day_text(props.lang, issued()),
+                    ])}
+                  </span>
+                )}
+              </Show>
               <Show when={props.note}>
                 {(note) => (
                   <span class="text-muted block text-[11.5px] leading-4">

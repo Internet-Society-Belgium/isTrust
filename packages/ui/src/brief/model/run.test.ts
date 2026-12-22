@@ -20,14 +20,18 @@ const cache: lookup.Cache = {
 };
 const env: lookup.Env = { cache, canBypassCORS: false };
 
-// A check of the owner's organization that answers when the test says so.
-function held(id: string) {
+// A check that answers when the test says so, by default with the owner's
+// organization.
+function held(
+  id: string,
+  key: lookup.Key<lookup.Finding<string>> = keys.owner.organization,
+) {
   // eslint-disable-next-line no-unused-vars
   const answers: Array<(value: string[] | Error) => void> = [];
   const check: AnyCheck = {
     id,
     scope: "effective",
-    keys: { organization: keys.owner.organization },
+    keys: { value: key },
     run: () =>
       new Promise((resolve, reject) => {
         answers.push((value) => {
@@ -37,7 +41,7 @@ function held(id: string) {
           }
           resolve(
             lookup.findings([
-              keys.owner.organization,
+              key,
               value.map((name) => ({
                 value: name,
                 sources: [{ organization: id, links: [] }],
@@ -235,4 +239,74 @@ test("the rules' registration is pending until a check gives it", async () => {
   await tick();
   expect(none.model.context().registered).toBeUndefined();
   none.dispose();
+});
+
+// A whois that gives the registration date, and a certificate that verifies.
+function registration_brief() {
+  const whois = held("whois", keys.domain.registration);
+  const certificate = held("certificate");
+  const b = brief([whois.check, certificate.check], "example.org");
+  return {
+    whois,
+    certificate,
+    b,
+    registered: () => b.model.context().registered,
+  };
+}
+
+test("the registration date is pending until whois first answers", async () => {
+  const { whois, certificate, b, registered } = registration_brief();
+  await certificate.answer(["A"]);
+  expect(registered()).toBe("pending");
+
+  await whois.answer(["2024-01-15", "2020-03-01"]);
+  expect(registered()).toStrictEqual(new Date("2020-03-01"));
+
+  b.model.reload();
+  await tick();
+  expect(whois.runs()).toBe(2);
+  expect(registered()).toStrictEqual(new Date("2020-03-01"));
+  b.dispose();
+});
+
+test("a reload keeps a registration date whois didn't find", async () => {
+  const { whois, b, registered } = registration_brief();
+  await whois.answer([]);
+  expect(registered()).toBeUndefined();
+
+  b.model.reload();
+  await tick();
+  expect(whois.runs()).toBe(2);
+  expect(registered()).toBeUndefined();
+
+  await whois.answer(["2020-03-01"]);
+  expect(registered()).toStrictEqual(new Date("2020-03-01"));
+  b.dispose();
+});
+
+test("a reload keeps a registration date whois failed to give", async () => {
+  const { whois, b, registered } = registration_brief();
+  await whois.answer(new Error("down"));
+  expect(registered()).toBeUndefined();
+
+  b.model.reload();
+  await tick();
+  expect(whois.runs()).toBe(2);
+  expect(registered()).toBeUndefined();
+  b.dispose();
+});
+
+test("another domain waits for its own registration date", async () => {
+  const { whois, b, registered } = registration_brief();
+  await whois.answer([]);
+  expect(registered()).toBeUndefined();
+
+  b.setText("example.com");
+  expect(registered()).toBe("pending");
+  await tick();
+  expect(registered()).toBe("pending");
+
+  await whois.answer(["2020-03-01"]);
+  expect(registered()).toStrictEqual(new Date("2020-03-01"));
+  b.dispose();
 });

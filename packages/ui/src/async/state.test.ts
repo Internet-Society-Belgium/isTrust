@@ -1,5 +1,11 @@
 import { expect, test } from "vitest";
-import { CheckState, item_state, ItemState } from "./state";
+import {
+  CheckState,
+  item_state,
+  ItemState,
+  verification_state,
+  VerificationState,
+} from "./state";
 
 const failure = new Error("Unexpected error");
 const pending: CheckState = { status: "pending" };
@@ -37,4 +43,98 @@ test.each<[string, CheckState[], ItemState]>([
   ["no check declares the key", [], { state: "unavailable" }],
 ])("%s", (_, checks, state) => {
   expect(item_state(checks)).toStrictEqual(state);
+});
+
+const certificate = (state: CheckState): CheckState => ({
+  ...state,
+  verifies: true,
+});
+const certificateError: CheckState = {
+  status: "error",
+  error: failure,
+  check: "certificate",
+  verifies: true,
+};
+
+test.each<[string, CheckState[], ItemState]>([
+  [
+    "data, only a check that verifies is on its way",
+    [data, certificate(pending)],
+    { state: "ready", more: false },
+  ],
+  [
+    "data, another check is on its way",
+    [pending, certificate(data)],
+    { state: "ready", more: true },
+  ],
+  [
+    "nothing yet, only a check that verifies is on its way",
+    [empty, certificate(pending)],
+    { state: "loading" },
+  ],
+])("%s", (_, checks, state) => {
+  expect(item_state(checks)).toStrictEqual(state);
+});
+
+type Standing = Parameters<typeof verification_state>[0];
+
+test.each<[string, Standing, CheckState[], VerificationState]>([
+  [
+    "a source verified it",
+    "verified",
+    [data, certificate(pending)],
+    { status: "verified" },
+  ],
+  [
+    "a CA verified a previous owner",
+    "outdated",
+    [data, certificate(data)],
+    { status: "outdated" },
+  ],
+  [
+    "the certificate is on its way",
+    "declared",
+    [data, certificate(pending)],
+    { status: "checking" },
+  ],
+  [
+    "the certificate runs again",
+    "declared",
+    [data, certificate(refreshing)],
+    { status: "checking" },
+  ],
+  [
+    "the certificate found nothing",
+    "declared",
+    [data, certificate(empty)],
+    { status: "declared" },
+  ],
+  [
+    "the certificate found other names",
+    "declared",
+    [data, certificate(data)],
+    { status: "declared" },
+  ],
+  [
+    "the certificate failed",
+    "declared",
+    [data, certificateError],
+    { status: "failed", error: failure, check: "certificate" },
+  ],
+  [
+    "only checks that don't verify",
+    "declared",
+    [data, error],
+    { status: "declared" },
+  ],
+])("verification_state: %s", (_, standing, checks, state) => {
+  expect(verification_state(standing, checks)).toStrictEqual(state);
+});
+
+test("a CA's verification waits for the registration date", () => {
+  expect(
+    verification_state("pending", [data, certificate(data)]),
+  ).toStrictEqual({
+    status: "checking",
+  });
 });
