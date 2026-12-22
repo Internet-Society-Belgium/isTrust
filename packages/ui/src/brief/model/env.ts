@@ -1,4 +1,3 @@
-/* global navigator */
 import i18n from "@istrust/i18n";
 import type * as lookup from "@istrust/lookup";
 
@@ -21,33 +20,17 @@ export interface BriefEnv extends lookup.Env {
   visits: lookup.VisitReader | UnavailableError;
 }
 
-// The browser each build of the app is made for.
+// The browser each build of the app is made for. The Chrome build runs in any
+// Chromium browser, such as Google Chrome, Brave or Opera.
 const BUILDS: Partial<Record<string, string>> = {
-  chrome: "Google Chrome",
+  chrome: "Chromium",
   edge: "Microsoft Edge",
   firefox: "Firefox",
   "safari-macos": "Safari",
   "safari-ios": "Safari",
 };
 
-// The Chromium browsers named by the brand they report.
-const BRANDS = ["Google Chrome", "Microsoft Edge", "Opera"];
-
-// The browser the app runs in, where it tells: Brave from `navigator.brave`
-// (it may hide its brand), else the brand a Chromium browser reports.
-function detect_browser(): string | undefined {
-  if ("brave" in navigator) return "Brave";
-  // `userAgentData` is Chromium's only, and not yet in TypeScript's types.
-  const { userAgentData } = navigator as {
-    userAgentData?: { brands: { brand: string }[] };
-  };
-  return userAgentData?.brands
-    .map(({ brand }) => brand)
-    .find((brand) => BRANDS.includes(brand));
-}
-
-// The browser's name: the one detected, else the one the build is made for,
-// else "This browser". The Chrome build runs in any Chromium browser.
+// The browser's name: the one the build is made for, else "This browser".
 export function browser_name(target: string, lang: string): string {
-  return detect_browser() ?? BUILDS[target] ?? i18n("This browser", lang);
+  return BUILDS[target] ?? i18n("This browser", lang);
 }
