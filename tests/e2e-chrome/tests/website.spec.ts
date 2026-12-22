@@ -151,7 +151,11 @@ test("shows one link over rows that failed the same way", async ({ page }) => {
   ).toHaveCount(2);
 });
 
-test("explains a row's icon on hover and keyboard focus", async ({ page }) => {
+// The row's text says the same: the icon is not a Tab stop, but screen
+// readers still get its name.
+test("explains a row's icon on hover, and to screen readers", async ({
+  page,
+}) => {
   await page.goto(`/en/#${domain}`);
   await wait_for_results(page);
   const tip = page.getByTestId("tip");
@@ -165,12 +169,8 @@ test("explains a row's icon on hover and keyboard focus", async ({ page }) => {
   await page.mouse.move(0, 0);
   await expect(tip).toBeHidden();
 
-  await icon.focus();
-  await page.keyboard.press("Shift+Tab");
-  await page.keyboard.press("Tab");
-  await expect(tip).toHaveText(i18n("Registration", "en"));
-  await page.keyboard.press("Escape");
-  await expect(tip).toBeHidden();
+  await expect(icon).not.toHaveAttribute("tabindex");
+  await expect(icon).toHaveAccessibleDescription(i18n("Registration", "en"));
 });
 
 test("explains DNSSEC in a popover", async ({ page }) => {
