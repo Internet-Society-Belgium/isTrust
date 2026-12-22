@@ -25,8 +25,6 @@ export const EnvContext = createContext<EvidenceEnv>({
 // Where a finding comes from.
 export function EvidenceSource(props: {
   finding: lookup.Finding<unknown, lookup.OwnerSource>;
-  // A claim about the owner: shows the sources that verified it first.
-  owner?: boolean;
   // Said as each source's name, the source's own muted in brackets.
   name?: string;
   // Said under each source.
@@ -34,15 +32,16 @@ export function EvidenceSource(props: {
   type?: Tone;
 }) {
   const env = useContext(EnvContext);
-  // A CA's verification counts as the rules count it: only for the current
-  // owner.
+  // The sources that verified it come first. Only a CA verifies, and only a
+  // claim about the owner; it counts as the rules count it: only for the
+  // current owner.
   const verified = (source: lookup.OwnerSource) =>
     rules.current(source, env.context());
   return (
     <Source
       lang={env.lang}
       sources={props.finding.sources}
-      verified={props.owner === true ? verified : undefined}
+      verified={verified}
       name={props.name}
       note={props.note}
       type={props.type}
@@ -71,7 +70,6 @@ export function EvidenceBanners(props: { found: lookup.Findings }) {
                 {(finding) => (
                   <EvidenceSource
                     finding={finding()}
-                    owner={rules.rules[rule].reads.subject === "owner"}
                     type={STATEMENTS[rule].tone}
                   />
                 )}
