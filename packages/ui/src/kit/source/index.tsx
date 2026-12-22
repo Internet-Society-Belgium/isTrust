@@ -26,8 +26,6 @@ export function Source<S extends SourceItem>(props: {
   // The sources that verified the claim: they come first.
   // eslint-disable-next-line no-unused-vars
   verified?: (source: S) => boolean;
-  // Said as each source's name, with the source's own name muted in brackets.
-  name?: string;
   // Said under each source, such as where its data stays.
   note?: string;
   type?: "good" | "warning" | "bad";
@@ -62,7 +60,6 @@ export function Source<S extends SourceItem>(props: {
             }
             sources={split().others}
             lang={props.lang}
-            name={props.name}
             note={props.note}
           />
         </Show>
@@ -76,7 +73,6 @@ function SourceGroup(props: {
   heading: string;
   sources: SourceItem[];
   lang: string;
-  name?: string;
   note?: string;
 }) {
   return (
@@ -98,18 +94,7 @@ function SourceGroup(props: {
           {(source) => (
             <div class="min-w-0">
               <div class="flex flex-wrap items-center gap-x-1.5 text-[13px] leading-4.25 font-medium">
-                <span class="min-w-0 wrap-anywhere">
-                  <Show when={props.name} fallback={source.organization}>
-                    {(name) => (
-                      <>
-                        {name()}{" "}
-                        <span class="text-muted font-normal">
-                          ({source.organization})
-                        </span>
-                      </>
-                    )}
-                  </Show>
-                </span>
+                <span class="min-w-0 wrap-anywhere">{source.organization}</span>
                 <Show when={source.country}>
                   {(country) => (
                     <Country lang={props.lang} type="icon" value={country()} />

@@ -6,10 +6,9 @@ import { IconCalendar1, IconHistory } from "../../kit/icon";
 import { unavailable_error, type UnavailableError } from "../model/env";
 import { defineItem, requires, type Section } from "./section";
 
-// The visits' source, the user's browser, named by the reader: "Your browser
-// (Chrome)", and what happens to the visits under it.
-const history_name = (lang: string) => i18n("Your browser", lang);
-const history_note = (lang: string) => i18n("Never leaves this device.", lang);
+// What the visits are, under their source: the user's browser.
+const history_note = (lang: string) =>
+  i18n("Local history of this browser. Never leaves this device.", lang);
 
 // Why an app that can read the history has no visits: the browser keeps them.
 export const history_unavailable = (lang: string) =>
@@ -20,7 +19,6 @@ const first_visit = defineItem({
   shows: keys.domain.history,
   rules: ["domain.never-visited", "domain.first-visit-today"],
   title: (lang) => i18n("First visit", lang),
-  sourceName: history_name,
   sourceNote: history_note,
   Icon: IconCalendar1,
   Content: (props) => (
@@ -40,7 +38,6 @@ const visit_frequency = defineItem({
   shows: keys.domain.history,
   rules: ["domain.not-enough-history"],
   title: (lang) => i18n("Frequency of visits", lang),
-  sourceName: history_name,
   sourceNote: history_note,
   Icon: IconHistory,
   Content: (props) => (

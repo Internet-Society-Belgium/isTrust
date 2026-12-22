@@ -25,8 +25,6 @@ export const EnvContext = createContext<EvidenceEnv>({
 // Where a finding comes from.
 export function EvidenceSource(props: {
   finding: lookup.Finding<unknown, lookup.OwnerSource>;
-  // Said as each source's name, the source's own muted in brackets.
-  name?: string;
   // Said under each source.
   note?: string;
   type?: Tone;
@@ -42,7 +40,6 @@ export function EvidenceSource(props: {
       lang={env.lang}
       sources={props.finding.sources}
       verified={verified}
-      name={props.name}
       note={props.note}
       type={props.type}
     />

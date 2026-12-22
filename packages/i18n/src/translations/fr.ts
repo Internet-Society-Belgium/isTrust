@@ -55,8 +55,9 @@ export const fr: Translations = {
   Legal: "Légal",
   "Legal mention": "Mentions légales",
   "Legitimacy formally verified": "Légitimité formellement vérifiée",
+  "Local history of this browser. Never leaves this device.":
+    "Historique local de ce navigateur. Ne quitte jamais cet appareil.",
   Mission: "Mission",
-  "Never leaves this device.": "Ne quitte jamais cet appareil.",
   "Never visited": "Jamais visité",
   "New improved version": "Nouvelle version améliorée",
   Next: "Suivant",
@@ -111,7 +112,6 @@ export const fr: Translations = {
   "Which personal data do we process":
     "Quelles sont les données personnelles que nous traitons ?",
   "Who we are": "Qui nous sommes",
-  "Your browser": "Votre navigateur",
   "Your browser does not support this video":
     "Votre navigateur ne prend pas en charge cette vidéo",
   "Your data stays with you. We track nothing and send zero data to our servers.":

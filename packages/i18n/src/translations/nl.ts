@@ -54,8 +54,9 @@ export const nl: Translations = {
   Legal: "Wettelijke vermeldingen",
   "Legal mention": "Wettelijke vermeldingen",
   "Legitimacy formally verified": "Legitimiteit formeel geverifieerd",
+  "Local history of this browser. Never leaves this device.":
+    "Lokale geschiedenis van deze browser. Verlaat dit apparaat nooit.",
   Mission: "Missie",
-  "Never leaves this device.": "Verlaat dit apparaat nooit.",
   "Never visited": "Nooit bezocht",
   "New improved version": "Nieuwe verbeterde versie",
   Next: "Volgende",
@@ -111,7 +112,6 @@ export const nl: Translations = {
   "Which personal data do we process":
     "Welke persoonlijke gegevens verwerken wij?",
   "Who we are": "Wie wij zijn",
-  "Your browser": "Uw browser",
   "Your browser does not support this video":
     "Uw browser ondersteunt deze video niet",
   "Your data stays with you. We track nothing and send zero data to our servers.":
