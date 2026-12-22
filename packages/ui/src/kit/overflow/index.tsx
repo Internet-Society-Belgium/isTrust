@@ -5,15 +5,9 @@ export function Overflow(props: { direction?: "rtl"; children: JSX.Element }) {
   const [overflowBegin, setOverflowBegin] = createSignal<boolean>(false);
   const [overflowEnd, setOverflowEnd] = createSignal<boolean>(false);
 
-  let element!: HTMLParagraphElement;
+  let element!: HTMLDivElement;
 
   const computeOverflow = () => {
-    if (element.scrollWidth <= element.clientWidth) return;
-
-    if (props.direction === "rtl") {
-      element.scrollBy(element.scrollWidth, 0);
-    }
-
     setOverflowBegin(element.scrollLeft > 0);
     // One pixel of slack: scrolling can stop a fraction short of the end.
     setOverflowEnd(
@@ -22,6 +16,10 @@ export function Overflow(props: { direction?: "rtl"; children: JSX.Element }) {
   };
 
   onMount(() => {
+    // Once, not on each scroll: the reader can still scroll back.
+    if (props.direction === "rtl") {
+      element.scrollBy(element.scrollWidth, 0);
+    }
     computeOverflow();
   });
 
@@ -34,15 +32,17 @@ export function Overflow(props: { direction?: "rtl"; children: JSX.Element }) {
         class="pointer-events-none absolute inset-y-0 left-0 h-full w-4 transition-colors"
       />
 
-      <p
+      {/* A `div`, not a `p`: it can hold the header's `h1`. Scrollable without
+          hover, so touch can scroll it too. */}
+      <div
         ref={element}
-        class="overflow-x-hidden overflow-y-hidden text-nowrap hover:overflow-x-auto [&::-webkit-scrollbar]:hidden"
+        class="[scrollbar-width:none] overflow-x-auto overflow-y-hidden text-nowrap [&::-webkit-scrollbar]:hidden"
         onScroll={() => {
           computeOverflow();
         }}
       >
         {props.children}
-      </p>
+      </div>
 
       <div
         classList={{
