@@ -73,7 +73,7 @@ export type Translated =
   | "Privacy policy"
   | "Protected with"
   | "Protection with"
-  | "Read locally from this browser."
+  | "Read locally from this browser"
   | "Registered"
   | "Registered less than 1 year ago"
   | "Registered less than 6 months ago"

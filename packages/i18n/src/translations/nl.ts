@@ -80,7 +80,7 @@ export const nl: Translations = {
   "Privacy policy": "Privacybeleid",
   "Protected with": "Beschermd met",
   "Protection with": "Bescherming met",
-  "Read locally from this browser.": "Lokaal gelezen uit deze browser.",
+  "Read locally from this browser": "Lokaal gelezen uit deze browser",
   Registered: "Geregistreerd",
   "Registered less than 1 year ago": "Minder dan 1 jaar geleden geregistreerd",
   "Registered less than 6 months ago":

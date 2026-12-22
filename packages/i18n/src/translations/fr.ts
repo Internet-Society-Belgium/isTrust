@@ -81,7 +81,7 @@ export const fr: Translations = {
   "Privacy policy": "Politique de confidentialité",
   "Protected with": "Protégé par",
   "Protection with": "Protection avec",
-  "Read locally from this browser.": "Lu localement dans ce navigateur.",
+  "Read locally from this browser": "Lu localement dans ce navigateur",
   Registered: "Enregistré",
   "Registered less than 1 year ago": "Enregistré il y a moins de 1 an",
   "Registered less than 6 months ago": "Enregistré il y a moins de 6 mois",
