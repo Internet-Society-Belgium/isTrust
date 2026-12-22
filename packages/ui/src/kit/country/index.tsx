@@ -1,4 +1,5 @@
 import { Match, Switch } from "solid-js";
+import { Tip } from "../tip";
 import { Flag } from "./flag";
 import { regionName } from "./name";
 
@@ -13,9 +14,9 @@ export function Country(props: {
         <span>{regionName(props.value, props.lang)}</span>
       </Match>
       <Match when={props.type === "icon"}>
-        <div title={regionName(props.value, props.lang)}>
+        <Tip text={regionName(props.value, props.lang)} tap focusable>
           <Flag code={props.value} />
-        </div>
+        </Tip>
       </Match>
     </Switch>
   );
