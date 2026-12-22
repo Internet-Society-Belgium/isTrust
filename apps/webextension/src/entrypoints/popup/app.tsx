@@ -86,25 +86,24 @@ export function App() {
     visits: visits(lang),
   });
 
+  const fullPage = () =>
+    mode() === "detached" ||
+    (import.meta.env.BROWSER === "firefox" && os() === "android");
+  // Shown in a page or a sheet, not a popup: the brief sits in a framed card.
+  const framed = () => fullPage() || import.meta.env.BROWSER === "safari-ios";
+
   return (
     <div
       class={
-        mode() === "detached" ||
-        (import.meta.env.BROWSER === "firefox" && os() === "android") ||
-        import.meta.env.BROWSER === "safari-ios"
+        framed()
           ? "bg-background flex min-h-screen flex-col items-center justify-center gap-4"
           : undefined
       }
     >
-      {mode() === "detached" ||
-      (import.meta.env.BROWSER === "firefox" && os() === "android") ? (
-        <HeaderLogo />
-      ) : (
-        <></>
-      )}
+      {fullPage() ? <HeaderLogo /> : <></>}
 
       <div
-        class={`${mode() === "detached" || (import.meta.env.BROWSER === "firefox" && os() === "android") || import.meta.env.BROWSER === "safari-ios" ? "ring-border rounded-lg ring-1" + " " : ""}bg-container xs:w-sm flex w-xs flex-col p-4`}
+        class={`${framed() ? "ring-border rounded-lg ring-1" : ""}bg-container xs:w-sm flex w-xs flex-col p-4`}
       >
         <div class="relative flex flex-col">
           <ErrorBoundary

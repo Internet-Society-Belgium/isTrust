@@ -59,7 +59,7 @@ export function SearchBar(props: {
     <div class="bg-container ring-border flex items-center gap-1 rounded-md p-1.5 ring-1">
       <button
         title={i18n("Previous", props.lang)}
-        class="enabled:hover:bg-container-darker disabled:text-dimmed flex-none rounded p-1.5 transition-colors disabled:cursor-not-allowed"
+        class="enabled:hover:bg-container-darker disabled:text-dimmed flex-none rounded p-1.5 transition-colors disabled:cursor-not-allowed pointer-coarse:p-2.5"
         disabled={historyIndex() <= 0}
         onClick={() => {
           searchFromHistoryIndex(-1);
@@ -69,7 +69,7 @@ export function SearchBar(props: {
       </button>
       <button
         title={i18n("Next", props.lang)}
-        class="enabled:hover:bg-container-darker disabled:text-dimmed flex-none rounded p-1.5 transition-colors disabled:cursor-not-allowed"
+        class="enabled:hover:bg-container-darker disabled:text-dimmed flex-none rounded p-1.5 transition-colors disabled:cursor-not-allowed pointer-coarse:p-2.5"
         disabled={historyIndex() >= history().length - 1}
         onClick={() => {
           searchFromHistoryIndex(1);
@@ -79,7 +79,7 @@ export function SearchBar(props: {
       </button>
       <button
         title={i18n("Reload", props.lang)}
-        class="enabled:hover:bg-container-darker disabled:text-dimmed flex-none rounded p-1.5 transition-colors disabled:cursor-not-allowed"
+        class="enabled:hover:bg-container-darker disabled:text-dimmed flex-none rounded p-1.5 transition-colors disabled:cursor-not-allowed pointer-coarse:p-2.5"
         disabled={history().length <= 0}
         onClick={() => {
           props.reload();
@@ -111,7 +111,7 @@ export function SearchBar(props: {
         <button
           title={i18n("Submit", props.lang)}
           type="submit"
-          class="hover:bg-container-darker flex-none rounded p-1.5 transition-colors"
+          class="hover:bg-container-darker flex-none rounded p-1.5 transition-colors pointer-coarse:p-2.5"
         >
           <IconIsTrust />
         </button>
