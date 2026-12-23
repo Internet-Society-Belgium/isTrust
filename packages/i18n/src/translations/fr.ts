@@ -120,8 +120,8 @@ export const fr: Translations = {
     "est géré par Internet Society Chapter Belgium vzw/asbl (association sans but lucratif)",
   "less than 1 day a year": "moins d'un jour par an",
   now: "maintenant",
-  "A security layer that stops attackers from redirecting you to a fake site.":
-    "Une couche de sécurité qui empêche des attaquants de vous rediriger vers un faux site.",
+  "A security layer that stops attackers from redirecting you to a fake site":
+    "Une couche de sécurité qui empêche des attaquants de vous rediriger vers un faux site",
   "Learn more": "En savoir plus",
   Refresh: "Actualiser",
   Search: "Rechercher",

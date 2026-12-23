@@ -184,7 +184,7 @@ test("explains DNSSEC in a tip that keeps its link in reach", async ({
     .locator("[aria-describedby]", { hasText: /^DNSSEC/ });
   const tip = page.getByTestId("tip");
   const text = i18n(
-    "A security layer that stops attackers from redirecting you to a fake site.",
+    "A security layer that stops attackers from redirecting you to a fake site",
     "en",
   );
 

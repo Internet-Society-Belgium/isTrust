@@ -7,7 +7,7 @@ export function TermDNSSEC(props: { lang: string }) {
   return (
     <Tip
       text={i18n(
-        "A security layer that stops attackers from redirecting you to a fake site.",
+        "A security layer that stops attackers from redirecting you to a fake site",
         props.lang,
       )}
       link={{
