@@ -86,10 +86,8 @@ export const nl: Translations = {
   "Registered less than 6 months ago":
     "Minder dan 6 maanden geleden geregistreerd",
   Registration: "Registratie",
-  Reload: "Vernieuwen",
   "Scientific research": "Wetenschappelijk onderzoek",
   Sources: "Bronnen",
-  Submit: "Verzenden",
   "Supported by": "Ondersteund door",
   "The tool was improved with concepts developed in the context of a master thesis in the field of cyber security":
     "De tool is verbeterd met concepten ontwikkeld in het kader van een masterscriptie op het gebied van cyberbeveiliging",
@@ -125,4 +123,6 @@ export const nl: Translations = {
   "A security layer that stops attackers from redirecting you to a fake site.":
     "Een beveiligingslaag die voorkomt dat aanvallers u naar een nepsite omleiden.",
   "Learn more": "Meer weten",
+  Refresh: "Vernieuwen",
+  Search: "Zoeken",
 };

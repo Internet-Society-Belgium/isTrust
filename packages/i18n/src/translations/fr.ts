@@ -86,10 +86,8 @@ export const fr: Translations = {
   "Registered less than 1 year ago": "Enregistré il y a moins de 1 an",
   "Registered less than 6 months ago": "Enregistré il y a moins de 6 mois",
   Registration: "Enregistrement",
-  Reload: "Recharger",
   "Scientific research": "Recherche scientifique",
   Sources: "Sources",
-  Submit: "Soumettre",
   "Supported by": "Soutenu par",
   "The tool was improved with concepts developed in the context of a master thesis in the field of cyber security":
     "L'outil a été amélioré grâce à des concepts développés dans le cadre d'un mémoire de master dans le domaine de la cybersécurité",
@@ -125,4 +123,6 @@ export const fr: Translations = {
   "A security layer that stops attackers from redirecting you to a fake site.":
     "Une couche de sécurité qui empêche des attaquants de vous rediriger vers un faux site.",
   "Learn more": "En savoir plus",
+  Refresh: "Actualiser",
+  Search: "Rechercher",
 };

@@ -1,5 +1,5 @@
 import i18n from "@istrust/i18n";
-import { createEffect, createSignal, on, onMount } from "solid-js";
+import { createEffect, createSignal, JSX, on, onMount } from "solid-js";
 import { IconIsTrust, IconNext, IconPrevious, IconReload } from "../icon";
 import { Tip } from "../tip";
 
@@ -58,42 +58,34 @@ export function SearchBar(props: {
 
   return (
     <div class="bg-container ring-border flex items-center gap-1 rounded-md p-1.5 ring-1">
-      <Tip text={i18n("Previous", props.lang)} class="flex flex-none">
-        <button
-          aria-label={i18n("Previous", props.lang)}
-          class="enabled:hover:bg-container-darker disabled:text-dimmed flex-none rounded p-1.5 transition-colors disabled:cursor-not-allowed pointer-coarse:p-2.5"
-          disabled={historyIndex() <= 0}
-          onClick={() => {
-            searchFromHistoryIndex(-1);
-          }}
-        >
-          <IconPrevious />
-        </button>
-      </Tip>
-      <Tip text={i18n("Next", props.lang)} class="flex flex-none">
-        <button
-          aria-label={i18n("Next", props.lang)}
-          class="enabled:hover:bg-container-darker disabled:text-dimmed flex-none rounded p-1.5 transition-colors disabled:cursor-not-allowed pointer-coarse:p-2.5"
-          disabled={historyIndex() >= history().length - 1}
-          onClick={() => {
-            searchFromHistoryIndex(1);
-          }}
-        >
-          <IconNext />
-        </button>
-      </Tip>
-      <Tip text={i18n("Reload", props.lang)} class="flex flex-none">
-        <button
-          aria-label={i18n("Reload", props.lang)}
-          class="enabled:hover:bg-container-darker disabled:text-dimmed flex-none rounded p-1.5 transition-colors disabled:cursor-not-allowed pointer-coarse:p-2.5"
-          disabled={history().length <= 0}
-          onClick={() => {
-            props.reload();
-          }}
-        >
-          <IconReload />
-        </button>
-      </Tip>
+      <BarButton
+        label={i18n("Previous", props.lang)}
+        disabled={historyIndex() <= 0}
+        onClick={() => {
+          searchFromHistoryIndex(-1);
+        }}
+      >
+        <IconPrevious />
+      </BarButton>
+      <BarButton
+        label={i18n("Next", props.lang)}
+        disabled={historyIndex() >= history().length - 1}
+        onClick={() => {
+          searchFromHistoryIndex(1);
+        }}
+      >
+        <IconNext />
+      </BarButton>
+      {/* A forced refresh: the checks run again and the lists download again. */}
+      <BarButton
+        label={i18n("Refresh", props.lang)}
+        disabled={history().length <= 0}
+        onClick={() => {
+          props.reload();
+        }}
+      >
+        <IconReload />
+      </BarButton>
       <form
         class="flex flex-1 gap-1 pl-1.5"
         onSubmit={(e) => {
@@ -115,16 +107,38 @@ export function SearchBar(props: {
           class="bg-container-darker placeholder:text-dimmed w-full flex-1 rounded-md border-0 px-2.5 py-1 text-sm"
           placeholder="https://istrust.org/"
         />
-        <Tip text={i18n("Submit", props.lang)} class="flex flex-none">
-          <button
-            aria-label={i18n("Submit", props.lang)}
-            type="submit"
-            class="hover:bg-container-darker flex-none rounded p-1.5 transition-colors pointer-coarse:p-2.5"
-          >
-            <IconIsTrust />
-          </button>
-        </Tip>
+        <BarButton label={i18n("Search", props.lang)} type="submit">
+          <IconIsTrust />
+        </BarButton>
       </form>
     </div>
+  );
+}
+
+// An icon button of the bar. Its tip is its name; a disabled one has none.
+function BarButton(props: {
+  label: string;
+  disabled?: boolean;
+  type?: "submit";
+  onClick?: () => void;
+  children: JSX.Element;
+}) {
+  return (
+    <Tip
+      text={props.label}
+      names
+      disabled={props.disabled}
+      class="flex flex-none"
+    >
+      <button
+        aria-label={props.label}
+        type={props.type ?? "button"}
+        disabled={props.disabled}
+        class="enabled:hover:bg-container-darker disabled:text-dimmed flex-none rounded p-1.5 transition-colors disabled:cursor-not-allowed pointer-coarse:p-2.5"
+        onClick={() => props.onClick?.()}
+      >
+        {props.children}
+      </button>
+    </Tip>
   );
 }

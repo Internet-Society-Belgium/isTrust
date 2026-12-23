@@ -1,5 +1,6 @@
 /* global clearTimeout */
 import {
+  createEffect,
   createSignal,
   createUniqueId,
   JSX,
@@ -21,6 +22,11 @@ export function Tip(props: {
   tap?: boolean;
   // Takes the keyboard focus itself: off when it wraps something that does.
   focusable?: boolean;
+  // What it wraps is off (a disabled button): no tip.
+  disabled?: boolean;
+  // The text is the name of what it wraps: not described again, or a
+  // screen reader would read it twice.
+  names?: boolean;
   link?: { href: string; label: string };
   class?: string;
   children: JSX.Element;
@@ -34,6 +40,7 @@ export function Tip(props: {
   let delay: ReturnType<typeof setTimeout> | undefined;
 
   const show = () => {
+    if (props.disabled === true) return;
     clearTimeout(delay);
     setOpen(true);
     place();
@@ -121,6 +128,11 @@ export function Tip(props: {
     if (!inside(event.target)) hide();
   };
 
+  // Turned off while shown: a click on Previous reached the first search.
+  createEffect(() => {
+    if (props.disabled === true) hide();
+  });
+
   onMount(() => {
     document.addEventListener("keydown", closeOnEscape, { passive: true });
     document.addEventListener("pointerdown", closeOutside, { passive: true });
@@ -149,7 +161,7 @@ export function Tip(props: {
       ref={trigger}
       class={props.class}
       tabIndex={props.focusable === true ? 0 : undefined}
-      aria-describedby={id}
+      aria-describedby={props.names === true ? undefined : id}
       onPointerDown={(event) => {
         pointer = event.pointerType;
       }}
@@ -197,9 +209,11 @@ export function Tip(props: {
     >
       {props.children}
       {/* Always there, for screen readers; the tip on screen repeats it. */}
-      <span id={id} class="sr-only">
-        {props.text}
-      </span>
+      <Show when={props.names !== true}>
+        <span id={id} class="sr-only">
+          {props.text}
+        </span>
+      </Show>
       <Show when={open()}>
         <Portal>
           <div
