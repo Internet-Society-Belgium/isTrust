@@ -173,16 +173,61 @@ test("explains a row's icon on hover, and to screen readers", async ({
   await expect(icon).toHaveAccessibleDescription(i18n("Registration", "en"));
 });
 
-test("explains DNSSEC in a popover", async ({ page }) => {
+test("explains DNSSEC in a tip that keeps its link in reach", async ({
+  page,
+}) => {
   await page.goto(`/en/#${domain}`);
   await wait_for_results(page);
-
-  await page
+  // The word, not the row's icon (its name holds "DNSSEC" too).
+  const word = page
     .getByTestId("dnssec")
-    .getByRole("button", { name: "DNSSEC" })
-    .first()
-    .click();
-  await expect(
-    page.getByRole("dialog", { name: "DNSSEC" }).getByRole("link"),
-  ).toHaveText(i18n("Learn more", "en"));
+    .locator("[aria-describedby]", { hasText: /^DNSSEC/ });
+  const tip = page.getByTestId("tip");
+  const text = i18n(
+    "DNSSEC signs the domain's records, so a visitor reaches the real site and not a forged copy.",
+    "en",
+  );
+
+  await word.first().hover();
+  await expect(tip).toContainText(text);
+  const link = tip.getByRole("link", {
+    name: i18n("More on dnsbelgium.be", "en"),
+  });
+  await expect(link).toHaveAttribute(
+    "href",
+    i18n("https://www.dnsbelgium.be/en/secure/dnssec", "en"),
+  );
+
+  // On its way to the link, diagonally across the gap: the tip stays.
+  const box = await link.boundingBox();
+  if (box === null) throw new Error("The link has no box");
+  await page.mouse.move(box.x + box.width - 2, box.y + box.height / 2, {
+    steps: 10,
+  });
+  await expect(link).toBeVisible();
+
+  // Off elsewhere: it goes.
+  await page.mouse.move(0, 0, { steps: 5 });
+  await expect(tip).toBeHidden();
+});
+
+test.describe("on a touch screen", () => {
+  test.use({ hasTouch: true });
+
+  test("a tapped tip goes by itself once read", async ({ page }) => {
+    await page.clock.install();
+    await page.goto(`/en/#${domain}`);
+    await wait_for_results(page);
+    const tip = page.getByTestId("tip");
+
+    await page
+      .getByTestId("registration")
+      .locator("[aria-describedby]")
+      .first()
+      .tap();
+    await expect(tip).toHaveText(i18n("Registration", "en"));
+
+    await page.clock.runFor(4000);
+    await expect(tip).toBeHidden();
+  });
 });
