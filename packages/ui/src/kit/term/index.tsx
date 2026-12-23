@@ -7,12 +7,12 @@ export function TermDNSSEC(props: { lang: string }) {
   return (
     <Tip
       text={i18n(
-        "DNSSEC signs the domain's records, so a visitor reaches the real site and not a forged copy.",
+        "A security layer that stops attackers from redirecting you to a fake site.",
         props.lang,
       )}
       link={{
         href: i18n("https://www.dnsbelgium.be/en/secure/dnssec", props.lang),
-        label: i18n("More on dnsbelgium.be", props.lang),
+        label: i18n("Learn more", props.lang),
       }}
       tap
       focusable

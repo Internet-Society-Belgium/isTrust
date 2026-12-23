@@ -184,14 +184,14 @@ test("explains DNSSEC in a tip that keeps its link in reach", async ({
     .locator("[aria-describedby]", { hasText: /^DNSSEC/ });
   const tip = page.getByTestId("tip");
   const text = i18n(
-    "DNSSEC signs the domain's records, so a visitor reaches the real site and not a forged copy.",
+    "A security layer that stops attackers from redirecting you to a fake site.",
     "en",
   );
 
   await word.first().hover();
   await expect(tip).toContainText(text);
   const link = tip.getByRole("link", {
-    name: i18n("More on dnsbelgium.be", "en"),
+    name: i18n("Learn more", "en"),
   });
   await expect(link).toHaveAttribute(
     "href",
