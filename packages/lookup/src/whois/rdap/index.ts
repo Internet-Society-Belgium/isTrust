@@ -347,14 +347,12 @@ function get_country(vcardArray: JCard) {
 }
 
 // A registrar link's kind from its relation (RFC 8288), else from its address.
-// None for RDAP links and for the registrar's terms and help: they tell the
-// user nothing about the domain.
+// None for RDAP links.
 export function rdap_link_kind(
   rel: string | undefined,
   href: string,
 ): LinkKind | undefined {
   if (/(\/rdap)|(rdap\.)/i.test(href)) return;
-  if (rel === "terms-of-service" || rel === "help") return;
   if (rel === "service" || rel === "about") return "website";
   return link_kind(href);
 }

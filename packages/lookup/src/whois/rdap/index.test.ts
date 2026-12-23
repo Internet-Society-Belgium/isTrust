@@ -4,8 +4,6 @@ import { rdap_link_kind } from ".";
 test.each([
   ["service", "https://www.gandi.net/", "website"],
   ["about", "https://www.gandi.net/about", "website"],
-  ["terms-of-service", "https://www.gandi.net/terms", undefined],
-  ["help", "https://help.gandi.net/", undefined],
   ["self", "https://rdap.gandi.net/entity/81", undefined],
   [undefined, "https://www.gandi.net/", "website"],
   ["related", "https://www.gandi.net/contact", "service"],

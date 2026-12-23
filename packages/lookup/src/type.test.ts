@@ -540,11 +540,11 @@ describe("improve_links", () => {
     expect(
       improve_links(
         [link("https://gandi.net/")],
-        link("https://gandi.net/help"),
+        link("https://gandi.net/domains"),
       ),
     ).toStrictEqual([
       link("https://gandi.net/"),
-      link("https://gandi.net/help"),
+      link("https://gandi.net/domains"),
     ]);
   });
 
