@@ -122,7 +122,7 @@ export const nl: Translations = {
     "wordt beheerd door Internet Society Chapter Belgium vzw/asbl (vereniging zonder winstoogmerk)",
   "less than 1 day a year": "minder dan 1 dag per jaar",
   now: "nu",
-  "DNSSEC signs the domain's records, so a visitor reaches the real site and not a forged copy.":
-    "DNSSEC ondertekent de records van het domein: een bezoeker komt op de echte site en niet op een vervalste kopie.",
-  "More on dnsbelgium.be": "Meer op dnsbelgium.be",
+  "A security layer that stops attackers from redirecting you to a fake site.":
+    "Een beveiligingslaag die voorkomt dat aanvallers u naar een nepsite omleiden.",
+  "Learn more": "Meer weten",
 };
