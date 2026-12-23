@@ -69,7 +69,12 @@ export async function get_data(domain: string, cache: Cache) {
           sources: [
             {
               organization: "Disposable email domains",
-              links: ["https://github.com/disposable/disposable"],
+              links: [
+                {
+                  href: "https://github.com/disposable/disposable",
+                  kind: "data",
+                },
+              ],
             },
           ],
         },

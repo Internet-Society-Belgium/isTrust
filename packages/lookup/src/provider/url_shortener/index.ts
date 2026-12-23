@@ -74,7 +74,12 @@ export async function get_data(domain: string, cache: Cache) {
           sources: [
             {
               organization: "HaGeZi's Blocklist URL Shortener",
-              links: ["https://github.com/hagezi/dns-blocklists"],
+              links: [
+                {
+                  href: "https://github.com/hagezi/dns-blocklists",
+                  kind: "data",
+                },
+              ],
             },
           ],
         },

@@ -21,14 +21,20 @@ export async function get_data(domain: string) {
       for (const meta of response.meta) {
         sources.push({
           organization: meta.name,
-          links: meta.url !== undefined ? [meta.url] : [],
+          links:
+            meta.url !== undefined ? [{ href: meta.url, kind: "data" }] : [],
         });
       }
     } catch {
       sources.push({
         organization: "Quad9",
         country: "CH",
-        links: ["https://quad9.net/service/threat-blocking/"],
+        links: [
+          {
+            href: "https://quad9.net/service/threat-blocking/",
+            kind: "service",
+          },
+        ],
       });
     }
 

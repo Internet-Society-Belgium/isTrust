@@ -9,7 +9,12 @@ test("istrust.org", async () => {
       sources: [
         {
           country: "CH",
-          links: ["https://quad9.net/service/threat-blocking/"],
+          links: [
+            {
+              href: "https://quad9.net/service/threat-blocking/",
+              kind: "service",
+            },
+          ],
           organization: "Quad9",
         },
       ],

@@ -22,7 +22,12 @@ test("temp-mail.org", async () => {
       {
         sources: [
           {
-            links: ["https://github.com/disposable/disposable"],
+            links: [
+              {
+                href: "https://github.com/disposable/disposable",
+                kind: "data",
+              },
+            ],
             organization: "Disposable email domains",
           },
         ],

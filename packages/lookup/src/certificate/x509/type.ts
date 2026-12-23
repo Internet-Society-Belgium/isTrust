@@ -1,9 +1,9 @@
-import { OwnerVerification } from "../../type";
+import { Link, OwnerVerification } from "../../type";
 
 export interface X509Issuer {
   organization: string;
   country?: string;
-  links: string[];
+  links: Link[];
 }
 
 export interface X509Data {
