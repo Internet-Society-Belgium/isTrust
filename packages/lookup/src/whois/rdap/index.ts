@@ -194,17 +194,13 @@ function improve_data(data: WHOISData, result: RdapResult) {
         source.country = country;
       }
 
-      const found = registrarEntity.links?.filter(
-        (link) => !/(\/rdap)|(rdap\.)/i.test(link.href),
-      );
-
-      if (found !== undefined) {
+      if (registrarEntity.links !== undefined) {
         let links: Link[] = [];
-        for (const link of found) {
-          links = improve_links(links, {
-            href: link.href,
-            kind: rdap_link_kind(link.rel, link.href),
-          });
+        for (const link of registrarEntity.links) {
+          const kind = rdap_link_kind(link.rel, link.href);
+          if (kind !== undefined) {
+            links = improve_links(links, { href: link.href, kind });
+          }
         }
 
         if (links.length > 0) {
@@ -351,12 +347,14 @@ function get_country(vcardArray: JCard) {
 }
 
 // A registrar link's kind from its relation (RFC 8288), else from its address.
+// None for RDAP links and for the registrar's terms and help: they tell the
+// user nothing about the domain.
 export function rdap_link_kind(
   rel: string | undefined,
   href: string,
-): LinkKind {
+): LinkKind | undefined {
+  if (/(\/rdap)|(rdap\.)/i.test(href)) return;
+  if (rel === "terms-of-service" || rel === "help") return;
   if (rel === "service" || rel === "about") return "website";
-  if (rel === "terms-of-service") return "terms";
-  if (rel === "help") return "help";
   return link_kind(href);
 }

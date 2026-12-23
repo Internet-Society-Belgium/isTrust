@@ -531,7 +531,7 @@ describe("improve_links", () => {
     expect(
       improve_links([{ href: "https://gandi.net/", kind: "website" }], {
         href: "https://gandi.net/",
-        kind: "help",
+        kind: "service",
       }),
     ).toStrictEqual([{ href: "https://gandi.net/", kind: "website" }]);
   });

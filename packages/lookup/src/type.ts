@@ -1,9 +1,7 @@
 // What a source's link leads to: this domain's entry in the source's data
 // (`record`), the list or database behind the finding (`data`), the service
-// the check used (`service`), the organization's home page (`website`), or
-// its terms or help.
-export type LinkKind =
-  "record" | "data" | "service" | "website" | "terms" | "help";
+// the check used (`service`), or the organization's home page (`website`).
+export type LinkKind = "record" | "data" | "service" | "website";
 
 export interface Link {
   href: string;
