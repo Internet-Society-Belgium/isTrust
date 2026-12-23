@@ -122,7 +122,7 @@ export function EvidenceRow(props: {
               text={text()}
               tap
               focusable
-              class={`cursor-help ${tone_class(entry().tone) ?? ""}`}
+              class={`block cursor-help ${tone_class(entry().tone) ?? ""}`}
             >
               {props.children}
             </Tip>

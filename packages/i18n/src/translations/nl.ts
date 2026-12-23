@@ -124,5 +124,5 @@ export const nl: Translations = {
   now: "nu",
   "DNSSEC signs the domain's records, so a visitor reaches the real site and not a forged copy.":
     "DNSSEC ondertekent de records van het domein: een bezoeker komt op de echte site en niet op een vervalste kopie.",
-  "Learn more": "Meer weten",
+  "More on dnsbelgium.be": "Meer op dnsbelgium.be",
 };
