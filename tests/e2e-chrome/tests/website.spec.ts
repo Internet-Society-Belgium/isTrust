@@ -93,7 +93,7 @@ test("reloads a brief, and searches another domain after an error", async ({
   await expect(page.getByTestId("header-domain")).toContainText(domain);
   await wait_for_results(page);
 
-  await page.getByRole("button", { name: i18n("Reload", "en") }).click();
+  await page.getByRole("button", { name: i18n("Refresh", "en") }).click();
   await expect(page.getByTestId("header-domain")).toContainText(domain);
   await wait_for_results(page);
   await expect(ready(page, "registration")).toContainText(
@@ -230,4 +230,22 @@ test.describe("on a touch screen", () => {
     await page.clock.runFor(4000);
     await expect(tip).toBeHidden();
   });
+});
+
+test("names the search buttons in their tips, none while disabled", async ({
+  page,
+}) => {
+  await page.goto(`/en/#${domain}`);
+  await wait_for_results(page);
+  const tip = page.getByTestId("tip");
+
+  // One search so far: nothing to go back to.
+  const previous = page.getByRole("button", { name: i18n("Previous", "en") });
+  await expect(previous).toBeDisabled();
+  await previous.hover({ force: true });
+  await page.waitForTimeout(500);
+  await expect(tip).toBeHidden();
+
+  await page.getByRole("button", { name: i18n("Refresh", "en") }).hover();
+  await expect(tip).toHaveText(i18n("Refresh", "en"));
 });
