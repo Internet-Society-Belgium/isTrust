@@ -1,9 +1,13 @@
+// What a link leads to, most telling first: this domain's entry in the
+// source's data, the list or database behind the finding, the service the
+// check used, the organization's home page.
+export type LinkKind = "record" | "data" | "service" | "website";
+
 // Where a finding comes from, and how far that source verified it.
 export interface SourceItem {
   organization: string;
   country?: string;
-  // What each link leads to is its kind, which the list doesn't show yet.
-  links: { href: string; kind: string }[];
+  links: { href: string; kind: LinkKind }[];
   verification?: "identity" | "legitimacy";
 }
 

@@ -249,3 +249,25 @@ test("names the search buttons in their tips, none while disabled", async ({
   await page.getByRole("button", { name: i18n("Refresh", "en") }).hover();
   await expect(tip).toHaveText(i18n("Refresh", "en"));
 });
+
+test("names each source link by its kind and address", async ({ page }) => {
+  await page.goto(`/en/#${domain}`);
+  await wait_for_results(page);
+  const name = `${i18n("Website", "en")} · gandi.net`;
+  const link = page.getByRole("link", { name });
+
+  // The registrar's link is in one of the Sources popovers.
+  for (const trigger of await page
+    .getByRole("button", { name: i18n("Sources", "en") })
+    .all()) {
+    await trigger.click();
+    if (await link.isVisible()) break;
+    await page.keyboard.press("Escape");
+  }
+
+  await expect(link).toHaveAttribute("href", "https://www.gandi.net/");
+  await link.hover();
+  await expect(page.getByTestId("tip").filter({ visible: true })).toHaveText(
+    name,
+  );
+});

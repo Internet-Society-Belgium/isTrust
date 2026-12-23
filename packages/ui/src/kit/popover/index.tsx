@@ -181,7 +181,7 @@ export function Popover(props: {
               <path
                 d="M 0,0 L 127.5,127.5 L 255,0"
                 fill="#fff" // var(--color-popover)
-                stroke="#e2e8f0" // var(--color-border)
+                stroke="#cbd5e1" // var(--color-accented)
                 stroke-width="20"
               />
             </svg>
@@ -197,7 +197,7 @@ export function Popover(props: {
               id={id}
               role="dialog"
               aria-label={props.label}
-              class="ring-border max-h-59 w-max max-w-[min(17.5rem,100%)] min-w-30 overflow-y-auto overscroll-contain rounded-lg shadow-lg ring outline-none"
+              class="ring-accented max-h-59 w-max max-w-[min(17.5rem,100%)] min-w-30 overflow-y-auto overscroll-contain rounded-xl shadow-[0_16px_40px_-12px_rgb(15_23_42/0.28)] ring outline-none"
               // A white background with a shadow on each edge that hides
               // content: white covers scroll with the content, the shadows
               // stay with the box.

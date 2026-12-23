@@ -234,7 +234,7 @@ export function Tip(props: {
           id={id}
           hidden={!open()}
           data-testid="tip"
-          class="bg-popover ring-border animate-fade-in fixed z-20 w-max max-w-[min(16rem,calc(100vw-1rem))] rounded-md px-2.5 py-1.5 text-left text-[13px] leading-snug font-normal wrap-anywhere text-slate-900 shadow-md ring"
+          class="bg-popover animate-fade-in fixed z-20 w-max max-w-[min(17rem,calc(100vw-1rem))] rounded-md px-[9px] py-[5px] text-left text-[13px] leading-4.5 font-normal wrap-anywhere text-slate-900 shadow-[0_2px_8px_rgb(15_23_42/0.14),0_0_1px_rgb(15_23_42/0.2)]"
           onPointerEnter={() => {
             stopAiming();
             clearTimeout(delay);
