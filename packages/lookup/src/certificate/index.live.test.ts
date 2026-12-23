@@ -30,8 +30,20 @@ test("icann.org", async () => {
         country: "GB",
         verification: "identity",
       });
+      // One record: its certificate on crt.sh.
+      expect(source.links).toHaveLength(1);
+      expect(source.links[0]?.kind).toBe("record");
+      expect(source.links[0]?.href).toMatch(
+        /^https:\/\/crt\.sh\/\?sha256=[0-9a-f]{64}$/,
+      );
     }
   }
+
+  // The record opens the certificate on crt.sh.
+  const record = data.organizations[0]?.sources[0]?.links[0]?.href ?? "";
+  const res = await fetch(record);
+  expect(res.ok).toBe(true);
+  expect(await res.text()).toContain("Sectigo");
 });
 
 test("digicert.com", async () => {

@@ -11,7 +11,7 @@ export function parse_cert(raw: string) {
 
 // https://cabforum.org/working-groups/server/baseline-requirements/documents/
 // https://cabforum.org/working-groups/server/extended-validation/documents/
-export function get_data(cert: X509Certificate) {
+export async function get_data(cert: X509Certificate) {
   let verification: OwnerVerification | undefined;
 
   const certificatePolicyExtension = cert.getExtension(
@@ -51,9 +51,17 @@ export function get_data(cert: X509Certificate) {
   }
 
   if (organization !== undefined) {
+    // The CA's record: this certificate on crt.sh, found by its fingerprint
+    // whichever source returned it.
+    const fingerprint = Array.from(
+      new Uint8Array(await cert.getThumbprint("SHA-256")),
+      (byte) => byte.toString(16).padStart(2, "0"),
+    ).join("");
     issuer = {
       organization,
-      links: [],
+      links: [
+        { href: `https://crt.sh/?sha256=${fingerprint}`, kind: "record" },
+      ],
     };
 
     const issuerCountry = join_values(cert.issuerName.getField(oid.COUNTRY));
