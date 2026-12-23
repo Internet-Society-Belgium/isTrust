@@ -17,7 +17,7 @@ export type Translated =
   | "# months ago"
   | "# year ago"
   | "# years ago"
-  | "A security layer that stops attackers from redirecting you to a fake site."
+  | "A security layer that stops attackers from redirecting you to a fake site"
   | "Also available on"
   | "Also stated by"
   | "Analyze audio"
