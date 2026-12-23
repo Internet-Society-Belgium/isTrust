@@ -64,7 +64,7 @@ export async function get_data(domain: string, signal?: AbortSignal) {
 
         if (!(await x509.is_valid_cert(cert, domain))) continue;
 
-        data.push(x509.get_data(cert));
+        data.push(await x509.get_data(cert));
       } catch (error) {
         if (signal?.aborted === true) throw error;
         console.error(error);

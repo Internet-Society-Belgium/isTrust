@@ -210,6 +210,30 @@ test("certificates of one CA issued on different days stay apart", async () => {
   ]);
 });
 
+test("a CA keeps one record: the first certificate's, on crt.sh", async () => {
+  const record = (fingerprint: string) => ({
+    href: `https://crt.sh/?sha256=${fingerprint}`,
+    kind: "record" as const,
+  });
+  certificates = [
+    {
+      verification: "legitimacy",
+      issuer: { ...ISSUER, links: [record("aa")] },
+      organization: "Owner",
+    },
+    {
+      verification: "identity",
+      issuer: { ...ISSUER, links: [record("bb")] },
+      organization: "Owner",
+    },
+  ];
+
+  const data = await get_data("ov.example.test", true);
+
+  const ca = { ...ISSUER, verification: "legitimacy", links: [record("aa")] };
+  expect(data.organizations).toStrictEqual([{ value: "Owner", sources: [ca] }]);
+});
+
 test("fails when no source can be read", async () => {
   failing = ["sslmate", "merkelmap", "crtsh"];
 

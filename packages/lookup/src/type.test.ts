@@ -2,6 +2,8 @@ import { describe, expect, test } from "vitest";
 import {
   Finding,
   improve_findings,
+  improve_links,
+  link_kind,
   merge_findings,
   OwnerFinding,
   same,
@@ -74,7 +76,7 @@ test("improve_data_array add link", () => {
       sources: [
         {
           organization: "organization",
-          links: ["http://link1/path1"],
+          links: [{ href: "http://link1/path1", kind: "website" }],
         },
       ],
     },
@@ -84,7 +86,7 @@ test("improve_data_array add link", () => {
     sources: [
       {
         organization: "organization",
-        links: ["http://link1/path2"],
+        links: [{ href: "http://link1/path2", kind: "website" }],
       },
     ],
   };
@@ -95,7 +97,10 @@ test("improve_data_array add link", () => {
       sources: [
         {
           organization: "organization",
-          links: ["http://link1/path1", "http://link1/path2"],
+          links: [
+            { href: "http://link1/path1", kind: "website" },
+            { href: "http://link1/path2", kind: "website" },
+          ],
         },
       ],
     },
@@ -109,7 +114,7 @@ test("improve_data_array same link", () => {
       sources: [
         {
           organization: "organization",
-          links: ["link"],
+          links: [{ href: "link", kind: "website" }],
         },
       ],
     },
@@ -119,7 +124,7 @@ test("improve_data_array same link", () => {
     sources: [
       {
         organization: "organization",
-        links: ["link"],
+        links: [{ href: "link", kind: "website" }],
       },
     ],
   };
@@ -130,7 +135,7 @@ test("improve_data_array same link", () => {
       sources: [
         {
           organization: "organization",
-          links: ["link"],
+          links: [{ href: "link", kind: "website" }],
         },
       ],
     },
@@ -144,7 +149,7 @@ test("improve_data_array different organisation", () => {
       sources: [
         {
           organization: "organization1",
-          links: ["link"],
+          links: [{ href: "link", kind: "website" }],
         },
       ],
     },
@@ -153,7 +158,7 @@ test("improve_data_array different organisation", () => {
       sources: [
         {
           organization: "organization2",
-          links: ["link"],
+          links: [{ href: "link", kind: "website" }],
         },
       ],
     },
@@ -163,7 +168,7 @@ test("improve_data_array different organisation", () => {
     sources: [
       {
         organization: "organization1",
-        links: ["link"],
+        links: [{ href: "link", kind: "website" }],
       },
     ],
   };
@@ -174,7 +179,7 @@ test("improve_data_array different organisation", () => {
       sources: [
         {
           organization: "organization1",
-          links: ["link"],
+          links: [{ href: "link", kind: "website" }],
         },
       ],
     },
@@ -183,7 +188,7 @@ test("improve_data_array different organisation", () => {
       sources: [
         {
           organization: "organization2",
-          links: ["link"],
+          links: [{ href: "link", kind: "website" }],
         },
       ],
     },
@@ -282,13 +287,21 @@ test("improve_data_array source without country matches", () => {
   ];
   const data: Finding<string> = {
     value: "value",
-    sources: [{ organization: "org", links: ["link"] }],
+    sources: [
+      { organization: "org", links: [{ href: "link", kind: "website" }] },
+    ],
   };
 
   expect(improve_findings(array, data)).toStrictEqual([
     {
       value: "value",
-      sources: [{ organization: "org", country: "BE", links: ["link"] }],
+      sources: [
+        {
+          organization: "org",
+          country: "BE",
+          links: [{ href: "link", kind: "website" }],
+        },
+      ],
     },
   ] satisfies typeof array);
 });
@@ -297,7 +310,12 @@ test("merge_findings leaves its inputs unchanged", () => {
   const array1: OwnerFinding<string>[] = [
     {
       value: "value1",
-      sources: [{ organization: "Org", links: ["https://a.example/1"] }],
+      sources: [
+        {
+          organization: "Org",
+          links: [{ href: "https://a.example/1", kind: "website" }],
+        },
+      ],
     },
   ];
 
@@ -308,7 +326,7 @@ test("merge_findings leaves its inputs unchanged", () => {
         {
           organization: "Org",
           country: "BE",
-          links: ["https://b.example/1"],
+          links: [{ href: "https://b.example/1", kind: "website" }],
         },
         { organization: "Other", links: [] },
       ],
@@ -488,5 +506,78 @@ describe("same", () => {
     expect(same(value, value)).toBe(true);
     expect(same(["a"], ["a"])).toBe(false);
     expect(same(1, "1")).toBe(false);
+  });
+});
+
+describe("improve_links", () => {
+  const link = (href: string) => ({ href, kind: "website" as const });
+
+  test("merges a link with or without www.", () => {
+    expect(
+      improve_links(
+        [link("https://gandi.net/")],
+        link("https://www.gandi.net/"),
+      ),
+    ).toStrictEqual([link("https://gandi.net/")]);
+  });
+
+  test("merges a link over http and https", () => {
+    expect(
+      improve_links([link("http://gandi.net/")], link("https://gandi.net/")),
+    ).toStrictEqual([link("http://gandi.net/")]);
+  });
+
+  test("keeps the first kind", () => {
+    expect(
+      improve_links([{ href: "https://gandi.net/", kind: "website" }], {
+        href: "https://gandi.net/",
+        kind: "service",
+      }),
+    ).toStrictEqual([{ href: "https://gandi.net/", kind: "website" }]);
+  });
+
+  test("adds another page of the same host", () => {
+    expect(
+      improve_links(
+        [link("https://gandi.net/")],
+        link("https://gandi.net/domains"),
+      ),
+    ).toStrictEqual([
+      link("https://gandi.net/"),
+      link("https://gandi.net/domains"),
+    ]);
+  });
+
+  test("adds another host", () => {
+    expect(
+      improve_links(
+        [link("https://gandi.net/")],
+        link("https://shop.gandi.net/"),
+      ),
+    ).toStrictEqual([
+      link("https://gandi.net/"),
+      link("https://shop.gandi.net/"),
+    ]);
+  });
+});
+
+describe("link_kind", () => {
+  test.each([
+    "https://www.gandi.net/",
+    "https://dns4all.eu",
+    "https://www.dnsbelgium.be/en",
+    "https://example.com/fr-be/",
+    "https://example.com/index.html",
+  ])("%s is a website", (href) => {
+    expect(link_kind(href)).toBe("website");
+  });
+
+  test.each([
+    "https://joindns4.eu/for-public",
+    "https://one.one.one.one/dns/",
+    "https://crt.sh/?q=istrust.org",
+    "not a url",
+  ])("%s is a service", (href) => {
+    expect(link_kind(href)).toBe("service");
   });
 });

@@ -4,7 +4,7 @@ import { get_data } from ".";
 const DNS_BELGIUM = {
   organization: "DNS Belgium",
   country: "BE",
-  links: ["https://www.dnsbelgium.be/"],
+  links: [{ href: "https://www.dnsbelgium.be/", kind: "website" }],
 };
 
 function stub_api(verificationStatus: string | null) {

@@ -10,7 +10,7 @@ test("dnsbelgium.be", async () => {
         sources: [
           {
             country: "BE",
-            links: ["https://www.dnsbelgium.be/"],
+            links: [{ href: "https://www.dnsbelgium.be/", kind: "website" }],
             organization: "DNS Belgium",
           },
         ],
@@ -23,7 +23,7 @@ test("dnsbelgium.be", async () => {
         sources: [
           {
             country: "BE",
-            links: ["https://www.dnsbelgium.be/"],
+            links: [{ href: "https://www.dnsbelgium.be/", kind: "website" }],
             organization: "DNS Belgium",
           },
         ],
@@ -35,7 +35,7 @@ test("dnsbelgium.be", async () => {
         sources: [
           {
             country: "BE",
-            links: ["https://www.dnsbelgium.be/"],
+            links: [{ href: "https://www.dnsbelgium.be/", kind: "website" }],
             organization: "DNS Belgium",
           },
         ],
@@ -54,7 +54,7 @@ test("internetsociety.be", async () => {
         sources: [
           {
             country: "BE",
-            links: ["https://www.dnsbelgium.be/"],
+            links: [{ href: "https://www.dnsbelgium.be/", kind: "website" }],
             organization: "DNS Belgium",
           },
         ],
@@ -67,7 +67,7 @@ test("internetsociety.be", async () => {
         sources: [
           {
             country: "BE",
-            links: ["https://www.dnsbelgium.be/"],
+            links: [{ href: "https://www.dnsbelgium.be/", kind: "website" }],
             organization: "DNS Belgium",
           },
         ],
@@ -79,7 +79,7 @@ test("internetsociety.be", async () => {
         sources: [
           {
             country: "BE",
-            links: ["https://www.dnsbelgium.be/"],
+            links: [{ href: "https://www.dnsbelgium.be/", kind: "website" }],
             organization: "DNS Belgium",
           },
         ],

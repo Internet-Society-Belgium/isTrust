@@ -51,7 +51,7 @@ export async function get_data(domain: string, canBypassCORS: boolean) {
         sources: [
           {
             organization: resolver.name,
-            links: resolver.links,
+            links: resolver.links.map((href) => ({ href, kind: "service" })),
             country: resolver.country,
           },
         ],

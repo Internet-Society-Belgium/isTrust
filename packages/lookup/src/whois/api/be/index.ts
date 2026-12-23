@@ -18,7 +18,7 @@ export async function get_data(domain: string, canBypassCORS: boolean) {
     {
       organization: "DNS Belgium",
       country: "BE",
-      links: ["https://www.dnsbelgium.be/"],
+      links: [{ href: "https://www.dnsbelgium.be/", kind: "website" }],
     },
   ];
 

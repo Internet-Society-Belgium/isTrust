@@ -1,4 +1,12 @@
-import { Cache, improve_findings, improve_links, Source } from "../../type";
+import {
+  Cache,
+  improve_findings,
+  improve_links,
+  Link,
+  link_kind,
+  LinkKind,
+  Source,
+} from "../../type";
 import {
   out_of_date,
   releaseMutex,
@@ -186,14 +194,13 @@ function improve_data(data: WHOISData, result: RdapResult) {
         source.country = country;
       }
 
-      let hrefs = registrarEntity.links?.map((link) => link.href);
-
-      hrefs = hrefs?.filter((link) => !/(\/rdap)|(rdap\.)/i.test(link));
-
-      if (hrefs !== undefined) {
-        let links: string[] = [];
-        for (const href of hrefs) {
-          links = improve_links(links, href);
+      if (registrarEntity.links !== undefined) {
+        let links: Link[] = [];
+        for (const link of registrarEntity.links) {
+          const kind = rdap_link_kind(link.rel, link.href);
+          if (kind !== undefined) {
+            links = improve_links(links, { href: link.href, kind });
+          }
         }
 
         if (links.length > 0) {
@@ -337,4 +344,15 @@ function get_country(vcardArray: JCard) {
   }
 
   return;
+}
+
+// A registrar link's kind from its relation (RFC 8288), else from its address.
+// None for RDAP links.
+export function rdap_link_kind(
+  rel: string | undefined,
+  href: string,
+): LinkKind | undefined {
+  if (/(\/rdap)|(rdap\.)/i.test(href)) return;
+  if (rel === "service" || rel === "about") return "website";
+  return link_kind(href);
 }

@@ -111,12 +111,12 @@ function SourceGroup(props: {
               <For each={source.links}>
                 {(link) => (
                   <a
-                    href={link}
+                    href={link.href}
                     target="_blank"
                     class="group text-muted flex w-fit max-w-full items-center gap-0.75 text-[11.5px] leading-4.25"
                   >
                     <span class="min-w-0 truncate underline-offset-2 group-hover:underline">
-                      {link_label(link)}
+                      {link_label(link.href)}
                     </span>
                     <span class="flex-none text-[9px]">
                       <IconArrowUpRight />

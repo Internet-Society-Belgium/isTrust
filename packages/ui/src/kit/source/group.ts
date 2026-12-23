@@ -2,7 +2,8 @@
 export interface SourceItem {
   organization: string;
   country?: string;
-  links: string[];
+  // What each link leads to is its kind, which the list doesn't show yet.
+  links: { href: string; kind: string }[];
   verification?: "identity" | "legitimacy";
 }
 

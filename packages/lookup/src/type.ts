@@ -1,7 +1,17 @@
+// What a source's link leads to: this domain's entry in the source's data
+// (`record`), the list or database behind the finding (`data`), the service
+// the check used (`service`), or the organization's home page (`website`).
+export type LinkKind = "record" | "data" | "service" | "website";
+
+export interface Link {
+  href: string;
+  kind: LinkKind;
+}
+
 export interface Source {
   organization: string;
   country?: string;
-  links: string[];
+  links: Link[];
 }
 
 // How strictly a source verified a claim about the owner: `identity` (who the
@@ -136,33 +146,43 @@ function improve_sources<S extends Source>(sources: S[], source: S) {
   return sources;
 }
 
-export function improve_links(links: string[], link: string) {
-  let match: string | undefined;
-  for (const l of links) {
-    try {
-      const lUrl = new URL(l);
-      const linkUrl = new URL(link);
-
-      if (
-        lUrl.hostname === linkUrl.hostname &&
-        lUrl.pathname === linkUrl.pathname
-      ) {
-        match = l;
-        break;
-      }
-    } catch {
-      if (l === link) {
-        match = l;
-        break;
-      }
-    }
-  }
-
-  if (match === undefined) {
+// Adds `link` unless `links` has the same page: the first one found is kept,
+// with its kind.
+export function improve_links(links: Link[], link: Link) {
+  if (!links.some((l) => same_page(l.href, link.href))) {
     links.push(link);
   }
 
   return links;
+}
+
+// Whether two links lead to the same page: the scheme and a leading "www."
+// don't count.
+function same_page(a: string, b: string) {
+  try {
+    const aUrl = new URL(a);
+    const bUrl = new URL(b);
+    return (
+      aUrl.hostname.replace(/^www\./, "") ===
+        bUrl.hostname.replace(/^www\./, "") && aUrl.pathname === bUrl.pathname
+    );
+  } catch {
+    return a === b;
+  }
+}
+
+// A link's kind from its address alone: a home page (no path, or only a
+// language, and no query) is the `website`, any other page a `service`.
+export function link_kind(href: string): LinkKind {
+  try {
+    const url = new URL(href);
+    const path = url.pathname.replace(/\/(index\.html?)?$/, "");
+    return url.search === "" && /^(\/[a-z]{2}(-[a-z]{2})?)?$/i.test(path)
+      ? "website"
+      : "service";
+  } catch {
+    return "service";
+  }
 }
 
 // Whether two values are the same: names ignore case, accents, punctuation and

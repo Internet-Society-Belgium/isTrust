@@ -23,7 +23,7 @@ test("istrust.org", async () => {
         value: "BE",
         sources: [
           {
-            links: ["https://www.gandi.net/"],
+            links: [{ href: "https://www.gandi.net/", kind: "website" }],
             organization: "Gandi SAS",
           },
         ],
@@ -34,7 +34,7 @@ test("istrust.org", async () => {
         value: "Redacted for Privacy",
         sources: [
           {
-            links: ["https://www.gandi.net/"],
+            links: [{ href: "https://www.gandi.net/", kind: "website" }],
             organization: "Gandi SAS",
           },
         ],
@@ -45,7 +45,7 @@ test("istrust.org", async () => {
         value: "Internet Society Chapter Belgium vzw/asbl",
         sources: [
           {
-            links: ["https://www.gandi.net/"],
+            links: [{ href: "https://www.gandi.net/", kind: "website" }],
             organization: "Gandi SAS",
           },
         ],
@@ -56,7 +56,7 @@ test("istrust.org", async () => {
         value: "2021-09-07T00:00:00.000Z",
         sources: [
           {
-            links: ["https://www.gandi.net/"],
+            links: [{ href: "https://www.gandi.net/", kind: "website" }],
             organization: "Gandi SAS",
           },
         ],
@@ -74,7 +74,12 @@ test("github.com", async () => {
         sources: [
           {
             country: "US",
-            links: ["https://www.markmonitor.com/about-us/"],
+            links: [
+              {
+                href: "https://www.markmonitor.com/about-us/",
+                kind: "website",
+              },
+            ],
             organization: "Markmonitor Inc.",
           },
         ],
@@ -91,8 +96,11 @@ test("github.com", async () => {
           {
             country: "US",
             links: [
-              "http://www.markmonitor.com",
-              "https://www.markmonitor.com/about-us/",
+              { href: "http://www.markmonitor.com", kind: "website" },
+              {
+                href: "https://www.markmonitor.com/about-us/",
+                kind: "website",
+              },
             ],
             organization: "MarkMonitor Inc.",
           },

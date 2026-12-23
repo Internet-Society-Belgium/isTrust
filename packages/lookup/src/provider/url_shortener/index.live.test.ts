@@ -22,7 +22,12 @@ test("bit.ly", async () => {
       {
         sources: [
           {
-            links: ["https://github.com/hagezi/dns-blocklists"],
+            links: [
+              {
+                href: "https://github.com/hagezi/dns-blocklists",
+                kind: "data",
+              },
+            ],
             organization: "HaGeZi's Blocklist URL Shortener",
           },
         ],
