@@ -12,6 +12,12 @@ const findings = {
   group: ["@istrust/lookup", "@istrust/rules"],
   message: "kit and async components take plain props, not findings.",
 };
+// kit may still name lookup's types (ADR-0006), never its values.
+const findings_but_types = {
+  ...findings,
+  message: "kit imports only types from lookup, with `import type`.",
+  allowTypeImports: true,
+};
 
 export default defineConfig([
   ...typescriptonfig,
@@ -19,9 +25,13 @@ export default defineConfig([
   {
     files: ["src/kit/**"],
     rules: {
-      "no-restricted-imports": [
+      // The TypeScript rule, which tells a type import from a value one.
+      "no-restricted-imports": "off",
+      "@typescript-eslint/no-restricted-imports": [
         "error",
-        { patterns: [findings, above("async", "evidence", "brief")] },
+        {
+          patterns: [findings_but_types, above("async", "evidence", "brief")],
+        },
       ],
     },
   },

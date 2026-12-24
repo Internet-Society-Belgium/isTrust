@@ -1,4 +1,5 @@
 import i18n from "@istrust/i18n";
+import type * as lookup from "@istrust/lookup";
 import { For, JSX, Show } from "solid-js";
 import { Dynamic } from "solid-js/web";
 import { Country } from "../country";
@@ -12,14 +13,7 @@ import {
 } from "../icon";
 import { Popover } from "../popover";
 import { Tip } from "../tip";
-import {
-  link_label,
-  split_sources,
-  type LinkKind,
-  type SourceItem,
-} from "./group";
-
-export type { SourceItem };
+import { link_label, split_sources } from "./group";
 
 // The trigger's hover colour: the colour of the rule it belongs to, if any.
 // Written out in full, so Tailwind finds the classes.
@@ -29,7 +23,7 @@ const HOVER = {
   bad: "hover:bg-bad/10",
 };
 
-export function Source<S extends SourceItem>(props: {
+export function Source<S extends lookup.Source>(props: {
   sources: S[];
   lang: string;
   // The sources that verified the claim: they come first.
@@ -80,7 +74,7 @@ export function Source<S extends SourceItem>(props: {
 // Each kind's icon and name, the name read with the link's address. Their
 // order is the order of a source's links: most telling first.
 const KINDS: Record<
-  LinkKind,
+  lookup.LinkKind,
   // eslint-disable-next-line no-unused-vars
   { Icon: () => JSX.Element; name: (lang: string) => string }
 > = {
@@ -91,7 +85,7 @@ const KINDS: Record<
 };
 
 // A source's links, most telling kind first; the same kind keeps its order.
-function by_kind(links: SourceItem["links"]) {
+function by_kind(links: lookup.Link[]) {
   const order = Object.keys(KINDS);
   return [...links].sort(
     (a, b) => order.indexOf(a.kind) - order.indexOf(b.kind),
@@ -101,7 +95,7 @@ function by_kind(links: SourceItem["links"]) {
 function SourceGroup(props: {
   verified?: boolean;
   heading: string;
-  sources: SourceItem[];
+  sources: lookup.Source[];
   lang: string;
   note?: string;
 }) {
