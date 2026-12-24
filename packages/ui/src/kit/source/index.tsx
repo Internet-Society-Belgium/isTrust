@@ -1,6 +1,5 @@
 import i18n from "@istrust/i18n";
 import type * as lookup from "@istrust/lookup";
-import type { RuleCategory } from "@istrust/rules";
 import { For, JSX, Show } from "solid-js";
 import { Dynamic } from "solid-js/web";
 import { Country } from "../country";
@@ -16,14 +15,6 @@ import { Popover } from "../popover";
 import { Tip } from "../tip";
 import { link_label, split_sources } from "./group";
 
-// The trigger's hover colour: the colour of the rule it belongs to, if any.
-// Written out in full, so Tailwind finds the classes.
-const HOVER = {
-  positive: "hover:bg-positive/10",
-  caution: "hover:bg-caution/10",
-  negative: "hover:bg-negative/10",
-};
-
 export function Source<S extends lookup.Source>(props: {
   sources: S[];
   lang: string;
@@ -32,7 +23,6 @@ export function Source<S extends lookup.Source>(props: {
   verified?: (source: S) => boolean;
   // Said under each source, such as where its data stays.
   note?: string;
-  category?: Exclude<RuleCategory, "neutral">;
 }) {
   const split = () => split_sources(props.sources, props.verified);
 
@@ -41,11 +31,8 @@ export function Source<S extends lookup.Source>(props: {
       <Popover
         trigger={<IconInfo />}
         label={i18n("Sources", props.lang)}
-        triggerClass={
-          props.category === undefined
-            ? "hover:bg-container-darker"
-            : HOVER[props.category]
-        }
+        // Its text colour, faint: the colour of the rule it belongs to, if any.
+        triggerClass="hover:bg-current/10"
       >
         <Show when={split().verified.length > 0}>
           <SourceGroup

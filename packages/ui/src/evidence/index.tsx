@@ -28,7 +28,6 @@ export function EvidenceSource(props: {
   finding: lookup.Finding<unknown, lookup.OwnerSource>;
   // Said under each source.
   note?: string;
-  category?: Exclude<rules.RuleCategory, "neutral">;
 }) {
   const env = useContext(EnvContext);
   // The sources that verified it come first. Only a CA verifies, and only a
@@ -42,7 +41,6 @@ export function EvidenceSource(props: {
       sources={props.finding.sources}
       verified={verified}
       note={props.note}
-      category={props.category}
     />
   );
 }
@@ -65,12 +63,7 @@ export function EvidenceBanners(props: { found: lookup.Findings }) {
             <Banner category={rules.rules[rule].category} arrives={arrived()}>
               {STATEMENTS[rule].text(env.lang)}
               <Index each={findings()}>
-                {(finding) => (
-                  <EvidenceSource
-                    finding={finding()}
-                    category={rules.rules[rule].category}
-                  />
-                )}
+                {(finding) => <EvidenceSource finding={finding()} />}
               </Index>
             </Banner>
           </Show>
