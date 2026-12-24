@@ -1,5 +1,6 @@
 import i18n from "@istrust/i18n";
 import type * as lookup from "@istrust/lookup";
+import type { RuleCategory } from "@istrust/rules";
 import { For, JSX, Show } from "solid-js";
 import { Dynamic } from "solid-js/web";
 import { Country } from "../country";
@@ -13,15 +14,14 @@ import {
 } from "../icon";
 import { Popover } from "../popover";
 import { Tip } from "../tip";
-import type { Tone } from "../tone";
 import { link_label, split_sources } from "./group";
 
 // The trigger's hover colour: the colour of the rule it belongs to, if any.
 // Written out in full, so Tailwind finds the classes.
 const HOVER = {
-  good: "hover:bg-good/10",
-  warning: "hover:bg-warning/10",
-  bad: "hover:bg-bad/10",
+  positive: "hover:bg-positive/10",
+  caution: "hover:bg-caution/10",
+  negative: "hover:bg-negative/10",
 };
 
 export function Source<S extends lookup.Source>(props: {
@@ -32,7 +32,7 @@ export function Source<S extends lookup.Source>(props: {
   verified?: (source: S) => boolean;
   // Said under each source, such as where its data stays.
   note?: string;
-  type?: Tone;
+  category?: Exclude<RuleCategory, "neutral">;
 }) {
   const split = () => split_sources(props.sources, props.verified);
 
@@ -42,9 +42,9 @@ export function Source<S extends lookup.Source>(props: {
         trigger={<IconInfo />}
         label={i18n("Sources", props.lang)}
         triggerClass={
-          props.type === undefined
+          props.category === undefined
             ? "hover:bg-container-darker"
-            : HOVER[props.type]
+            : HOVER[props.category]
         }
       >
         <Show when={split().verified.length > 0}>
@@ -103,7 +103,7 @@ function SourceGroup(props: {
   return (
     <div class="border-border px-2.5 py-2 not-first:border-t">
       <div
-        class={`mb-0.5 flex items-center gap-1 text-xs leading-4 ${props.verified === true ? "text-good font-semibold" : "text-muted font-medium"}`}
+        class={`mb-0.5 flex items-center gap-1 text-xs leading-4 ${props.verified === true ? "text-positive font-semibold" : "text-muted font-medium"}`}
       >
         <Show when={props.verified}>
           <span class="flex-none text-sm">

@@ -121,9 +121,9 @@ test.describe("a malicious domain", () => {
     await wait_for_results(page);
 
     const banners = page.getByTestId("banner");
-    await expect(banners.and(page.locator('[data-type="bad"]'))).toContainText(
-      i18n("Known to be malicious", "en"),
-    );
+    await expect(
+      banners.and(page.locator('[data-type="negative"]')),
+    ).toContainText(i18n("Known to be malicious", "en"));
     await expect(banners).toContainText([
       i18n("Known to be malicious", "en"),
       i18n("Known to redirect to another domain", "en"),

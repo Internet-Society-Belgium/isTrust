@@ -5,7 +5,6 @@ import { Banner } from "../kit/banner";
 import { after_mount } from "../kit/motion";
 import { Source } from "../kit/source";
 import { Tip } from "../kit/tip";
-import type { Tone } from "../kit/tone";
 import { BANNER_RULES, RowRuleId, statement, STATEMENTS } from "./rules";
 
 export type { RowRuleId };
@@ -29,7 +28,7 @@ export function EvidenceSource(props: {
   finding: lookup.Finding<unknown, lookup.OwnerSource>;
   // Said under each source.
   note?: string;
-  type?: Tone;
+  category?: Exclude<rules.RuleCategory, "neutral">;
 }) {
   const env = useContext(EnvContext);
   // The sources that verified it come first. Only a CA verifies, and only a
@@ -43,7 +42,7 @@ export function EvidenceSource(props: {
       sources={props.finding.sources}
       verified={verified}
       note={props.note}
-      type={props.type}
+      category={props.category}
     />
   );
 }
@@ -63,13 +62,13 @@ export function EvidenceBanners(props: { found: lookup.Findings }) {
           rules.findings_fired_on(rule, props.found, env.context());
         return (
           <Show when={findings().length > 0}>
-            <Banner type={STATEMENTS[rule].tone} arrives={arrived()}>
+            <Banner category={rules.rules[rule].category} arrives={arrived()}>
               {STATEMENTS[rule].text(env.lang)}
               <Index each={findings()}>
                 {(finding) => (
                   <EvidenceSource
                     finding={finding()}
-                    type={STATEMENTS[rule].tone}
+                    category={rules.rules[rule].category}
                   />
                 )}
               </Index>
@@ -81,15 +80,14 @@ export function EvidenceBanners(props: { found: lookup.Findings }) {
   );
 }
 
-// Written out in full, so Tailwind finds the classes.
-const TEXT: Record<Tone, string> = {
-  good: "text-good",
-  warning: "text-warning",
-  bad: "text-bad",
+// The colour of a rule's category. Written out in full, so Tailwind finds the
+// classes.
+const TEXT: Record<rules.RuleCategory, string | undefined> = {
+  positive: "text-positive",
+  caution: "text-caution",
+  negative: "text-negative",
+  neutral: undefined,
 };
-
-const tone_class = (tone?: Tone) =>
-  tone === undefined ? undefined : TEXT[tone];
 
 // A finding's row, with the statement of the first of `rules` that fires on
 // it: in colour, explaining the value in a tip or replacing it.
@@ -109,12 +107,13 @@ export function EvidenceRow(props: {
     <Show when={rule()} fallback={props.children}>
       {(rule) => {
         const entry = () => statement(rule());
+        const colour = () => TEXT[rules.rules[rule()].category];
         const text = () => entry().text(env.lang);
         return (
           <Show
             when={entry().show === "hover"}
             fallback={
-              <div class={tone_class(entry().tone)}>
+              <div class={colour()}>
                 {entry().show === "text" ? text() : props.children}
               </div>
             }
@@ -123,7 +122,7 @@ export function EvidenceRow(props: {
               content={text()}
               tap
               focusable
-              class={`block cursor-help ${tone_class(entry().tone) ?? ""}`}
+              class={`block cursor-help ${colour() ?? ""}`}
             >
               {props.children}
             </Tip>
