@@ -249,7 +249,7 @@ export function IconCornerDownRight() {
   );
 }
 
-export function IconHouse() {
+export function IconGlobe() {
   return (
     <svg
       xmlns="http://www.w3.org/2000/svg"
@@ -263,10 +263,11 @@ export function IconHouse() {
         stroke="currentColor"
         stroke-linecap="round"
         stroke-linejoin="round"
-        stroke-width="1.75"
+        stroke-width="2"
       >
-        <path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8" />
-        <path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+        <circle cx="12" cy="12" r="10" />
+        <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" />
+        <path d="M2 12h20" />
       </g>
     </svg>
   );
@@ -286,7 +287,7 @@ export function IconServer() {
         stroke="currentColor"
         stroke-linecap="round"
         stroke-linejoin="round"
-        stroke-width="1.75"
+        stroke-width="2"
       >
         <rect width="20" height="8" x="2" y="2" rx="2" ry="2" />
         <rect width="20" height="8" x="2" y="14" rx="2" ry="2" />
@@ -310,7 +311,7 @@ export function IconDatabase() {
         stroke="currentColor"
         stroke-linecap="round"
         stroke-linejoin="round"
-        stroke-width="1.75"
+        stroke-width="2"
       >
         <ellipse cx="12" cy="5" rx="9" ry="3" />
         <path d="M3 5v14a9 3 0 0 0 18 0V5" />
@@ -320,7 +321,7 @@ export function IconDatabase() {
   );
 }
 
-export function IconFileSearch() {
+export function IconFileText() {
   return (
     <svg
       xmlns="http://www.w3.org/2000/svg"
@@ -334,12 +335,13 @@ export function IconFileSearch() {
         stroke="currentColor"
         stroke-linecap="round"
         stroke-linejoin="round"
-        stroke-width="1.75"
+        stroke-width="2"
       >
+        <path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" />
         <path d="M14 2v4a2 2 0 0 0 2 2h4" />
-        <path d="M4.268 21a2 2 0 0 0 1.727 1H18a2 2 0 0 0 2-2V7l-5-5H6a2 2 0 0 0-2 2v3" />
-        <path d="m9 18l-1.5-1.5" />
-        <circle cx="5" cy="14" r="3" />
+        <path d="M10 9H8" />
+        <path d="M16 13H8" />
+        <path d="M16 17H8" />
       </g>
     </svg>
   );

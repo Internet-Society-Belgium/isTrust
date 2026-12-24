@@ -5,8 +5,8 @@ import { Dynamic } from "solid-js/web";
 import { Country } from "../country";
 import {
   IconDatabase,
-  IconFileSearch,
-  IconHouse,
+  IconFileText,
+  IconGlobe,
   IconInfo,
   IconServer,
   IconShieldCheck,
@@ -66,10 +66,10 @@ const KINDS: Record<
   // eslint-disable-next-line no-unused-vars
   { Icon: () => JSX.Element; name: (lang: string) => string }
 > = {
-  record: { Icon: IconFileSearch, name: (lang) => i18n("Record", lang) },
+  record: { Icon: IconFileText, name: (lang) => i18n("Record", lang) },
   data: { Icon: IconDatabase, name: (lang) => i18n("Data", lang) },
   service: { Icon: IconServer, name: (lang) => i18n("Service", lang) },
-  website: { Icon: IconHouse, name: (lang) => i18n("Website", lang) },
+  website: { Icon: IconGlobe, name: (lang) => i18n("Website", lang) },
 };
 
 // A source's links, most telling kind first; the same kind keeps its order.
@@ -109,7 +109,7 @@ function SourceGroup(props: {
                   {source.organization}
                   <Show when={source.country}>
                     {(country) => (
-                      <span class="ml-1.5 inline-flex align-[-3px]">
+                      <span class="ml-1.5 inline-flex h-lh items-center align-top">
                         <Country
                           lang={props.lang}
                           type="icon"
@@ -119,7 +119,7 @@ function SourceGroup(props: {
                     )}
                   </Show>
                 </span>
-                <span class="flex flex-none">
+                <span class="flex flex-none gap-0.5">
                   <For each={by_kind(source.links)}>
                     {(link) => {
                       const label = () =>
@@ -130,7 +130,7 @@ function SourceGroup(props: {
                             href={link.href}
                             target="_blank"
                             aria-label={label()}
-                            class="text-dimmed relative flex p-0.5 text-[13px] transition-colors hover:text-slate-900 focus-visible:text-slate-900 pointer-coarse:before:absolute pointer-coarse:before:-inset-2"
+                            class="text-muted/70 hover:text-muted focus-visible:text-muted relative flex rounded-full p-1 text-sm transition-colors hover:bg-current/10 pointer-coarse:before:absolute pointer-coarse:before:-inset-2"
                           >
                             <Dynamic component={KINDS[link.kind].Icon} />
                           </a>
