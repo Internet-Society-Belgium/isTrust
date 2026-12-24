@@ -56,8 +56,8 @@
     "@istrust/prettier-config": "*",
     "@release-it/bumper": "^8.0.1",
     "auto-changelog": "^2.7.0",
-    "commitizen": "^4.3.2",
-    "cz-conventional-changelog": "^3.3.0",
+    "commitizen": "^5.0.2",
+    "cz-conventional-changelog": "^5.0.1",
     "prettier": "^3.10.1",
     "release-it": "^21.1.3",
     "turbo": "^2.11.13"
