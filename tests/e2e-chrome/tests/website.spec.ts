@@ -271,3 +271,89 @@ test("names each source link by its kind and address", async ({ page }) => {
     name,
   );
 });
+
+test.describe("a clipped line's slider", () => {
+  test.use({ viewport: { width: 320, height: 900 } });
+
+  test("scrolls like a scrollbar", async ({ page }) => {
+    await page.goto(`/en/#${domain}`);
+    await wait_for_results(page);
+    // The first clipped line (only a clipped line takes the focus), and its
+    // slider.
+    const line = page
+      .locator(
+        "xpath=//div[@tabindex='0'][following-sibling::div[@data-testid='slider']]",
+      )
+      .first();
+    const slider = line.locator(
+      "xpath=following-sibling::div[@data-testid='slider']",
+    );
+    // Several pages long, so a held track pages more than once.
+    await line.evaluate((e) => {
+      e.firstElementChild?.append(" ·".repeat(200));
+    });
+    const scroll = () => line.evaluate((e) => e.scrollLeft);
+    const to = (x: number) =>
+      line.evaluate((e, x) => {
+        e.scrollLeft = x;
+      }, x);
+    const { width, max } = await line.evaluate((e) => ({
+      width: e.clientWidth,
+      max: e.scrollWidth - e.clientWidth,
+    }));
+    const page_width = Math.round(width * 0.875);
+    expect(max).toBeGreaterThan(3 * page_width);
+
+    await line.scrollIntoViewIfNeeded();
+    const text = await line.boundingBox();
+    if (text === null) throw new Error("The line has no box");
+    await page.mouse.move(text.x + 4, text.y + 4);
+    await expect(slider).toHaveCSS("opacity", "1");
+    const bar = await slider.boundingBox();
+    if (bar === null) throw new Error("The slider has no box");
+    const y = bar.y + bar.height / 2;
+
+    // A click on the text doesn't scroll it.
+    await page.mouse.click(text.x + text.width - 4, text.y + 4);
+    expect(await scroll()).toBe(0);
+
+    // A click on the track pages toward the pointer: 87.5% of the width.
+    await page.mouse.click(bar.x + bar.width - 2, y);
+    await expect.poll(scroll).toBe(page_width);
+
+    // Held on the track, it pages again until the thumb reaches the pointer.
+    const thumb = Math.max(24, (width * width) / (width + max));
+    const thumb_end = async () =>
+      ((await scroll()) / max) * (bar.width - thumb) + thumb;
+    await to(0);
+    await page.mouse.move(bar.x + bar.width - 2, y);
+    await page.mouse.down();
+    await expect.poll(thumb_end).toBeGreaterThanOrEqual(bar.width - 2);
+    await page.mouse.up();
+    expect(await scroll()).toBeGreaterThan(3 * page_width);
+
+    // The thumb follows the pointer that drags it.
+    await to(0);
+    await page.mouse.move(bar.x + 4, y);
+    await page.mouse.down();
+    await page.mouse.move(bar.x + 4 + bar.width / 4, y, { steps: 4 });
+    await page.mouse.up();
+    expect(await scroll()).toBeCloseTo(
+      ((bar.width / 4) * max) / (bar.width - thumb),
+      -1,
+    );
+
+    // A Shift-click puts the thumb under the pointer.
+    await to(0);
+    await page.keyboard.down("Shift");
+    await page.mouse.click(bar.x + bar.width / 2, y);
+    await page.keyboard.up("Shift");
+    expect(await scroll()).toBeCloseTo(max / 2, -1);
+
+    // The wheel scrolls it over the slider too.
+    await to(0);
+    await page.mouse.move(bar.x + bar.width / 2, y);
+    await page.mouse.wheel(0, 40);
+    await expect.poll(scroll).toBe(40);
+  });
+});

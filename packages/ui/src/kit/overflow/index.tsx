@@ -12,10 +12,13 @@ export function Overflow(props: { direction?: "rtl"; children: JSX.Element }) {
   const [shown, setShown] = createSignal<boolean>(false);
   const [dragging, setDragging] = createSignal<boolean>(false);
 
+  let root!: HTMLDivElement;
   let element!: HTMLDivElement;
   let content!: HTMLDivElement;
   let hovered = false;
+  let touched = false;
   let hideDelay: ReturnType<typeof setTimeout> | undefined;
+  let pageDelay: ReturnType<typeof setTimeout> | undefined;
 
   const max = () => element.scrollWidth - element.clientWidth;
   // One pixel of slack: scrolling can stop a fraction short of the end.
@@ -32,14 +35,19 @@ export function Overflow(props: { direction?: "rtl"; children: JSX.Element }) {
     });
   };
 
-  // Shows the slider, and hides it a moment after the last touch, unless the
-  // pointer or the focus is still on it.
+  // Shows the slider, and hides it right after the last scroll, unless the
+  // pointer, a finger or the focus is still on the line.
   const reveal = () => {
     if (!clipped()) return;
     setShown(true);
     clearTimeout(hideDelay);
-    if (!hovered && !dragging() && document.activeElement !== element) {
-      hideDelay = setTimeout(() => setShown(false), 1500);
+    if (
+      !hovered &&
+      !touched &&
+      !dragging() &&
+      document.activeElement !== element
+    ) {
+      hideDelay = setTimeout(() => setShown(false), 150);
     }
   };
 
@@ -61,7 +69,8 @@ export function Overflow(props: { direction?: "rtl"; children: JSX.Element }) {
   let contentObserver: ResizeObserver | undefined;
 
   onMount(() => {
-    element.addEventListener("wheel", onWheel, { passive: false });
+    // On the root: the wheel scrolls over the slider too.
+    root.addEventListener("wheel", onWheel, { passive: false });
     observer = new ResizeObserver(computeOverflow);
     observer.observe(element);
     contentObserver = new ResizeObserver(() => {
@@ -75,18 +84,42 @@ export function Overflow(props: { direction?: "rtl"; children: JSX.Element }) {
     // Nothing was set up: `onMount` doesn't run on the server.
     if (isServer) return;
     clearTimeout(hideDelay);
-    element.removeEventListener("wheel", onWheel);
+    clearTimeout(pageDelay);
+    root.removeEventListener("wheel", onWheel);
     observer?.disconnect();
     contentObserver?.disconnect();
   });
 
   let dragStartX = 0;
   let dragStartScroll = 0;
+  // Where the pointer holds the track, from the slider's left edge.
+  let pageX = 0;
+
+  // A page toward the pointer held on the track, then again while it is held,
+  // until the thumb reaches it: as a browser's scrollbar does, by 87.5% of
+  // the width.
+  const page = (delay: number) => {
+    const { left, width } = thumb();
+    if (pageX >= left && pageX <= left + width) return;
+    element.scrollLeft += (pageX < left ? -1 : 1) * element.clientWidth * 0.875;
+    pageDelay = setTimeout(() => {
+      page(60);
+    }, delay);
+  };
+
+  const release = () => {
+    clearTimeout(pageDelay);
+    setDragging(false);
+    reveal();
+  };
+
+  const overflowing = () => overflowBegin() || overflowEnd();
 
   return (
-    // A named group: the slider thickens while the pointer is anywhere on the
+    // A named group: the slider darkens while the pointer is anywhere on the
     // line, not only on its own strip, so moving over the text never flips it.
     <div
+      ref={root}
       data-dragging={dragging() ? "" : undefined}
       classList={{ "select-none": dragging() }}
       class="group/slider relative min-w-0"
@@ -111,13 +144,25 @@ export function Overflow(props: { direction?: "rtl"; children: JSX.Element }) {
       {/* A `div`, not a `p`: it can hold the header's `h1`. */}
       <div
         ref={element}
-        tabIndex={overflowBegin() || overflowEnd() ? 0 : undefined}
+        tabIndex={overflowing() ? 0 : undefined}
         class="[scrollbar-width:none] overflow-x-auto overflow-y-hidden overscroll-x-contain text-nowrap [&::-webkit-scrollbar]:hidden"
         onScroll={() => {
           computeOverflow();
           reveal();
         }}
-        onPointerDown={reveal}
+        onPointerDown={(event) => {
+          touched = event.pointerType !== "mouse";
+          reveal();
+        }}
+        // A swipe ends in a cancel: the browser takes it over to scroll.
+        onPointerUp={() => {
+          touched = false;
+          reveal();
+        }}
+        onPointerCancel={() => {
+          touched = false;
+          reveal();
+        }}
         onFocus={reveal}
         onBlur={reveal}
         onKeyDown={(event) => {
@@ -138,46 +183,56 @@ export function Overflow(props: { direction?: "rtl"; children: JSX.Element }) {
         class="pointer-events-none absolute inset-y-0 right-0 h-full w-4 transition-colors"
       />
 
-      {/* The slider: on the line's bottom edge, inside its own box, so nothing
-          moves when it shows and it never covers the next row. The text itself
-          is what screen readers and the keyboard use. */}
+      {/* The slider: over the bottom of the line, inside its own box, so
+          nothing moves when it shows and it never covers the next row. The
+          text itself is what screen readers and the keyboard use. */}
       <div
         aria-hidden="true"
+        data-testid="slider"
         classList={{
           "opacity-100": shown(),
           "pointer-events-none opacity-0": !shown(),
         }}
-        class="absolute inset-x-0 bottom-0 h-2.5 cursor-pointer touch-none transition-opacity"
-        // A drag moves the text; a click alone doesn't, as the strip lies
-        // over the bottom of the text.
+        class="absolute inset-x-0 bottom-0 h-2 touch-none transition-opacity"
+        // As a scrollbar: the thumb drags, the track pages toward the pointer,
+        // and a Shift-click moves the thumb under the pointer, then drags.
         onPointerDown={(event) => {
+          if (event.button !== 0) return;
+          const rect = event.currentTarget.getBoundingClientRect();
+          const { left, width } = thumb();
+          const x = event.clientX - rect.left;
+          event.currentTarget.setPointerCapture(event.pointerId);
+          // No text selection, nor focus taken from the text.
+          event.preventDefault();
+          reveal();
+          if (event.shiftKey) {
+            element.scrollLeft =
+              ((x - width / 2) / (rect.width - width)) * max();
+          } else if (x < left || x > left + width) {
+            pageX = x;
+            page(300);
+            return;
+          }
           dragStartX = event.clientX;
           dragStartScroll = element.scrollLeft;
-          event.currentTarget.setPointerCapture(event.pointerId);
           setDragging(true);
-          reveal();
         }}
         onPointerMove={(event) => {
-          if (!dragging()) return;
           const rect = event.currentTarget.getBoundingClientRect();
+          pageX = event.clientX - rect.left;
+          if (!dragging()) return;
           element.scrollLeft =
             dragStartScroll +
             ((event.clientX - dragStartX) * max()) /
               (rect.width - thumb().width);
         }}
-        onPointerUp={() => {
-          setDragging(false);
-          reveal();
-        }}
-        onPointerCancel={() => {
-          setDragging(false);
-          reveal();
-        }}
+        onPointerUp={release}
+        onPointerCancel={release}
       >
-        {/* Thin until the line is pointed at or grabbed, then thicker upward. */}
-        <div class="bg-border absolute inset-x-0 top-2 h-0.5 rounded-full transition-all group-hover/slider:top-1.5 group-hover/slider:h-1 group-data-dragging/slider:top-1.5 group-data-dragging/slider:h-1" />
+        {/* In the line's leading, under the descenders: it covers no text. */}
+        <div class="bg-border absolute inset-x-0 bottom-0 h-0.5 rounded-full" />
         <div
-          class="bg-dimmed group-hover/slider:bg-primary group-data-dragging/slider:bg-primary absolute top-2 h-0.5 rounded-full transition-all group-hover/slider:top-1.5 group-hover/slider:h-1 group-data-dragging/slider:top-1.5 group-data-dragging/slider:h-1"
+          class="bg-dimmed group-data-dragging/slider:bg-muted/70 absolute bottom-0 h-0.5 rounded-full transition-colors"
           style={{
             left: `${thumb().left.toString()}px`,
             width: `${thumb().width.toString()}px`,
