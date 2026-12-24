@@ -12,7 +12,9 @@ function generateConfig(jsx) {
     target: "esnext",
     platform: "browser",
     format: "esm",
-    clean: true,
+    // Keep the styles: the Tailwind CLI writes them, and only again when they
+    // change, while tsup cleans on every rebuild in watch mode.
+    clean: ["!styles.css"],
     dts: !jsx,
     entry: ["src/*/index.tsx", "src/kit/*/index.tsx"],
     outDir: "dist/",

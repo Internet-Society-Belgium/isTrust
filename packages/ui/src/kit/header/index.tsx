@@ -1,4 +1,5 @@
 import i18n from "@istrust/i18n";
+import type * as lookup from "@istrust/lookup";
 import { ErrorBoundary, Show, Suspense } from "solid-js";
 import { IconIsTrust } from "../icon";
 import { Issue } from "../issue";
@@ -19,10 +20,7 @@ export function HeaderLogo() {
 export function HeaderDomain(props: {
   base?: string;
   lang: string;
-  domain?: {
-    absolute: string;
-    effective: string;
-  };
+  domain?: lookup.DomainNames;
 }) {
   return (
     <div

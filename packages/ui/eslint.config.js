@@ -8,9 +8,12 @@ const above = (...layers) => ({
   group: layers.flatMap((layer) => [`**/${layer}`, `**/${layer}/**`]),
   message: "A layer imports only the layers below it (ADR-0006).",
 });
+// kit and async name lookup's and rules' types (ADR-0006), never their values.
 const findings = {
   group: ["@istrust/lookup", "@istrust/rules"],
-  message: "kit and async components take plain props, not findings.",
+  message:
+    "kit and async import only types from lookup and rules, with `import type`.",
+  allowTypeImports: true,
 };
 
 export default defineConfig([
@@ -19,16 +22,21 @@ export default defineConfig([
   {
     files: ["src/kit/**"],
     rules: {
-      "no-restricted-imports": [
+      // The TypeScript rule, which tells a type import from a value one.
+      "no-restricted-imports": "off",
+      "@typescript-eslint/no-restricted-imports": [
         "error",
-        { patterns: [findings, above("async", "evidence", "brief")] },
+        {
+          patterns: [findings, above("async", "evidence", "brief")],
+        },
       ],
     },
   },
   {
     files: ["src/async/**"],
     rules: {
-      "no-restricted-imports": [
+      "no-restricted-imports": "off",
+      "@typescript-eslint/no-restricted-imports": [
         "error",
         { patterns: [findings, above("evidence", "brief")] },
       ],

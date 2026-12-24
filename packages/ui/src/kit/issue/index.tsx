@@ -23,7 +23,7 @@ export function Issue(props: {
   return (
     <Switch>
       <Match when={props.error.name === "UserError"}>
-        <div class="text-bad flex items-center gap-2">
+        <div class="text-negative flex items-center gap-2">
           <IconOctagonAlert />
           <p>{props.error.message}</p>
         </div>

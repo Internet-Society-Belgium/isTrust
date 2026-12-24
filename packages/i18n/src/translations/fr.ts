@@ -125,4 +125,8 @@ export const fr: Translations = {
   "Learn more": "En savoir plus",
   Refresh: "Actualiser",
   Search: "Rechercher",
+  Website: "Site web",
+  Service: "Service",
+  Data: "Données",
+  Record: "Fiche",
 };
