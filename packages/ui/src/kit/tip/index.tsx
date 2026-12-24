@@ -6,29 +6,29 @@ import {
   JSX,
   onCleanup,
   onMount,
-  Show,
 } from "solid-js";
 import { isServer, Portal } from "solid-js/web";
-import { IconArrowUpRight } from "../icon";
 import { in_triangle } from "./triangle";
 
 // A short text about what it wraps, the same with a mouse, a keyboard or a
 // finger: it shows on hover, on keyboard focus, and on tap, and a tap's tip
-// goes by itself once read. It may end with a link to read more; the rest is
-// read-only, and a list of things to click goes in a `Popover`.
+// goes by itself once read. A link in it (to read more) is in reach of the
+// pointer and of Tab; a list of things to click goes in a `Popover`.
 export function Tip(props: {
-  text: string;
+  // What it wraps.
+  trigger: JSX.Element;
   // Opens on tap too. Off for a button: a tap runs the button.
   tap?: boolean;
   // Takes the keyboard focus itself: off when it wraps something that does.
   focusable?: boolean;
   // What it wraps is off (a disabled button): no tip.
   disabled?: boolean;
-  // The text is the name of what it wraps: not described again, or a
+  // The tip is the name of what it wraps: not described again, or a
   // screen reader would read it twice.
   names?: boolean;
-  link?: { href: string; label: string };
   class?: string;
+  // What the tip says: any JSX. Screen readers get its text as the
+  // description of the trigger.
   children: JSX.Element;
 }) {
   const [open, setOpen] = createSignal<boolean>(false);
@@ -36,13 +36,19 @@ export function Tip(props: {
 
   let trigger!: HTMLSpanElement;
   let tip!: HTMLDivElement;
-  let link: HTMLAnchorElement | undefined;
   let delay: ReturnType<typeof setTimeout> | undefined;
+
+  // What can take the focus in the tip, such as a link to read more.
+  const focusables = () => [
+    ...tip.querySelectorAll<HTMLElement>("a[href], button, [tabindex]"),
+  ];
 
   const show = () => {
     if (props.disabled === true) return;
     clearTimeout(delay);
     setOpen(true);
+    // Nothing to click: the pointer goes through, to what is under the tip.
+    tip.classList.toggle("pointer-events-none", focusables().length === 0);
     place();
   };
 
@@ -57,8 +63,7 @@ export function Tip(props: {
   };
 
   // A tap has no "pointer leaves": the tip stays long enough to be read.
-  const readingTime = () =>
-    2500 + 60 * (props.text.length + (props.link?.label.length ?? 0));
+  const readingTime = () => 2500 + 60 * tip.textContent.length;
 
   // Under what it wraps, or over it when the window has no room below; never
   // past the window's edges.
@@ -174,7 +179,7 @@ export function Tip(props: {
       }}
       onPointerLeave={(event) => {
         if (event.pointerType !== "mouse") return;
-        if (props.link !== undefined && open()) {
+        if (open() && focusables().length > 0) {
           leftAt = { x: event.clientX, y: event.clientY };
           document.addEventListener("pointermove", onTheWay, { passive: true });
           hideIn(400);
@@ -190,11 +195,12 @@ export function Tip(props: {
         if (!inside(event.relatedTarget)) hide();
       }}
       onKeyDown={(event) => {
-        // Tab goes on into the tip's link, which is drawn elsewhere.
+        // Tab goes on into the tip's links, which are drawn elsewhere.
         if (event.key !== "Tab" || event.shiftKey || !open()) return;
-        if (link === undefined || event.target !== trigger) return;
+        const first = focusables().at(0);
+        if (first === undefined || event.target !== trigger) return;
         event.preventDefault();
-        link.focus();
+        first.focus();
       }}
       onClick={() => {
         // A mouse has hover already.
@@ -207,66 +213,48 @@ export function Tip(props: {
         }
       }}
     >
-      {props.children}
-      {/* Always there, for screen readers; the tip on screen repeats it. */}
-      <Show when={props.names !== true}>
-        <span id={id} class="sr-only">
-          {props.text}
-        </span>
-      </Show>
-      <Show when={open()}>
-        <Portal>
-          <div
-            ref={tip}
-            data-testid="tip"
-            classList={{ "pointer-events-none": props.link === undefined }}
-            class="bg-popover ring-border animate-fade-in fixed z-20 w-max max-w-[min(16rem,calc(100vw-1rem))] rounded-md px-2.5 py-1.5 text-left text-[13px] leading-snug font-normal wrap-anywhere text-slate-900 shadow-md ring"
-            onPointerEnter={() => {
-              stopAiming();
-              clearTimeout(delay);
-            }}
-            onPointerLeave={(event) => {
-              if (event.pointerType === "mouse") hideIn(150);
-            }}
-            // A finger on the tip holds it; lifted, it reads on.
-            onPointerDown={() => {
-              clearTimeout(delay);
-            }}
-            onPointerUp={(event) => {
-              if (event.pointerType !== "mouse") hideIn(readingTime());
-            }}
-            onFocusOut={(event) => {
-              if (!inside(event.relatedTarget)) hide();
-            }}
-          >
-            <span aria-hidden="true">{props.text}</span>
-            <Show when={props.link}>
-              {(target) => (
-                <a
-                  ref={link}
-                  href={target().href}
-                  target="_blank"
-                  class="group text-muted mt-1 flex w-fit items-center gap-0.75 text-[11.5px] leading-4.25"
-                  onKeyDown={(event) => {
-                    // Back to the word, then on as if the tip were not there.
-                    if (event.key !== "Tab") return;
-                    trigger.focus();
-                    if (event.shiftKey) event.preventDefault();
-                    else hide();
-                  }}
-                >
-                  <span class="underline-offset-2 group-hover:underline">
-                    {target().label}
-                  </span>
-                  <span class="flex-none text-[9px]">
-                    <IconArrowUpRight />
-                  </span>
-                </a>
-              )}
-            </Show>
-          </div>
-        </Portal>
-      </Show>
+      {props.trigger}
+      {/* Always there, hidden while closed: screen readers read it as the
+          description, and the content is drawn once. */}
+      <Portal>
+        <div
+          ref={tip}
+          id={id}
+          hidden={!open()}
+          data-testid="tip"
+          class="bg-popover ring-border animate-fade-in fixed z-20 w-max max-w-[min(16rem,calc(100vw-1rem))] rounded-md px-2.5 py-1.5 text-left text-[13px] leading-snug font-normal wrap-anywhere text-slate-900 shadow-md ring"
+          onPointerEnter={() => {
+            stopAiming();
+            clearTimeout(delay);
+          }}
+          onPointerLeave={(event) => {
+            if (event.pointerType === "mouse") hideIn(150);
+          }}
+          // A finger on the tip holds it; lifted, it reads on.
+          onPointerDown={() => {
+            clearTimeout(delay);
+          }}
+          onPointerUp={(event) => {
+            if (event.pointerType !== "mouse") hideIn(readingTime());
+          }}
+          onFocusOut={(event) => {
+            if (!inside(event.relatedTarget)) hide();
+          }}
+          onKeyDown={(event) => {
+            // Out of the tip's ends, back to what it wraps, then on as if the
+            // tip were not there.
+            if (event.key !== "Tab") return;
+            const all = focusables();
+            const end = event.shiftKey ? all.at(0) : all.at(-1);
+            if (event.target !== end) return;
+            trigger.focus();
+            if (event.shiftKey) event.preventDefault();
+            else hide();
+          }}
+        >
+          {props.children}
+        </div>
+      </Portal>
     </span>
   );
 }
