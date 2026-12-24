@@ -84,8 +84,12 @@ export function Overflow(props: { direction?: "rtl"; children: JSX.Element }) {
   let dragStartScroll = 0;
 
   return (
+    // A named group: the slider thickens while the pointer is anywhere on the
+    // line, not only on its own strip, so moving over the text never flips it.
     <div
-      class="relative min-w-0"
+      data-dragging={dragging() ? "" : undefined}
+      classList={{ "select-none": dragging() }}
+      class="group/slider relative min-w-0"
       onPointerEnter={(event) => {
         if (event.pointerType !== "mouse") return;
         hovered = true;
@@ -139,28 +143,19 @@ export function Overflow(props: { direction?: "rtl"; children: JSX.Element }) {
           is what screen readers and the keyboard use. */}
       <div
         aria-hidden="true"
-        data-dragging={dragging() ? "" : undefined}
         classList={{
           "opacity-100": shown(),
           "pointer-events-none opacity-0": !shown(),
         }}
-        class="group absolute inset-x-0 bottom-0 h-2.5 cursor-pointer touch-none transition-opacity"
+        class="absolute inset-x-0 bottom-0 h-2.5 cursor-pointer touch-none transition-opacity"
+        // A drag moves the text; a click alone doesn't, as the strip lies
+        // over the bottom of the text.
         onPointerDown={(event) => {
-          const bar = event.currentTarget;
-          const rect = bar.getBoundingClientRect();
-          const { left, width } = thumb();
-          const x = event.clientX - rect.left;
-          // On the track, not the thumb: the thumb jumps under the pointer.
-          if (x < left || x > left + width) {
-            element.scrollLeft =
-              ((x - width / 2) / (rect.width - width)) * max();
-          }
           dragStartX = event.clientX;
           dragStartScroll = element.scrollLeft;
-          bar.setPointerCapture(event.pointerId);
+          event.currentTarget.setPointerCapture(event.pointerId);
           setDragging(true);
           reveal();
-          event.preventDefault();
         }}
         onPointerMove={(event) => {
           if (!dragging()) return;
@@ -179,10 +174,10 @@ export function Overflow(props: { direction?: "rtl"; children: JSX.Element }) {
           reveal();
         }}
       >
-        {/* Thin until grabbed or pointed at, then thicker upward. */}
-        <div class="bg-border absolute inset-x-0 top-2 h-0.5 rounded-full transition-all group-hover:top-1.5 group-hover:h-1 group-data-dragging:top-1.5 group-data-dragging:h-1" />
+        {/* Thin until the line is pointed at or grabbed, then thicker upward. */}
+        <div class="bg-border absolute inset-x-0 top-2 h-0.5 rounded-full transition-all group-hover/slider:top-1.5 group-hover/slider:h-1 group-data-dragging/slider:top-1.5 group-data-dragging/slider:h-1" />
         <div
-          class="bg-dimmed group-hover:bg-primary group-data-dragging:bg-primary absolute top-2 h-0.5 rounded-full transition-all group-hover:top-1.5 group-hover:h-1 group-data-dragging:top-1.5 group-data-dragging:h-1"
+          class="bg-dimmed group-hover/slider:bg-primary group-data-dragging/slider:bg-primary absolute top-2 h-0.5 rounded-full transition-all group-hover/slider:top-1.5 group-hover/slider:h-1 group-data-dragging/slider:top-1.5 group-data-dragging/slider:h-1"
           style={{
             left: `${thumb().left.toString()}px`,
             width: `${thumb().width.toString()}px`,
