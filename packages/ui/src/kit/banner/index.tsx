@@ -1,6 +1,7 @@
 import { JSX } from "solid-js";
 import { Dynamic } from "solid-js/web";
 import { IconAlert, IconThumbsDown, IconThumbsUp } from "../icon";
+import type { Tone } from "../tone";
 
 // Written out in full, so Tailwind finds the classes.
 const TONE = {
@@ -22,7 +23,7 @@ const TONE = {
 // than being there from the start), it opens its own space, so what is below
 // glides down instead of jumping; for users who ask for less motion, it fades.
 export function Banner(props: {
-  type: "good" | "warning" | "bad";
+  type: Tone;
   arrives?: boolean;
   children: JSX.Element;
 }) {

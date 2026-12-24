@@ -13,6 +13,7 @@ import {
 } from "../icon";
 import { Popover } from "../popover";
 import { Tip } from "../tip";
+import type { Tone } from "../tone";
 import { link_label, split_sources } from "./group";
 
 // The trigger's hover colour: the colour of the rule it belongs to, if any.
@@ -31,7 +32,7 @@ export function Source<S extends lookup.Source>(props: {
   verified?: (source: S) => boolean;
   // Said under each source, such as where its data stays.
   note?: string;
-  type?: "good" | "warning" | "bad";
+  type?: Tone;
 }) {
   const split = () => split_sources(props.sources, props.verified);
 

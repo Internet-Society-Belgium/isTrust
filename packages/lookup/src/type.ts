@@ -3,6 +3,13 @@
 // the check used (`service`), or the organization's home page (`website`).
 export type LinkKind = "record" | "data" | "service" | "website";
 
+// A query's domain names: `absolute` is the full host name, `effective` the
+// registrable part of it.
+export interface DomainNames {
+  absolute: string;
+  effective: string;
+}
+
 export interface Link {
   href: string;
   kind: LinkKind;

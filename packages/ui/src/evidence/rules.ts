@@ -1,9 +1,6 @@
 import i18n from "@istrust/i18n";
 import type { RuleId } from "@istrust/rules";
-
-// The colour a statement takes, named after the colour tokens. It is not the
-// rule's category: an alert can be amber or red, a decision green or red.
-export type Tone = "good" | "warning" | "bad";
+import type { Tone } from "../kit/tone";
 
 // What a rule says when it fires: its text in the user's language, its colour,
 // and where it shows. A banner shows above the brief and always has a colour.

@@ -5,7 +5,8 @@ import { Banner } from "../kit/banner";
 import { after_mount } from "../kit/motion";
 import { Source } from "../kit/source";
 import { Tip } from "../kit/tip";
-import { BANNER_RULES, RowRuleId, statement, STATEMENTS, Tone } from "./rules";
+import type { Tone } from "../kit/tone";
+import { BANNER_RULES, RowRuleId, statement, STATEMENTS } from "./rules";
 
 export type { RowRuleId };
 
