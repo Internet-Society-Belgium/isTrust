@@ -122,7 +122,7 @@ _Avoid_: Fact, detail
 
 **Hint**:
 A statement that explains what a finding means (for example, "registrant information is not verified by default"): a rule whose category is neutral.
-_Avoid_: Tip, explanation
+_Avoid_: Tip (that is the widget a statement may show in), explanation
 
 **Decision**:
 A statement of a trustworthiness verdict already reached by the user or a trusted third party, favourable or not (for example, the domain is on a blacklist, or a certificate authority verified the legitimacy of the organization behind it): a positive rule, or a negative one that reads a source's verdict.
@@ -131,6 +131,10 @@ _Avoid_: Score, rating, verdict
 **Alert**:
 How an indicator is shown: highlighted so the user notices it (for example, "registered less than a year ago"): a caution rule, or a negative one that reads anything but a source's verdict.
 _Avoid_: Warning, error
+
+**Tip**:
+The small box that shows a short text about what it wraps, the same with a mouse, a keyboard or a finger: the name of an icon or a button, or what a word or a value means. A widget, not a kind of statement: a statement of any category may show in a tip.
+_Avoid_: Tooltip, hint, `title`
 
 ## Domain
 

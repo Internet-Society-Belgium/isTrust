@@ -8,7 +8,15 @@ import {
   onMount,
 } from "solid-js";
 import { isServer, Portal } from "solid-js/web";
+import { place_tip } from "./place";
 import { in_triangle } from "./triangle";
+
+// A hover shows the tip after this.
+const HOVER_MS = 300;
+// Out of the triangle toward a link, or resting in it, the tip goes after this.
+const AIM_MS = 400;
+// The pointer left the tip itself.
+const LEAVE_MS = 150;
 
 // A short text about what it wraps, the same with a mouse, a keyboard or a
 // finger: it shows on hover, on keyboard focus, and on tap, and a tap's tip
@@ -18,15 +26,16 @@ export function Tip(props: {
   // What the tip says: any JSX. Screen readers get its text as the
   // description of what it wraps.
   content: JSX.Element;
-  // Opens on tap too. Off for a button: a tap runs the button.
-  tap?: boolean;
-  // Takes the keyboard focus itself: off when it wraps something that does.
-  focusable?: boolean;
+  // What the tip is to what it wraps:
+  // - "label": the name of an icon. Opens on tap; no Tab stop (the row's text
+  //   says the same), but screen readers read it as the icon's name.
+  // - "explanation": says what a word or a value means. Opens on tap, takes
+  //   the keyboard focus, and is read as the description.
+  // - "control": the name of a button or link that names itself. Opens on
+  //   hover and focus only: a tap runs the control.
+  kind: "label" | "explanation" | "control";
   // What it wraps is off (a disabled button): no tip.
   disabled?: boolean;
-  // The tip is the name of what it wraps: not described again, or a
-  // screen reader would read it twice.
-  names?: boolean;
   class?: string;
   // What it wraps.
   children: JSX.Element;
@@ -57,38 +66,20 @@ export function Tip(props: {
     setOpen(false);
   };
 
-  const hideIn = (ms: number) => {
+  const hide_in = (ms: number) => {
     clearTimeout(delay);
     delay = setTimeout(hide, ms);
   };
 
   // A tap has no "pointer leaves": the tip stays long enough to be read.
-  const readingTime = () => 2500 + 60 * tip.textContent.length;
+  const reading_time = () => 2500 + 60 * tip.textContent.length;
 
-  // Centred under what it wraps, or over it when there is more room above;
-  // never past the window's edges, nor a popover's when it fits in it.
   const place = () => {
-    const margin = 8;
-    const rect = trigger.getBoundingClientRect();
-    const { offsetWidth: width, offsetHeight: height } = tip;
-    const popover = trigger.closest('[role="dialog"]')?.getBoundingClientRect();
-    const [left, right] =
-      popover !== undefined && popover.width >= width
-        ? [popover.left, popover.right]
-        : [margin, window.innerWidth - margin];
-    const below =
-      rect.bottom + 6 + height + margin <= window.innerHeight ||
-      window.innerHeight - rect.bottom >= rect.top;
-    const x = Math.max(
-      left,
-      Math.min(rect.left + rect.width / 2 - width / 2, right - width),
-    );
-    const y = Math.max(
-      margin,
-      Math.min(
-        below ? rect.bottom + 6 : rect.top - 6 - height,
-        window.innerHeight - height - margin,
-      ),
+    const { x, y } = place_tip(
+      trigger.getBoundingClientRect(),
+      { width: tip.offsetWidth, height: tip.offsetHeight },
+      { width: window.innerWidth, height: window.innerHeight },
+      trigger.closest('[role="dialog"]')?.getBoundingClientRect(),
     );
     tip.style.left = `${x.toString()}px`;
     tip.style.top = `${y.toString()}px`;
@@ -98,40 +89,40 @@ export function Tip(props: {
   // diagonally. While it moves inside the triangle from where it left to the
   // tip's near edge, it is on its way: the tip stays. Out of it, or resting
   // in it, the tip goes.
-  let leftAt: { x: number; y: number } | undefined;
+  let left_at: { x: number; y: number } | undefined;
 
-  const onTheWay = (event: PointerEvent) => {
-    if (leftAt === undefined || !open()) {
-      stopAiming();
+  const on_the_way = (event: PointerEvent) => {
+    if (left_at === undefined || !open()) {
+      stop_aiming();
       return;
     }
     const box = tip.getBoundingClientRect();
-    const edge = leftAt.y <= box.top ? box.top : box.bottom;
+    const edge = left_at.y <= box.top ? box.top : box.bottom;
     if (
       in_triangle(
         event,
-        leftAt,
+        left_at,
         { x: box.left, y: edge },
         { x: box.right, y: edge },
       )
     ) {
-      hideIn(400);
+      hide_in(AIM_MS);
     } else {
-      stopAiming();
+      stop_aiming();
       hide();
     }
   };
 
-  const stopAiming = () => {
-    leftAt = undefined;
-    document.removeEventListener("pointermove", onTheWay);
+  const stop_aiming = () => {
+    left_at = undefined;
+    document.removeEventListener("pointermove", on_the_way);
   };
 
   const follow = () => {
     if (open()) place();
   };
 
-  const closeOnEscape = (event: KeyboardEvent) => {
+  const close_on_escape = (event: KeyboardEvent) => {
     if (event.key === "Escape") hide();
   };
 
@@ -141,7 +132,7 @@ export function Tip(props: {
     node instanceof Node &&
     (trigger.contains(node) || (open() && tip.contains(node)));
 
-  const closeOutside = (event: Event) => {
+  const close_outside = (event: Event) => {
     if (!inside(event.target)) hide();
   };
 
@@ -151,23 +142,26 @@ export function Tip(props: {
   });
 
   onMount(() => {
-    document.addEventListener("keydown", closeOnEscape, { passive: true });
-    document.addEventListener("pointerdown", closeOutside, { passive: true });
-    // Focus scrolls what it reaches into view: the tip follows.
+    document.addEventListener("keydown", close_on_escape, { passive: true });
+    document.addEventListener("pointerdown", close_outside, { passive: true });
+    // Focus scrolls what it reaches into view, and the window can change
+    // size: the tip follows.
     document.addEventListener("scroll", follow, {
       capture: true,
       passive: true,
     });
+    window.addEventListener("resize", follow, { passive: true });
   });
 
   onCleanup(() => {
     // Nothing was set up: `onMount` doesn't run on the server.
     if (isServer) return;
     clearTimeout(delay);
-    stopAiming();
-    document.removeEventListener("keydown", closeOnEscape);
-    document.removeEventListener("pointerdown", closeOutside);
+    stop_aiming();
+    document.removeEventListener("keydown", close_on_escape);
+    document.removeEventListener("pointerdown", close_outside);
     document.removeEventListener("scroll", follow, { capture: true });
+    window.removeEventListener("resize", follow);
   });
 
   let pointer = "mouse";
@@ -177,24 +171,28 @@ export function Tip(props: {
     <span
       ref={trigger}
       class={props.class}
-      tabIndex={props.focusable === true ? 0 : undefined}
-      aria-describedby={props.names === true ? undefined : id}
+      tabIndex={props.kind === "explanation" ? 0 : undefined}
+      role={props.kind === "label" ? "img" : undefined}
+      aria-labelledby={props.kind === "label" ? id : undefined}
+      aria-describedby={props.kind === "explanation" ? id : undefined}
       onPointerDown={(event) => {
         pointer = event.pointerType;
       }}
       onPointerEnter={(event) => {
         if (event.pointerType !== "mouse") return;
         // Back from the tip, or a new hover.
-        stopAiming();
+        stop_aiming();
         clearTimeout(delay);
-        if (!open()) delay = setTimeout(show, 300);
+        if (!open()) delay = setTimeout(show, HOVER_MS);
       }}
       onPointerLeave={(event) => {
         if (event.pointerType !== "mouse") return;
         if (open() && focusables().length > 0) {
-          leftAt = { x: event.clientX, y: event.clientY };
-          document.addEventListener("pointermove", onTheWay, { passive: true });
-          hideIn(400);
+          left_at = { x: event.clientX, y: event.clientY };
+          document.addEventListener("pointermove", on_the_way, {
+            passive: true,
+          });
+          hide_in(AIM_MS);
         } else {
           hide();
         }
@@ -216,38 +214,38 @@ export function Tip(props: {
       }}
       onClick={() => {
         // A mouse has hover already.
-        if (props.tap !== true || pointer === "mouse") return;
+        if (props.kind === "control" || pointer === "mouse") return;
         if (open()) {
           hide();
         } else {
           show();
-          hideIn(readingTime());
+          hide_in(reading_time());
         }
       }}
     >
       {props.children}
       {/* Always there, hidden while closed: screen readers read it as the
-          description, and the content is drawn once. */}
+          name or the description, and the content is drawn once. */}
       <Portal>
         <div
           ref={tip}
           id={id}
           hidden={!open()}
           data-testid="tip"
-          class="bg-popover animate-fade-in fixed z-20 w-max max-w-[min(17rem,calc(100vw-1rem))] rounded-md px-[9px] py-[5px] text-left text-[13px] leading-4.5 font-normal wrap-anywhere text-slate-900 shadow-[0_2px_8px_rgb(15_23_42/0.14),0_0_1px_rgb(15_23_42/0.2)]"
+          class="bg-popover animate-fade-in fixed z-20 w-max max-w-[min(17rem,calc(100vw-1rem))] rounded-md px-2 py-1 text-left text-[13px] leading-4.5 font-normal wrap-anywhere text-slate-900 shadow-md"
           onPointerEnter={() => {
-            stopAiming();
+            stop_aiming();
             clearTimeout(delay);
           }}
           onPointerLeave={(event) => {
-            if (event.pointerType === "mouse") hideIn(150);
+            if (event.pointerType === "mouse") hide_in(LEAVE_MS);
           }}
           // A finger on the tip holds it; lifted, it reads on.
           onPointerDown={() => {
             clearTimeout(delay);
           }}
           onPointerUp={(event) => {
-            if (event.pointerType !== "mouse") hideIn(readingTime());
+            if (event.pointerType !== "mouse") hide_in(reading_time());
           }}
           onFocusOut={(event) => {
             if (!inside(event.relatedTarget)) hide();

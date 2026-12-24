@@ -2,6 +2,7 @@ import * as lookup from "@istrust/lookup";
 import * as rules from "@istrust/rules";
 import { createContext, For, Index, JSX, Show, useContext } from "solid-js";
 import { Banner } from "../kit/banner";
+import { CATEGORY_TEXT } from "../kit/category";
 import { after_mount } from "../kit/motion";
 import { Source } from "../kit/source";
 import { Tip } from "../kit/tip";
@@ -73,15 +74,6 @@ export function EvidenceBanners(props: { found: lookup.Findings }) {
   );
 }
 
-// The colour of a rule's category. Written out in full, so Tailwind finds the
-// classes.
-const TEXT: Record<rules.RuleCategory, string | undefined> = {
-  positive: "text-positive",
-  caution: "text-caution",
-  negative: "text-negative",
-  neutral: undefined,
-};
-
 // A finding's row, with the statement of the first of `rules` that fires on
 // it: in colour, explaining the value in a tip or replacing it.
 export function EvidenceRow(props: {
@@ -100,7 +92,7 @@ export function EvidenceRow(props: {
     <Show when={rule()} fallback={props.children}>
       {(rule) => {
         const entry = () => statement(rule());
-        const colour = () => TEXT[rules.rules[rule()].category];
+        const colour = () => CATEGORY_TEXT[rules.rules[rule()].category];
         const text = () => entry().text(env.lang);
         return (
           <Show
@@ -113,8 +105,7 @@ export function EvidenceRow(props: {
           >
             <Tip
               content={text()}
-              tap
-              focusable
+              kind="explanation"
               class={`block cursor-help ${colour() ?? ""}`}
             >
               {props.children}

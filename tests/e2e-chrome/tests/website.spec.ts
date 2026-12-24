@@ -159,10 +159,7 @@ test("explains a row's icon on hover, and to screen readers", async ({
   await page.goto(`/en/#${domain}`);
   await wait_for_results(page);
   const tip = page.getByTestId("tip").filter({ visible: true });
-  const icon = page
-    .getByTestId("registration")
-    .locator("[aria-describedby]")
-    .first();
+  const icon = page.getByTestId("registration").getByRole("img").first();
 
   await icon.hover();
   await expect(tip).toHaveText(i18n("Registration", "en"));
@@ -170,7 +167,7 @@ test("explains a row's icon on hover, and to screen readers", async ({
   await expect(tip).toBeHidden();
 
   await expect(icon).not.toHaveAttribute("tabindex");
-  await expect(icon).toHaveAccessibleDescription(i18n("Registration", "en"));
+  await expect(icon).toHaveAccessibleName(i18n("Registration", "en"));
 });
 
 test("explains DNSSEC in a tip that keeps its link in reach", async ({
@@ -211,6 +208,33 @@ test("explains DNSSEC in a tip that keeps its link in reach", async ({
   await expect(tip).toBeHidden();
 });
 
+test("Tab goes from DNSSEC into its tip's link, and on past it", async ({
+  page,
+}) => {
+  await page.goto(`/en/#${domain}`);
+  await wait_for_results(page);
+  const word = page
+    .getByTestId("dnssec")
+    .locator("[aria-describedby]", { hasText: /^DNSSEC/ })
+    .first();
+  const tip = page.getByTestId("tip").filter({ visible: true });
+  const link = tip.getByRole("link", { name: i18n("Learn more", "en") });
+
+  await word.focus();
+  await expect(tip).toBeVisible();
+  await page.keyboard.press("Tab");
+  await expect(link).toBeFocused();
+
+  await page.keyboard.press("Tab");
+  await expect(tip).toBeHidden();
+  await expect(word).not.toBeFocused();
+  expect(
+    await page.evaluate(() =>
+      document.activeElement?.closest("[data-testid='tip']"),
+    ),
+  ).toBeNull();
+});
+
 test.describe("on a touch screen", () => {
   test.use({ hasTouch: true });
 
@@ -220,11 +244,7 @@ test.describe("on a touch screen", () => {
     await wait_for_results(page);
     const tip = page.getByTestId("tip").filter({ visible: true });
 
-    await page
-      .getByTestId("registration")
-      .locator("[aria-describedby]")
-      .first()
-      .tap();
+    await page.getByTestId("registration").getByRole("img").first().tap();
     await expect(tip).toHaveText(i18n("Registration", "en"));
 
     await page.clock.runFor(4000);
@@ -235,6 +255,7 @@ test.describe("on a touch screen", () => {
 test("names the search buttons in their tips, none while disabled", async ({
   page,
 }) => {
+  await page.clock.install();
   await page.goto(`/en/#${domain}`);
   await wait_for_results(page);
   const tip = page.getByTestId("tip").filter({ visible: true });
@@ -243,7 +264,8 @@ test("names the search buttons in their tips, none while disabled", async ({
   const previous = page.getByRole("button", { name: i18n("Previous", "en") });
   await expect(previous).toBeDisabled();
   await previous.hover({ force: true });
-  await page.waitForTimeout(500);
+  // Well past the hover delay.
+  await page.clock.runFor(2000);
   await expect(tip).toBeHidden();
 
   await page.getByRole("button", { name: i18n("Refresh", "en") }).hover();
