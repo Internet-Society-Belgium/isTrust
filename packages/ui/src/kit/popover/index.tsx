@@ -179,10 +179,12 @@ export function Popover(props: {
           >
             <svg width="16px" height="8px" viewBox="0 0 255 127.5">
               <path
-                d="M 0,0 L 127.5,127.5 L 255,0"
+                // A curve at the point: a rounded tip.
+                d="M 0,0 L 97.5,97.5 Q 127.5,127.5 157.5,97.5 L 255,0"
                 fill="#fff" // var(--color-popover)
                 stroke="#cbd5e1" // var(--color-accented)
                 stroke-width="20"
+                stroke-linejoin="round"
               />
             </svg>
           </div>
