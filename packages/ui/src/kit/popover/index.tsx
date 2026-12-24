@@ -174,7 +174,7 @@ export function Popover(props: {
         <Portal>
           <div
             ref={anchor}
-            class="absolute shadow-lg transition"
+            class="absolute shadow-lg transition-opacity"
             style={{ opacity: "0", "z-index": 11 }}
           >
             <svg width="16px" height="8px" viewBox="0 0 255 127.5">
