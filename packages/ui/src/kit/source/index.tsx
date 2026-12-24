@@ -2,6 +2,7 @@ import i18n from "@istrust/i18n";
 import type * as lookup from "@istrust/lookup";
 import { For, JSX, Show } from "solid-js";
 import { Dynamic } from "solid-js/web";
+import { CATEGORY_TEXT } from "../category";
 import { Country } from "../country";
 import {
   IconDatabase,
@@ -13,7 +14,7 @@ import {
 } from "../icon";
 import { Popover } from "../popover";
 import { Tip } from "../tip";
-import { link_label, split_sources } from "./group";
+import { by_kind, link_label, split_sources } from "./group";
 
 export function Source<S extends lookup.Source>(props: {
   sources: S[];
@@ -59,8 +60,7 @@ export function Source<S extends lookup.Source>(props: {
   );
 }
 
-// Each kind's icon and name, the name read with the link's address. Their
-// order is the order of a source's links: most telling first.
+// Each kind's icon and name, the name read with the link's address.
 const KINDS: Record<
   lookup.LinkKind,
   // eslint-disable-next-line no-unused-vars
@@ -72,14 +72,6 @@ const KINDS: Record<
   website: { Icon: IconGlobe, name: (lang) => i18n("Website", lang) },
 };
 
-// A source's links, most telling kind first; the same kind keeps its order.
-function by_kind(links: lookup.Link[]) {
-  const order = Object.keys(KINDS);
-  return [...links].sort(
-    (a, b) => order.indexOf(a.kind) - order.indexOf(b.kind),
-  );
-}
-
 function SourceGroup(props: {
   verified?: boolean;
   heading: string;
@@ -90,7 +82,7 @@ function SourceGroup(props: {
   return (
     <div class="border-border px-2.5 py-2 not-first:border-t">
       <div
-        class={`mb-0.5 flex items-center gap-1 text-xs leading-4 ${props.verified === true ? "text-positive font-semibold" : "text-muted font-medium"}`}
+        class={`mb-0.5 flex items-center gap-1 text-xs leading-4 ${props.verified === true ? `${CATEGORY_TEXT.positive ?? ""} font-semibold` : "text-muted font-medium"}`}
       >
         <Show when={props.verified}>
           <span class="flex-none text-sm">
@@ -99,11 +91,13 @@ function SourceGroup(props: {
         </Show>
         <span class="min-w-0 wrap-anywhere">{props.heading}</span>
       </div>
-      <div class="flex flex-col gap-1.5">
+      {/* Wider apart on touch screens, so the tap areas of two rows' links
+          don't overlap. */}
+      <div class="flex flex-col gap-1.5 pointer-coarse:gap-3">
         <For each={props.sources}>
           {(source) => (
             <div class="min-w-0">
-              <div class="flex items-center gap-0.5">
+              <div class="flex items-center gap-0.5 pointer-coarse:gap-2">
                 {/* The flag follows the name, on its last line. */}
                 <span class="min-w-0 flex-1 text-sm leading-4.5 font-medium wrap-anywhere">
                   {source.organization}
@@ -119,18 +113,18 @@ function SourceGroup(props: {
                     )}
                   </Show>
                 </span>
-                <span class="flex flex-none gap-0.5">
+                <span class="flex flex-none gap-0.5 pointer-coarse:gap-2">
                   <For each={by_kind(source.links)}>
                     {(link) => {
                       const label = () =>
                         `${KINDS[link.kind].name(props.lang)} · ${link_label(link.href)}`;
                       return (
-                        <Tip content={label()} names class="flex">
+                        <Tip content={label()} kind="control" class="flex">
                           <a
                             href={link.href}
                             target="_blank"
                             aria-label={label()}
-                            class="text-muted/70 hover:text-muted focus-visible:text-muted relative flex rounded-full p-1 text-sm transition-colors hover:bg-current/10 pointer-coarse:before:absolute pointer-coarse:before:-inset-2"
+                            class="text-muted/70 hover:text-muted focus-visible:text-muted relative flex rounded-full p-1 text-sm transition-colors hover:bg-current/10 pointer-coarse:before:absolute pointer-coarse:before:-inset-x-1 pointer-coarse:before:-inset-y-1.5"
                           >
                             <Dynamic component={KINDS[link.kind].Icon} />
                           </a>

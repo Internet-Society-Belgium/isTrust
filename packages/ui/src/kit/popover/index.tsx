@@ -181,8 +181,7 @@ export function Popover(props: {
               <path
                 // A curve at the point: a rounded tip.
                 d="M 0,0 L 97.5,97.5 Q 127.5,127.5 157.5,97.5 L 255,0"
-                fill="#fff" // var(--color-popover)
-                stroke="#cbd5e1" // var(--color-accented)
+                class="fill-popover stroke-accented"
                 stroke-width="20"
                 stroke-linejoin="round"
               />

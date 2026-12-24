@@ -126,7 +126,7 @@ function BarButton(props: {
   return (
     <Tip
       content={props.label}
-      names
+      kind="control"
       disabled={props.disabled}
       class="flex flex-none"
     >

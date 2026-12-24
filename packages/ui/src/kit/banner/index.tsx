@@ -1,20 +1,16 @@
 import type { RuleCategory } from "@istrust/rules";
 import { JSX } from "solid-js";
 import { Dynamic } from "solid-js/web";
+import { CATEGORY_TEXT } from "../category";
 import { IconAlert, IconThumbsDown, IconThumbsUp } from "../icon";
 
-// Written out in full, so Tailwind finds the classes.
+// Its background and border, with its category's text colour. Written out in
+// full, so Tailwind finds the classes.
 const CATEGORY = {
-  positive: {
-    class: "bg-positive/10 border-positive/25 text-positive",
-    Icon: IconThumbsUp,
-  },
-  caution: {
-    class: "bg-caution/10 border-caution/25 text-caution",
-    Icon: IconAlert,
-  },
+  positive: { class: "bg-positive/10 border-positive/25", Icon: IconThumbsUp },
+  caution: { class: "bg-caution/10 border-caution/25", Icon: IconAlert },
   negative: {
-    class: "bg-negative/10 border-negative/25 text-negative",
+    class: "bg-negative/10 border-negative/25",
     Icon: IconThumbsDown,
   },
 };
@@ -39,7 +35,7 @@ export function Banner(props: {
       {/* The row that opens clips what it holds while it is smaller. */}
       <div class="flex min-h-0 items-center justify-center overflow-hidden">
         <div
-          class={`${CATEGORY[props.category].class} rounded-lg border px-2.5 py-1.5`}
+          class={`${CATEGORY[props.category].class} ${CATEGORY_TEXT[props.category] ?? ""} rounded-lg border px-2.5 py-1.5`}
         >
           <div class="flex items-center justify-center gap-0.5">
             <div class="p-1">
