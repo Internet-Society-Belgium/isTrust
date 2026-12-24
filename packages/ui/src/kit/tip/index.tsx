@@ -65,21 +65,33 @@ export function Tip(props: {
   // A tap has no "pointer leaves": the tip stays long enough to be read.
   const readingTime = () => 2500 + 60 * tip.textContent.length;
 
-  // Under what it wraps, or over it when the window has no room below; never
-  // past the window's edges.
+  // Centred under what it wraps, or over it when there is more room above;
+  // never past the window's edges, nor a popover's when it fits in it.
   const place = () => {
     const margin = 8;
     const rect = trigger.getBoundingClientRect();
-    const below = rect.bottom + margin + tip.offsetHeight < window.innerHeight;
+    const { offsetWidth: width, offsetHeight: height } = tip;
+    const popover = trigger.closest('[role="dialog"]')?.getBoundingClientRect();
+    const [left, right] =
+      popover !== undefined && popover.width >= width
+        ? [popover.left, popover.right]
+        : [margin, window.innerWidth - margin];
+    const below =
+      rect.bottom + 6 + height + margin <= window.innerHeight ||
+      window.innerHeight - rect.bottom >= rect.top;
     const x = Math.max(
+      left,
+      Math.min(rect.left + rect.width / 2 - width / 2, right - width),
+    );
+    const y = Math.max(
       margin,
       Math.min(
-        rect.left + rect.width / 2 - tip.offsetWidth / 2,
-        window.innerWidth - tip.offsetWidth - margin,
+        below ? rect.bottom + 6 : rect.top - 6 - height,
+        window.innerHeight - height - margin,
       ),
     );
     tip.style.left = `${x.toString()}px`;
-    tip.style.top = `${(below ? rect.bottom + 6 : rect.top - 6 - tip.offsetHeight).toString()}px`;
+    tip.style.top = `${y.toString()}px`;
   };
 
   // Leaving the word for the tip's link, the pointer crosses a gap, often
