@@ -119,12 +119,12 @@ export function EvidenceRow(props: {
             }
           >
             <Tip
-              trigger={props.children}
+              content={text()}
               tap
               focusable
               class={`block cursor-help ${tone_class(entry().tone) ?? ""}`}
             >
-              {text()}
+              {props.children}
             </Tip>
           </Show>
         );

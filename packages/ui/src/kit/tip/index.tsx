@@ -15,8 +15,9 @@ import { in_triangle } from "./triangle";
 // goes by itself once read. A link in it (to read more) is in reach of the
 // pointer and of Tab; a list of things to click goes in a `Popover`.
 export function Tip(props: {
-  // What it wraps.
-  trigger: JSX.Element;
+  // What the tip says: any JSX. Screen readers get its text as the
+  // description of what it wraps.
+  content: JSX.Element;
   // Opens on tap too. Off for a button: a tap runs the button.
   tap?: boolean;
   // Takes the keyboard focus itself: off when it wraps something that does.
@@ -27,8 +28,7 @@ export function Tip(props: {
   // screen reader would read it twice.
   names?: boolean;
   class?: string;
-  // What the tip says: any JSX. Screen readers get its text as the
-  // description of the trigger.
+  // What it wraps.
   children: JSX.Element;
 }) {
   const [open, setOpen] = createSignal<boolean>(false);
@@ -225,7 +225,7 @@ export function Tip(props: {
         }
       }}
     >
-      {props.trigger}
+      {props.children}
       {/* Always there, hidden while closed: screen readers read it as the
           description, and the content is drawn once. */}
       <Portal>
@@ -264,7 +264,7 @@ export function Tip(props: {
             else hide();
           }}
         >
-          {props.children}
+          {props.content}
         </div>
       </Portal>
     </span>

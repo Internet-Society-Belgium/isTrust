@@ -125,22 +125,20 @@ function BarButton(props: {
 }) {
   return (
     <Tip
-      trigger={
-        <button
-          aria-label={props.label}
-          type={props.type ?? "button"}
-          disabled={props.disabled}
-          class="enabled:hover:bg-container-darker disabled:text-dimmed flex-none rounded p-1.5 transition-colors disabled:cursor-not-allowed pointer-coarse:p-2.5"
-          onClick={() => props.onClick?.()}
-        >
-          {props.children}
-        </button>
-      }
+      content={props.label}
       names
       disabled={props.disabled}
       class="flex flex-none"
     >
-      {props.label}
+      <button
+        aria-label={props.label}
+        type={props.type ?? "button"}
+        disabled={props.disabled}
+        class="enabled:hover:bg-container-darker disabled:text-dimmed flex-none rounded p-1.5 transition-colors disabled:cursor-not-allowed pointer-coarse:p-2.5"
+        onClick={() => props.onClick?.()}
+      >
+        {props.children}
+      </button>
     </Tip>
   );
 }
