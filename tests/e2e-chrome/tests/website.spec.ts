@@ -158,7 +158,7 @@ test("explains a row's icon on hover, and to screen readers", async ({
 }) => {
   await page.goto(`/en/#${domain}`);
   await wait_for_results(page);
-  const tip = page.getByTestId("tip");
+  const tip = page.getByTestId("tip").filter({ visible: true });
   const icon = page
     .getByTestId("registration")
     .locator("[aria-describedby]")
@@ -182,7 +182,7 @@ test("explains DNSSEC in a tip that keeps its link in reach", async ({
   const word = page
     .getByTestId("dnssec")
     .locator("[aria-describedby]", { hasText: /^DNSSEC/ });
-  const tip = page.getByTestId("tip");
+  const tip = page.getByTestId("tip").filter({ visible: true });
   const text = i18n(
     "A security layer that stops attackers from redirecting you to a fake site",
     "en",
@@ -218,7 +218,7 @@ test.describe("on a touch screen", () => {
     await page.clock.install();
     await page.goto(`/en/#${domain}`);
     await wait_for_results(page);
-    const tip = page.getByTestId("tip");
+    const tip = page.getByTestId("tip").filter({ visible: true });
 
     await page
       .getByTestId("registration")
@@ -237,7 +237,7 @@ test("names the search buttons in their tips, none while disabled", async ({
 }) => {
   await page.goto(`/en/#${domain}`);
   await wait_for_results(page);
-  const tip = page.getByTestId("tip");
+  const tip = page.getByTestId("tip").filter({ visible: true });
 
   // One search so far: nothing to go back to.
   const previous = page.getByRole("button", { name: i18n("Previous", "en") });
