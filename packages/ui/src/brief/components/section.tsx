@@ -110,14 +110,8 @@ function ItemView(props: {
       style={{ "grid-column": "1", "grid-row": String(props.row) }}
     >
       {/* Above a cover's mask (z-1), so it still shows what is behind it. */}
-      <Tip
-        trigger={
-          <Dynamic component={props.item.Icon} finding={props.findings.at(0)} />
-        }
-        tap
-        class="relative z-2 cursor-help"
-      >
-        {title()}
+      <Tip content={title()} tap class="relative z-2 cursor-help">
+        <Dynamic component={props.item.Icon} finding={props.findings.at(0)} />
       </Tip>
       {/* `async` builds on `kit` only (ADR-0006), so `Slot` takes the env as
           props, not from `EnvContext`. */}

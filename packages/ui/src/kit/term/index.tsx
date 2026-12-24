@@ -7,27 +7,34 @@ import { Tip } from "../tip";
 export function TermDNSSEC(props: { lang: string }) {
   return (
     <Tip
-      trigger="DNSSEC"
+      content={
+        <>
+          {i18n(
+            "A security layer that stops attackers from redirecting you to a fake site",
+            props.lang,
+          )}
+          <a
+            href={i18n(
+              "https://www.dnsbelgium.be/en/secure/dnssec",
+              props.lang,
+            )}
+            target="_blank"
+            class="group text-muted mt-1 flex w-fit items-center gap-0.75 text-[11.5px] leading-4.25"
+          >
+            <span class="underline-offset-2 group-hover:underline">
+              {i18n("Learn more", props.lang)}
+            </span>
+            <span class="flex-none text-[9px]">
+              <IconArrowUpRight />
+            </span>
+          </a>
+        </>
+      }
       tap
       focusable
       class="decoration-dimmed cursor-help rounded-sm underline decoration-dotted decoration-from-font underline-offset-2"
     >
-      {i18n(
-        "A security layer that stops attackers from redirecting you to a fake site",
-        props.lang,
-      )}
-      <a
-        href={i18n("https://www.dnsbelgium.be/en/secure/dnssec", props.lang)}
-        target="_blank"
-        class="group text-muted mt-1 flex w-fit items-center gap-0.75 text-[11.5px] leading-4.25"
-      >
-        <span class="underline-offset-2 group-hover:underline">
-          {i18n("Learn more", props.lang)}
-        </span>
-        <span class="flex-none text-[9px]">
-          <IconArrowUpRight />
-        </span>
-      </a>
+      DNSSEC
     </Tip>
   );
 }
