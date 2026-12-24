@@ -1,26 +1,21 @@
 import i18n from "@istrust/i18n";
-import { For, Show } from "solid-js";
+import type * as lookup from "@istrust/lookup";
+import { For, JSX, Show } from "solid-js";
+import { Dynamic } from "solid-js/web";
 import { Country } from "../country";
 import {
-  IconArrowUpRight,
+  IconDatabase,
+  IconFileText,
+  IconGlobe,
   IconInfo,
-  IconSearch,
+  IconServer,
   IconShieldCheck,
 } from "../icon";
 import { Popover } from "../popover";
-import { link_label, split_sources, type SourceItem } from "./group";
+import { Tip } from "../tip";
+import { link_label, split_sources } from "./group";
 
-export type { SourceItem };
-
-// The trigger's hover colour: the colour of the rule it belongs to, if any.
-// Written out in full, so Tailwind finds the classes.
-const HOVER = {
-  good: "hover:bg-good/10",
-  warning: "hover:bg-warning/10",
-  bad: "hover:bg-bad/10",
-};
-
-export function Source<S extends SourceItem>(props: {
+export function Source<S extends lookup.Source>(props: {
   sources: S[];
   lang: string;
   // The sources that verified the claim: they come first.
@@ -28,7 +23,6 @@ export function Source<S extends SourceItem>(props: {
   verified?: (source: S) => boolean;
   // Said under each source, such as where its data stays.
   note?: string;
-  type?: "good" | "warning" | "bad";
 }) {
   const split = () => split_sources(props.sources, props.verified);
 
@@ -37,11 +31,8 @@ export function Source<S extends SourceItem>(props: {
       <Popover
         trigger={<IconInfo />}
         label={i18n("Sources", props.lang)}
-        triggerClass={
-          props.type === undefined
-            ? "hover:bg-container-darker"
-            : HOVER[props.type]
-        }
+        // Its text colour, faint: the colour of the rule it belongs to, if any.
+        triggerClass="hover:bg-current/10"
       >
         <Show when={split().verified.length > 0}>
           <SourceGroup
@@ -68,62 +59,94 @@ export function Source<S extends SourceItem>(props: {
   );
 }
 
+// Each kind's icon and name, the name read with the link's address. Their
+// order is the order of a source's links: most telling first.
+const KINDS: Record<
+  lookup.LinkKind,
+  // eslint-disable-next-line no-unused-vars
+  { Icon: () => JSX.Element; name: (lang: string) => string }
+> = {
+  record: { Icon: IconFileText, name: (lang) => i18n("Record", lang) },
+  data: { Icon: IconDatabase, name: (lang) => i18n("Data", lang) },
+  service: { Icon: IconServer, name: (lang) => i18n("Service", lang) },
+  website: { Icon: IconGlobe, name: (lang) => i18n("Website", lang) },
+};
+
+// A source's links, most telling kind first; the same kind keeps its order.
+function by_kind(links: lookup.Link[]) {
+  const order = Object.keys(KINDS);
+  return [...links].sort(
+    (a, b) => order.indexOf(a.kind) - order.indexOf(b.kind),
+  );
+}
+
 function SourceGroup(props: {
   verified?: boolean;
   heading: string;
-  sources: SourceItem[];
+  sources: lookup.Source[];
   lang: string;
   note?: string;
 }) {
   return (
-    <div class="border-border px-2.5 py-1.75 not-first:border-t">
+    <div class="border-border px-2.5 py-2 not-first:border-t">
       <div
-        class={`mb-1.5 flex items-center gap-1 text-[11px] leading-4 ${props.verified === true ? "text-good font-semibold" : "text-muted font-medium"}`}
+        class={`mb-0.5 flex items-center gap-1 text-xs leading-4 ${props.verified === true ? "text-positive font-semibold" : "text-muted font-medium"}`}
       >
-        <span
-          class={`flex-none text-[13px] ${props.verified === true ? "" : "text-dimmed"}`}
-        >
-          <Show when={props.verified} fallback={<IconSearch />}>
+        <Show when={props.verified}>
+          <span class="flex-none text-sm">
             <IconShieldCheck />
-          </Show>
-        </span>
+          </span>
+        </Show>
         <span class="min-w-0 wrap-anywhere">{props.heading}</span>
       </div>
-      <div class="flex flex-col gap-1.25">
+      <div class="flex flex-col gap-1.5">
         <For each={props.sources}>
           {(source) => (
             <div class="min-w-0">
-              <div class="flex flex-wrap items-center gap-x-1.5 text-[13px] leading-4.25 font-medium">
-                <span class="min-w-0 wrap-anywhere">{source.organization}</span>
-                <Show when={source.country}>
-                  {(country) => (
-                    <Country lang={props.lang} type="icon" value={country()} />
-                  )}
-                </Show>
+              <div class="flex items-center gap-0.5">
+                {/* The flag follows the name, on its last line. */}
+                <span class="min-w-0 flex-1 text-sm leading-4.5 font-medium wrap-anywhere">
+                  {source.organization}
+                  <Show when={source.country}>
+                    {(country) => (
+                      <span class="ml-1.5 inline-flex h-lh items-center align-top">
+                        <Country
+                          lang={props.lang}
+                          type="icon"
+                          value={country()}
+                        />
+                      </span>
+                    )}
+                  </Show>
+                </span>
+                <span class="flex flex-none gap-0.5">
+                  <For each={by_kind(source.links)}>
+                    {(link) => {
+                      const label = () =>
+                        `${KINDS[link.kind].name(props.lang)} · ${link_label(link.href)}`;
+                      return (
+                        <Tip content={label()} names class="flex">
+                          <a
+                            href={link.href}
+                            target="_blank"
+                            aria-label={label()}
+                            class="text-muted/70 hover:text-muted focus-visible:text-muted relative flex rounded-full p-1 text-sm transition-colors hover:bg-current/10 pointer-coarse:before:absolute pointer-coarse:before:-inset-2"
+                          >
+                            <Dynamic component={KINDS[link.kind].Icon} />
+                          </a>
+                        </Tip>
+                      );
+                    }}
+                  </For>
+                </span>
               </div>
               <Show when={props.note}>
                 {(note) => (
-                  <span class="text-muted block text-[11.5px] leading-4">
+                  <span class="text-muted block text-xs leading-4">
                     {note()}
                   </span>
                 )}
               </Show>
-              <For each={source.links}>
-                {(link) => (
-                  <a
-                    href={link.href}
-                    target="_blank"
-                    class="group text-muted flex w-fit max-w-full items-center gap-0.75 text-[11.5px] leading-4.25"
-                  >
-                    <span class="min-w-0 truncate underline-offset-2 group-hover:underline">
-                      {link_label(link.href)}
-                    </span>
-                    <span class="flex-none text-[9px]">
-                      <IconArrowUpRight />
-                    </span>
-                  </a>
-                )}
-              </For>
             </div>
           )}
         </For>

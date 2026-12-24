@@ -125,4 +125,8 @@ export const nl: Translations = {
   "Learn more": "Meer weten",
   Refresh: "Vernieuwen",
   Search: "Zoeken",
+  Website: "Website",
+  Service: "Dienst",
+  Data: "Gegevens",
+  Record: "Vermelding",
 };

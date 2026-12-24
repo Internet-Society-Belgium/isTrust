@@ -1,15 +1,8 @@
-// Where a finding comes from, and how far that source verified it.
-export interface SourceItem {
-  organization: string;
-  country?: string;
-  // What each link leads to is its kind, which the list doesn't show yet.
-  links: { href: string; kind: string }[];
-  verification?: "identity" | "legitimacy";
-}
+import type * as lookup from "@istrust/lookup";
 
 // The sources that `verified` accepts, and the others. Without `verified`,
 // every source is another.
-export function split_sources<S extends SourceItem>(
+export function split_sources<S extends lookup.Source>(
   sources: S[],
   // eslint-disable-next-line no-unused-vars
   verified?: (source: S) => boolean,

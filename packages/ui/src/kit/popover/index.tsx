@@ -174,15 +174,17 @@ export function Popover(props: {
         <Portal>
           <div
             ref={anchor}
-            class="absolute shadow-lg transition"
+            class="absolute shadow-xl transition-opacity"
             style={{ opacity: "0", "z-index": 11 }}
           >
             <svg width="16px" height="8px" viewBox="0 0 255 127.5">
               <path
-                d="M 0,0 L 127.5,127.5 L 255,0"
+                // A curve at the point: a rounded tip.
+                d="M 0,0 L 97.5,97.5 Q 127.5,127.5 157.5,97.5 L 255,0"
                 fill="#fff" // var(--color-popover)
-                stroke="#e2e8f0" // var(--color-border)
+                stroke="#cbd5e1" // var(--color-accented)
                 stroke-width="20"
+                stroke-linejoin="round"
               />
             </svg>
           </div>
@@ -197,7 +199,7 @@ export function Popover(props: {
               id={id}
               role="dialog"
               aria-label={props.label}
-              class="ring-border max-h-59 w-max max-w-[min(17.5rem,100%)] min-w-30 overflow-y-auto overscroll-contain rounded-lg shadow-lg ring outline-none"
+              class="ring-accented max-h-59 w-max max-w-[min(17.5rem,100%)] min-w-30 overflow-y-auto overscroll-contain rounded-xl shadow-xl ring outline-none"
               // A white background with a shadow on each edge that hides
               // content: white covers scroll with the content, the shadows
               // stay with the box.
