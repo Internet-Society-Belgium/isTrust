@@ -174,7 +174,7 @@ export function Popover(props: {
         <Portal>
           <div
             ref={anchor}
-            class="absolute shadow-lg transition-opacity"
+            class="absolute shadow-xl transition-opacity"
             style={{ opacity: "0", "z-index": 11 }}
           >
             <svg width="16px" height="8px" viewBox="0 0 255 127.5">
@@ -199,7 +199,7 @@ export function Popover(props: {
               id={id}
               role="dialog"
               aria-label={props.label}
-              class="ring-accented max-h-59 w-max max-w-[min(17.5rem,100%)] min-w-30 overflow-y-auto overscroll-contain rounded-xl shadow-[0_16px_40px_-12px_rgb(15_23_42/0.28)] ring outline-none"
+              class="ring-accented max-h-59 w-max max-w-[min(17.5rem,100%)] min-w-30 overflow-y-auto overscroll-contain rounded-xl shadow-xl ring outline-none"
               // A white background with a shadow on each edge that hides
               // content: white covers scroll with the content, the shadows
               // stay with the box.
