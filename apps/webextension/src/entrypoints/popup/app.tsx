@@ -86,11 +86,11 @@ export function App() {
     visits: visits(lang),
   });
 
-  const fullPage = () =>
+  const full_page = () =>
     mode() === "detached" ||
     (import.meta.env.BROWSER === "firefox" && os() === "android");
   // Shown in a page or a sheet, not a popup: the brief sits in a framed card.
-  const framed = () => fullPage() || import.meta.env.BROWSER === "safari-ios";
+  const framed = () => full_page() || import.meta.env.BROWSER === "safari-ios";
 
   return (
     <div
@@ -100,7 +100,7 @@ export function App() {
           : undefined
       }
     >
-      {fullPage() ? <HeaderLogo /> : <></>}
+      {full_page() ? <HeaderLogo /> : <></>}
 
       <div
         class={`${framed() ? "ring-border rounded-lg ring-1" : ""}bg-container xs:w-sm flex w-xs flex-col p-4`}
