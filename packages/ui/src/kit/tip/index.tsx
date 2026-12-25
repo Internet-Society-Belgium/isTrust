@@ -52,9 +52,6 @@ export function Tip(props: {
   // A press on the tip is on its way: Safari and Firefox on macOS don't focus
   // a clicked link, so the focus leaves for nowhere before the click lands.
   let pressing = false;
-  // The kind of the last press on what it wraps: none for a screen reader's
-  // activation.
-  let last_pointer = "";
 
   // What can take the focus in the tip, such as a link to read more.
   const focusables = () => [
@@ -194,9 +191,6 @@ export function Tip(props: {
       ref={trigger}
       class={props.class}
       {...roles()}
-      onPointerDown={(event) => {
-        last_pointer = event.pointerType;
-      }}
       onPointerEnter={(event) => {
         if (event.pointerType !== "mouse") return;
         // Back from the tip, or a new hover.
@@ -241,10 +235,9 @@ export function Tip(props: {
         first.focus();
       }}
       onClick={() => {
-        // A mouse hovers instead; a control runs on a tap.
-        const by_mouse = last_pointer === "mouse";
-        last_pointer = "";
-        if (!by_mouse && props.kind !== "control") show();
+        // A tap, a click before the hover's wait, a screen reader's
+        // activation. A control runs instead.
+        if (props.kind !== "control") show();
       }}
     >
       {props.children}
