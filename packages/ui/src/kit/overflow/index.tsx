@@ -23,7 +23,7 @@ export function Overflow(props: { from?: "end"; children: JSX.Element }) {
   const [dragging, setDragging] = createSignal<boolean>(false);
   // Inside a Tab stop already (a tip's word, a link, a button): that one takes
   // the arrow keys, and the line is no second Tab stop.
-  const [tab_stop, setTabStop] = createSignal<HTMLElement | undefined>();
+  const [tabStop, setTabStop] = createSignal<HTMLElement | undefined>();
 
   let root!: HTMLDivElement;
   let scroller!: HTMLDivElement;
@@ -38,7 +38,7 @@ export function Overflow(props: { from?: "end"; children: JSX.Element }) {
   let scrolled_by_code: number | undefined;
 
   // What takes the focus for the line.
-  const focus_target = () => tab_stop() ?? scroller;
+  const focus_target = () => tabStop() ?? scroller;
   const max = () => scroller.scrollWidth - scroller.clientWidth;
   // One pixel of slack: scrolling can stop a fraction short of the end.
   const clipped = () => max() > 1;
@@ -174,7 +174,7 @@ export function Overflow(props: { from?: "end"; children: JSX.Element }) {
         // Inside a Tab stop, -1: Firefox and Chrome make a scrolled box a Tab
         // stop by themselves.
         tabIndex={
-          tab_stop() !== undefined
+          tabStop() !== undefined
             ? -1
             : overflowBegin() || overflowEnd()
               ? 0
@@ -219,6 +219,9 @@ export function Overflow(props: { from?: "end"; children: JSX.Element }) {
         // above its letters. A click on the text never lands on it.
         // On a touch screen, a finger goes through to the line and swipes it,
         // as with a phone's scroll indicators.
+        // shortcut: a touch-first device (`pointer: coarse`) lets every input
+        // through, so an iPad's pen or mouse cannot drag the thumb; upgrade if
+        // users ask.
         class="absolute inset-x-0 -bottom-0.5 h-1 touch-none transition-opacity pointer-coarse:pointer-events-none"
         // The thumb drags; a press on the track puts the thumb's middle under
         // the pointer, then drags it.
@@ -241,6 +244,15 @@ export function Overflow(props: { from?: "end"; children: JSX.Element }) {
         onPointerUp={release}
         onPointerCancel={release}
         onLostPointerCapture={release}
+        // The strip is beside the line, not in it: it passes the wheel on.
+        // shortcut: a wheel that counts in lines (Firefox) moves a pixel a
+        // line; scale by `deltaMode` if it feels slow there.
+        onWheel={(event) => {
+          const dx = event.deltaX || (event.shiftKey ? event.deltaY : 0);
+          if (dx === 0) return;
+          event.preventDefault();
+          scroller.scrollLeft += dx;
+        }}
       >
         {/* In the line's leading, under the descenders: it covers no text. */}
         <div class="bg-border absolute inset-x-0 bottom-0.5 h-0.5 rounded-full" />
