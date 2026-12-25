@@ -103,7 +103,7 @@ export function App() {
       {full_page() ? <HeaderLogo /> : <></>}
 
       <div
-        class={`${framed() ? "ring-border rounded-lg ring-1" : ""}bg-container xs:w-sm flex w-xs flex-col p-4`}
+        class={`bg-container xs:w-sm flex w-xs flex-col p-4 ${framed() ? "ring-border rounded-lg ring-1" : ""}`}
       >
         <div class="relative flex flex-col">
           <ErrorBoundary

@@ -147,9 +147,13 @@ export function Popover(props: {
 
     const target = event.target;
 
+    // A tip of a link in it is drawn outside it: a press on that tip, such
+    // as to select its address, stays in the popover.
+    const in_tip =
+      target instanceof Element && target.closest('[role="tooltip"]') !== null;
     if (
       !(target instanceof Node) ||
-      (!trigger.contains(target) && !content.contains(target))
+      (!trigger.contains(target) && !content.contains(target) && !in_tip)
     ) {
       setOpen(false);
     }
