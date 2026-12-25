@@ -212,7 +212,9 @@ export function Overflow(props: { from?: "end"; children: JSX.Element }) {
         }}
         // As tall as the line's leading under the descenders: a click on the
         // text never lands on it.
-        class="absolute inset-x-0 bottom-0 h-1 touch-none transition-opacity"
+        // On a touch screen, a finger goes through to the line and swipes it,
+        // as with a phone's scroll indicators.
+        class="absolute inset-x-0 bottom-0 h-1 touch-none transition-opacity pointer-coarse:pointer-events-none"
         // The thumb drags; a press on the track puts the thumb's middle under
         // the pointer, then drags it.
         onPointerDown={(event) => {
