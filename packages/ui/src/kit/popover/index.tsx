@@ -8,7 +8,7 @@ import {
   Show,
 } from "solid-js";
 import { Portal } from "solid-js/web";
-import { TIP } from "../tip";
+import { TIP } from "../layer";
 
 export function Popover(props: {
   trigger: JSX.Element;

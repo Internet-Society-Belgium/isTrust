@@ -9,6 +9,7 @@ import {
 } from "solid-js";
 import { Portal } from "solid-js/web";
 import { TAB_STOP } from "../focus";
+import { DIALOG } from "../layer";
 import { in_view, place_tip } from "./place";
 import { on_the_way_to } from "./triangle";
 
@@ -18,11 +19,6 @@ const HOVER_MS = 300;
 const AIM_MS = 400;
 // The pointer left the tip itself.
 const LEAVE_MS = 150;
-// The popover a tip may sit in.
-const DIALOG = '[role="dialog"]';
-// A tip, drawn at the end of the page: a `Popover` it sits in keeps open on a
-// press on it.
-export const TIP = "[data-tip]";
 
 // A short text about what it wraps, the same with a mouse, a keyboard or a
 // finger. Closed, it opens on a hover, on keyboard focus, or on a tap (or a
@@ -75,7 +71,6 @@ export function Tip(
   // What can take the focus in the tip, such as a link to read more.
   const focusables = () => [...tip.querySelectorAll<HTMLElement>(TAB_STOP)];
 
-  // `hovered`: a hover opened it, so a click on what it wraps keeps it.
   const show = (hovered = false) => {
     if (props.disabled === true) return;
     clearTimeout(timer);
@@ -97,11 +92,12 @@ export function Tip(
     timer = setTimeout(hide, ms);
   };
 
-  const view = () => ({ width: window.innerWidth, height: window.innerHeight });
-
   const place = () => {
     const box = trigger.getBoundingClientRect();
-    const window_size = view();
+    const window_size = {
+      width: window.innerWidth,
+      height: window.innerHeight,
+    };
     const popover = trigger.closest(DIALOG)?.getBoundingClientRect();
     // Out of view (scrolled away, or on its way in as the focus scrolls to
     // it), what it wraps has no tip to show, until it is back.
@@ -263,6 +259,8 @@ export function Tip(
       class={props.class}
       {...roles()}
       // A mouse or a pen hovers; a finger only taps.
+      // shortcut: a pen that can't hover leaves right after its tap, so its
+      // tip goes after the aim's wait; treat that pen as a finger if it shows.
       onPointerEnter={(event) => {
         if (event.pointerType === "touch") return;
         // Back from the tip, or a new hover.
@@ -293,9 +291,10 @@ export function Tip(
       }}
       onFocusOut={on_focus_out}
       onKeyDown={(event) => {
-        // A key in the tip (Enter on its link) reaches here too: Solid passes
-        // the tip's events on to where the `Portal` sits.
-        if (event.target instanceof Node && tip.contains(event.target)) return;
+        // Its own keys only. A key in the tip (Enter on its link, even in a
+        // nested tip) reaches here too: Solid passes the tip's events on to
+        // where the `Portal` sits.
+        if (event.target !== trigger) return;
         // A toggletip's button opens and closes it.
         if (
           props.kind === "toggletip" &&
@@ -308,7 +307,7 @@ export function Tip(
         // Tab goes on into the tip's links, which are drawn elsewhere.
         if (event.key !== "Tab" || event.shiftKey || !open()) return;
         const first = focusables().at(0);
-        if (first === undefined || event.target !== trigger) return;
+        if (first === undefined) return;
         event.preventDefault();
         first.focus();
       }}
@@ -322,7 +321,7 @@ export function Tip(
           id={id}
           // A toggletip's is no `tooltip`: it may hold a link.
           role={props.kind === "toggletip" ? undefined : "tooltip"}
-          // A `Popover` it sits in keeps open on a press on it (`TIP`).
+          // A `Popover` it sits in keeps open on a press on it (`TIP`, kit/layer.ts).
           data-tip
           hidden={!open()}
           data-testid="tip"
