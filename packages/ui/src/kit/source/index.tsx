@@ -2,7 +2,6 @@ import i18n from "@istrust/i18n";
 import type * as lookup from "@istrust/lookup";
 import { For, JSX, Show } from "solid-js";
 import { Dynamic } from "solid-js/web";
-import { CATEGORY_TEXT } from "../category";
 import { Country } from "../country";
 import {
   IconDatabase,
@@ -82,7 +81,7 @@ function SourceGroup(props: {
   return (
     <div class="border-border px-2.5 py-2 not-first:border-t">
       <div
-        class={`mb-0.5 flex items-center gap-1 text-xs leading-4 ${props.verified === true ? `${CATEGORY_TEXT.positive ?? ""} font-semibold` : "text-muted font-medium"}`}
+        class={`mb-0.5 flex items-center gap-1 text-xs leading-4 ${props.verified === true ? "text-positive font-semibold" : "text-muted font-medium"}`}
       >
         <Show when={props.verified}>
           <span class="flex-none text-sm">

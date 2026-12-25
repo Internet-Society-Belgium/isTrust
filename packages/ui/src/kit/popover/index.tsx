@@ -1,3 +1,4 @@
+/* global AbortController */
 import {
   createEffect,
   createSignal,
@@ -26,22 +27,29 @@ export function Popover(props: {
   // Only while it is open, the page moves it and closes it.
   createEffect(() => {
     if (!open()) return;
+    const listening = new AbortController();
+    const { signal } = listening;
     // Only `window` receives `resize`.
-    window.addEventListener("resize", resize, { passive: true });
-    document.addEventListener("scroll", resize, { passive: true });
-    document.addEventListener("keydown", closeOnEscape, { passive: true });
-    document.addEventListener("pointerdown", closeOnEvent, { passive: true });
+    window.addEventListener("resize", resize, { passive: true, signal });
+    // Any scroll, a box's inside the page too, moves the trigger.
+    document.addEventListener("scroll", resize, {
+      capture: true,
+      passive: true,
+      signal,
+    });
+    document.addEventListener("keydown", closeOnEscape, { signal });
+    document.addEventListener("pointerdown", closeOnEvent, {
+      passive: true,
+      signal,
+    });
     // An open popover holds the focus: focus leaving it closes it.
     document.addEventListener("focus", closeOnEvent, {
       capture: true,
       passive: true,
+      signal,
     });
     onCleanup(() => {
-      window.removeEventListener("resize", resize);
-      document.removeEventListener("scroll", resize);
-      document.removeEventListener("keydown", closeOnEscape);
-      document.removeEventListener("pointerdown", closeOnEvent);
-      document.removeEventListener("focus", closeOnEvent, { capture: true });
+      listening.abort();
     });
   });
 
@@ -85,16 +93,18 @@ export function Popover(props: {
         : windowVisibleHeight - windowMargin - safeY;
 
     const anchorWidth = 16;
+    // The arrow's height, and a pixel between it and the trigger.
+    const anchorGap = 8 + 1;
     const anchorX = triggerRect.x + triggerRect.width / 2 - anchorWidth / 2;
 
     anchor.style.transform = `rotate(${align === "top" ? "0" : "180"}deg)`;
     anchor.style.left = `${anchorX.toString()}px`;
-    anchor.style.top = `${(align === "top" ? triggerRect.y - 8 - 1 : triggerRect.y + triggerRect.height + 1).toString()}px`;
+    anchor.style.top = `${(align === "top" ? triggerRect.y - anchorGap : triggerRect.y + triggerRect.height + 1).toString()}px`;
 
     container.style.left = `${safeX.toString()}px`;
-    container.style.top = `${(safeY + (align === "top" ? 0 : 8 + 1)).toString()}px`;
+    container.style.top = `${(safeY + (align === "top" ? 0 : anchorGap)).toString()}px`;
     container.style.width = `${safeWidth.toString()}px`;
-    container.style.height = `${(safeHeight - (8 + 1)).toString()}px`;
+    container.style.height = `${(safeHeight - anchorGap).toString()}px`;
     container.style.alignItems = align === "top" ? "flex-end" : "flex-start";
 
     // Measured where it would be unshifted: a shift from an earlier call
@@ -122,7 +132,8 @@ export function Popover(props: {
   };
 
   const closeOnEscape = (event: KeyboardEvent) => {
-    if (!open()) return;
+    // A tip open in it took this Escape (the innermost layer closes first).
+    if (!open() || event.defaultPrevented) return;
 
     // Escape closes it and gives the focus back to the trigger.
     if (event.key === "Escape") {

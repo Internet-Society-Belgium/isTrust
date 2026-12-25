@@ -2,11 +2,19 @@ import * as lookup from "@istrust/lookup";
 import * as rules from "@istrust/rules";
 import { createContext, For, Index, JSX, Show, useContext } from "solid-js";
 import { Banner } from "../kit/banner";
-import { CATEGORY_TEXT } from "../kit/category";
 import { after_mount } from "../kit/motion";
 import { Source } from "../kit/source";
 import { Tip } from "../kit/tip";
 import { BANNER_RULES, RowRuleId, statement, STATEMENTS } from "./rules";
+
+// A row's text colour by its rule's category: none for a neutral one. Written
+// out in full, so Tailwind finds the classes.
+const TEXT: Record<rules.RuleCategory, string | undefined> = {
+  positive: "text-positive",
+  caution: "text-caution",
+  negative: "text-negative",
+  neutral: undefined,
+};
 
 export type { RowRuleId };
 
@@ -92,11 +100,11 @@ export function EvidenceRow(props: {
     <Show when={rule()} fallback={props.children}>
       {(rule) => {
         const entry = () => statement(rule());
-        const colour = () => CATEGORY_TEXT[rules.rules[rule()].category];
+        const colour = () => TEXT[rules.rules[rule()].category];
         const text = () => entry().text(env.lang);
         return (
           <Show
-            when={entry().show === "hover"}
+            when={entry().show === "tip"}
             fallback={
               <div class={colour()}>
                 {entry().show === "text" ? text() : props.children}

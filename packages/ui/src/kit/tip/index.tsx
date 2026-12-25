@@ -1,4 +1,4 @@
-/* global clearTimeout */
+/* global AbortController, clearTimeout */
 import {
   createEffect,
   createSignal,
@@ -12,27 +12,30 @@ import { in_triangle } from "./triangle";
 
 // A hover shows the tip after this.
 const HOVER_MS = 300;
-// Out of the triangle toward a link, or resting in it, the tip goes after this.
+// Out of the triangle toward the tip, or resting in it, the tip goes after this.
 const AIM_MS = 400;
 // The pointer left the tip itself.
 const LEAVE_MS = 150;
 
 // A short text about what it wraps, the same with a mouse, a keyboard or a
-// finger: it shows on hover, on keyboard focus, and on tap, and a tap's tip
-// goes by itself once read. A link in it (to read more) is in reach of the
-// pointer and of Tab; a list of things to click goes in a `Popover`.
+// finger. Closed, it opens on a hover, on keyboard focus, or on a tap (or a
+// screen reader's activation). Open, it stays until the pointer leaves both it
+// and what it wraps, Escape, a press elsewhere, or the focus leaving both.
+// The pointer can move onto it. A list of things to click goes in a `Popover`.
 export function Tip(props: {
-  // What the tip says: any JSX. Screen readers get its text as the
-  // description of what it wraps.
+  // What the tip says: any JSX. Screen readers get its text as the name or
+  // the description of what it wraps.
   content: JSX.Element;
   // What the tip is to what it wraps:
   // - "label": the name of an icon. Opens on tap; no Tab stop (the row's text
   //   says the same), but screen readers read it as the icon's name.
   // - "explanation": says what a word or a value means. Opens on tap, takes
   //   the keyboard focus, and is read as the description.
+  // - "toggletip": an explanation with a link in it (to read more), in reach
+  //   of the pointer and of Tab. What it wraps is a button that opens it.
   // - "control": the name of a button or link that names itself. Opens on
   //   hover and focus only: a tap runs the control.
-  kind: "label" | "explanation" | "control";
+  kind: "label" | "explanation" | "toggletip" | "control";
   // What it wraps is off (a disabled button): no tip.
   disabled?: boolean;
   class?: string;
@@ -44,10 +47,14 @@ export function Tip(props: {
 
   let trigger!: HTMLSpanElement;
   let tip!: HTMLDivElement;
-  let delay: ReturnType<typeof setTimeout> | undefined;
+  // The hover's wait to show, or the wait to hide.
+  let timer: ReturnType<typeof setTimeout> | undefined;
   // A press on the tip is on its way: Safari and Firefox on macOS don't focus
   // a clicked link, so the focus leaves for nowhere before the click lands.
   let pressing = false;
+  // The kind of the last press on what it wraps: none for a screen reader's
+  // activation.
+  let last_pointer = "";
 
   // What can take the focus in the tip, such as a link to read more.
   const focusables = () => [
@@ -58,27 +65,22 @@ export function Tip(props: {
 
   const show = () => {
     if (props.disabled === true) return;
-    clearTimeout(delay);
+    clearTimeout(timer);
     setOpen(true);
-    // Nothing to click: the pointer goes through, to what is under the tip.
-    tip.classList.toggle("pointer-events-none", focusables().length === 0);
     place();
   };
 
   const hide = () => {
-    clearTimeout(delay);
+    clearTimeout(timer);
     // A press that ended off the tip.
     pressing = false;
     setOpen(false);
   };
 
   const hide_in = (ms: number) => {
-    clearTimeout(delay);
-    delay = setTimeout(hide, ms);
+    clearTimeout(timer);
+    timer = setTimeout(hide, ms);
   };
-
-  // A tap has no "pointer leaves": the tip stays long enough to be read.
-  const reading_time = () => 2500 + 60 * tip.textContent.length;
 
   const place = () => {
     const { x, y } = place_tip(
@@ -91,7 +93,7 @@ export function Tip(props: {
     tip.style.top = `${y.toString()}px`;
   };
 
-  // Leaving the word for the tip's link, the pointer crosses a gap, often
+  // Leaving what it wraps for the tip, the pointer crosses a gap, often
   // diagonally. While it moves inside the triangle from where it left to the
   // tip's near edge, it is on its way: the tip stays. Out of it, or resting
   // in it, the tip goes.
@@ -135,73 +137,102 @@ export function Tip(props: {
   // moves it (focus scrolls what it reaches into view, the window resizes).
   createEffect(() => {
     if (!open()) return;
-    const on_key = (event: KeyboardEvent) => {
-      if (event.key === "Escape") hide();
-    };
-    const on_press = (event: Event) => {
-      if (!inside(event.target)) hide();
-    };
-    document.addEventListener("keydown", on_key, { passive: true });
-    document.addEventListener("pointerdown", on_press, { passive: true });
+    const listening = new AbortController();
+    const { signal } = listening;
+    // In the capture phase, so it comes before a `Popover`'s: Escape closes
+    // the innermost layer only, and gives the focus back to what it wraps.
+    document.addEventListener(
+      "keydown",
+      (event) => {
+        if (event.key !== "Escape") return;
+        event.preventDefault();
+        if (tip.contains(document.activeElement)) trigger.focus();
+        hide();
+      },
+      { capture: true, signal },
+    );
+    document.addEventListener(
+      "pointerdown",
+      (event) => {
+        if (!inside(event.target)) hide();
+      },
+      { passive: true, signal },
+    );
     document.addEventListener("scroll", place, {
       capture: true,
       passive: true,
+      signal,
     });
-    window.addEventListener("resize", place, { passive: true });
+    window.addEventListener("resize", place, { passive: true, signal });
     onCleanup(() => {
       stop_aiming();
-      document.removeEventListener("keydown", on_key);
-      document.removeEventListener("pointerdown", on_press);
-      document.removeEventListener("scroll", place, { capture: true });
-      window.removeEventListener("resize", place);
+      listening.abort();
     });
   });
 
   onCleanup(() => {
-    clearTimeout(delay);
+    clearTimeout(timer);
   });
 
-  let pointer = "mouse";
+  // What what it wraps is to screen readers.
+  const roles = (): JSX.HTMLAttributes<HTMLSpanElement> => {
+    if (props.kind === "label") return { role: "img", "aria-labelledby": id };
+    if (props.kind === "control") return {};
+    if (props.kind === "explanation")
+      return { tabIndex: 0, "aria-describedby": id };
+    return {
+      tabIndex: 0,
+      role: "button",
+      "aria-describedby": id,
+      "aria-expanded": open(),
+    };
+  };
 
   // A `span`, not a `div`: it may sit in a sentence, even inside a `p`.
   return (
     <span
       ref={trigger}
       class={props.class}
-      tabIndex={props.kind === "explanation" ? 0 : undefined}
-      role={props.kind === "label" ? "img" : undefined}
-      aria-labelledby={props.kind === "label" ? id : undefined}
-      aria-describedby={props.kind === "explanation" ? id : undefined}
+      {...roles()}
       onPointerDown={(event) => {
-        pointer = event.pointerType;
+        last_pointer = event.pointerType;
       }}
       onPointerEnter={(event) => {
         if (event.pointerType !== "mouse") return;
         // Back from the tip, or a new hover.
         stop_aiming();
-        clearTimeout(delay);
-        if (!open()) delay = setTimeout(show, HOVER_MS);
+        clearTimeout(timer);
+        if (!open()) timer = setTimeout(show, HOVER_MS);
       }}
       onPointerLeave={(event) => {
         if (event.pointerType !== "mouse") return;
-        if (open() && focusables().length > 0) {
-          left_at = { x: event.clientX, y: event.clientY };
-          document.addEventListener("pointermove", on_the_way, {
-            passive: true,
-          });
-          hide_in(AIM_MS);
-        } else {
+        if (!open()) {
           hide();
+          return;
         }
+        left_at = { x: event.clientX, y: event.clientY };
+        document.addEventListener("pointermove", on_the_way, {
+          passive: true,
+        });
+        hide_in(AIM_MS);
       }}
       onFocusIn={(event) => {
-        // The keyboard's focus only: a tap focuses too, and toggles on click.
+        // The keyboard's focus only: a tap focuses too, and shows on click.
         if (event.target.matches(":focus-visible")) show();
       }}
       onFocusOut={(event) => {
         if (!pressing && !inside(event.relatedTarget)) hide();
       }}
       onKeyDown={(event) => {
+        // A toggletip's button: shown again after Escape.
+        if (
+          props.kind === "toggletip" &&
+          (event.key === "Enter" || event.key === " ")
+        ) {
+          event.preventDefault();
+          show();
+          return;
+        }
         // Tab goes on into the tip's links, which are drawn elsewhere.
         if (event.key !== "Tab" || event.shiftKey || !open()) return;
         const first = focusables().at(0);
@@ -210,14 +241,10 @@ export function Tip(props: {
         first.focus();
       }}
       onClick={() => {
-        // A mouse has hover already.
-        if (props.kind === "control" || pointer === "mouse") return;
-        if (open()) {
-          hide();
-        } else {
-          show();
-          hide_in(reading_time());
-        }
+        // A mouse hovers instead; a control runs on a tap.
+        const by_mouse = last_pointer === "mouse";
+        last_pointer = "";
+        if (!by_mouse && props.kind !== "control") show();
       }}
     >
       {props.children}
@@ -227,24 +254,22 @@ export function Tip(props: {
         <div
           ref={tip}
           id={id}
+          role={props.kind === "toggletip" ? undefined : "tooltip"}
           hidden={!open()}
           data-testid="tip"
           class="bg-popover animate-fade-in fixed z-20 w-max max-w-[min(17rem,calc(100vw-1rem))] rounded-md px-2 py-1 text-left text-[13px] leading-4.5 font-normal wrap-anywhere text-slate-900 shadow-md"
           onPointerEnter={() => {
             stop_aiming();
-            clearTimeout(delay);
+            clearTimeout(timer);
           }}
           onPointerLeave={(event) => {
             if (event.pointerType === "mouse") hide_in(LEAVE_MS);
           }}
-          // A finger on the tip holds it; lifted, it reads on.
           onPointerDown={() => {
             pressing = true;
-            clearTimeout(delay);
           }}
-          onPointerUp={(event) => {
+          onPointerUp={() => {
             pressing = false;
-            if (event.pointerType !== "mouse") hide_in(reading_time());
           }}
           onPointerCancel={() => {
             pressing = false;

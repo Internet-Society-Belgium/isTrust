@@ -30,7 +30,7 @@ export function TermDNSSEC(props: { lang: string }) {
           </a>
         </>
       }
-      kind="explanation"
+      kind="toggletip"
       class="decoration-dimmed cursor-help rounded-sm underline decoration-dotted decoration-from-font underline-offset-2"
     >
       DNSSEC

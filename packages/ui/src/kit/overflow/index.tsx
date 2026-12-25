@@ -1,26 +1,31 @@
-/* global clearTimeout */
+/* global AbortController, clearTimeout */
 import { createSignal, JSX, onCleanup, onMount } from "solid-js";
 import { isServer } from "solid-js/web";
 import { scroll_at, thumb_of } from "./slider";
 
 // The slider hides this long after the last scroll.
 const HIDE_MS = 150;
-// An arrow key scrolls by this, and a wheel's line.
+// An arrow key scrolls by this: the same step in every browser.
 const ARROW_PX = 40;
-const LINE_PX = 40;
 
 // Clips a line of text at either end and fades the clipped side. Clipped text
-// scrolls the same way everywhere: a swipe, the wheel, the arrow keys, or a
-// slider that shows under it on hover, tap or focus.
-export function Overflow(props: { direction?: "rtl"; children: JSX.Element }) {
+// scrolls as any scrolled box does (a swipe, a sideways wheel or Shift and the
+// wheel, a trackpad), with the arrow keys, or with a slider that shows under
+// it on hover, tap or focus. With `from="end"`, it shows its end first.
+// shortcut: assumes a left-to-right page (`scrollLeft` from 0 up); handle a
+// negative `scrollLeft` once a right-to-left language ships.
+export function Overflow(props: { from?: "end"; children: JSX.Element }) {
   const [overflowBegin, setOverflowBegin] = createSignal<boolean>(false);
   const [overflowEnd, setOverflowEnd] = createSignal<boolean>(false);
   const [thumb, setThumb] = createSignal({ left: 0, width: 0 });
   const [shown, setShown] = createSignal<boolean>(false);
   const [dragging, setDragging] = createSignal<boolean>(false);
+  // Inside a Tab stop already (a tip's word): that one takes the arrow keys,
+  // and the line is no second Tab stop.
+  const [host, setHost] = createSignal<HTMLElement | undefined>();
 
   let root!: HTMLDivElement;
-  let element!: HTMLDivElement;
+  let scroller!: HTMLDivElement;
   let content!: HTMLDivElement;
   // The pointer (a mouse) or a finger is on the line.
   let hovered = false;
@@ -31,15 +36,17 @@ export function Overflow(props: { direction?: "rtl"; children: JSX.Element }) {
   // Where the code last scrolled the line: that scroll shows no slider.
   let scrolled_by_code: number | undefined;
 
-  const max = () => element.scrollWidth - element.clientWidth;
+  // What takes the focus for the line.
+  const focused = () => host() ?? scroller;
+  const max = () => scroller.scrollWidth - scroller.clientWidth;
   // One pixel of slack: scrolling can stop a fraction short of the end.
   const clipped = () => max() > 1;
 
   const measure = () => {
-    setOverflowBegin(clipped() && element.scrollLeft > 0);
-    setOverflowEnd(clipped() && element.scrollLeft < max() - 1);
+    setOverflowBegin(clipped() && scroller.scrollLeft > 0);
+    setOverflowEnd(clipped() && scroller.scrollLeft < max() - 1);
     setThumb(
-      thumb_of(element.clientWidth, element.scrollWidth, element.scrollLeft),
+      thumb_of(scroller.clientWidth, scroller.scrollWidth, scroller.scrollLeft),
     );
   };
 
@@ -53,51 +60,43 @@ export function Overflow(props: { direction?: "rtl"; children: JSX.Element }) {
     }
     setShown(true);
     const held =
-      hovered || touched || dragging() || document.activeElement === element;
+      hovered || touched || dragging() || document.activeElement === focused();
     if (!held) hide_delay = setTimeout(() => setShown(false), HIDE_MS);
-  };
-
-  // A wheel turns vertically: it scrolls the line sideways instead, until the
-  // end it turns toward; from there, the page scrolls as usual.
-  // A pinch (Ctrl) zooms the page, as everywhere.
-  const on_wheel = (event: WheelEvent) => {
-    // Read before `deltaMode`: Firefox then gives pixels too.
-    const { deltaX, deltaY } = event;
-    if (event.ctrlKey || Math.abs(deltaY) <= Math.abs(deltaX)) return;
-    const at_end =
-      deltaY < 0 ? element.scrollLeft <= 0 : element.scrollLeft >= max() - 1;
-    if (!clipped() || at_end) return;
-    // In lines or pages, where a browser still counts so.
-    const unit =
-      event.deltaMode === WheelEvent.DOM_DELTA_LINE
-        ? LINE_PX
-        : event.deltaMode === WheelEvent.DOM_DELTA_PAGE
-          ? element.clientWidth
-          : 1;
-    element.scrollLeft += deltaY * unit;
-    event.preventDefault();
   };
 
   // Its width and its text can change after it is drawn: a resized window, a
   // late font, a row updated in place (even with a text of the same width).
   // The end of a domain matters most: it shows again.
-  const update = () => {
-    if (props.direction === "rtl") {
-      element.scrollLeft = element.scrollWidth;
-      scrolled_by_code = element.scrollLeft;
+  const follow = () => {
+    if (props.from === "end") {
+      scroller.scrollLeft = scroller.scrollWidth;
+      scrolled_by_code = scroller.scrollLeft;
     }
     measure();
   };
   let resized: ResizeObserver | undefined;
   let changed: MutationObserver | undefined;
+  const listening = new AbortController();
+
+  const on_arrow = (event: KeyboardEvent) => {
+    if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+    scroller.scrollBy({
+      left: event.key === "ArrowRight" ? ARROW_PX : -ARROW_PX,
+    });
+    event.preventDefault();
+  };
 
   onMount(() => {
-    // On the root: the wheel scrolls over the slider too.
-    root.addEventListener("wheel", on_wheel, { passive: false });
-    resized = new ResizeObserver(update);
-    resized.observe(element);
+    const stop = root.parentElement?.closest<HTMLElement>("[tabindex='0']");
+    setHost(stop ?? undefined);
+    const { signal } = listening;
+    focused().addEventListener("keydown", on_arrow, { signal });
+    focused().addEventListener("focus", reveal, { signal });
+    focused().addEventListener("blur", reveal, { signal });
+    resized = new ResizeObserver(follow);
+    resized.observe(scroller);
     resized.observe(content);
-    changed = new MutationObserver(update);
+    changed = new MutationObserver(follow);
     changed.observe(content, {
       characterData: true,
       childList: true,
@@ -109,7 +108,7 @@ export function Overflow(props: { direction?: "rtl"; children: JSX.Element }) {
     // Nothing was set up: `onMount` doesn't run on the server.
     if (isServer) return;
     clearTimeout(hide_delay);
-    root.removeEventListener("wheel", on_wheel);
+    listening.abort();
     resized?.disconnect();
     changed?.disconnect();
   });
@@ -117,9 +116,9 @@ export function Overflow(props: { direction?: "rtl"; children: JSX.Element }) {
   // The thumb's left edge goes under the pointer, less where it was grabbed.
   const drag_to = (event: PointerEvent, bar: HTMLElement) => {
     const x = event.clientX - bar.getBoundingClientRect().left;
-    element.scrollLeft = scroll_at(
-      element.clientWidth,
-      element.scrollWidth,
+    scroller.scrollLeft = scroll_at(
+      scroller.clientWidth,
+      scroller.scrollWidth,
       x - grab,
     );
   };
@@ -163,12 +162,17 @@ export function Overflow(props: { direction?: "rtl"; children: JSX.Element }) {
 
       {/* A `div`, not a `p`: it can hold the header's `h1`. */}
       <div
-        ref={element}
-        tabIndex={overflowBegin() || overflowEnd() ? 0 : undefined}
+        ref={scroller}
+        data-testid="overflow"
+        tabIndex={
+          host() === undefined && (overflowBegin() || overflowEnd())
+            ? 0
+            : undefined
+        }
         class="[scrollbar-width:none] overflow-x-auto overflow-y-hidden overscroll-x-contain text-nowrap [&::-webkit-scrollbar]:hidden"
         onScroll={() => {
           measure();
-          if (element.scrollLeft !== scrolled_by_code) reveal();
+          if (scroller.scrollLeft !== scrolled_by_code) reveal();
           scrolled_by_code = undefined;
         }}
         onPointerDown={(event) => {
@@ -177,15 +181,6 @@ export function Overflow(props: { direction?: "rtl"; children: JSX.Element }) {
         }}
         onPointerUp={untouch}
         onPointerCancel={untouch}
-        onFocus={reveal}
-        onBlur={reveal}
-        onKeyDown={(event) => {
-          if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
-          element.scrollBy({
-            left: event.key === "ArrowRight" ? ARROW_PX : -ARROW_PX,
-          });
-          event.preventDefault();
-        }}
       >
         <div ref={content} class="w-max">
           {props.children}
