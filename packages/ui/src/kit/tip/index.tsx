@@ -75,9 +75,11 @@ export function Tip(
   // What can take the focus in the tip, such as a link to read more.
   const focusables = () => [...tip.querySelectorAll<HTMLElement>(TAB_STOP)];
 
-  const show = () => {
+  // `hovered`: a hover opened it, so a click on what it wraps keeps it.
+  const show = (hovered = false) => {
     if (props.disabled === true) return;
     clearTimeout(timer);
+    by_hover = hovered;
     setOpen(true);
     place();
   };
@@ -96,12 +98,11 @@ export function Tip(
   };
 
   const view = () => ({ width: window.innerWidth, height: window.innerHeight });
-  const popover_box = () => trigger.closest(DIALOG)?.getBoundingClientRect();
 
   const place = () => {
     const box = trigger.getBoundingClientRect();
     const window_size = view();
-    const popover = popover_box();
+    const popover = trigger.closest(DIALOG)?.getBoundingClientRect();
     // Out of view (scrolled away, or on its way in as the focus scrolls to
     // it), what it wraps has no tip to show, until it is back.
     tip.style.visibility = in_view(box, window_size, popover) ? "" : "hidden";
@@ -141,11 +142,12 @@ export function Tip(
   const inside = (node: EventTarget | null) =>
     node instanceof Node && (trigger.contains(node) || tip.contains(node));
 
-  // The keyboard's focus is on what it wraps or in the tip: a pointer passing
-  // by doesn't hide it.
-  const keyboard_on = () =>
-    trigger.matches(":focus-visible") ||
-    tip.querySelector(":focus-visible") !== null;
+  // The keyboard opened it, and its focus is still on what it wraps or in the
+  // tip: a pointer passing by doesn't hide it.
+  const held_by_keyboard = () =>
+    !by_hover &&
+    (trigger.matches(":focus-visible") ||
+      tip.querySelector(":focus-visible") !== null);
 
   // The focus left for neither what it wraps nor the tip.
   const on_focus_out = (event: FocusEvent) => {
@@ -160,7 +162,6 @@ export function Tip(
       return;
     }
     show();
-    by_hover = false;
   };
   // A tap, a click, a screen reader's activation. A control runs instead.
   const on_click = () => {
@@ -269,16 +270,17 @@ export function Tip(
         clearTimeout(timer);
         if (!open())
           timer = setTimeout(() => {
-            show();
-            by_hover = true;
+            show(true);
           }, HOVER_MS);
       }}
       onPointerLeave={(event) => {
-        if (event.pointerType === "touch" || keyboard_on()) return;
+        if (event.pointerType === "touch") return;
+        // Before its hover's wait was over.
         if (!open()) {
           hide();
           return;
         }
+        if (held_by_keyboard()) return;
         left_at = { x: event.clientX, y: event.clientY };
         document.addEventListener("pointermove", on_the_way, {
           passive: true,
@@ -287,12 +289,13 @@ export function Tip(
       }}
       onFocusIn={(event) => {
         // The keyboard's focus only: a tap focuses too, and shows on click.
-        if (!event.target.matches(":focus-visible")) return;
-        show();
-        by_hover = false;
+        if (event.target.matches(":focus-visible")) show();
       }}
       onFocusOut={on_focus_out}
       onKeyDown={(event) => {
+        // A key in the tip (Enter on its link) reaches here too: Solid passes
+        // the tip's events on to where the `Portal` sits.
+        if (event.target instanceof Node && tip.contains(event.target)) return;
         // A toggletip's button opens and closes it.
         if (
           props.kind === "toggletip" &&
@@ -329,7 +332,7 @@ export function Tip(
             clearTimeout(timer);
           }}
           onPointerLeave={(event) => {
-            if (event.pointerType !== "touch" && !keyboard_on())
+            if (event.pointerType !== "touch" && !held_by_keyboard())
               hide_in(LEAVE_MS);
           }}
           onPointerDown={() => {

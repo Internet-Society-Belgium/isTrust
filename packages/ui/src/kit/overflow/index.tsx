@@ -1,6 +1,5 @@
 /* global AbortController, clearTimeout */
 import { createSignal, JSX, onCleanup, onMount } from "solid-js";
-import { isServer } from "solid-js/web";
 import { TAB_STOP } from "../focus";
 import { scroll_at, thumb_of, wheel_dx } from "./slider";
 
@@ -29,7 +28,7 @@ export function Overflow(props: { from?: "end"; children: JSX.Element }) {
   let scroller!: HTMLDivElement;
   let content!: HTMLDivElement;
   let slider!: HTMLDivElement;
-  // The pointer (a mouse) or a finger is on the line.
+  // The pointer (a mouse or a pen) or a finger is on the line.
   let hovered = false;
   let touched = false;
   let hide_delay: ReturnType<typeof setTimeout> | undefined;
@@ -41,6 +40,8 @@ export function Overflow(props: { from?: "end"; children: JSX.Element }) {
   // What takes the focus for the line.
   const focus_target = () => tabStop() ?? scroller;
   const max = () => scroller.scrollWidth - scroller.clientWidth;
+  // Clipped, as last measured: it can scroll.
+  const scrollable = () => overflowBegin() || overflowEnd();
   // One pixel of slack: scrolling can stop a fraction short of the end.
   const clipped = () => max() > 1;
 
@@ -79,9 +80,6 @@ export function Overflow(props: { from?: "end"; children: JSX.Element }) {
     }
     measure();
   };
-  let resize_observer: ResizeObserver | undefined;
-  let text_observer: MutationObserver | undefined;
-  const listening = new AbortController();
 
   const on_arrow = (event: KeyboardEvent) => {
     // Unclipped, the keys are the page's.
@@ -96,6 +94,7 @@ export function Overflow(props: { from?: "end"; children: JSX.Element }) {
   onMount(() => {
     const stop = root.parentElement?.closest<HTMLElement>(TAB_STOP);
     setTabStop(stop ?? undefined);
+    const listening = new AbortController();
     const { signal } = listening;
     focus_target().addEventListener("keydown", on_arrow, { signal });
     focus_target().addEventListener("focus", reveal, { signal });
@@ -112,24 +111,21 @@ export function Overflow(props: { from?: "end"; children: JSX.Element }) {
         signal,
       },
     );
-    resize_observer = new ResizeObserver(on_change);
+    const resize_observer = new ResizeObserver(on_change);
     resize_observer.observe(scroller);
     resize_observer.observe(content);
-    text_observer = new MutationObserver(on_change);
+    const text_observer = new MutationObserver(on_change);
     text_observer.observe(content, {
       characterData: true,
       childList: true,
       subtree: true,
     });
-  });
-
-  onCleanup(() => {
-    // Nothing was set up: `onMount` doesn't run on the server.
-    if (isServer) return;
-    clearTimeout(hide_delay);
-    listening.abort();
-    resize_observer?.disconnect();
-    text_observer?.disconnect();
+    onCleanup(() => {
+      clearTimeout(hide_delay);
+      listening.abort();
+      resize_observer.disconnect();
+      text_observer.disconnect();
+    });
   });
 
   // The thumb's left edge goes under the pointer, less where it was grabbed.
@@ -186,13 +182,7 @@ export function Overflow(props: { from?: "end"; children: JSX.Element }) {
         data-testid="overflow"
         // Inside a Tab stop, -1: Firefox and Chrome make a scrolled box a Tab
         // stop by themselves.
-        tabIndex={
-          tabStop() !== undefined
-            ? -1
-            : overflowBegin() || overflowEnd()
-              ? 0
-              : undefined
-        }
+        tabIndex={tabStop() !== undefined ? -1 : scrollable() ? 0 : undefined}
         class="[scrollbar-width:none] overflow-x-auto overflow-y-hidden overscroll-x-contain text-nowrap [&::-webkit-scrollbar]:hidden"
         onScroll={() => {
           measure();
@@ -200,7 +190,8 @@ export function Overflow(props: { from?: "end"; children: JSX.Element }) {
           scrolled_by_code = undefined;
         }}
         onPointerDown={(event) => {
-          touched = event.pointerType !== "mouse";
+          // A pen hovers, as a mouse does.
+          touched = event.pointerType === "touch";
           reveal();
         }}
         onPointerUp={untouch}
@@ -230,13 +221,13 @@ export function Overflow(props: { from?: "end"; children: JSX.Element }) {
         }}
         // Only in leading, where no letter reaches: the 2px under this line's
         // descenders (Inter, measured), and as much of the next line's leading
-        // above its letters. A click on the text never lands on it.
+        // above its letters, over that line (`z-1`). A click on the text never
+        // lands on it.
         // On a touch screen, a finger goes through to the line and swipes it,
         // as with a phone's scroll indicators.
         // shortcut: a touch-first device (`pointer: coarse`) lets every input
         // through, so an iPad's pen or mouse cannot drag the thumb; upgrade if
         // users ask.
-        // Above the next line, which would paint over its lower half.
         class="absolute inset-x-0 -bottom-0.5 z-1 h-1 touch-none transition-opacity pointer-coarse:pointer-events-none"
         // The thumb drags; a press on the track puts the thumb's middle under
         // the pointer, then drags it.
