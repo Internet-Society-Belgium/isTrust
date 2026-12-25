@@ -79,6 +79,8 @@ export function Overflow(props: { from?: "end"; children: JSX.Element }) {
   const listening = new AbortController();
 
   const on_arrow = (event: KeyboardEvent) => {
+    // Unclipped, the keys are the page's.
+    if (!clipped()) return;
     if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
     scroller.scrollBy({
       left: event.key === "ArrowRight" ? ARROW_PX : -ARROW_PX,
@@ -164,10 +166,14 @@ export function Overflow(props: { from?: "end"; children: JSX.Element }) {
       <div
         ref={scroller}
         data-testid="overflow"
+        // Inside a Tab stop, -1: Firefox and Chrome make a scrolled box a Tab
+        // stop by themselves.
         tabIndex={
-          host() === undefined && (overflowBegin() || overflowEnd())
-            ? 0
-            : undefined
+          host() !== undefined
+            ? -1
+            : overflowBegin() || overflowEnd()
+              ? 0
+              : undefined
         }
         class="[scrollbar-width:none] overflow-x-auto overflow-y-hidden overscroll-x-contain text-nowrap [&::-webkit-scrollbar]:hidden"
         onScroll={() => {

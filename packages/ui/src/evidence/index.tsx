@@ -9,11 +9,10 @@ import { BANNER_RULES, RowRuleId, statement, STATEMENTS } from "./rules";
 
 // A row's text colour by its rule's category: none for a neutral one. Written
 // out in full, so Tailwind finds the classes.
-const TEXT: Record<rules.RuleCategory, string | undefined> = {
+const TEXT: Partial<Record<rules.RuleCategory, string>> = {
   positive: "text-positive",
   caution: "text-caution",
   negative: "text-negative",
-  neutral: undefined,
 };
 
 export type { RowRuleId };
