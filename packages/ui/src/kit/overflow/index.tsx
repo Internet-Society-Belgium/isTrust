@@ -5,8 +5,9 @@ import { scroll_at, thumb_of } from "./slider";
 
 // The slider hides this long after the last scroll.
 const HIDE_MS = 150;
-// An arrow key scrolls by this.
+// An arrow key scrolls by this, and a wheel's line.
 const ARROW_PX = 40;
+const LINE_PX = 40;
 
 // Clips a line of text at either end and fades the clipped side. Clipped text
 // scrolls the same way everywhere: a swipe, the wheel, the arrow keys, or a
@@ -27,6 +28,8 @@ export function Overflow(props: { direction?: "rtl"; children: JSX.Element }) {
   let hide_delay: ReturnType<typeof setTimeout> | undefined;
   // Where the thumb was grabbed, from its left edge.
   let grab = 0;
+  // Where the code last scrolled the line: that scroll shows no slider.
+  let scrolled_by_code: number | undefined;
 
   const max = () => element.scrollWidth - element.clientWidth;
   // One pixel of slack: scrolling can stop a fraction short of the end.
@@ -56,14 +59,22 @@ export function Overflow(props: { direction?: "rtl"; children: JSX.Element }) {
 
   // A wheel turns vertically: it scrolls the line sideways instead, until the
   // end it turns toward; from there, the page scrolls as usual.
+  // A pinch (Ctrl) zooms the page, as everywhere.
   const on_wheel = (event: WheelEvent) => {
-    if (Math.abs(event.deltaY) <= Math.abs(event.deltaX)) return;
+    // Read before `deltaMode`: Firefox then gives pixels too.
+    const { deltaX, deltaY } = event;
+    if (event.ctrlKey || Math.abs(deltaY) <= Math.abs(deltaX)) return;
     const at_end =
-      event.deltaY < 0
-        ? element.scrollLeft <= 0
-        : element.scrollLeft >= max() - 1;
+      deltaY < 0 ? element.scrollLeft <= 0 : element.scrollLeft >= max() - 1;
     if (!clipped() || at_end) return;
-    element.scrollLeft += event.deltaY;
+    // In lines or pages, where a browser still counts so.
+    const unit =
+      event.deltaMode === WheelEvent.DOM_DELTA_LINE
+        ? LINE_PX
+        : event.deltaMode === WheelEvent.DOM_DELTA_PAGE
+          ? element.clientWidth
+          : 1;
+    element.scrollLeft += deltaY * unit;
     event.preventDefault();
   };
 
@@ -71,7 +82,10 @@ export function Overflow(props: { direction?: "rtl"; children: JSX.Element }) {
   // late font, a row updated in place (even with a text of the same width).
   // The end of a domain matters most: it shows again.
   const update = () => {
-    if (props.direction === "rtl") element.scrollLeft = element.scrollWidth;
+    if (props.direction === "rtl") {
+      element.scrollLeft = element.scrollWidth;
+      scrolled_by_code = element.scrollLeft;
+    }
     measure();
   };
   let resized: ResizeObserver | undefined;
@@ -154,7 +168,8 @@ export function Overflow(props: { direction?: "rtl"; children: JSX.Element }) {
         class="[scrollbar-width:none] overflow-x-auto overflow-y-hidden overscroll-x-contain text-nowrap [&::-webkit-scrollbar]:hidden"
         onScroll={() => {
           measure();
-          reveal();
+          if (element.scrollLeft !== scrolled_by_code) reveal();
+          scrolled_by_code = undefined;
         }}
         onPointerDown={(event) => {
           touched = event.pointerType !== "mouse";

@@ -1,12 +1,12 @@
 import {
+  createEffect,
   createSignal,
   createUniqueId,
   JSX,
   onCleanup,
-  onMount,
   Show,
 } from "solid-js";
-import { isServer, Portal } from "solid-js/web";
+import { Portal } from "solid-js/web";
 
 export function Popover(props: {
   trigger: JSX.Element;
@@ -23,35 +23,30 @@ export function Popover(props: {
   let anchor!: HTMLDivElement;
   let content!: HTMLDivElement;
 
-  onMount(() => {
+  // Only while it is open, the page moves it and closes it.
+  createEffect(() => {
+    if (!open()) return;
     // Only `window` receives `resize`.
     window.addEventListener("resize", resize, { passive: true });
     document.addEventListener("scroll", resize, { passive: true });
-
     document.addEventListener("keydown", closeOnEscape, { passive: true });
-    document.addEventListener("pointerdown", closeOnEvent, {
-      passive: true,
-    });
+    document.addEventListener("pointerdown", closeOnEvent, { passive: true });
     // An open popover holds the focus: focus leaving it closes it.
     document.addEventListener("focus", closeOnEvent, {
       capture: true,
       passive: true,
     });
-  });
-
-  onCleanup(() => {
-    // Nothing was set up: `onMount` doesn't run on the server.
-    if (isServer) return;
-    window.removeEventListener("resize", resize);
-    document.removeEventListener("scroll", resize);
-
-    document.removeEventListener("keydown", closeOnEscape);
-    document.removeEventListener("pointerdown", closeOnEvent);
-    document.removeEventListener("focus", closeOnEvent, { capture: true });
+    onCleanup(() => {
+      window.removeEventListener("resize", resize);
+      document.removeEventListener("scroll", resize);
+      document.removeEventListener("keydown", closeOnEscape);
+      document.removeEventListener("pointerdown", closeOnEvent);
+      document.removeEventListener("focus", closeOnEvent, { capture: true });
+    });
   });
 
   const resize = () => {
-    if (isServer || !open()) return;
+    if (!open()) return;
 
     const windowVisibleWidth = window.innerWidth;
     const windowVisibleHeight = window.innerHeight;
@@ -102,6 +97,9 @@ export function Popover(props: {
     container.style.height = `${(safeHeight - (8 + 1)).toString()}px`;
     container.style.alignItems = align === "top" ? "flex-end" : "flex-start";
 
+    // Measured where it would be unshifted: a shift from an earlier call
+    // would count twice.
+    content.style.transform = "";
     const contentVisibleRect = content.getBoundingClientRect();
 
     const diffAnchorContentLeft = anchorX - contentVisibleRect.x;
@@ -136,10 +134,10 @@ export function Popover(props: {
   const closeOnEvent = (event: Event) => {
     if (!open()) return;
 
-    const target = event.target as Node | null;
+    const target = event.target;
 
     if (
-      target === null ||
+      !(target instanceof Node) ||
       (!trigger.contains(target) && !content.contains(target))
     ) {
       setOpen(false);
@@ -174,7 +172,9 @@ export function Popover(props: {
         <Portal>
           <div
             ref={anchor}
-            class="absolute shadow-xl transition-opacity"
+            // A drop shadow follows the arrow's shape; a box shadow would
+            // draw a rectangle.
+            class="absolute drop-shadow-xl transition-opacity"
             style={{ opacity: "0", "z-index": 11 }}
           >
             <svg width="16px" height="8px" viewBox="0 0 255 127.5">
