@@ -5,9 +5,8 @@ import {
   createUniqueId,
   JSX,
   onCleanup,
-  onMount,
 } from "solid-js";
-import { isServer, Portal } from "solid-js/web";
+import { Portal } from "solid-js/web";
 import { place_tip } from "./place";
 import { in_triangle } from "./triangle";
 
@@ -49,7 +48,9 @@ export function Tip(props: {
 
   // What can take the focus in the tip, such as a link to read more.
   const focusables = () => [
-    ...tip.querySelectorAll<HTMLElement>("a[href], button, [tabindex]"),
+    ...tip.querySelectorAll<HTMLElement>(
+      "a[href], button:not(:disabled), [tabindex]:not([tabindex='-1'])",
+    ),
   ];
 
   const show = () => {
@@ -92,10 +93,7 @@ export function Tip(props: {
   let left_at: { x: number; y: number } | undefined;
 
   const on_the_way = (event: PointerEvent) => {
-    if (left_at === undefined || !open()) {
-      stop_aiming();
-      return;
-    }
+    if (left_at === undefined) return;
     const box = tip.getBoundingClientRect();
     const edge = left_at.y <= box.top ? box.top : box.bottom;
     if (
@@ -118,50 +116,44 @@ export function Tip(props: {
     document.removeEventListener("pointermove", on_the_way);
   };
 
-  const follow = () => {
-    if (open()) place();
-  };
-
-  const close_on_escape = (event: KeyboardEvent) => {
-    if (event.key === "Escape") hide();
-  };
-
   // The tip is drawn at the end of the page (`Portal`): inside it is not
   // inside `trigger`.
   const inside = (node: EventTarget | null) =>
-    node instanceof Node &&
-    (trigger.contains(node) || (open() && tip.contains(node)));
-
-  const close_outside = (event: Event) => {
-    if (!inside(event.target)) hide();
-  };
+    node instanceof Node && (trigger.contains(node) || tip.contains(node));
 
   // Turned off while shown: a click on Previous reached the first search.
   createEffect(() => {
     if (props.disabled === true) hide();
   });
 
-  onMount(() => {
-    document.addEventListener("keydown", close_on_escape, { passive: true });
-    document.addEventListener("pointerdown", close_outside, { passive: true });
-    // Focus scrolls what it reaches into view, and the window can change
-    // size: the tip follows.
-    document.addEventListener("scroll", follow, {
+  // Only while it is open, the page closes it (Escape, a press elsewhere) and
+  // moves it (focus scrolls what it reaches into view, the window resizes).
+  createEffect(() => {
+    if (!open()) return;
+    const on_key = (event: KeyboardEvent) => {
+      if (event.key === "Escape") hide();
+    };
+    const on_press = (event: Event) => {
+      if (!inside(event.target)) hide();
+    };
+    document.addEventListener("keydown", on_key, { passive: true });
+    document.addEventListener("pointerdown", on_press, { passive: true });
+    document.addEventListener("scroll", place, {
       capture: true,
       passive: true,
     });
-    window.addEventListener("resize", follow, { passive: true });
+    window.addEventListener("resize", place, { passive: true });
+    onCleanup(() => {
+      stop_aiming();
+      document.removeEventListener("keydown", on_key);
+      document.removeEventListener("pointerdown", on_press);
+      document.removeEventListener("scroll", place, { capture: true });
+      window.removeEventListener("resize", place);
+    });
   });
 
   onCleanup(() => {
-    // Nothing was set up: `onMount` doesn't run on the server.
-    if (isServer) return;
     clearTimeout(delay);
-    stop_aiming();
-    document.removeEventListener("keydown", close_on_escape);
-    document.removeEventListener("pointerdown", close_outside);
-    document.removeEventListener("scroll", follow, { capture: true });
-    window.removeEventListener("resize", follow);
   });
 
   let pointer = "mouse";

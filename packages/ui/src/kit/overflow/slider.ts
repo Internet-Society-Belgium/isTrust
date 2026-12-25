@@ -1,59 +1,35 @@
-// The scrollbar maths of a clipped line's slider. `width` is the line's
-// visible width, `scroll_width` its full width, and `track` the slider's
-// width (the same as the line's).
+// The maths of a clipped line's slider. `width` is the line's visible width
+// (the slider is as wide), `scroll_width` its full width.
 
 // A thumb is never narrower than this, so it stays easy to grab.
 export const THUMB_MIN = 24;
-// A click on the track pages by this share of the width, as a browser's
-// scrollbar does.
-export const PAGE = 0.875;
-
-const max = (width: number, scroll_width: number) =>
-  Math.max(0, scroll_width - width);
 
 // The thumb: as wide as the share of the line in view, at the share scrolled.
+// Nothing clipped (or nothing drawn yet): no thumb.
 export function thumb_of(
   width: number,
   scroll_width: number,
   scroll_left: number,
 ): { left: number; width: number } {
-  const thumb = Math.max(THUMB_MIN, (width * width) / scroll_width);
-  const m = max(width, scroll_width);
-  return {
-    width: thumb,
-    left: m > 0 ? (scroll_left / m) * (width - thumb) : 0,
-  };
+  const max = scroll_width - width;
+  if (width <= 0 || max <= 0) return { left: 0, width: 0 };
+  const thumb = Math.min(
+    width,
+    Math.max(THUMB_MIN, (width * width) / scroll_width),
+  );
+  const travel = width - thumb;
+  return { width: thumb, left: travel > 0 ? (scroll_left / max) * travel : 0 };
 }
 
-// Where the line scrolls when the thumb moves by `dx` from where it was
-// grabbed, at `scroll_left`.
-export function scroll_by_drag(
+// Where the line scrolls to put the thumb's left edge at `left`, kept between
+// the start and the end.
+export function scroll_at(
   width: number,
   scroll_width: number,
-  scroll_left: number,
-  dx: number,
-  thumb: number,
+  left: number,
 ): number {
-  return scroll_left + (dx * max(width, scroll_width)) / (width - thumb);
-}
-
-// Where the line scrolls to put the thumb's middle at `x` on the track.
-export function scroll_to_point(
-  width: number,
-  scroll_width: number,
-  x: number,
-  thumb: number,
-): number {
-  return ((x - thumb / 2) / (width - thumb)) * max(width, scroll_width);
-}
-
-// How far a page toward `x` on the track scrolls: none once the thumb is
-// under it.
-export function page_toward(
-  width: number,
-  x: number,
-  thumb: { left: number; width: number },
-): number {
-  if (x >= thumb.left && x <= thumb.left + thumb.width) return 0;
-  return (x < thumb.left ? -1 : 1) * width * PAGE;
+  const max = scroll_width - width;
+  const travel = width - thumb_of(width, scroll_width, 0).width;
+  if (max <= 0 || travel <= 0) return 0;
+  return Math.min(max, Math.max(0, (left / travel) * max));
 }
