@@ -1,6 +1,7 @@
 /* global AbortController, clearTimeout */
 import { createSignal, JSX, onCleanup, onMount } from "solid-js";
 import { isServer } from "solid-js/web";
+import { TAB_STOP } from "../focus";
 import { scroll_at, thumb_of } from "./slider";
 
 // The slider hides this long after the last scroll.
@@ -22,7 +23,7 @@ export function Overflow(props: { from?: "end"; children: JSX.Element }) {
   const [dragging, setDragging] = createSignal<boolean>(false);
   // Inside a Tab stop already (a tip's word, a link, a button): that one takes
   // the arrow keys, and the line is no second Tab stop.
-  const [host, setHost] = createSignal<HTMLElement | undefined>();
+  const [tab_stop, setTabStop] = createSignal<HTMLElement | undefined>();
 
   let root!: HTMLDivElement;
   let scroller!: HTMLDivElement;
@@ -37,7 +38,7 @@ export function Overflow(props: { from?: "end"; children: JSX.Element }) {
   let scrolled_by_code: number | undefined;
 
   // What takes the focus for the line.
-  const focus_target = () => host() ?? scroller;
+  const focus_target = () => tab_stop() ?? scroller;
   const max = () => scroller.scrollWidth - scroller.clientWidth;
   // One pixel of slack: scrolling can stop a fraction short of the end.
   const clipped = () => max() > 1;
@@ -70,15 +71,15 @@ export function Overflow(props: { from?: "end"; children: JSX.Element }) {
   // Its width and its text can change after it is drawn: a resized window, a
   // late font, a row updated in place (even with a text of the same width).
   // The end of a domain matters most: it shows again.
-  const follow = () => {
+  const on_change = () => {
     if (props.from === "end") {
       scroller.scrollLeft = scroller.scrollWidth;
       scrolled_by_code = scroller.scrollLeft;
     }
     measure();
   };
-  let resized: ResizeObserver | undefined;
-  let changed: MutationObserver | undefined;
+  let resize_observer: ResizeObserver | undefined;
+  let text_observer: MutationObserver | undefined;
   const listening = new AbortController();
 
   const on_arrow = (event: KeyboardEvent) => {
@@ -92,19 +93,17 @@ export function Overflow(props: { from?: "end"; children: JSX.Element }) {
   };
 
   onMount(() => {
-    const stop = root.parentElement?.closest<HTMLElement>(
-      "a[href], button, [tabindex='0']",
-    );
-    setHost(stop ?? undefined);
+    const stop = root.parentElement?.closest<HTMLElement>(TAB_STOP);
+    setTabStop(stop ?? undefined);
     const { signal } = listening;
     focus_target().addEventListener("keydown", on_arrow, { signal });
     focus_target().addEventListener("focus", reveal, { signal });
     focus_target().addEventListener("blur", reveal, { signal });
-    resized = new ResizeObserver(follow);
-    resized.observe(scroller);
-    resized.observe(content);
-    changed = new MutationObserver(follow);
-    changed.observe(content, {
+    resize_observer = new ResizeObserver(on_change);
+    resize_observer.observe(scroller);
+    resize_observer.observe(content);
+    text_observer = new MutationObserver(on_change);
+    text_observer.observe(content, {
       characterData: true,
       childList: true,
       subtree: true,
@@ -116,8 +115,8 @@ export function Overflow(props: { from?: "end"; children: JSX.Element }) {
     if (isServer) return;
     clearTimeout(hide_delay);
     listening.abort();
-    resized?.disconnect();
-    changed?.disconnect();
+    resize_observer?.disconnect();
+    text_observer?.disconnect();
   });
 
   // The thumb's left edge goes under the pointer, less where it was grabbed.
@@ -150,12 +149,13 @@ export function Overflow(props: { from?: "end"; children: JSX.Element }) {
       classList={{ "select-none": dragging() }}
       class="group/slider relative min-w-0"
       onPointerEnter={(event) => {
-        if (event.pointerType !== "mouse") return;
+        // A mouse or a pen hovers; a finger only taps.
+        if (event.pointerType === "touch") return;
         hovered = true;
         reveal();
       }}
       onPointerLeave={(event) => {
-        if (event.pointerType !== "mouse") return;
+        if (event.pointerType === "touch") return;
         hovered = false;
         reveal();
       }}
@@ -174,7 +174,7 @@ export function Overflow(props: { from?: "end"; children: JSX.Element }) {
         // Inside a Tab stop, -1: Firefox and Chrome make a scrolled box a Tab
         // stop by themselves.
         tabIndex={
-          host() !== undefined
+          tab_stop() !== undefined
             ? -1
             : overflowBegin() || overflowEnd()
               ? 0
@@ -205,9 +205,8 @@ export function Overflow(props: { from?: "end"; children: JSX.Element }) {
         class="pointer-events-none absolute inset-y-0 right-0 h-full w-4 transition-colors"
       />
 
-      {/* The slider: over the bottom of the line, inside its own box, so
-          nothing moves when it shows and it never covers the next row. The
-          text itself is what screen readers and the keyboard use. */}
+      {/* The slider: over the bottom of the line, so nothing moves when it
+          shows. The text itself is what screen readers and the keyboard use. */}
       <div
         aria-hidden="true"
         data-testid="slider"
@@ -215,11 +214,12 @@ export function Overflow(props: { from?: "end"; children: JSX.Element }) {
           "opacity-100": shown(),
           "pointer-events-none opacity-0": !shown(),
         }}
-        // As tall as the line's leading under the descenders: a click on the
-        // text never lands on it.
+        // Only in leading, where no letter reaches: the 2px under this line's
+        // descenders (Inter, measured), and as much of the next line's leading
+        // above its letters. A click on the text never lands on it.
         // On a touch screen, a finger goes through to the line and swipes it,
         // as with a phone's scroll indicators.
-        class="absolute inset-x-0 bottom-0 h-1 touch-none transition-opacity pointer-coarse:pointer-events-none"
+        class="absolute inset-x-0 -bottom-0.5 h-1 touch-none transition-opacity pointer-coarse:pointer-events-none"
         // The thumb drags; a press on the track puts the thumb's middle under
         // the pointer, then drags it.
         onPointerDown={(event) => {
@@ -243,10 +243,10 @@ export function Overflow(props: { from?: "end"; children: JSX.Element }) {
         onLostPointerCapture={release}
       >
         {/* In the line's leading, under the descenders: it covers no text. */}
-        <div class="bg-border absolute inset-x-0 bottom-0 h-0.5 rounded-full" />
+        <div class="bg-border absolute inset-x-0 bottom-0.5 h-0.5 rounded-full" />
         <div
           data-testid="thumb"
-          class="bg-dimmed group-data-dragging/slider:bg-muted/70 absolute bottom-0 h-0.5 rounded-full transition-colors"
+          class="bg-dimmed group-data-dragging/slider:bg-muted/70 absolute bottom-0.5 h-0.5 rounded-full transition-colors"
           style={{
             left: `${thumb().left.toString()}px`,
             width: `${thumb().width.toString()}px`,

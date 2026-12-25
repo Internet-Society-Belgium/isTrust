@@ -14,7 +14,11 @@ export function Country(props: {
         <span>{regionName(props.value, props.lang)}</span>
       </Match>
       <Match when={props.type === "icon"}>
-        <Tip content={regionName(props.value, props.lang)} kind="label">
+        <Tip
+          content={regionName(props.value, props.lang)}
+          kind="label"
+          focusable
+        >
           <Flag code={props.value} />
         </Tip>
       </Match>
