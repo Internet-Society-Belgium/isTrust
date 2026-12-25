@@ -5,6 +5,10 @@ import { response_key, type Scenario } from "./scenario";
 
 const quad9 = (domain: string) =>
   response_key("GET", `https://api.quad9.net/search/${domain}`);
+const whois_proxies = response_key(
+  "GET",
+  "https://raw.githubusercontent.com/Internet-Society-Belgium/whois-proxy/main/proxy.json",
+);
 const url_shorteners = response_key(
   "GET",
   "https://raw.githubusercontent.com/hagezi/dns-blocklists/main/wildcard/urlshortener-onlydomains.txt",
@@ -57,6 +61,19 @@ export const variants = {
     );
     return { ...changed, dnssec: { authenticated: false } };
   },
+
+  // The registrant's organization is listed as a whois proxy: its row
+  // explains it in a tip.
+  proxy: (scenario: Scenario): Scenario =>
+    with_response(scenario, whois_proxies, (body) =>
+      JSON.stringify([
+        ...(JSON.parse(body) as object[]),
+        {
+          pattern: ["^Internet Society Chapter Belgium vzw/asbl$"],
+          provider: "https://www.isoc.be/",
+        },
+      ]),
+    ),
 } satisfies Record<string, (scenario: Scenario) => Scenario>;
 
 export type Variant = keyof typeof variants;

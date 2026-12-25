@@ -308,12 +308,43 @@ test("names each source link by its kind and address", async ({ page }) => {
   await link.hover();
   await expect(shown_tip(page)).toHaveText(name);
 
+  // A press on the tip, drawn outside the popover, keeps the popover open.
+  await shown_tip(page).click();
+  await expect(link).toBeVisible();
+
   // Escape closes the innermost layer first: the tip, then the popover.
   await page.keyboard.press("Escape");
   await expect(shown_tip(page)).toBeHidden();
   await expect(link).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(link).toBeHidden();
+});
+
+test.describe("a clipped name with a tip", () => {
+  test.use({ variant: "proxy", viewport: { width: 320, height: 900 } });
+
+  test("is one Tab stop, whose arrow keys scroll the name", async ({
+    page,
+  }) => {
+    await page.goto(`/en/#${domain}`);
+    await wait_for_results(page);
+    const row = page.getByTestId("organization");
+    const word = row.locator("[aria-describedby]").first();
+    const line = word.getByTestId("overflow");
+    // Long, so it is clipped whatever the font.
+    await line.evaluate((e) => {
+      e.firstElementChild?.append(" ·".repeat(100));
+    });
+
+    // The word is the Tab stop: the line in it is not a second one.
+    await expect(line).toHaveAttribute("tabindex", "-1");
+    await word.focus();
+    await page.keyboard.press("ArrowRight");
+    await expect.poll(() => line.evaluate((e) => e.scrollLeft)).toBe(40);
+    await page.keyboard.press("Tab");
+    await expect(line).not.toBeFocused();
+    await expect(word).not.toBeFocused();
+  });
 });
 
 test.describe("a clipped line's slider", () => {
