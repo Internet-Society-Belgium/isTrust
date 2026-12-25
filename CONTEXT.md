@@ -133,7 +133,7 @@ How an indicator is shown: highlighted so the user notices it (for example, "reg
 _Avoid_: Warning, error
 
 **Tip**:
-The small box that shows a short text about what it wraps, the same with a mouse, a keyboard or a finger: the name of an icon or a button, or what a word or a value means. It stays until the pointer or the focus leaves, Escape, or a press elsewhere. One that tells what a word or a value means (a rule's text, DNSSEC) is a toggletip: what it wraps is a button, and its tip may hold a link. A widget, not a kind of statement: a statement of any category may show in a tip.
+The small box that shows a short text about what it wraps, the same with a mouse, a keyboard or a finger: the name of an icon or a button, or what a word or a value means. It stays until the pointer or the focus leaves, Escape, a press elsewhere, or, for a toggletip, a second click. One that tells what a word or a value means (a rule's text, DNSSEC) is a toggletip: what it wraps is a button, and its tip may hold a link. A widget, not a kind of statement: a statement of any category may show in a tip.
 _Avoid_: Tooltip, hint, `title`
 
 ## Domain

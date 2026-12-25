@@ -285,6 +285,27 @@ test("a click opens and closes the DNSSEC tip, unless a hover opened it", async 
   await expect(tip).toBeVisible();
 });
 
+test("a tip the keyboard opened stays while the mouse passes", async ({
+  page,
+}) => {
+  await page.goto(`/en/#${domain}`);
+  await wait_for_results(page);
+  const word = page
+    .getByTestId("dnssec")
+    .getByTestId("tip-trigger")
+    .filter({ hasText: /^DNSSEC/ })
+    .first();
+  const tip = shown_tip(page);
+
+  await word.focus();
+  await expect(tip).toBeVisible();
+  await word.hover();
+  await page.mouse.move(0, 0, { steps: 5 });
+  // Longer than the waits to hide.
+  await page.waitForTimeout(1_000);
+  await expect(tip).toBeVisible();
+});
+
 test.describe("on a touch screen", () => {
   test.use({ hasTouch: true });
 
@@ -382,6 +403,39 @@ test.describe("a clipped name with a tip", () => {
     await page.keyboard.press("Tab");
     await expect(line).not.toBeFocused();
     await expect(word).not.toBeFocused();
+  });
+
+  test("keeps its tip open while its slider is dragged", async ({ page }) => {
+    await page.goto(`/en/#${domain}`);
+    await wait_for_results(page);
+    const word = page
+      .getByTestId("organization")
+      .getByTestId("tip-trigger")
+      .filter({ hasText: "Internet Society" })
+      .first();
+    const line = word.getByTestId("overflow");
+    await line.evaluate((e) => {
+      e.firstElementChild?.append(" ·".repeat(100));
+    });
+    const tip = shown_tip(page);
+
+    // A click opens it; the drag that follows ends in a click too, which is
+    // no second click on the word.
+    await word.click();
+    await expect(tip).toBeVisible();
+    // On the line, its slider shows.
+    const slider = word.getByTestId("slider");
+    await line.hover();
+    await expect(slider).toHaveCSS("opacity", "1");
+    const box = await slider.boundingBox();
+    if (box === null) throw new Error("The slider has no box");
+    const y = box.y + box.height / 2;
+    await page.mouse.move(box.x + 4, y);
+    await page.mouse.down();
+    await page.mouse.move(box.x + box.width / 2, y, { steps: 4 });
+    await page.mouse.up();
+    expect(await line.evaluate((e) => e.scrollLeft)).toBeGreaterThan(0);
+    await expect(tip).toBeVisible();
   });
 });
 

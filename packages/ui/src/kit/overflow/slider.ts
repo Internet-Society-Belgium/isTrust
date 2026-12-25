@@ -21,6 +21,14 @@ export function thumb_of(
   return { width: thumb, left: travel > 0 ? (scroll_left / max) * travel : 0 };
 }
 
+// How far a wheel over the slider scrolls the line: a mostly sideways one (a
+// trackpad's swipe), or Shift and the wheel. A mostly vertical one, even with
+// some sideways jitter, is the page's.
+export function wheel_dx(dx: number, dy: number, shift: boolean): number {
+  if (Math.abs(dx) > Math.abs(dy)) return dx;
+  return shift ? dy : 0;
+}
+
 // Where the line scrolls to put the thumb's left edge at `left`, kept between
 // the start and the end.
 export function scroll_at(
