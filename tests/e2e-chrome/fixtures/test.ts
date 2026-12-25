@@ -37,6 +37,8 @@ export interface Options {
 
 interface Fixtures {
   network: Network | undefined;
+  /** Fakes the timers, still from the recording date: `page.clock.runFor` moves them. */
+  fake_clock: () => Promise<void>;
 }
 
 export const test = base.extend<Options & Fixtures>({
@@ -64,6 +66,13 @@ export const test = base.extend<Options & Fixtures>({
     },
     { auto: true },
   ],
+
+  fake_clock: async ({ context, scenario_domain, variant }, use) => {
+    await use(async () => {
+      const scenario = variants[variant](load_scenario(scenario_domain));
+      await context.clock.install({ time: new Date(scenario.recorded_at) });
+    });
+  },
 });
 
 interface ExtensionFixtures {

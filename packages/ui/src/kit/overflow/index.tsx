@@ -247,8 +247,8 @@ export function Overflow(props: { from?: "end"; children: JSX.Element }) {
         onPointerMove={(event) => {
           if (dragging()) drag_to(event, event.currentTarget);
         }}
-        onPointerUp={release}
-        onPointerCancel={release}
+        // The drag holds the pointer: it ends when the pointer goes, on an up
+        // or a cancel.
         onLostPointerCapture={release}
         // The strip is beside the line, not in it: it passes the wheel on.
         // shortcut: a wheel that counts in lines (Firefox) moves a pixel a

@@ -270,11 +270,7 @@ test("Tab goes from DNSSEC into its tip's link, and on past it", async ({
   await page.keyboard.press("Tab");
   await expect(tip).toBeHidden();
   await expect(word).not.toBeFocused();
-  expect(
-    await page.evaluate(() =>
-      document.activeElement?.closest("[data-testid='tip']"),
-    ),
-  ).toBeNull();
+  await expect(page.getByTestId("tip").locator(":focus")).toHaveCount(0);
 });
 
 test("Enter on the DNSSEC tip's link follows it", async ({ page }) => {
@@ -331,8 +327,9 @@ test("a click opens and closes the DNSSEC tip, unless a hover opened it", async 
 
 test("a tip the keyboard opened stays while the mouse passes", async ({
   page,
+  fake_clock,
 }) => {
-  await page.clock.install();
+  await fake_clock();
   await page.goto(`/en/#${domain}`);
   await wait_for_results(page);
   const word = dnssec_word(page);
@@ -358,8 +355,11 @@ test("a tip the keyboard opened stays while the mouse passes", async ({
 test.describe("on a touch screen", () => {
   test.use({ hasTouch: true });
 
-  test("a tapped tip stays until a tap elsewhere", async ({ page }) => {
-    await page.clock.install();
+  test("a tapped tip stays until a tap elsewhere", async ({
+    page,
+    fake_clock,
+  }) => {
+    await fake_clock();
     await page.goto(`/en/#${domain}`);
     await wait_for_results(page);
     const tip = shown_tip(page);
@@ -376,8 +376,9 @@ test.describe("on a touch screen", () => {
 
 test("names the search buttons in their tips, none while disabled", async ({
   page,
+  fake_clock,
 }) => {
-  await page.clock.install();
+  await fake_clock();
   await page.goto(`/en/#${domain}`);
   await wait_for_results(page);
   const tip = shown_tip(page);
@@ -400,14 +401,11 @@ test("names each source link by its kind and address", async ({ page }) => {
   const name = `${i18n("Website", "en")} · gandi.net`;
   const link = page.getByRole("link", { name });
 
-  // The registrar's link is in one of the Sources popovers.
-  for (const trigger of await page
+  // The registrar's link is in the registration row's Sources popover.
+  await page
+    .getByTestId("registration")
     .getByRole("button", { name: i18n("Sources", "en") })
-    .all()) {
-    await trigger.click();
-    if (await link.isVisible()) break;
-    await page.keyboard.press("Escape");
-  }
+    .click();
 
   await expect(link).toHaveAttribute("href", "https://www.gandi.net/");
   await link.hover();
