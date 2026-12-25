@@ -2,7 +2,7 @@
 import { createSignal, JSX, onCleanup, onMount } from "solid-js";
 import { isServer } from "solid-js/web";
 import { TAB_STOP } from "../focus";
-import { scroll_at, thumb_of } from "./slider";
+import { scroll_at, thumb_of, wheel_dx } from "./slider";
 
 // The slider hides this long after the last scroll.
 const HIDE_MS = 150;
@@ -28,6 +28,7 @@ export function Overflow(props: { from?: "end"; children: JSX.Element }) {
   let root!: HTMLDivElement;
   let scroller!: HTMLDivElement;
   let content!: HTMLDivElement;
+  let slider!: HTMLDivElement;
   // The pointer (a mouse) or a finger is on the line.
   let hovered = false;
   let touched = false;
@@ -99,6 +100,18 @@ export function Overflow(props: { from?: "end"; children: JSX.Element }) {
     focus_target().addEventListener("keydown", on_arrow, { signal });
     focus_target().addEventListener("focus", reveal, { signal });
     focus_target().addEventListener("blur", reveal, { signal });
+    // A drag or a press on the slider ends in a click: it is no press on what
+    // the line sits in (a tip's word). On the element: Solid's listener on the
+    // page comes too late to stop it.
+    slider.addEventListener(
+      "click",
+      (event) => {
+        event.stopPropagation();
+      },
+      {
+        signal,
+      },
+    );
     resize_observer = new ResizeObserver(on_change);
     resize_observer.observe(scroller);
     resize_observer.observe(content);
@@ -208,6 +221,7 @@ export function Overflow(props: { from?: "end"; children: JSX.Element }) {
       {/* The slider: over the bottom of the line, so nothing moves when it
           shows. The text itself is what screen readers and the keyboard use. */}
       <div
+        ref={slider}
         aria-hidden="true"
         data-testid="slider"
         classList={{
@@ -222,7 +236,8 @@ export function Overflow(props: { from?: "end"; children: JSX.Element }) {
         // shortcut: a touch-first device (`pointer: coarse`) lets every input
         // through, so an iPad's pen or mouse cannot drag the thumb; upgrade if
         // users ask.
-        class="absolute inset-x-0 -bottom-0.5 h-1 touch-none transition-opacity pointer-coarse:pointer-events-none"
+        // Above the next line, which would paint over its lower half.
+        class="absolute inset-x-0 -bottom-0.5 z-1 h-1 touch-none transition-opacity pointer-coarse:pointer-events-none"
         // The thumb drags; a press on the track puts the thumb's middle under
         // the pointer, then drags it.
         onPointerDown={(event) => {
@@ -248,7 +263,7 @@ export function Overflow(props: { from?: "end"; children: JSX.Element }) {
         // shortcut: a wheel that counts in lines (Firefox) moves a pixel a
         // line; scale by `deltaMode` if it feels slow there.
         onWheel={(event) => {
-          const dx = event.deltaX || (event.shiftKey ? event.deltaY : 0);
+          const dx = wheel_dx(event.deltaX, event.deltaY, event.shiftKey);
           if (dx === 0) return;
           event.preventDefault();
           scroller.scrollLeft += dx;

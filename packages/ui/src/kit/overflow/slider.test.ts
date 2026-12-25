@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { scroll_at, THUMB_MIN, thumb_of } from "./slider";
+import { scroll_at, THUMB_MIN, thumb_of, wheel_dx } from "./slider";
 
 // A line of 200px in view out of 800px: 600px to scroll, the thumb 50px wide
 // with 150px to travel.
@@ -37,5 +37,21 @@ describe("scroll_at", () => {
   it("is the start when nothing is clipped or drawn", () => {
     expect(scroll_at(width, width, 50)).toBe(0);
     expect(scroll_at(0, 0, 50)).toBe(0);
+  });
+});
+
+describe("wheel_dx", () => {
+  it("scrolls the line with a sideways wheel", () => {
+    expect(wheel_dx(40, 0, false)).toBe(40);
+    expect(wheel_dx(-40, 3, false)).toBe(-40);
+  });
+
+  it("leaves a vertical wheel to the page, even with some jitter", () => {
+    expect(wheel_dx(0, 40, false)).toBe(0);
+    expect(wheel_dx(3, 40, false)).toBe(0);
+  });
+
+  it("scrolls the line with Shift and the wheel", () => {
+    expect(wheel_dx(0, 40, true)).toBe(40);
   });
 });
