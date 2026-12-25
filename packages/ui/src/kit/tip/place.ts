@@ -1,4 +1,4 @@
-type Box = { top: number; bottom: number; left: number; right: number };
+export type Box = { top: number; bottom: number; left: number; right: number };
 type Size = { width: number; height: number };
 
 // From the window's edges.

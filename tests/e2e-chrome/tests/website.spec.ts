@@ -2,7 +2,7 @@
 // scenarios/istrust.org.json. Texts are checked through @istrust/i18n, so the
 // same assertions hold in every language.
 import i18n, { translatedLangs } from "@istrust/i18n";
-import type { Page } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
 import {
   domain,
   expect,
@@ -14,6 +14,35 @@ import {
 // The tip on screen: every tip is in the page, hidden while closed.
 const shown_tip = (page: Page) =>
   page.getByTestId("tip").filter({ visible: true });
+
+// The DNSSEC word, not the row's icon (its name holds "DNSSEC" too).
+const dnssec_word = (page: Page) =>
+  page
+    .getByTestId("dnssec")
+    .getByTestId("tip-trigger")
+    .filter({ hasText: /^DNSSEC/ })
+    .first();
+
+// The owner's name in the `proxy` variant: a word with a tip.
+const owner_word = (page: Page) =>
+  page
+    .getByTestId("organization")
+    .getByTestId("tip-trigger")
+    .filter({ hasText: "Internet Society" })
+    .first();
+
+// Makes a line long enough to be clipped whatever the font.
+const clip = (line: Locator, dots = 100) =>
+  line.evaluate((e, dots) => {
+    e.firstElementChild?.append(" ·".repeat(dots));
+  }, dots);
+
+// Where it is on screen.
+const box_of = async (locator: Locator) => {
+  const box = await locator.boundingBox();
+  if (box === null) throw new Error("It is not on screen");
+  return box;
+};
 
 for (const lang of translatedLangs) {
   test.describe(lang, () => {
@@ -180,18 +209,14 @@ test("explains DNSSEC in a tip that keeps its link in reach", async ({
 }) => {
   await page.goto(`/en/#${domain}`);
   await wait_for_results(page);
-  // The word, not the row's icon (its name holds "DNSSEC" too).
-  const word = page
-    .getByTestId("dnssec")
-    .getByTestId("tip-trigger")
-    .filter({ hasText: /^DNSSEC/ });
+  const word = dnssec_word(page);
   const tip = shown_tip(page);
   const text = i18n(
     "A security layer that stops attackers from redirecting you to a fake site",
     "en",
   );
 
-  await word.first().hover();
+  await word.hover();
   await expect(tip).toContainText(text);
   const link = tip.getByRole("link", {
     name: i18n("Learn more", "en"),
@@ -202,8 +227,7 @@ test("explains DNSSEC in a tip that keeps its link in reach", async ({
   );
 
   // On its way to the link, diagonally across the gap: the tip stays.
-  const box = await link.boundingBox();
-  if (box === null) throw new Error("The link has no box");
+  const box = await box_of(link);
   await page.mouse.move(box.x + box.width - 2, box.y + box.height / 2, {
     steps: 10,
   });
@@ -219,11 +243,7 @@ test("Tab goes from DNSSEC into its tip's link, and on past it", async ({
 }) => {
   await page.goto(`/en/#${domain}`);
   await wait_for_results(page);
-  const word = page
-    .getByTestId("dnssec")
-    .getByTestId("tip-trigger")
-    .filter({ hasText: /^DNSSEC/ })
-    .first();
+  const word = dnssec_word(page);
   const tip = shown_tip(page);
   const link = tip.getByRole("link", { name: i18n("Learn more", "en") });
 
@@ -257,16 +277,40 @@ test("Tab goes from DNSSEC into its tip's link, and on past it", async ({
   ).toBeNull();
 });
 
+test("Enter on the DNSSEC tip's link follows it", async ({ page }) => {
+  await page.goto(`/en/#${domain}`);
+  await wait_for_results(page);
+  const word = dnssec_word(page);
+  const link = shown_tip(page).getByRole("link", {
+    name: i18n("Learn more", "en"),
+  });
+
+  await word.focus();
+  await expect(link).toBeVisible();
+  await page.keyboard.press("Tab");
+  await expect(link).toBeFocused();
+  // The link's click reaches the window: the browser would follow it. Stopped
+  // there, as the page is offline.
+  await page.evaluate(() => {
+    window.addEventListener("click", (event) => {
+      if (!(event.target instanceof Element)) return;
+      if (event.target.closest("a") === null) return;
+      document.body.dataset.followed = "";
+      event.preventDefault();
+    });
+  });
+  await page.keyboard.press("Enter");
+  await expect(page.locator("body")).toHaveAttribute("data-followed");
+  // The key was the link's, not the word's: the tip stays.
+  await expect(link).toBeVisible();
+});
+
 test("a click opens and closes the DNSSEC tip, unless a hover opened it", async ({
   page,
 }) => {
   await page.goto(`/en/#${domain}`);
   await wait_for_results(page);
-  const word = page
-    .getByTestId("dnssec")
-    .getByTestId("tip-trigger")
-    .filter({ hasText: /^DNSSEC/ })
-    .first();
+  const word = dnssec_word(page);
   const tip = shown_tip(page);
 
   // A click, as a screen reader's activation, toggles it.
@@ -288,13 +332,10 @@ test("a click opens and closes the DNSSEC tip, unless a hover opened it", async 
 test("a tip the keyboard opened stays while the mouse passes", async ({
   page,
 }) => {
+  await page.clock.install();
   await page.goto(`/en/#${domain}`);
   await wait_for_results(page);
-  const word = page
-    .getByTestId("dnssec")
-    .getByTestId("tip-trigger")
-    .filter({ hasText: /^DNSSEC/ })
-    .first();
+  const word = dnssec_word(page);
   const tip = shown_tip(page);
 
   await word.focus();
@@ -302,8 +343,16 @@ test("a tip the keyboard opened stays while the mouse passes", async ({
   await word.hover();
   await page.mouse.move(0, 0, { steps: 5 });
   // Longer than the waits to hide.
-  await page.waitForTimeout(1_000);
+  await page.clock.runFor(1_000);
   await expect(tip).toBeVisible();
+
+  // Closed by the keyboard, a hover that passes by doesn't open it later.
+  await page.keyboard.press("Escape");
+  await expect(tip).toBeHidden();
+  await word.hover();
+  await page.mouse.move(0, 0);
+  await page.clock.runFor(1_000);
+  await expect(tip).toBeHidden();
 });
 
 test.describe("on a touch screen", () => {
@@ -384,21 +433,15 @@ test.describe("a clipped name with a tip", () => {
   }) => {
     await page.goto(`/en/#${domain}`);
     await wait_for_results(page);
-    const row = page.getByTestId("organization");
-    const word = row
-      .getByTestId("tip-trigger")
-      .filter({ hasText: "Internet Society" })
-      .first();
+    const word = owner_word(page);
     const line = word.getByTestId("overflow");
-    // Long, so it is clipped whatever the font.
-    await line.evaluate((e) => {
-      e.firstElementChild?.append(" ·".repeat(100));
-    });
+    await clip(line);
 
     // The word is the Tab stop: the line in it is not a second one.
     await expect(line).toHaveAttribute("tabindex", "-1");
     await word.focus();
     await page.keyboard.press("ArrowRight");
+    // One arrow key's step (`ARROW_PX`).
     await expect.poll(() => line.evaluate((e) => e.scrollLeft)).toBe(40);
     await page.keyboard.press("Tab");
     await expect(line).not.toBeFocused();
@@ -408,15 +451,9 @@ test.describe("a clipped name with a tip", () => {
   test("keeps its tip open while its slider is dragged", async ({ page }) => {
     await page.goto(`/en/#${domain}`);
     await wait_for_results(page);
-    const word = page
-      .getByTestId("organization")
-      .getByTestId("tip-trigger")
-      .filter({ hasText: "Internet Society" })
-      .first();
+    const word = owner_word(page);
     const line = word.getByTestId("overflow");
-    await line.evaluate((e) => {
-      e.firstElementChild?.append(" ·".repeat(100));
-    });
+    await clip(line);
     const tip = shown_tip(page);
 
     // A click opens it; the drag that follows ends in a click too, which is
@@ -427,8 +464,7 @@ test.describe("a clipped name with a tip", () => {
     const slider = word.getByTestId("slider");
     await line.hover();
     await expect(slider).toHaveCSS("opacity", "1");
-    const box = await slider.boundingBox();
-    if (box === null) throw new Error("The slider has no box");
+    const box = await box_of(slider);
     const y = box.y + box.height / 2;
     await page.mouse.move(box.x + 4, y);
     await page.mouse.down();
@@ -451,11 +487,7 @@ test.describe("a word's tip outside an open popover", () => {
     await expect(popover).toBeVisible();
 
     // The mouse rests on a word of another row: its tip opens.
-    const word = page
-      .getByTestId("organization")
-      .getByTestId("tip-trigger")
-      .filter({ hasText: "Internet Society" })
-      .first();
+    const word = owner_word(page);
     await word.hover();
     await expect(shown_tip(page)).toBeVisible();
 
@@ -503,9 +535,7 @@ test.describe("a clipped line's slider", () => {
     const line = page.getByTestId("overflow").last();
     const slider = page.getByTestId("slider").last();
     // Long, so the thumb has room to travel.
-    await line.evaluate((e) => {
-      e.firstElementChild?.append(" ·".repeat(200));
-    });
+    await clip(line, 200);
     const scroll = () => line.evaluate((e) => e.scrollLeft);
     const to = (x: number) =>
       line.evaluate((e, x) => {
@@ -514,12 +544,10 @@ test.describe("a clipped line's slider", () => {
     const max = await line.evaluate((e) => e.scrollWidth - e.clientWidth);
 
     await line.scrollIntoViewIfNeeded();
-    const text = await line.boundingBox();
-    if (text === null) throw new Error("The line has no box");
+    const text = await box_of(line);
     await page.mouse.move(text.x + 4, text.y + 4);
     await expect(slider).toHaveCSS("opacity", "1");
-    const bar = await slider.boundingBox();
-    if (bar === null) throw new Error("The slider has no box");
+    const bar = await box_of(slider);
     const y = bar.y + bar.height / 2;
     const thumb = await slider
       .getByTestId("thumb")
@@ -549,8 +577,7 @@ test.describe("a clipped line's slider", () => {
     await to(0);
     await page.mouse.wheel(0, 40);
     await line.scrollIntoViewIfNeeded();
-    const again = await line.boundingBox();
-    if (again === null) throw new Error("The line has no box");
+    const again = await box_of(line);
     await page.mouse.move(again.x + 4, again.y + 4);
     await page.mouse.wheel(40, 0);
     await expect.poll(scroll).toBe(40);

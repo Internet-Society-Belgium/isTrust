@@ -55,8 +55,6 @@ export function Popover(props: {
   });
 
   const resize = () => {
-    if (!open()) return;
-
     const windowVisibleWidth = window.innerWidth;
     const windowVisibleHeight = window.innerHeight;
 
@@ -94,13 +92,14 @@ export function Popover(props: {
         : windowVisibleHeight - windowMargin - safeY;
 
     const anchorWidth = 16;
-    // The arrow's height, and a pixel between it and the trigger.
-    const anchor_gap = 8 + 1;
+    // A pixel between the arrow and the trigger, and the arrow's height.
+    const trigger_gap = 1;
+    const anchor_gap = 8 + trigger_gap;
     const anchorX = triggerRect.x + triggerRect.width / 2 - anchorWidth / 2;
 
     anchor.style.transform = `rotate(${align === "top" ? "0" : "180"}deg)`;
     anchor.style.left = `${anchorX.toString()}px`;
-    anchor.style.top = `${(align === "top" ? triggerRect.y - anchor_gap : triggerRect.y + triggerRect.height + 1).toString()}px`;
+    anchor.style.top = `${(align === "top" ? triggerRect.y - anchor_gap : triggerRect.y + triggerRect.height + trigger_gap).toString()}px`;
 
     container.style.left = `${safeX.toString()}px`;
     container.style.top = `${(safeY + (align === "top" ? 0 : anchor_gap)).toString()}px`;
@@ -134,7 +133,7 @@ export function Popover(props: {
 
   const closeOnEscape = (event: KeyboardEvent) => {
     // A tip open in it took this Escape (the innermost layer closes first).
-    if (!open() || event.defaultPrevented) return;
+    if (event.defaultPrevented) return;
 
     // Escape closes it and gives the focus back to the trigger.
     if (event.key === "Escape") {
@@ -144,8 +143,6 @@ export function Popover(props: {
   };
 
   const closeOnEvent = (event: Event) => {
-    if (!open()) return;
-
     const target = event.target;
 
     // A tip in it is drawn outside it (`data-tip`): a press on that tip, such
