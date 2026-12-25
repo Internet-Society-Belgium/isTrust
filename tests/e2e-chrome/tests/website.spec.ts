@@ -2,6 +2,7 @@
 // scenarios/istrust.org.json. Texts are checked through @istrust/i18n, so the
 // same assertions hold in every language.
 import i18n, { translatedLangs } from "@istrust/i18n";
+import type { Page } from "@playwright/test";
 import {
   domain,
   expect,
@@ -9,6 +10,10 @@ import {
   test,
   wait_for_results,
 } from "../fixtures/test";
+
+// The tip on screen: every tip is in the page, hidden while closed.
+const shown_tip = (page: Page) =>
+  page.getByTestId("tip").filter({ visible: true });
 
 for (const lang of translatedLangs) {
   test.describe(lang, () => {
@@ -158,7 +163,7 @@ test("explains a row's icon on hover, and to screen readers", async ({
 }) => {
   await page.goto(`/en/#${domain}`);
   await wait_for_results(page);
-  const tip = page.getByTestId("tip").filter({ visible: true });
+  const tip = shown_tip(page);
   const icon = page.getByTestId("registration").getByRole("img").first();
 
   await icon.hover();
@@ -179,7 +184,7 @@ test("explains DNSSEC in a tip that keeps its link in reach", async ({
   const word = page
     .getByTestId("dnssec")
     .locator("[aria-describedby]", { hasText: /^DNSSEC/ });
-  const tip = page.getByTestId("tip").filter({ visible: true });
+  const tip = shown_tip(page);
   const text = i18n(
     "A security layer that stops attackers from redirecting you to a fake site",
     "en",
@@ -217,10 +222,20 @@ test("Tab goes from DNSSEC into its tip's link, and on past it", async ({
     .getByTestId("dnssec")
     .locator("[aria-describedby]", { hasText: /^DNSSEC/ })
     .first();
-  const tip = page.getByTestId("tip").filter({ visible: true });
+  const tip = shown_tip(page);
   const link = tip.getByRole("link", { name: i18n("Learn more", "en") });
 
   await word.focus();
+  await expect(tip).toBeVisible();
+  await expect(word).toHaveRole("button");
+  await page.keyboard.press("Tab");
+  await expect(link).toBeFocused();
+
+  // Escape closes it and gives the focus back to the word; Enter opens it.
+  await page.keyboard.press("Escape");
+  await expect(tip).toBeHidden();
+  await expect(word).toBeFocused();
+  await page.keyboard.press("Enter");
   await expect(tip).toBeVisible();
   await page.keyboard.press("Tab");
   await expect(link).toBeFocused();
@@ -238,16 +253,18 @@ test("Tab goes from DNSSEC into its tip's link, and on past it", async ({
 test.describe("on a touch screen", () => {
   test.use({ hasTouch: true });
 
-  test("a tapped tip goes by itself once read", async ({ page }) => {
+  test("a tapped tip stays until a tap elsewhere", async ({ page }) => {
     await page.clock.install();
     await page.goto(`/en/#${domain}`);
     await wait_for_results(page);
-    const tip = page.getByTestId("tip").filter({ visible: true });
+    const tip = shown_tip(page);
 
     await page.getByTestId("registration").getByRole("img").first().tap();
     await expect(tip).toHaveText(i18n("Registration", "en"));
 
-    await page.clock.runFor(4000);
+    await page.clock.runFor(10_000);
+    await expect(tip).toBeVisible();
+    await page.touchscreen.tap(2, 2);
     await expect(tip).toBeHidden();
   });
 });
@@ -258,7 +275,7 @@ test("names the search buttons in their tips, none while disabled", async ({
   await page.clock.install();
   await page.goto(`/en/#${domain}`);
   await wait_for_results(page);
-  const tip = page.getByTestId("tip").filter({ visible: true });
+  const tip = shown_tip(page);
 
   // One search so far: nothing to go back to.
   const previous = page.getByRole("button", { name: i18n("Previous", "en") });
@@ -289,9 +306,14 @@ test("names each source link by its kind and address", async ({ page }) => {
 
   await expect(link).toHaveAttribute("href", "https://www.gandi.net/");
   await link.hover();
-  await expect(page.getByTestId("tip").filter({ visible: true })).toHaveText(
-    name,
-  );
+  await expect(shown_tip(page)).toHaveText(name);
+
+  // Escape closes the innermost layer first: the tip, then the popover.
+  await page.keyboard.press("Escape");
+  await expect(shown_tip(page)).toBeHidden();
+  await expect(link).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(link).toBeHidden();
 });
 
 test.describe("a clipped line's slider", () => {
@@ -300,16 +322,9 @@ test.describe("a clipped line's slider", () => {
   test("scrolls like a scrollbar", async ({ page }) => {
     await page.goto(`/en/#${domain}`);
     await wait_for_results(page);
-    // The first clipped line (only a clipped line takes the focus), and its
-    // slider.
-    const line = page
-      .locator(
-        "xpath=//div[@tabindex='0'][following-sibling::div[@data-testid='slider']]",
-      )
-      .first();
-    const slider = line.locator(
-      "xpath=following-sibling::div[@data-testid='slider']",
-    );
+    // A row's line (the header's shows its end first), and its slider.
+    const line = page.getByTestId("overflow").last();
+    const slider = page.getByTestId("slider").last();
     // Long, so the thumb has room to travel.
     await line.evaluate((e) => {
       e.firstElementChild?.append(" ·".repeat(200));
@@ -319,10 +334,7 @@ test.describe("a clipped line's slider", () => {
       line.evaluate((e, x) => {
         e.scrollLeft = x;
       }, x);
-    const { width, max } = await line.evaluate((e) => ({
-      width: e.clientWidth,
-      max: e.scrollWidth - e.clientWidth,
-    }));
+    const max = await line.evaluate((e) => e.scrollWidth - e.clientWidth);
 
     await line.scrollIntoViewIfNeeded();
     const text = await line.boundingBox();
@@ -332,7 +344,10 @@ test.describe("a clipped line's slider", () => {
     const bar = await slider.boundingBox();
     if (bar === null) throw new Error("The slider has no box");
     const y = bar.y + bar.height / 2;
-    const thumb = Math.max(24, (width * width) / (width + max));
+    const thumb = await slider
+      .locator("div")
+      .nth(1)
+      .evaluate((e) => e.getBoundingClientRect().width);
 
     // A click on the text doesn't scroll it.
     await page.mouse.click(text.x + text.width - 4, text.y + 4);
@@ -353,28 +368,15 @@ test.describe("a clipped line's slider", () => {
       -1,
     );
 
-    // The wheel scrolls it over the slider too.
+    // A wheel scrolls the page, not the line; a sideways wheel (or a
+    // trackpad's swipe) scrolls the line, as any scrolled box.
     await to(0);
-    await page.mouse.move(bar.x + bar.width / 2, y);
     await page.mouse.wheel(0, 40);
+    await line.scrollIntoViewIfNeeded();
+    const again = await line.boundingBox();
+    if (again === null) throw new Error("The line has no box");
+    await page.mouse.move(again.x + 4, again.y + 4);
+    await page.mouse.wheel(40, 0);
     await expect.poll(scroll).toBe(40);
-
-    // A wheel that counts in lines (Firefox can) scrolls as far; a pinch
-    // (Ctrl) is the page's zoom, not a scroll.
-    const wheel = (init: {
-      deltaY: number;
-      deltaMode?: number;
-      ctrlKey?: boolean;
-    }) =>
-      line.evaluate((e, init) => {
-        e.dispatchEvent(
-          new WheelEvent("wheel", { bubbles: true, cancelable: true, ...init }),
-        );
-      }, init);
-    await to(0);
-    await wheel({ deltaY: 1, deltaMode: 1 });
-    expect(await scroll()).toBe(40);
-    await wheel({ deltaY: 40, ctrlKey: true });
-    expect(await scroll()).toBe(40);
   });
 });

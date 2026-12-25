@@ -133,7 +133,7 @@ How an indicator is shown: highlighted so the user notices it (for example, "reg
 _Avoid_: Warning, error
 
 **Tip**:
-The small box that shows a short text about what it wraps, the same with a mouse, a keyboard or a finger: the name of an icon or a button, or what a word or a value means. A widget, not a kind of statement: a statement of any category may show in a tip.
+The small box that shows a short text about what it wraps, the same with a mouse, a keyboard or a finger: the name of an icon or a button, or what a word or a value means. It stays until the pointer or the focus leaves, Escape, or a press elsewhere. One that holds a link is a toggletip, opened by a button. A widget, not a kind of statement: a statement of any category may show in a tip.
 _Avoid_: Tooltip, hint, `title`
 
 ## Domain

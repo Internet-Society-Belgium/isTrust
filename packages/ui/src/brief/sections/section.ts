@@ -24,7 +24,7 @@ export interface Item<K extends Key<Finding<unknown>>> {
   shows: K;
   // The rules tested on each finding: the first that fires marks the row.
   rules?: RulesReading<K>[];
-  // The title as plain text: the icon's tooltip, and the text while the item
+  // The title as plain text: the icon's tip, and the text while the item
   // has no findings, unless `Description` gives it with markup.
   // eslint-disable-next-line no-unused-vars
   title: (lang: string) => string;

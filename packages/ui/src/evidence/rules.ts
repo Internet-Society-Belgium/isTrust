@@ -3,11 +3,11 @@ import type { RuleId } from "@istrust/rules";
 
 // What a rule says when it fires: its text in the user's language, and where
 // it shows. A banner shows above the brief; on its row, the text explains the
-// value on hover, or replaces it. Its colour is its rule's category.
+// value in a tip, or replaces it. Its colour is its rule's category.
 type Statement = {
   // eslint-disable-next-line no-unused-vars
   text: (lang: string) => string;
-  show: "banner" | "hover" | "text";
+  show: "banner" | "tip" | "text";
 };
 
 // Every rule, in banner order: a banner shows above those after it.
@@ -37,39 +37,39 @@ export const STATEMENTS = {
     text: (lang) => i18n("Individual verified", lang),
   },
   "owner.privacy-organization": {
-    show: "hover",
+    show: "tip",
     text: (lang) => i18n("Organization name should always be public", lang),
   },
   "owner.proxy-organization": {
-    show: "hover",
+    show: "tip",
     text: (lang) => i18n("Used to mask the real owner", lang),
   },
   "owner.proxy-individual": {
-    show: "hover",
+    show: "tip",
     text: (lang) => i18n("Used to mask the real owner", lang),
   },
   "owner.outdated-organization": {
-    show: "hover",
+    show: "tip",
     text: (lang) => i18n("Verified before the current registration", lang),
   },
   "owner.outdated-individual": {
-    show: "hover",
+    show: "tip",
     text: (lang) => i18n("Verified before the current registration", lang),
   },
   "owner.not-confirmed-organization": {
-    show: "hover",
+    show: "tip",
     text: (lang) => i18n("Differs from the verified name", lang),
   },
   "owner.not-confirmed-individual": {
-    show: "hover",
+    show: "tip",
     text: (lang) => i18n("Differs from the verified name", lang),
   },
   "domain.registered-6-months": {
-    show: "hover",
+    show: "tip",
     text: (lang) => i18n("Registered less than 6 months ago", lang),
   },
   "domain.registered-1-year": {
-    show: "hover",
+    show: "tip",
     text: (lang) => i18n("Registered less than 1 year ago", lang),
   },
   "domain.never-visited": {
@@ -77,7 +77,7 @@ export const STATEMENTS = {
     text: (lang) => i18n("Never visited", lang),
   },
   "domain.first-visit-today": {
-    show: "hover",
+    show: "tip",
     text: (lang) => i18n("First visited less than 1 day ago", lang),
   },
   "domain.not-enough-history": {

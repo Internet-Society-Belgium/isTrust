@@ -49,7 +49,7 @@ export function HeaderDomain(props: {
             }
           >
             {(domain) => (
-              <Overflow direction="rtl">
+              <Overflow from="end">
                 <h1>
                   <Show
                     when={domain().absolute.replace(
