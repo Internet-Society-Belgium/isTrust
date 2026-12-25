@@ -291,10 +291,12 @@ export function Tip(
       }}
       onFocusOut={on_focus_out}
       onKeyDown={(event) => {
-        // Its own keys only. A key in the tip (Enter on its link, even in a
-        // nested tip) reaches here too: Solid passes the tip's events on to
-        // where the `Portal` sits.
-        if (event.target !== trigger) return;
+        // Its own keys only, from it or from the line in it (a click focuses
+        // that line). A key in the tip (Enter on its link, even in a nested
+        // tip) reaches here too: Solid passes the tip's events on to where the
+        // `Portal` sits, which is outside `trigger` in the page.
+        if (!(event.target instanceof Node) || !trigger.contains(event.target))
+          return;
         // A toggletip's button opens and closes it.
         if (
           props.kind === "toggletip" &&

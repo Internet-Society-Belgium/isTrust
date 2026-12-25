@@ -15,6 +15,10 @@ import { variants, type Variant } from "./variants";
 
 export { expect };
 
+// The scenario a test replays: the recorded one, changed by its variant.
+const scenario_of = (scenario_domain: string, variant: Variant) =>
+  variants[variant](load_scenario(scenario_domain));
+
 /** The domain of the recorded scenario (scenarios/istrust.org.json). */
 export const domain = "istrust.org";
 
@@ -54,7 +58,7 @@ export const test = base.extend<Options & Fixtures>({
         await use(undefined);
         return;
       }
-      const scenario = variants[variant](load_scenario(scenario_domain));
+      const scenario = scenario_of(scenario_domain, variant);
       await context.clock.setFixedTime(new Date(scenario.recorded_at));
       await seed_random(context);
       const network = await replay_network(context, scenario);
@@ -67,10 +71,13 @@ export const test = base.extend<Options & Fixtures>({
     { auto: true },
   ],
 
-  fake_clock: async ({ context, scenario_domain, variant }, use) => {
+  fake_clock: async ({ context, scenario_domain, variant, live }, use) => {
     await use(async () => {
-      const scenario = variants[variant](load_scenario(scenario_domain));
-      await context.clock.install({ time: new Date(scenario.recorded_at) });
+      // Live: today's date, as the services answer today.
+      const time = live
+        ? undefined
+        : new Date(scenario_of(scenario_domain, variant).recorded_at);
+      await context.clock.install({ time });
     });
   },
 });
