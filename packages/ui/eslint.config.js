@@ -9,7 +9,7 @@ const above = (...layers) => ({
   message: "A layer imports only the layers below it (ADR-0006).",
 });
 // kit and async name lookup's and rules' types (ADR-0006), never their values.
-const findings = {
+const types_only = {
   group: ["@istrust/lookup", "@istrust/rules"],
   message:
     "kit and async import only types from lookup and rules, with `import type`.",
@@ -27,7 +27,7 @@ export default defineConfig([
       "@typescript-eslint/no-restricted-imports": [
         "error",
         {
-          patterns: [findings, above("async", "evidence", "brief")],
+          patterns: [types_only, above("async", "evidence", "brief")],
         },
       ],
     },
@@ -38,7 +38,7 @@ export default defineConfig([
       "no-restricted-imports": "off",
       "@typescript-eslint/no-restricted-imports": [
         "error",
-        { patterns: [findings, above("evidence", "brief")] },
+        { patterns: [types_only, above("evidence", "brief")] },
       ],
     },
   },

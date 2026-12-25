@@ -20,8 +20,8 @@ export function Overflow(props: { from?: "end"; children: JSX.Element }) {
   const [thumb, setThumb] = createSignal({ left: 0, width: 0 });
   const [shown, setShown] = createSignal<boolean>(false);
   const [dragging, setDragging] = createSignal<boolean>(false);
-  // Inside a Tab stop already (a tip's word): that one takes the arrow keys,
-  // and the line is no second Tab stop.
+  // Inside a Tab stop already (a tip's word, a link, a button): that one takes
+  // the arrow keys, and the line is no second Tab stop.
   const [host, setHost] = createSignal<HTMLElement | undefined>();
 
   let root!: HTMLDivElement;
@@ -37,7 +37,7 @@ export function Overflow(props: { from?: "end"; children: JSX.Element }) {
   let scrolled_by_code: number | undefined;
 
   // What takes the focus for the line.
-  const focused = () => host() ?? scroller;
+  const focus_target = () => host() ?? scroller;
   const max = () => scroller.scrollWidth - scroller.clientWidth;
   // One pixel of slack: scrolling can stop a fraction short of the end.
   const clipped = () => max() > 1;
@@ -60,7 +60,10 @@ export function Overflow(props: { from?: "end"; children: JSX.Element }) {
     }
     setShown(true);
     const held =
-      hovered || touched || dragging() || document.activeElement === focused();
+      hovered ||
+      touched ||
+      dragging() ||
+      document.activeElement === focus_target();
     if (!held) hide_delay = setTimeout(() => setShown(false), HIDE_MS);
   };
 
@@ -89,12 +92,14 @@ export function Overflow(props: { from?: "end"; children: JSX.Element }) {
   };
 
   onMount(() => {
-    const stop = root.parentElement?.closest<HTMLElement>("[tabindex='0']");
+    const stop = root.parentElement?.closest<HTMLElement>(
+      "a[href], button, [tabindex='0']",
+    );
     setHost(stop ?? undefined);
     const { signal } = listening;
-    focused().addEventListener("keydown", on_arrow, { signal });
-    focused().addEventListener("focus", reveal, { signal });
-    focused().addEventListener("blur", reveal, { signal });
+    focus_target().addEventListener("keydown", on_arrow, { signal });
+    focus_target().addEventListener("focus", reveal, { signal });
+    focus_target().addEventListener("blur", reveal, { signal });
     resized = new ResizeObserver(follow);
     resized.observe(scroller);
     resized.observe(content);
@@ -240,6 +245,7 @@ export function Overflow(props: { from?: "end"; children: JSX.Element }) {
         {/* In the line's leading, under the descenders: it covers no text. */}
         <div class="bg-border absolute inset-x-0 bottom-0 h-0.5 rounded-full" />
         <div
+          data-testid="thumb"
           class="bg-dimmed group-data-dragging/slider:bg-muted/70 absolute bottom-0 h-0.5 rounded-full transition-colors"
           style={{
             left: `${thumb().left.toString()}px`,

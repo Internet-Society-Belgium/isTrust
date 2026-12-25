@@ -18,17 +18,16 @@ export function link_label(link: string) {
   return (url.hostname.replace(/^www\./, "") + url.pathname).replace(/\/$/, "");
 }
 
-// The kinds of link, most telling first: a source's links show in this order.
-export const LINK_KINDS: lookup.LinkKind[] = [
-  "record",
-  "data",
-  "service",
-  "website",
-];
+// Each kind of link's place, most telling first: a source's links show in
+// this order. A new kind doesn't compile without its place.
+const ORDER: Record<lookup.LinkKind, number> = {
+  record: 0,
+  data: 1,
+  service: 2,
+  website: 3,
+};
 
 // A source's links, most telling kind first; the same kind keeps its order.
 export function by_kind(links: lookup.Link[]) {
-  return [...links].sort(
-    (a, b) => LINK_KINDS.indexOf(a.kind) - LINK_KINDS.indexOf(b.kind),
-  );
+  return [...links].sort((a, b) => ORDER[a.kind] - ORDER[b.kind]);
 }
