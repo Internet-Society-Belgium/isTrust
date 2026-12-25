@@ -355,6 +355,57 @@ test.describe("a clipped name with a tip", () => {
     await expect(line).not.toBeFocused();
     await expect(word).not.toBeFocused();
   });
+
+  test("a word's tip outside an open popover leaves Escape to the popover", async ({
+    page,
+  }) => {
+    await page.goto(`/en/#${domain}`);
+    await wait_for_results(page);
+    const sources = page.getByRole("button", { name: i18n("Sources", "en") });
+    await sources.first().click();
+    const popover = page.getByRole("dialog");
+    await expect(popover).toBeVisible();
+
+    // The mouse rests on a word of another row: its tip opens.
+    const word = page
+      .getByTestId("organization")
+      .getByTestId("tip-trigger")
+      .filter({ hasText: "Internet Society" })
+      .first();
+    await word.hover();
+    await expect(shown_tip(page)).toBeVisible();
+
+    // The focus is in the popover: one Escape closes it, and the tip.
+    await page.keyboard.press("Escape");
+    await expect(popover).toBeHidden();
+    await expect(shown_tip(page)).toBeHidden();
+  });
+});
+
+test("a flag in the Sources popover is a Tab stop that shows its country", async ({
+  page,
+}) => {
+  await page.goto(`/en/#${domain}`);
+  await wait_for_results(page);
+  // The DNSSEC resolvers each have a country.
+  await page
+    .getByTestId("dnssec")
+    .getByRole("button", { name: i18n("Sources", "en") })
+    .first()
+    .click();
+  const flag = page.getByRole("dialog").getByTestId("tip-trigger").first();
+  await expect(flag).toHaveAttribute("role", "img");
+
+  // The popover holds the focus: Tab reaches the flag, which shows its name.
+  for (let i = 0; i < 10; i++) {
+    if (await flag.evaluate((e) => e === document.activeElement)) break;
+    await page.keyboard.press("Tab");
+  }
+  await expect(flag).toBeFocused();
+  await expect(shown_tip(page)).toHaveAttribute(
+    "id",
+    (await flag.getAttribute("aria-labelledby")) ?? "",
+  );
 });
 
 test.describe("a clipped line's slider", () => {

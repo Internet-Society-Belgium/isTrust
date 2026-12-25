@@ -8,6 +8,7 @@ import {
   onMount,
 } from "solid-js";
 import { Portal } from "solid-js/web";
+import { TAB_STOP } from "../focus";
 import { in_view, place_tip } from "./place";
 import { in_triangle } from "./triangle";
 
@@ -28,15 +29,17 @@ export function Tip(props: {
   // the description of what it wraps.
   content: JSX.Element;
   // What the tip is to what it wraps:
-  // - "label": the name of an icon. Opens on tap; no Tab stop (the row's text
-  //   says the same), but screen readers read it as the icon's name.
-  // - "explanation": says what a word or a value means. Opens on tap, takes
-  //   the keyboard focus, and is read as the description.
-  // - "toggletip": an explanation with a link in it (to read more), in reach
-  //   of the pointer and of Tab. What it wraps is a button that opens it.
+  // - "label": the name of an icon, read by screen readers as its name. Opens
+  //   on tap; a Tab stop only when `focusable` (a row's icon is none: the
+  //   row's text says the same).
+  // - "toggletip": what a word or a value means, maybe with a link to read
+  //   more, in reach of the pointer and of Tab. What it wraps is a button
+  //   that opens and closes it, described by it.
   // - "control": the name of a button or link that names itself. Opens on
   //   hover and focus only: a tap runs the control.
-  kind: "label" | "explanation" | "toggletip" | "control";
+  kind: "label" | "toggletip" | "control";
+  // A label nothing else on screen says (a flag's country): a Tab stop.
+  focusable?: boolean;
   // What it wraps is off (a disabled button): no tip.
   disabled?: boolean;
   class?: string;
@@ -55,11 +58,7 @@ export function Tip(props: {
   let pressing = false;
 
   // What can take the focus in the tip, such as a link to read more.
-  const focusables = () => [
-    ...tip.querySelectorAll<HTMLElement>(
-      "a[href], button:not(:disabled), [tabindex]:not([tabindex='-1'])",
-    ),
-  ];
+  const focusables = () => [...tip.querySelectorAll<HTMLElement>(TAB_STOP)];
 
   const show = () => {
     if (props.disabled === true) return;
@@ -81,19 +80,21 @@ export function Tip(props: {
   };
 
   const view = () => ({ width: window.innerWidth, height: window.innerHeight });
-  const popover = () =>
+  const popover_box = () =>
     trigger.closest('[role="dialog"]')?.getBoundingClientRect();
 
   const place = () => {
     const box = trigger.getBoundingClientRect();
+    const window_size = view();
+    const popover = popover_box();
     // Out of view (scrolled away, or on its way in as the focus scrolls to
     // it), what it wraps has no tip to show, until it is back.
-    tip.style.visibility = in_view(box, view(), popover()) ? "" : "hidden";
+    tip.style.visibility = in_view(box, window_size, popover) ? "" : "hidden";
     const { x, y } = place_tip(
       box,
       { width: tip.offsetWidth, height: tip.offsetHeight },
-      view(),
-      popover(),
+      window_size,
+      popover,
     );
     tip.style.left = `${x.toString()}px`;
     tip.style.top = `${y.toString()}px`;
@@ -164,8 +165,13 @@ export function Tip(props: {
       "keydown",
       (event) => {
         if (event.key !== "Escape") return;
-        // Out of view, it is no layer the user sees: Escape goes on.
-        if (tip.style.visibility !== "hidden") event.preventDefault();
+        // Escape goes on to the layer the user is in when the tip is not in
+        // it (a hover outside the popover that has the focus), or out of view.
+        const dialog = document.activeElement?.closest('[role="dialog"]');
+        const innermost =
+          !(dialog instanceof Element) || dialog.contains(trigger);
+        if (innermost && tip.style.visibility !== "hidden")
+          event.preventDefault();
         if (tip.contains(document.activeElement)) trigger.focus();
         hide();
       },
@@ -201,10 +207,13 @@ export function Tip(props: {
 
   // What what it wraps is to screen readers.
   const roles = (): JSX.HTMLAttributes<HTMLSpanElement> => {
-    if (props.kind === "label") return { role: "img", "aria-labelledby": id };
+    if (props.kind === "label")
+      return {
+        role: "img",
+        "aria-labelledby": id,
+        tabIndex: props.focusable === true ? 0 : undefined,
+      };
     if (props.kind === "control") return {};
-    if (props.kind === "explanation")
-      return { tabIndex: 0, "aria-describedby": id };
     return {
       tabIndex: 0,
       role: "button",
@@ -220,15 +229,16 @@ export function Tip(props: {
       data-testid="tip-trigger"
       class={props.class}
       {...roles()}
+      // A mouse or a pen hovers; a finger only taps.
       onPointerEnter={(event) => {
-        if (event.pointerType !== "mouse") return;
+        if (event.pointerType === "touch") return;
         // Back from the tip, or a new hover.
         stop_aiming();
         clearTimeout(timer);
         if (!open()) timer = setTimeout(show, HOVER_MS);
       }}
       onPointerLeave={(event) => {
-        if (event.pointerType !== "mouse") return;
+        if (event.pointerType === "touch") return;
         if (!open()) {
           hide();
           return;
@@ -270,6 +280,7 @@ export function Tip(props: {
         <div
           ref={tip}
           id={id}
+          // A toggletip's is no `tooltip`: it may hold a link.
           role={props.kind === "toggletip" ? undefined : "tooltip"}
           // A `Popover` it sits in keeps open on a press on it.
           data-tip
@@ -281,7 +292,7 @@ export function Tip(props: {
             clearTimeout(timer);
           }}
           onPointerLeave={(event) => {
-            if (event.pointerType === "mouse") hide_in(LEAVE_MS);
+            if (event.pointerType !== "touch") hide_in(LEAVE_MS);
           }}
           onPointerDown={() => {
             pressing = true;
