@@ -45,6 +45,9 @@ export function Tip(props: {
   let trigger!: HTMLSpanElement;
   let tip!: HTMLDivElement;
   let delay: ReturnType<typeof setTimeout> | undefined;
+  // A press on the tip is on its way: Safari and Firefox on macOS don't focus
+  // a clicked link, so the focus leaves for nowhere before the click lands.
+  let pressing = false;
 
   // What can take the focus in the tip, such as a link to read more.
   const focusables = () => [
@@ -64,6 +67,8 @@ export function Tip(props: {
 
   const hide = () => {
     clearTimeout(delay);
+    // A press that ended off the tip.
+    pressing = false;
     setOpen(false);
   };
 
@@ -194,7 +199,7 @@ export function Tip(props: {
         if (event.target.matches(":focus-visible")) show();
       }}
       onFocusOut={(event) => {
-        if (!inside(event.relatedTarget)) hide();
+        if (!pressing && !inside(event.relatedTarget)) hide();
       }}
       onKeyDown={(event) => {
         // Tab goes on into the tip's links, which are drawn elsewhere.
@@ -234,13 +239,18 @@ export function Tip(props: {
           }}
           // A finger on the tip holds it; lifted, it reads on.
           onPointerDown={() => {
+            pressing = true;
             clearTimeout(delay);
           }}
           onPointerUp={(event) => {
+            pressing = false;
             if (event.pointerType !== "mouse") hide_in(reading_time());
           }}
+          onPointerCancel={() => {
+            pressing = false;
+          }}
           onFocusOut={(event) => {
-            if (!inside(event.relatedTarget)) hide();
+            if (!pressing && !inside(event.relatedTarget)) hide();
           }}
           onKeyDown={(event) => {
             // Out of the tip's ends, back to what it wraps, then on as if the

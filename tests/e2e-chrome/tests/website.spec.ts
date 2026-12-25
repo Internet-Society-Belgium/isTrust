@@ -358,5 +358,23 @@ test.describe("a clipped line's slider", () => {
     await page.mouse.move(bar.x + bar.width / 2, y);
     await page.mouse.wheel(0, 40);
     await expect.poll(scroll).toBe(40);
+
+    // A wheel that counts in lines (Firefox can) scrolls as far; a pinch
+    // (Ctrl) is the page's zoom, not a scroll.
+    const wheel = (init: {
+      deltaY: number;
+      deltaMode?: number;
+      ctrlKey?: boolean;
+    }) =>
+      line.evaluate((e, init) => {
+        e.dispatchEvent(
+          new WheelEvent("wheel", { bubbles: true, cancelable: true, ...init }),
+        );
+      }, init);
+    await to(0);
+    await wheel({ deltaY: 1, deltaMode: 1 });
+    expect(await scroll()).toBe(40);
+    await wheel({ deltaY: 40, ctrlKey: true });
+    expect(await scroll()).toBe(40);
   });
 });
