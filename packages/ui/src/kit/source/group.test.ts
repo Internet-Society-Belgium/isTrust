@@ -1,3 +1,4 @@
+import type * as lookup from "@istrust/lookup";
 import { expect, test } from "vitest";
 import { by_kind, link_label, split_sources } from "./group";
 
@@ -32,10 +33,7 @@ test("a link shows as its short address", () => {
 });
 
 test("a source's links come most telling kind first, the same kind in order", () => {
-  const link = (
-    kind: "record" | "data" | "service" | "website",
-    n: number,
-  ) => ({
+  const link = (kind: lookup.LinkKind, n: number) => ({
     href: `https://example.org/${n.toString()}`,
     kind,
   });

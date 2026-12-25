@@ -183,7 +183,8 @@ test("explains DNSSEC in a tip that keeps its link in reach", async ({
   // The word, not the row's icon (its name holds "DNSSEC" too).
   const word = page
     .getByTestId("dnssec")
-    .locator("[aria-describedby]", { hasText: /^DNSSEC/ });
+    .getByTestId("tip-trigger")
+    .filter({ hasText: /^DNSSEC/ });
   const tip = shown_tip(page);
   const text = i18n(
     "A security layer that stops attackers from redirecting you to a fake site",
@@ -220,7 +221,8 @@ test("Tab goes from DNSSEC into its tip's link, and on past it", async ({
   await wait_for_results(page);
   const word = page
     .getByTestId("dnssec")
-    .locator("[aria-describedby]", { hasText: /^DNSSEC/ })
+    .getByTestId("tip-trigger")
+    .filter({ hasText: /^DNSSEC/ })
     .first();
   const tip = shown_tip(page);
   const link = tip.getByRole("link", { name: i18n("Learn more", "en") });
@@ -231,10 +233,15 @@ test("Tab goes from DNSSEC into its tip's link, and on past it", async ({
   await page.keyboard.press("Tab");
   await expect(link).toBeFocused();
 
-  // Escape closes it and gives the focus back to the word; Enter opens it.
+  // Escape closes it and gives the focus back to the word; Enter opens and
+  // closes it, as a toggle button.
   await page.keyboard.press("Escape");
   await expect(tip).toBeHidden();
   await expect(word).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(tip).toBeVisible();
+  await page.keyboard.press("Enter");
+  await expect(tip).toBeHidden();
   await page.keyboard.press("Enter");
   await expect(tip).toBeVisible();
   await page.keyboard.press("Tab");
@@ -329,7 +336,10 @@ test.describe("a clipped name with a tip", () => {
     await page.goto(`/en/#${domain}`);
     await wait_for_results(page);
     const row = page.getByTestId("organization");
-    const word = row.locator("[aria-describedby]").first();
+    const word = row
+      .getByTestId("tip-trigger")
+      .filter({ hasText: "Internet Society" })
+      .first();
     const line = word.getByTestId("overflow");
     // Long, so it is clipped whatever the font.
     await line.evaluate((e) => {
@@ -376,8 +386,7 @@ test.describe("a clipped line's slider", () => {
     if (bar === null) throw new Error("The slider has no box");
     const y = bar.y + bar.height / 2;
     const thumb = await slider
-      .locator("div")
-      .nth(1)
+      .getByTestId("thumb")
       .evaluate((e) => e.getBoundingClientRect().width);
 
     // A click on the text doesn't scroll it.

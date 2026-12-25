@@ -5,6 +5,7 @@ import {
   createUniqueId,
   JSX,
   onCleanup,
+  onMount,
 } from "solid-js";
 import { Portal } from "solid-js/web";
 import { in_view, place_tip } from "./place";
@@ -133,6 +134,18 @@ export function Tip(props: {
   const inside = (node: EventTarget | null) =>
     node instanceof Node && (trigger.contains(node) || tip.contains(node));
 
+  // The focus left for neither what it wraps nor the tip.
+  const on_focus_out = (event: FocusEvent) => {
+    if (!pressing && !inside(event.relatedTarget)) hide();
+  };
+
+  // A tap, a click before the hover's wait, a screen reader's activation. A
+  // control runs instead. On the element itself, not Solid's listener on the
+  // page: iOS Safari sends a tap's click only to an element that listens.
+  onMount(() => {
+    if (props.kind !== "control") trigger.addEventListener("click", show);
+  });
+
   // Turned off while shown: a click on Previous reached the first search.
   createEffect(() => {
     if (props.disabled === true) hide();
@@ -151,7 +164,8 @@ export function Tip(props: {
       "keydown",
       (event) => {
         if (event.key !== "Escape") return;
-        event.preventDefault();
+        // Out of view, it is no layer the user sees: Escape goes on.
+        if (tip.style.visibility !== "hidden") event.preventDefault();
         if (tip.contains(document.activeElement)) trigger.focus();
         hide();
       },
@@ -203,6 +217,7 @@ export function Tip(props: {
   return (
     <span
       ref={trigger}
+      data-testid="tip-trigger"
       class={props.class}
       {...roles()}
       onPointerEnter={(event) => {
@@ -228,17 +243,16 @@ export function Tip(props: {
         // The keyboard's focus only: a tap focuses too, and shows on click.
         if (event.target.matches(":focus-visible")) show();
       }}
-      onFocusOut={(event) => {
-        if (!pressing && !inside(event.relatedTarget)) hide();
-      }}
+      onFocusOut={on_focus_out}
       onKeyDown={(event) => {
-        // A toggletip's button: shown again after Escape.
+        // A toggletip's button opens and closes it.
         if (
           props.kind === "toggletip" &&
           (event.key === "Enter" || event.key === " ")
         ) {
           event.preventDefault();
-          show();
+          if (open()) hide();
+          else show();
           return;
         }
         // Tab goes on into the tip's links, which are drawn elsewhere.
@@ -247,11 +261,6 @@ export function Tip(props: {
         if (first === undefined || event.target !== trigger) return;
         event.preventDefault();
         first.focus();
-      }}
-      onClick={() => {
-        // A tap, a click before the hover's wait, a screen reader's
-        // activation. A control runs instead.
-        if (props.kind !== "control") show();
       }}
     >
       {props.children}
@@ -262,6 +271,8 @@ export function Tip(props: {
           ref={tip}
           id={id}
           role={props.kind === "toggletip" ? undefined : "tooltip"}
+          // A `Popover` it sits in keeps open on a press on it.
+          data-tip
           hidden={!open()}
           data-testid="tip"
           class="bg-popover animate-fade-in fixed z-20 w-max max-w-[min(17rem,calc(100vw-1rem))] rounded-md px-2 py-1 text-left text-[13px] leading-4.5 font-normal wrap-anywhere text-slate-900 shadow-md"
@@ -275,9 +286,7 @@ export function Tip(props: {
           onPointerDown={() => {
             pressing = true;
           }}
-          onFocusOut={(event) => {
-            if (!pressing && !inside(event.relatedTarget)) hide();
-          }}
+          onFocusOut={on_focus_out}
           onKeyDown={(event) => {
             // Out of the tip's ends, back to what it wraps, then on as if the
             // tip were not there.
