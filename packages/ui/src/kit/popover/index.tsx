@@ -8,6 +8,7 @@ import {
   Show,
 } from "solid-js";
 import { Portal } from "solid-js/web";
+import { TIP } from "../focus";
 
 export function Popover(props: {
   trigger: JSX.Element;
@@ -94,17 +95,17 @@ export function Popover(props: {
 
     const anchorWidth = 16;
     // The arrow's height, and a pixel between it and the trigger.
-    const anchor_gap = 8 + 1;
+    const anchorGap = 8 + 1;
     const anchorX = triggerRect.x + triggerRect.width / 2 - anchorWidth / 2;
 
     anchor.style.transform = `rotate(${align === "top" ? "0" : "180"}deg)`;
     anchor.style.left = `${anchorX.toString()}px`;
-    anchor.style.top = `${(align === "top" ? triggerRect.y - anchor_gap : triggerRect.y + triggerRect.height + 1).toString()}px`;
+    anchor.style.top = `${(align === "top" ? triggerRect.y - anchorGap : triggerRect.y + triggerRect.height + 1).toString()}px`;
 
     container.style.left = `${safeX.toString()}px`;
-    container.style.top = `${(safeY + (align === "top" ? 0 : anchor_gap)).toString()}px`;
+    container.style.top = `${(safeY + (align === "top" ? 0 : anchorGap)).toString()}px`;
     container.style.width = `${safeWidth.toString()}px`;
-    container.style.height = `${(safeHeight - anchor_gap).toString()}px`;
+    container.style.height = `${(safeHeight - anchorGap).toString()}px`;
     container.style.alignItems = align === "top" ? "flex-end" : "flex-start";
 
     // Measured where it would be unshifted: a shift from an earlier call
@@ -149,11 +150,10 @@ export function Popover(props: {
 
     // A tip in it is drawn outside it (`data-tip`): a press on that tip, such
     // as to select a link's address, stays in the popover.
-    const in_tip =
-      target instanceof Element && target.closest("[data-tip]") !== null;
+    const inTip = target instanceof Element && target.closest(TIP) !== null;
     if (
       !(target instanceof Node) ||
-      (!trigger.contains(target) && !content.contains(target) && !in_tip)
+      (!trigger.contains(target) && !content.contains(target) && !inTip)
     ) {
       setOpen(false);
     }

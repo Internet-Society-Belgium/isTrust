@@ -18,34 +18,43 @@ const HOVER_MS = 300;
 const AIM_MS = 400;
 // The pointer left the tip itself.
 const LEAVE_MS = 150;
+// The popover a tip may sit in.
+const DIALOG = '[role="dialog"]';
 
 // A short text about what it wraps, the same with a mouse, a keyboard or a
 // finger. Closed, it opens on a hover, on keyboard focus, or on a tap (or a
 // screen reader's activation). Open, it stays until the pointer leaves both it
 // and what it wraps, Escape, a press elsewhere, or the focus leaving both.
 // The pointer can move onto it. A list of things to click goes in a `Popover`.
-export function Tip(props: {
-  // What the tip says: any JSX. Screen readers get its text as the name or
-  // the description of what it wraps.
-  content: JSX.Element;
-  // What the tip is to what it wraps:
-  // - "label": the name of an icon, read by screen readers as its name. Opens
-  //   on tap; a Tab stop only when `focusable` (a row's icon is none: the
-  //   row's text says the same).
-  // - "toggletip": what a word or a value means, maybe with a link to read
-  //   more, in reach of the pointer and of Tab. What it wraps is a button
-  //   that opens and closes it, described by it.
-  // - "control": the name of a button or link that names itself. Opens on
-  //   hover and focus only: a tap runs the control.
-  kind: "label" | "toggletip" | "control";
-  // A label nothing else on screen says (a flag's country): a Tab stop.
-  focusable?: boolean;
-  // What it wraps is off (a disabled button): no tip.
-  disabled?: boolean;
-  class?: string;
-  // What it wraps.
-  children: JSX.Element;
-}) {
+export function Tip(
+  props: {
+    // What the tip says: any JSX. Screen readers get its text as the name or
+    // the description of what it wraps.
+    content: JSX.Element;
+    // What it wraps is off (a disabled button): no tip.
+    disabled?: boolean;
+    class?: string;
+    // What it wraps.
+    children: JSX.Element;
+  } &
+    // What the tip is to what it wraps:
+    // - "label": the name of an icon, read by screen readers as its name. Opens
+    //   on tap; a Tab stop only when `focusable` (a row's icon is none: the
+    //   row's text says the same).
+    // - "toggletip": what a word or a value means, maybe with a link to read
+    //   more, in reach of the pointer and of Tab. What it wraps is a button
+    //   that opens and closes it, described by it.
+    // - "control": the name of a button or link that names itself. Opens on
+    //   hover and focus only: a tap runs the control.
+    (
+      | {
+          kind: "label";
+          // A label nothing else on screen says (a flag's country): a Tab stop.
+          focusable?: boolean;
+        }
+      | { kind: "toggletip" | "control" }
+    ),
+) {
   const [open, setOpen] = createSignal<boolean>(false);
   const id = createUniqueId();
 
@@ -56,6 +65,8 @@ export function Tip(props: {
   // A press on the tip is on its way: Safari and Firefox on macOS don't focus
   // a clicked link, so the focus leaves for nowhere before the click lands.
   let pressing = false;
+  // A hover opened it: a click on what it wraps keeps it open.
+  let by_hover = false;
 
   // What can take the focus in the tip, such as a link to read more.
   const focusables = () => [...tip.querySelectorAll<HTMLElement>(TAB_STOP)];
@@ -71,6 +82,7 @@ export function Tip(props: {
     clearTimeout(timer);
     // A press that ended off the tip.
     pressing = false;
+    by_hover = false;
     setOpen(false);
   };
 
@@ -80,8 +92,7 @@ export function Tip(props: {
   };
 
   const view = () => ({ width: window.innerWidth, height: window.innerHeight });
-  const popover_box = () =>
-    trigger.closest('[role="dialog"]')?.getBoundingClientRect();
+  const popover_box = () => trigger.closest(DIALOG)?.getBoundingClientRect();
 
   const place = () => {
     const box = trigger.getBoundingClientRect();
@@ -140,11 +151,20 @@ export function Tip(props: {
     if (!pressing && !inside(event.relatedTarget)) hide();
   };
 
-  // A tap, a click before the hover's wait, a screen reader's activation. A
-  // control runs instead. On the element itself, not Solid's listener on the
-  // page: iOS Safari sends a tap's click only to an element that listens.
+  // A tap, a click, a screen reader's activation. It opens the tip, or closes a
+  // toggletip it opened. A control runs instead.
+  const on_click = () => {
+    if (props.kind === "toggletip" && open() && !by_hover) {
+      hide();
+      return;
+    }
+    show();
+    by_hover = false;
+  };
+  // On the element itself, not Solid's listener on the page: iOS Safari sends
+  // a tap's click only to an element that listens.
   onMount(() => {
-    if (props.kind !== "control") trigger.addEventListener("click", show);
+    if (props.kind !== "control") trigger.addEventListener("click", on_click);
   });
 
   // Turned off while shown: a click on Previous reached the first search.
@@ -167,10 +187,10 @@ export function Tip(props: {
         if (event.key !== "Escape") return;
         // Escape goes on to the layer the user is in when the tip is not in
         // it (a hover outside the popover that has the focus), or out of view.
-        const dialog = document.activeElement?.closest('[role="dialog"]');
-        const innermost =
+        const dialog = document.activeElement?.closest(DIALOG);
+        const in_focused_layer =
           !(dialog instanceof Element) || dialog.contains(trigger);
-        if (innermost && tip.style.visibility !== "hidden")
+        if (in_focused_layer && tip.style.visibility !== "hidden")
           event.preventDefault();
         if (tip.contains(document.activeElement)) trigger.focus();
         hide();
@@ -235,7 +255,11 @@ export function Tip(props: {
         // Back from the tip, or a new hover.
         stop_aiming();
         clearTimeout(timer);
-        if (!open()) timer = setTimeout(show, HOVER_MS);
+        if (!open())
+          timer = setTimeout(() => {
+            show();
+            by_hover = true;
+          }, HOVER_MS);
       }}
       onPointerLeave={(event) => {
         if (event.pointerType === "touch") return;
@@ -282,7 +306,7 @@ export function Tip(props: {
           id={id}
           // A toggletip's is no `tooltip`: it may hold a link.
           role={props.kind === "toggletip" ? undefined : "tooltip"}
-          // A `Popover` it sits in keeps open on a press on it.
+          // A `Popover` it sits in keeps open on a press on it (`TIP`).
           data-tip
           hidden={!open()}
           data-testid="tip"

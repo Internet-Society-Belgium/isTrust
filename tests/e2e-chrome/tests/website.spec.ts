@@ -257,6 +257,34 @@ test("Tab goes from DNSSEC into its tip's link, and on past it", async ({
   ).toBeNull();
 });
 
+test("a click opens and closes the DNSSEC tip, unless a hover opened it", async ({
+  page,
+}) => {
+  await page.goto(`/en/#${domain}`);
+  await wait_for_results(page);
+  const word = page
+    .getByTestId("dnssec")
+    .getByTestId("tip-trigger")
+    .filter({ hasText: /^DNSSEC/ })
+    .first();
+  const tip = shown_tip(page);
+
+  // A click, as a screen reader's activation, toggles it.
+  await word.click();
+  await expect(tip).toBeVisible();
+  await expect(word).toHaveAttribute("aria-expanded", "true");
+  await word.click();
+  await expect(tip).toBeHidden();
+  await expect(word).toHaveAttribute("aria-expanded", "false");
+
+  // Opened by a hover, a click keeps it.
+  await page.mouse.move(0, 0);
+  await word.hover();
+  await expect(tip).toBeVisible();
+  await word.click();
+  await expect(tip).toBeVisible();
+});
+
 test.describe("on a touch screen", () => {
   test.use({ hasTouch: true });
 
@@ -355,10 +383,12 @@ test.describe("a clipped name with a tip", () => {
     await expect(line).not.toBeFocused();
     await expect(word).not.toBeFocused();
   });
+});
 
-  test("a word's tip outside an open popover leaves Escape to the popover", async ({
-    page,
-  }) => {
+test.describe("a word's tip outside an open popover", () => {
+  test.use({ variant: "proxy" });
+
+  test("leaves Escape to the popover", async ({ page }) => {
     await page.goto(`/en/#${domain}`);
     await wait_for_results(page);
     const sources = page.getByRole("button", { name: i18n("Sources", "en") });
@@ -397,6 +427,7 @@ test("a flag in the Sources popover is a Tab stop that shows its country", async
   await expect(flag).toHaveAttribute("role", "img");
 
   // The popover holds the focus: Tab reaches the flag, which shows its name.
+  // The flag comes within the first few Tab stops; 10 bounds the loop.
   for (let i = 0; i < 10; i++) {
     if (await flag.evaluate((e) => e === document.activeElement)) break;
     await page.keyboard.press("Tab");
@@ -467,6 +498,12 @@ test.describe("a clipped line's slider", () => {
     const again = await line.boundingBox();
     if (again === null) throw new Error("The line has no box");
     await page.mouse.move(again.x + 4, again.y + 4);
+    await page.mouse.wheel(40, 0);
+    await expect.poll(scroll).toBe(40);
+
+    // Over the slider too, which sits beside the line.
+    await to(0);
+    await page.mouse.move(again.x + 4, again.y + again.height + 1);
     await page.mouse.wheel(40, 0);
     await expect.poll(scroll).toBe(40);
   });
