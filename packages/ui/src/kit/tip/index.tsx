@@ -7,7 +7,7 @@ import {
   onCleanup,
 } from "solid-js";
 import { Portal } from "solid-js/web";
-import { place_tip } from "./place";
+import { in_view, place_tip } from "./place";
 import { in_triangle } from "./triangle";
 
 // A hover shows the tip after this.
@@ -79,12 +79,20 @@ export function Tip(props: {
     timer = setTimeout(hide, ms);
   };
 
+  const view = () => ({ width: window.innerWidth, height: window.innerHeight });
+  const popover = () =>
+    trigger.closest('[role="dialog"]')?.getBoundingClientRect();
+
   const place = () => {
+    const box = trigger.getBoundingClientRect();
+    // Out of view (scrolled away, or on its way in as the focus scrolls to
+    // it), what it wraps has no tip to show, until it is back.
+    tip.style.visibility = in_view(box, view(), popover()) ? "" : "hidden";
     const { x, y } = place_tip(
-      trigger.getBoundingClientRect(),
+      box,
       { width: tip.offsetWidth, height: tip.offsetHeight },
-      { width: window.innerWidth, height: window.innerHeight },
-      trigger.closest('[role="dialog"]')?.getBoundingClientRect(),
+      view(),
+      popover(),
     );
     tip.style.left = `${x.toString()}px`;
     tip.style.top = `${y.toString()}px`;
@@ -132,6 +140,7 @@ export function Tip(props: {
 
   // Only while it is open, the page closes it (Escape, a press elsewhere) and
   // moves it (focus scrolls what it reaches into view, the window resizes).
+  // A press on the tip ends wherever it is released.
   createEffect(() => {
     if (!open()) return;
     const listening = new AbortController();
@@ -155,6 +164,11 @@ export function Tip(props: {
       },
       { passive: true, signal },
     );
+    const released = () => {
+      pressing = false;
+    };
+    for (const type of ["pointerup", "pointercancel"])
+      document.addEventListener(type, released, { capture: true, signal });
     document.addEventListener("scroll", place, {
       capture: true,
       passive: true,
@@ -260,12 +274,6 @@ export function Tip(props: {
           }}
           onPointerDown={() => {
             pressing = true;
-          }}
-          onPointerUp={() => {
-            pressing = false;
-          }}
-          onPointerCancel={() => {
-            pressing = false;
           }}
           onFocusOut={(event) => {
             if (!pressing && !inside(event.relatedTarget)) hide();

@@ -34,3 +34,20 @@ export function place_tip(
     ),
   };
 }
+
+// Some of `trigger` is in the window, and in the popover it sits in (which
+// scrolls its own content). Out of them, its tip has nothing to point at.
+export function in_view(trigger: Box, view: Size, popover?: Box): boolean {
+  const area = popover ?? {
+    top: 0,
+    bottom: view.height,
+    left: 0,
+    right: view.width,
+  };
+  return (
+    trigger.bottom > Math.max(0, area.top) &&
+    trigger.top < Math.min(view.height, area.bottom) &&
+    trigger.right > Math.max(0, area.left) &&
+    trigger.left < Math.min(view.width, area.right)
+  );
+}
