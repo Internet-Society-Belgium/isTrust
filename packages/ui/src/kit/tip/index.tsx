@@ -8,7 +8,6 @@ import {
   onMount,
 } from "solid-js";
 import { createOverlay, pressing_in } from "../overlay";
-import { in_view, place } from "../place";
 import { initial, step, TipEffect, TipEvent } from "./policy";
 import { on_the_way_to } from "./triangle";
 
@@ -103,28 +102,6 @@ export function Tip(
     }
   };
 
-  // Centred under what it wraps, or over it when it doesn't fit below and
-  // there is more room above; never past the window's edges, nor the sides
-  // of the popover it sits in when it fits between them.
-  const place_tip = (popover?: DOMRect) => {
-    const box = trigger.getBoundingClientRect();
-    const window_size = {
-      width: window.innerWidth,
-      height: window.innerHeight,
-    };
-    // Out of view (scrolled away, or on its way in as the focus scrolls to
-    // it), what it wraps has no tip to show, until it is back.
-    tip.style.visibility = in_view(box, window_size, popover) ? "" : "hidden";
-    const { x, y } = place(
-      box,
-      { width: tip.offsetWidth, height: tip.offsetHeight },
-      window_size,
-      { margin: MARGIN, gap: GAP, within: popover },
-    );
-    tip.style.left = `${x.toString()}px`;
-    tip.style.top = `${y.toString()}px`;
-  };
-
   // Leaving what it wraps for the tip, the pointer crosses a gap, often
   // diagonally. While it moves inside the triangle from where it left to the
   // tip's near edge, it is on its way.
@@ -141,13 +118,18 @@ export function Tip(
     tip.querySelector(":focus-visible") !== null;
 
   // While it is open, Escape and a press elsewhere close it, and the page
-  // moves it (focus scrolls what it reaches into view, the window resizes).
+  // moves it (focus scrolls what it reaches into view, the window resizes):
+  // centred under what it wraps, or over it when it doesn't fit below and
+  // there is more room above; never past the window's edges, nor the sides
+  // of the popover it sits in when it fits between them. Out of view, what
+  // it wraps has no tip to show, until it is back.
   createOverlay(open, {
     trigger: () => trigger,
     box: () => tip,
-    place: place_tip,
+    placement: { margin: MARGIN, gap: GAP },
+    size: () => ({ width: tip.offsetWidth, height: tip.offsetHeight }),
+    hide_out_of_view: true,
     tip: true,
-    escapable: () => tip.style.visibility !== "hidden",
     close: (reason) => {
       dispatch(
         reason === "escape"

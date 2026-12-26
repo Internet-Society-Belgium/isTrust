@@ -17,6 +17,7 @@ const overlay = (
     closed.push(name);
   },
   escapable: () => escapable,
+  in_box: (node: unknown) => nodes.includes(node as string),
 });
 
 // A popover (button `button`, content `content`) with a tip on `word` in it.
@@ -132,5 +133,14 @@ describe("overlays", () => {
     tip.remove();
     page.press("page", "page");
     expect(closed).toEqual(["popover"]);
+  });
+
+  it("finds what is in an overlay opened from where it is asked", () => {
+    const { page, tip } = popover_with_tip();
+    const in_content = (anchor: unknown) => anchor === "word";
+    expect(page.in_overlay("tip", in_content)).toBe(true);
+    expect(page.in_overlay("word", in_content)).toBe(false);
+    tip.remove();
+    expect(page.in_overlay("tip", in_content)).toBe(false);
   });
 });

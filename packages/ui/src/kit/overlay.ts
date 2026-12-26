@@ -1,5 +1,6 @@
 /* global AbortController, document, window */
-import { createEffect, onCleanup, type Accessor } from "solid-js";
+import { createEffect, createSignal, onCleanup, type Accessor } from "solid-js";
+import { in_view, place, type Place, type PlaceOptions } from "./place";
 
 // Overlays (`CONTEXT.md`): what Escape or a press elsewhere closes, a popover
 // or a tip, drawn in the top layer. They nest: a tip in a popover is its
@@ -15,6 +16,9 @@ export type OverlayOptions = {
   // Its nodes, its anchor included, and those of any overlay nested in it.
   // eslint-disable-next-line no-unused-vars
   contains(node: unknown): boolean;
+  // Its box's nodes, those of any overlay nested in it too, not its anchor.
+  // eslint-disable-next-line no-unused-vars
+  in_box?(node: unknown): boolean;
   // Escape or a press elsewhere. The owner closes it, and gives the focus
   // back on Escape when it wants.
   // eslint-disable-next-line no-unused-vars
@@ -122,6 +126,15 @@ export function create_overlays() {
       return target !== undefined;
     },
 
+    // `node` is in the box of an open overlay that opened from what `from`
+    // says (a slider's area): what is in it in the page, not on screen.
+    // eslint-disable-next-line no-unused-vars
+    in_overlay(node: unknown, from: (anchor: unknown) => boolean): boolean {
+      return open.some(
+        (overlay) => from(overlay.anchor) && overlay.in_box?.(node) === true,
+      );
+    },
+
     // A press that starts and ends outside an overlay, and outside any
     // nested in it, closes it: as the browser's light dismiss, a drag out of
     // it keeps it.
@@ -144,6 +157,13 @@ let down: EventTarget | null = null;
 // A press that started in `node` is on its way.
 export const pressing_in = (node: Node) =>
   down instanceof Node && node.contains(down);
+
+// `node` is in a tip or a popover that opened from in `area`.
+export const in_overlay = (node: unknown, area: Node) =>
+  page.in_overlay(
+    node,
+    (anchor) => anchor instanceof Node && area.contains(anchor),
+  );
 
 // Opens an overlay on the page: Escape and presses elsewhere close it.
 function open_overlay(overlay: OverlayOptions): OverlayHandle {
@@ -185,10 +205,7 @@ function open_overlay(overlay: OverlayOptions): OverlayHandle {
   return page.open(overlay);
 }
 
-export type CreateOverlayOptions = Pick<
-  OverlayOptions,
-  "close" | "escapable" | "tip"
-> & {
+export type CreateOverlayOptions = Pick<OverlayOptions, "close" | "tip"> & {
   // What it opens from (what a tip wraps, a popover's button), and the box
   // drawn in the top layer (`popover="manual"`), mounted while it is open,
   // right after it in the page.
@@ -197,46 +214,68 @@ export type CreateOverlayOptions = Pick<
   // What an overlay nested in it keeps within: the box, unless it is wider
   // than what it shows (a popover's box is the window, for its arrow).
   area?: () => HTMLElement;
-  // Puts the box in place, within the parent's area when it is nested: on
-  // open, on any scroll, a box's inside the page too, and on resize.
-  // eslint-disable-next-line no-unused-vars
-  place(parent?: DOMRect): void;
+  // Where the box goes (`place`); a nested one keeps within its parent's
+  // area.
+  placement: Omit<PlaceOptions, "within">;
+  // What is placed, measured each time it is placed.
+  size(): { width: number; height: number };
+  // Hidden while what it opens from is out of view (scrolled away, or on its
+  // way in as the focus scrolls to it), and Escape passes it by: it has
+  // nothing to point at. A popover stays, as the focus may be in it.
+  hide_out_of_view?: boolean;
 };
 
-// An overlay, while `open()` holds: in the top layer, in place, and closed by
-// Escape and presses elsewhere.
+// An overlay, while `open()` holds: in the top layer, in place (on open, on
+// any scroll, a box's inside the page too, and on resize), and closed by
+// Escape and presses elsewhere. It gives where it last placed the box (for
+// an arrow), while open.
 export function createOverlay(
   open: Accessor<boolean>,
   options: CreateOverlayOptions,
-) {
+): Accessor<Place | undefined> {
+  const [placed, setPlaced] = createSignal<Place>();
   createEffect(() => {
     if (!open()) return;
     const trigger = options.trigger();
     const box = options.box();
+    let shown = true;
     const opened = open_overlay({
       close: options.close,
-      escapable: options.escapable,
+      escapable: () => shown,
       tip: options.tip,
       anchor: trigger,
       area: options.area?.() ?? box,
       contains: (node) =>
         node instanceof Node && (trigger.contains(node) || box.contains(node)),
+      in_box: (node) => node instanceof Node && box.contains(node),
     });
 
-    const place = () => {
+    const place_box = () => {
       const area = opened.parent()?.area;
-      options.place(
-        area instanceof Element ? area.getBoundingClientRect() : undefined,
-      );
+      const within =
+        area instanceof Element ? area.getBoundingClientRect() : undefined;
+      const from = trigger.getBoundingClientRect();
+      const view = { width: window.innerWidth, height: window.innerHeight };
+      if (options.hide_out_of_view === true) {
+        shown = in_view(from, view, within);
+        box.style.visibility = shown ? "" : "hidden";
+      }
+      const at = place(from, options.size(), view, {
+        ...options.placement,
+        within,
+      });
+      box.style.left = `${at.x.toString()}px`;
+      box.style.top = `${at.y.toString()}px`;
+      setPlaced(at);
     };
     box.showPopover();
-    place();
+    place_box();
 
     const listening = new AbortController();
     const { signal } = listening;
     // Only `window` receives `resize`.
-    window.addEventListener("resize", place, { passive: true, signal });
-    document.addEventListener("scroll", place, {
+    window.addEventListener("resize", place_box, { passive: true, signal });
+    document.addEventListener("scroll", place_box, {
       capture: true,
       passive: true,
       signal,
@@ -245,7 +284,9 @@ export function createOverlay(
     onCleanup(() => {
       opened.remove();
       listening.abort();
+      setPlaced(undefined);
       if (box.matches(":popover-open")) box.hidePopover();
     });
   });
+  return placed;
 }
