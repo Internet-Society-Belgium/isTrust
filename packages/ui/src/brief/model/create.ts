@@ -1,7 +1,7 @@
+import type { BriefEnv } from "@/brief/env";
+import { sections } from "@/brief/sections";
 import { Accessor } from "solid-js";
-import { sections } from "../sections";
 import { checks } from "./checks";
-import type { BriefEnv } from "./env";
 import { run_checks } from "./run";
 
 export type BriefModel = ReturnType<typeof createBrief>;

@@ -1,4 +1,4 @@
-import { Translations } from "../types";
+import { Translations } from "@/types";
 
 export const fr: Translations = {
   "# day ago": "il y a # jour",
@@ -17,6 +17,8 @@ export const fr: Translations = {
   "# months ago": "il y a # mois",
   "# year ago": "il y a # an",
   "# years ago": "il y a # ans",
+  "A security layer that stops attackers from redirecting you to a fake site":
+    "Une couche de sécurité qui empêche des attaquants de vous rediriger vers un faux site",
   "Also available on": "Aussi disponible sur",
   "Also stated by": "Également indiqué par",
   "Analyze audio": "Analyser l'audio",
@@ -31,6 +33,7 @@ export const fr: Translations = {
   "Browser doesn't share history": "Historique non partagé par le navigateur",
   Configuring: "Configuration",
   "Country of residence": "Pays de résidence",
+  Data: "Données",
   "Differs from the verified name": "Diffère du nom vérifié",
   Domain: "Domaine",
   "Domain name": "Nom de domaine",
@@ -52,6 +55,7 @@ export const fr: Translations = {
     "Connu pour fournir des e-mails jetables",
   "Known to redirect to another domain":
     "Connu pour rediriger vers un autre domaine",
+  "Learn more": "En savoir plus",
   Legal: "Légal",
   "Legal mention": "Mentions légales",
   "Legitimacy formally verified": "Légitimité formellement vérifiée",
@@ -82,14 +86,16 @@ export const fr: Translations = {
   "Protected with": "Protégé par",
   "Protection with": "Protection avec",
   "Read locally from this browser": "Lu localement dans ce navigateur",
+  Record: "Fiche",
+  Refresh: "Actualiser",
   Registered: "Enregistré",
   "Registered less than 1 year ago": "Enregistré il y a moins de 1 an",
   "Registered less than 6 months ago": "Enregistré il y a moins de 6 mois",
   Registration: "Enregistrement",
-  Reload: "Recharger",
   "Scientific research": "Recherche scientifique",
+  Search: "Rechercher",
+  Service: "Service",
   Sources: "Sources",
-  Submit: "Soumettre",
   "Supported by": "Soutenu par",
   "The tool was improved with concepts developed in the context of a master thesis in the field of cyber security":
     "L'outil a été amélioré grâce à des concepts développés dans le cadre d'un mémoire de master dans le domaine de la cybersécurité",
@@ -107,6 +113,7 @@ export const fr: Translations = {
   Visit: "Visite",
   Visited: "Visité",
   "Watch the video to learn more": "Regardez la vidéo pour en savoir plus",
+  Website: "Site web",
   "What set us apart": "Ce qui nous distingue",
   "Which personal data do we process":
     "Quelles sont les données personnelles que nous traitons ?",
@@ -122,4 +129,11 @@ export const fr: Translations = {
     "est géré par Internet Society Chapter Belgium vzw/asbl (association sans but lucratif)",
   "less than 1 day a year": "moins d'un jour par an",
   now: "maintenant",
+  "Empty URL or domain name": "URL ou nom de domaine vide",
+  "IP addresses are not supported":
+    "Les adresses IP ne sont pas prises en charge",
+  "Invalid TLD": "Extension de domaine invalide",
+  "Invalid URL or domain name": "URL ou nom de domaine invalide",
+  "Invalid domain name": "Nom de domaine invalide",
+  "No TLD": "Aucune extension de domaine",
 };

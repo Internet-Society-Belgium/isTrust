@@ -1,18 +1,8 @@
+import { memory_cache } from "@/utils/cache/memory";
 import { expect, test } from "vitest";
 import { get_data } from ".";
-import { Cache } from "../../type";
 
-/* eslint-disable @typescript-eslint/require-await */
-let store: Record<string, string> = {};
-const cache: Cache = {
-  set: async (key: string, value: string) => {
-    store[key] = value;
-  },
-  get: async (key: string) => store[key],
-  clear: async () => {
-    store = {};
-  },
-};
+const cache = memory_cache();
 
 test("istrust.org", async () => {
   const data = await get_data("istrust.org", cache);

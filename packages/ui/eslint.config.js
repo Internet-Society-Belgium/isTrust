@@ -1,46 +1,68 @@
 import solidConfig from "@istrust/eslint-config/solid";
-import typescriptonfig from "@istrust/eslint-config/typescript";
+import typescriptConfig, {
+  parent_imports,
+} from "@istrust/eslint-config/typescript";
 import { defineConfig } from "eslint/config";
 
-// The layers of `src` (ADR-0006): kit ← async, and kit ← evidence ← brief. A
-// layer may not import the layers above it, wherever the importing file sits.
-const above = (...layers) => ({
-  group: layers.flatMap((layer) => [`**/${layer}`, `**/${layer}/**`]),
-  message: "A layer imports only the layers below it (ADR-0006).",
+// ADR-0007: a folder may not import the folders above it.
+const above = (...folders) => ({
+  group: folders.flatMap((folder) => [`@/${folder}`, `@/${folder}/**`]),
+  message: "A folder imports only the folders below it (ADR-0007).",
 });
-const findings = {
+const types_only = {
   group: ["@istrust/lookup", "@istrust/rules"],
-  message: "kit and async components take plain props, not findings.",
+  message:
+    "shell, brief/parts and brief/state import only types from lookup and rules, with `import type`.",
+  allowTypeImports: true,
 };
+const generic = {
+  group: ["@istrust/*"],
+  message: "kit is generic: its labels come in props (ADR-0007).",
+};
+const restrict = (files, patterns, ignores = []) => ({
+  files,
+  ignores,
+  rules: {
+    "no-restricted-imports": [
+      "error",
+      { patterns: [parent_imports, ...patterns] },
+    ],
+  },
+});
+// Its TypeScript twin tells a type import from a value one.
+const restrict_types = (files, patterns) => ({
+  files,
+  rules: {
+    "no-restricted-imports": "off",
+    "@typescript-eslint/no-restricted-imports": [
+      "error",
+      { patterns: [parent_imports, types_only, ...patterns] },
+    ],
+  },
+});
+
+const brief_above_state = ["evidence", "sections", "model", "view"].map(
+  (folder) => `brief/${folder}`,
+);
 
 export default defineConfig([
-  ...typescriptonfig,
+  ...typescriptConfig,
   ...solidConfig,
-  {
-    files: ["src/kit/**"],
-    rules: {
-      "no-restricted-imports": [
-        "error",
-        { patterns: [findings, above("async", "evidence", "brief")] },
-      ],
-    },
-  },
-  {
-    files: ["src/async/**"],
-    rules: {
-      "no-restricted-imports": [
-        "error",
-        { patterns: [findings, above("evidence", "brief")] },
-      ],
-    },
-  },
-  {
-    files: ["src/evidence/**"],
-    rules: {
-      "no-restricted-imports": [
-        "error",
-        { patterns: [above("async", "brief")] },
-      ],
-    },
-  },
+  restrict(["src/kit/**"], [generic, above("shell", "brief")]),
+  restrict_types(["src/shell/**"], [above("brief")]),
+  restrict_types(
+    ["src/brief/parts/**"],
+    [above("brief/state", ...brief_above_state)],
+  ),
+  restrict_types(["src/brief/state/**"], [above(...brief_above_state)]),
+  restrict(
+    ["src/brief/evidence/**"],
+    [above("brief/state", "brief/sections", "brief/model", "brief/view")],
+  ),
+  restrict(
+    ["src/brief/sections/**"],
+    [above("brief/model", "brief/view")],
+    ["**/*.test.ts"],
+  ),
+  restrict(["src/brief/model/**"], [above("brief/view")]),
 ]);

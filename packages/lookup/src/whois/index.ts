@@ -1,5 +1,5 @@
-import { Cache } from "../type";
-import { user_error } from "../utils/error";
+import { Cache } from "@/type";
+import { user_error } from "@/utils/error";
 import * as api from "./api";
 import * as rdap from "./rdap";
 

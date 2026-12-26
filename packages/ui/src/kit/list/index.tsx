@@ -1,14 +1,12 @@
+import { IconCornerDownRight } from "@/kit/icon";
+import { Overflow } from "@/kit/overflow";
 import { Accessor, Index, JSX, Show } from "solid-js";
-import { IconCornerDownRight } from "../icon";
-import { Overflow } from "../overflow";
 
 // Rows are kept by position: when an item changes, its row updates in place
 // (an open popover stays open) instead of being drawn again.
 export function List<T extends unknown[]>(props: {
   each: T;
-  // eslint-disable-next-line no-unused-vars
   children: (item: Accessor<T[number]>, index: number) => JSX.Element;
-  // eslint-disable-next-line no-unused-vars
   suffix?: (item: Accessor<T[number]>) => JSX.Element;
 }) {
   return (

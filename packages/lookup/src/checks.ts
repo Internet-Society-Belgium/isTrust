@@ -120,8 +120,6 @@ export const checks = {
   }),
 } as const;
 
-// Reads the visits to a domain (ADR-0004), as dates in ISO 8601, and names
-// where they come from: the browser, as the visits' source.
 export interface VisitReader {
   browser: string;
   read: (domain: string) => Promise<string[]>;

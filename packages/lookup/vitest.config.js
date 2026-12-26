@@ -5,6 +5,7 @@ import { defineConfig } from "vitest/config";
 //   throw, so a test that reaches the network fails instead of passing by luck.
 // - `live`: `*.live.test.ts`, calls the real services.
 export default defineConfig({
+  resolve: { tsconfigPaths: true },
   test: {
     testTimeout: 2 * 60 * 1000,
     setupFiles: ["./vitest.setup.ts"],

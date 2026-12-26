@@ -20,6 +20,7 @@ import {
   same,
   verification_rank,
   type Cache,
+  type DomainNames,
   type Finding,
   type Label,
   type LabelId,
@@ -43,6 +44,7 @@ export type {
   Finding,
   OwnerFinding,
   Source,
+  DomainNames,
   Link,
   LinkKind,
   OwnerSource,
@@ -67,7 +69,10 @@ export {
   keys,
 };
 
-export async function get_domain(query: string, cache: Cache) {
+export async function get_domain(
+  query: string,
+  cache: Cache,
+): Promise<DomainNames> {
   const absolute = parse_domain(query);
 
   const effective = await psl.get_effective_domain(absolute, cache);

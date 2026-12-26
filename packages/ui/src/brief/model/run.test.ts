@@ -1,9 +1,9 @@
 /* global setTimeout */
+import type { AnyCheck } from "@/brief/sections/section";
+import { item_state } from "@/brief/state/state";
 import * as lookup from "@istrust/lookup";
 import { createRoot, createSignal } from "solid-js";
 import { expect, test } from "vitest";
-import { item_state } from "../../async/state";
-import type { AnyCheck } from "../sections/section";
 import { by_arrival, run_checks } from "./run";
 
 const { keys } = lookup;
@@ -22,7 +22,6 @@ const env: lookup.Env = { cache, canBypassCORS: false };
 
 // A check of the owner's organization that answers when the test says so.
 function held(id: string) {
-  // eslint-disable-next-line no-unused-vars
   const answers: Array<(value: string[] | Error) => void> = [];
   const check: AnyCheck = {
     id,
@@ -202,7 +201,6 @@ test("a key no check declares is unavailable, and no query is idle", async () =>
 });
 
 test("the rules' registration is pending until a check gives it", async () => {
-  // eslint-disable-next-line no-unused-vars
   let answer: (value: string[]) => void = () => undefined;
   const whois: AnyCheck = {
     id: "whois",
@@ -235,4 +233,37 @@ test("the rules' registration is pending until a check gives it", async () => {
   await tick();
   expect(none.model.context().registered).toBeUndefined();
   none.dispose();
+});
+
+test("the domain is idle without a query, and loading while it resolves", async () => {
+  const b = brief([], undefined);
+  expect(b.model.domain_state()).toStrictEqual({ state: "idle" });
+
+  b.setText("example.org");
+  expect(b.model.domain_state()).toStrictEqual({ state: "loading" });
+  await tick();
+  expect(b.model.domain_state()).toStrictEqual({ state: "ready", more: false });
+  b.dispose();
+});
+
+test("an invalid domain fails as the user's mistake, named for the report", async () => {
+  const b = brief([], "not a domain");
+  await tick();
+  expect(b.model.domain_state()).toMatchObject({
+    state: "error",
+    check: "domain",
+    error: { name: "UserError" },
+  });
+  b.dispose();
+});
+
+test("a reload keeps the domain on screen while it resolves again", async () => {
+  const b = brief([], "example.org");
+  await tick();
+  b.model.reload();
+  expect(b.model.domain_state()).toStrictEqual({ state: "ready", more: true });
+  expect(b.model.names()?.effective).toBe("example.org");
+  await tick();
+  expect(b.model.domain_state()).toStrictEqual({ state: "ready", more: false });
+  b.dispose();
 });

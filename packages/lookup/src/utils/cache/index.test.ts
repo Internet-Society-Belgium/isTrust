@@ -1,6 +1,6 @@
+import { test_cache } from "@/test_cache";
 import { afterEach, expect, test, vi } from "vitest";
 import { releaseMutex, waitMutex } from ".";
-import { test_cache } from "../../test_cache";
 
 const KEY = "list#loading";
 

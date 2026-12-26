@@ -1,17 +1,25 @@
+import { createOverlay } from "@/kit/dom/overlay";
+import { Slider } from "@/kit/slider";
+import { Tip } from "@/kit/tip";
 import {
+  createEffect,
   createSignal,
   createUniqueId,
   JSX,
-  onCleanup,
-  onMount,
   Show,
 } from "solid-js";
-import { isServer, Portal } from "solid-js/web";
+
+const MARGIN = 20;
+const ARROW_WIDTH = 16;
+const ARROW_HEIGHT = 8;
+const ARROW_INSET = 10;
+const BUTTON_GAP = 1;
+// 15rem less its padding.
+const MAX_HEIGHT = 236;
 
 export function Popover(props: {
   trigger: JSX.Element;
   triggerClass?: string;
-  // Names the trigger and the dialog for screen readers.
   label: string;
   children: JSX.Element;
 }) {
@@ -19,201 +27,119 @@ export function Popover(props: {
   const id = createUniqueId();
 
   let trigger!: HTMLButtonElement;
-  let container!: HTMLDivElement;
-  let anchor!: HTMLDivElement;
+  let box!: HTMLDivElement;
+  let panel!: HTMLDivElement;
+  let arrow!: HTMLDivElement;
   let content!: HTMLDivElement;
 
-  onMount(() => {
-    // Only `window` receives `resize`.
-    window.addEventListener("resize", resize, { passive: true });
-    document.addEventListener("scroll", resize, { passive: true });
-
-    document.addEventListener("keydown", closeOnEscape, { passive: true });
-    document.addEventListener("pointerdown", closeOnEvent, {
-      passive: true,
-    });
-    // An open popover holds the focus: focus leaving it closes it.
-    document.addEventListener("focus", closeOnEvent, {
-      capture: true,
-      passive: true,
-    });
+  const placed = createOverlay(open, {
+    trigger: () => trigger,
+    box: () => box,
+    area: () => content,
+    placement: {
+      margin: MARGIN,
+      gap: ARROW_HEIGHT + BUTTON_GAP,
+      centre: "window",
+      arrow: { width: ARROW_WIDTH, inset: ARROW_INSET },
+    },
+    // Read without writing: a write would reset where it was scrolled to.
+    size: () => ({
+      width: panel.offsetWidth,
+      height: Math.min(
+        content.scrollHeight + content.offsetHeight - content.clientHeight,
+        MAX_HEIGHT,
+      ),
+    }),
+    close: (reason) => {
+      const focus_in = content.contains(document.activeElement);
+      setOpen(false);
+      if (reason === "escape" && focus_in) trigger.focus();
+    },
   });
 
-  onCleanup(() => {
-    window.removeEventListener("resize", resize);
-    document.removeEventListener("scroll", resize);
-
-    document.removeEventListener("keydown", closeOnEscape);
-    document.removeEventListener("pointerdown", closeOnEvent);
-    document.removeEventListener("focus", closeOnEvent, { capture: true });
+  createEffect(() => {
+    const at = placed();
+    if (at === undefined) return;
+    content.style.maxHeight = `${at.height.toString()}px`;
+    arrow.style.left = `${(at.arrow - at.x).toString()}px`;
+    arrow.style.top = at.below ? `-${ARROW_HEIGHT.toString()}px` : "100%";
+    arrow.style.transform = `rotate(${at.below ? "180" : "0"}deg)`;
+    panel.style.opacity = "1";
   });
-
-  const resize = () => {
-    if (isServer || !open()) return;
-
-    const windowVisibleWidth = window.innerWidth;
-    const windowVisibleHeight = window.innerHeight;
-
-    const triggerVisibleRect = trigger.getBoundingClientRect();
-
-    const triggerRect = {
-      y: triggerVisibleRect.y + window.scrollY,
-      x: triggerVisibleRect.x + window.scrollX,
-      width: triggerVisibleRect.width,
-      height: triggerVisibleRect.height,
-    };
-
-    const windowMargin = 20;
-
-    const triggerVisibleHeightProportion =
-      triggerVisibleRect.y / windowVisibleHeight;
-
-    const align = triggerVisibleHeightProportion < 0.5 ? "bottom" : "top";
-
-    const arrowMargin = 10;
-
-    const safeX = Math.min(triggerRect.x - arrowMargin, windowMargin);
-    const safeY =
-      align === "top" ? windowMargin : triggerRect.y + triggerRect.height;
-    const safeWidth =
-      windowVisibleWidth -
-      safeX -
-      Math.min(
-        windowVisibleWidth - (triggerRect.x + triggerRect.width + arrowMargin),
-        windowMargin,
-      );
-    const safeHeight =
-      align === "top"
-        ? triggerRect.y - safeY
-        : windowVisibleHeight - windowMargin - safeY;
-
-    const anchorWidth = 16;
-    const anchorX = triggerRect.x + triggerRect.width / 2 - anchorWidth / 2;
-
-    anchor.style.transform = `rotate(${align === "top" ? "0" : "180"}deg)`;
-    anchor.style.left = `${anchorX.toString()}px`;
-    anchor.style.top = `${(align === "top" ? triggerRect.y - 8 - 1 : triggerRect.y + triggerRect.height + 1).toString()}px`;
-
-    container.style.left = `${safeX.toString()}px`;
-    container.style.top = `${(safeY + (align === "top" ? 0 : 8 + 1)).toString()}px`;
-    container.style.width = `${safeWidth.toString()}px`;
-    container.style.height = `${(safeHeight - (8 + 1)).toString()}px`;
-    container.style.alignItems = align === "top" ? "flex-end" : "flex-start";
-
-    const contentVisibleRect = content.getBoundingClientRect();
-
-    const diffAnchorContentLeft = anchorX - contentVisibleRect.x;
-    const diffAnchorContentRight = -(
-      contentVisibleRect.x +
-      contentVisibleRect.width -
-      (anchorX + anchorWidth)
-    );
-
-    if (diffAnchorContentLeft < 0) {
-      content.style.transform = `translate(${(diffAnchorContentLeft - arrowMargin).toString()}px, 0px)`;
-    } else if (diffAnchorContentRight > 0) {
-      content.style.transform = `translate(${(diffAnchorContentRight + arrowMargin).toString()}px, 0px)`;
-    }
-
-    container.style.opacity = "1";
-    anchor.style.opacity = "1";
-
-    content.style.pointerEvents = "auto";
-  };
-
-  const closeOnEscape = (event: KeyboardEvent) => {
-    if (!open()) return;
-
-    // Escape closes it and gives the focus back to the trigger.
-    if (event.key === "Escape") {
-      setOpen(false);
-      trigger.focus();
-    }
-  };
-
-  const closeOnEvent = (event: Event) => {
-    if (!open()) return;
-
-    const target = event.target as Node | null;
-
-    if (
-      target === null ||
-      (!trigger.contains(target) && !content.contains(target))
-    ) {
-      setOpen(false);
-    }
-  };
 
   return (
     <>
-      <button
-        ref={trigger}
-        onClick={() => {
-          if (open()) {
-            setOpen(false);
-          } else {
-            setOpen(true);
+      {/* No tip over its own open popover. */}
+      <Tip content={props.label} kind="control" disabled={open()} class="flex">
+        <button
+          ref={trigger}
+          onClick={() => setOpen(!open())}
+          aria-label={props.label}
+          aria-haspopup="dialog"
+          aria-expanded={open()}
+          aria-controls={open() ? id : undefined}
+          class={`${props.triggerClass !== undefined ? props.triggerClass : ""} rounded-full p-1 transition-colors`}
+        >
+          {props.trigger}
+        </button>
+      </Tip>
 
-            resize();
-            // Into the popover, so Tab reaches its links next.
-            content.focus({ preventScroll: true });
-          }
-        }}
-        aria-label={props.label}
-        aria-haspopup="dialog"
-        aria-expanded={open()}
-        aria-controls={open() ? id : undefined}
-        class={`${props.triggerClass !== undefined ? props.triggerClass : ""} rounded-full p-1 transition-colors`}
+      {/* In the top layer while open; the page's overlays close it, not the
+          browser (`manual`). Always there, so it is in the page when the
+          overlay shows it; its content only while open. Right after the
+          button: Tab goes from it into the content, and on past it. It
+          inherits what it sits in (a rule's colour): it sets its own. */}
+      <div
+        ref={box}
+        popover="manual"
+        class="fixed inset-auto m-0 overflow-visible border-0 bg-transparent p-0 text-left text-base leading-normal font-normal tracking-normal whitespace-normal text-slate-900 normal-case not-italic"
       >
-        {props.trigger}
-      </button>
-
-      <Show when={open()}>
-        <Portal>
+        <Show when={open()}>
           <div
-            ref={anchor}
-            class="absolute shadow-lg transition"
-            style={{ opacity: "0", "z-index": 11 }}
-          >
-            <svg width="16px" height="8px" viewBox="0 0 255 127.5">
-              <path
-                d="M 0,0 L 127.5,127.5 L 255,0"
-                fill="#fff" // var(--color-popover)
-                stroke="#e2e8f0" // var(--color-border)
-                stroke-width="20"
-              />
-            </svg>
-          </div>
-
-          <div
-            ref={container}
-            class="pointer-events-none absolute flex justify-center transition"
-            style={{ opacity: "0", "z-index": 10 }}
+            ref={panel}
+            class="relative w-max transition-opacity motion-reduce:transition-none"
+            style={{ opacity: "0" }}
           >
             <div
               ref={content}
               id={id}
               role="dialog"
               aria-label={props.label}
-              class="ring-border max-h-59 w-max max-w-[min(17.5rem,100%)] min-w-30 overflow-y-auto overscroll-contain rounded-lg shadow-lg ring outline-none"
-              // A white background with a shadow on each edge that hides
-              // content: white covers scroll with the content, the shadows
-              // stay with the box.
-              style={{
-                background: `
-                  linear-gradient(var(--color-popover) 40%, transparent) center top / 100% 28px no-repeat local,
-                  linear-gradient(transparent, var(--color-popover) 60%) center bottom / 100% 28px no-repeat local,
-                  linear-gradient(rgb(15 23 42 / 0.1), rgb(15 23 42 / 0)) center top / 100% 8px no-repeat scroll,
-                  linear-gradient(rgb(15 23 42 / 0), rgb(15 23 42 / 0.1)) center bottom / 100% 8px no-repeat scroll,
-                  var(--color-popover)`,
-              }}
+              class="bg-popover ring-accented w-max max-w-[min(17.5rem,calc(100vw-40px))] min-w-30 [scrollbar-width:none] overflow-y-auto overscroll-contain rounded-xl shadow-xl ring outline-none forced-colors:border forced-colors:border-[CanvasText] [&::-webkit-scrollbar]:hidden"
               tabIndex={-1}
             >
-              {props.children}
+              {/* What it scrolls, one box: the slider measures it. */}
+              <div>{props.children}</div>
             </div>
+
+            <div
+              ref={arrow}
+              // A box shadow would draw a rectangle, not the arrow.
+              class="absolute flex drop-shadow-xl"
+            >
+              <svg
+                width={`${ARROW_WIDTH.toString()}px`}
+                height={`${ARROW_HEIGHT.toString()}px`}
+                viewBox="0 0 255 127.5"
+              >
+                <path
+                  d="M 0,0 L 97.5,97.5 Q 127.5,127.5 157.5,97.5 L 255,0"
+                  class="fill-popover stroke-accented"
+                  stroke-width="20"
+                  stroke-linejoin="round"
+                />
+              </svg>
+            </div>
+
+            <Slider
+              axis="y"
+              scroller={() => content}
+              area={() => panel}
+              rounded
+            />
           </div>
-        </Portal>
-      </Show>
+        </Show>
+      </div>
     </>
   );
 }

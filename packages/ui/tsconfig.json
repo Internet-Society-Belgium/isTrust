@@ -1,6 +1,9 @@
 {
   "compilerOptions": {
-    "outDir": "dist"
+    "outDir": "dist",
+    "paths": {
+      "@/*": ["./src/*"]
+    }
   },
   "exclude": ["dist", "build", "node_modules"],
   "extends": "@istrust/typescript-config/solid",

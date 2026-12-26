@@ -1,10 +1,13 @@
 import { response_key, type Scenario } from "./scenario";
 
-// Variants of a recorded scenario, for the alerts a safe domain never shows.
-// Select one with `test.use({ variant: "alerts" })`.
-
 const quad9 = (domain: string) =>
   response_key("GET", `https://api.quad9.net/search/${domain}`);
+const whois_proxies = response_key(
+  "GET",
+  "https://raw.githubusercontent.com/Internet-Society-Belgium/whois-proxy/main/proxy.json",
+);
+const rdap = (domain: string) =>
+  response_key("GET", `https://rdap.gandi.net/domain/${domain}`);
 const url_shorteners = response_key(
   "GET",
   "https://raw.githubusercontent.com/hagezi/dns-blocklists/main/wildcard/urlshortener-onlydomains.txt",
@@ -35,17 +38,36 @@ function with_response(
   };
 }
 
+// Long enough to clip on a narrow screen whatever the font.
+const OWNER = "Internet Society Chapter Belgium vzw/asbl";
+const LONG_OWNER = `${OWNER}${" and all of its members".repeat(20)}`;
+
+const long_owner = (scenario: Scenario): Scenario =>
+  with_response(scenario, rdap(scenario.domain), (body) => {
+    if (!body.includes(OWNER)) {
+      throw new Error(
+        `The recorded RDAP response names no "${OWNER}": update the variant`,
+      );
+    }
+    return body.replace(OWNER, LONG_OWNER);
+  });
+
+const proxy = (scenario: Scenario): Scenario =>
+  with_response(scenario, whois_proxies, (body) =>
+    JSON.stringify([
+      ...(JSON.parse(body) as object[]),
+      { pattern: [`^${OWNER}`], provider: "https://www.isoc.be/" },
+    ]),
+  );
+
 export const variants = {
   recorded: (scenario: Scenario) => scenario,
 
-  // The DoH resolvers validate the domain with DNSSEC.
   dnssec: (scenario: Scenario): Scenario => ({
     ...scenario,
     dnssec: { authenticated: true },
   }),
 
-  // Listed as malicious by Quad9, listed as a URL shortener, and without
-  // DNSSEC validation.
   alerts: (scenario: Scenario): Scenario => {
     let changed = with_response(scenario, quad9(scenario.domain), (body) =>
       JSON.stringify({ ...(JSON.parse(body) as object), blocked: true }),
@@ -57,6 +79,12 @@ export const variants = {
     );
     return { ...changed, dnssec: { authenticated: false } };
   },
+
+  proxy,
+
+  long_owner,
+
+  long_proxy: (scenario: Scenario): Scenario => proxy(long_owner(scenario)),
 } satisfies Record<string, (scenario: Scenario) => Scenario>;
 
 export type Variant = keyof typeof variants;

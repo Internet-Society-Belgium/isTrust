@@ -221,14 +221,14 @@ describe("not confirmed", () => {
   });
 });
 
-test("a decision reads only a source's verdict or a CA's owner verification", () => {
+test("only a source's verdict or a CA's owner verification is positive", () => {
   const verdicts = [
     lookup.keys.server.blacklist,
     lookup.keys.owner.organization,
     lookup.keys.owner.individual,
   ];
   for (const [, rule] of entries) {
-    if (rule.category === "decision") expect(verdicts).toContain(rule.reads);
+    if (rule.category === "positive") expect(verdicts).toContain(rule.reads);
   }
 });
 

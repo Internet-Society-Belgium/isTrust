@@ -1,15 +1,15 @@
-import i18n from "@istrust/i18n";
-import { keys } from "@istrust/lookup";
-import { Show } from "solid-js";
-import { DatePastPeriod } from "../../kit/date";
+import { pastPeriod } from "@/brief/parts/date/text";
+import { TermDNSSEC } from "@/brief/parts/term";
 import {
   IconCalendarPlus,
   IconShield,
   IconShieldCheck,
   IconShieldX,
-} from "../../kit/icon";
-import { after_mount } from "../../kit/motion";
-import { TermDNSSEC } from "../../kit/term";
+} from "@/kit/icon";
+import { after_mount } from "@/kit/motion";
+import i18n from "@istrust/i18n";
+import { keys } from "@istrust/lookup";
+import { Show } from "solid-js";
 import { defineItem, type Section } from "./section";
 
 const registration = defineItem({
@@ -23,7 +23,7 @@ const registration = defineItem({
       <Show when={props.index === 0} fallback={i18n("and", props.lang)}>
         {i18n("Registered", props.lang)}
       </Show>{" "}
-      <DatePastPeriod lang={props.lang} date={props.finding.value} />
+      {pastPeriod(props.lang, props.finding.value, props.now)}
     </>
   ),
 });

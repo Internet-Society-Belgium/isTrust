@@ -1,4 +1,4 @@
-import { Finding, OwnerFinding } from "../type";
+import { Finding, OwnerFinding } from "@/type";
 
 export interface WHOISData {
   registrations: Finding<string>[];

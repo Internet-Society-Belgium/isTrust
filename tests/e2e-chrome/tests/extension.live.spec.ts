@@ -8,7 +8,7 @@ import {
   ready,
   extension_test as test,
   wait_for_results,
-} from "../fixtures/test";
+} from "@/fixtures/test";
 
 test("checks a domain", async ({ open_popup }) => {
   test.setTimeout(live_timeout + 60_000);

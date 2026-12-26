@@ -1,5 +1,5 @@
+import { source_error } from "@/utils/error";
 import { z } from "zod/mini";
-import { source_error } from "../../utils/error";
 
 // https://sslmate.com/help/reference/ct_search_api_v1#api_issuance
 const sslMateSearchSchema = z.object({

@@ -1,11 +1,11 @@
-import * as lookup from "@istrust/lookup";
-import { expect, test } from "vitest";
-import { checks } from "../model/checks";
 import {
   unavailable_error,
   type BriefEnv,
   type UnavailableError,
-} from "../model/env";
+} from "@/brief/env";
+import { checks } from "@/brief/model/checks";
+import * as lookup from "@istrust/lookup";
+import { expect, test } from "vitest";
 import { cover, covers, requires } from "./section";
 
 const cache: lookup.Cache = {
@@ -44,12 +44,18 @@ test("given the reason, a section has no check and gives the reason", () => {
 test("an app must give the reader or a reason", () => {
   const website: BriefEnv = {
     lang: "en",
+    app: { name: "website" },
     cache,
     canBypassCORS: false,
     visits: needs_extension,
   };
   // @ts-expect-error: the reason is required
-  const missing: BriefEnv = { lang: "en", cache, canBypassCORS: false };
+  const missing: BriefEnv = {
+    lang: "en",
+    app: { name: "website" },
+    cache,
+    canBypassCORS: false,
+  };
   // @ts-expect-error: a plain error says nothing to the user
   const plain: BriefEnv = { ...website, visits: new Error("No history") };
   // @ts-expect-error: a text is not a reason

@@ -5,10 +5,10 @@ import {
   BriefDebug,
   createBrief,
   local_storage_cache,
-} from "@istrust/ui/brief/index";
-import { FooterWebsiteAvailability } from "@istrust/ui/kit/footer/index";
-import { HeaderLogo } from "@istrust/ui/kit/header/index";
-import { Issue } from "@istrust/ui/kit/issue/index";
+} from "@istrust/ui/brief";
+import { FooterWebsiteAvailability } from "@istrust/ui/shell/footer";
+import { HeaderLogo } from "@istrust/ui/shell/header";
+import { Issue } from "@istrust/ui/shell/issue";
 import { browser } from "#imports";
 import { createSignal, ErrorBoundary, onMount, Show } from "solid-js";
 import { visits } from "./history";
@@ -43,6 +43,7 @@ export function App() {
   const [debug, setDebug] = createSignal<boolean>(false);
 
   const base = "https://istrust.org/";
+  const app = { name: "extension", build: import.meta.env.BROWSER } as const;
 
   onMount(() => {
     const urlSearchParams = new URLSearchParams(window.location.search);
@@ -80,37 +81,36 @@ export function App() {
 
   const brief = createBrief(searchQuery, {
     lang,
-    base,
+    app,
     cache: local_storage_cache,
     canBypassCORS: true,
     visits: visits(lang),
   });
 
+  const full_page = () =>
+    mode() === "detached" ||
+    (import.meta.env.BROWSER === "firefox" && os() === "android");
+  const framed = () => full_page() || import.meta.env.BROWSER === "safari-ios";
+
   return (
     <div
       class={
-        mode() === "detached" ||
-        (import.meta.env.BROWSER === "firefox" && os() === "android") ||
-        import.meta.env.BROWSER === "safari-ios"
+        framed()
           ? "bg-background flex min-h-screen flex-col items-center justify-center gap-4"
           : undefined
       }
     >
-      {mode() === "detached" ||
-      (import.meta.env.BROWSER === "firefox" && os() === "android") ? (
-        <HeaderLogo />
-      ) : (
-        <></>
-      )}
+      {full_page() ? <HeaderLogo /> : <></>}
 
       <div
-        class={`${mode() === "detached" || (import.meta.env.BROWSER === "firefox" && os() === "android") || import.meta.env.BROWSER === "safari-ios" ? "ring-border rounded-lg ring-1" + " " : ""}bg-container xs:w-sm flex w-xs flex-col p-4`}
+        class={`bg-container xs:w-sm flex w-xs flex-col p-4 ${framed() ? "ring-border rounded-lg ring-1" : ""}`}
       >
         <div class="relative flex flex-col">
           <ErrorBoundary
-            fallback={(error: Error) => (
-              <Issue base={base} lang={lang} error={error} />
-            )}
+            fallback={(error: Error) => {
+              console.error(error);
+              return <Issue app={app} lang={lang} error={error} />;
+            }}
           >
             <Brief brief={brief}>
               <FooterWebsiteAvailability

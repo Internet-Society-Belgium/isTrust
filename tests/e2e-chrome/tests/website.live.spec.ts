@@ -8,7 +8,7 @@ import {
   ready,
   test,
   wait_for_results,
-} from "../fixtures/test";
+} from "@/fixtures/test";
 
 test("checks a domain from the URL", async ({ page }) => {
   test.setTimeout(live_timeout + 60_000);
