@@ -1,10 +1,10 @@
 import i18n from "@istrust/i18n";
 import type * as lookup from "@istrust/lookup";
 import { ErrorBoundary, Show, Suspense } from "solid-js";
-import { IconIsTrust } from "../icon";
+import { IconIsTrust } from "../../kit/icon";
+import { Overflow } from "../../kit/overflow";
+import { Spinner } from "../../kit/spinner";
 import { Issue } from "../issue";
-import { Overflow } from "../overflow";
-import { Spinner } from "../spinner";
 
 export function HeaderLogo() {
   return (

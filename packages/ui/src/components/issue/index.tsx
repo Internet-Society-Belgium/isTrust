@@ -6,7 +6,7 @@ import {
   IconGitHub,
   IconInfo,
   IconOctagonAlert,
-} from "../icon";
+} from "../../kit/icon";
 import { issueBug, issueFeature, issueURL } from "./url";
 
 // `check`, when given, names what failed in the bug report.

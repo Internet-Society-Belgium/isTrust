@@ -16,7 +16,11 @@ function generateConfig(jsx) {
     // change, while tsup cleans on every rebuild in watch mode.
     clean: ["!styles.css"],
     dts: !jsx,
-    entry: ["src/*/index.tsx", "src/kit/*/index.tsx"],
+    entry: [
+      "src/*/index.tsx",
+      "src/kit/*/index.tsx",
+      "src/components/*/index.tsx",
+    ],
     outDir: "dist/",
     treeshake: { preset: "smallest" },
     replaceNodeEnv: true,

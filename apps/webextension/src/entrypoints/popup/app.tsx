@@ -6,9 +6,9 @@ import {
   createBrief,
   local_storage_cache,
 } from "@istrust/ui/brief/index";
-import { FooterWebsiteAvailability } from "@istrust/ui/kit/footer/index";
-import { HeaderLogo } from "@istrust/ui/kit/header/index";
-import { Issue } from "@istrust/ui/kit/issue/index";
+import { FooterWebsiteAvailability } from "@istrust/ui/components/footer/index";
+import { HeaderLogo } from "@istrust/ui/components/header/index";
+import { Issue } from "@istrust/ui/components/issue/index";
 import { browser } from "#imports";
 import { createSignal, ErrorBoundary, onMount, Show } from "solid-js";
 import { visits } from "./history";
