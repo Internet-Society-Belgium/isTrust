@@ -20,7 +20,7 @@ import {
   untrack,
 } from "solid-js";
 
-const CARD = "rounded-lg bg-container p-4 ring ring-border";
+const CARD = "rounded-lg bg-container p-4 ring ring-border edge-forced";
 
 // The search text in the URL hash, decoded so it matches what was searched.
 function hashSearch(): string {

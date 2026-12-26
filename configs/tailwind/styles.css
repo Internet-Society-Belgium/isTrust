@@ -64,6 +64,13 @@
   }
 }
 
+/* High contrast drops rings (box shadows): a border draws the edge. */
+@utility edge-forced {
+  @variant forced-colors {
+    border: 1px solid CanvasText;
+  }
+}
+
 @layer base {
   html {
     @apply text-foreground;

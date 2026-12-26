@@ -72,7 +72,7 @@ function IssueNote(props: { negative: boolean; children: JSX.Element }) {
   return (
     <p
       role="note"
-      class="inline-flex max-w-full items-center gap-[0.4em] rounded-[0.45em] bg-popover py-[0.14em] pr-[0.8em] pl-[0.65em] text-left text-sm leading-[1.3] font-medium text-balance ring ring-accented ring-inset"
+      class="inline-flex max-w-full items-center gap-[0.4em] rounded-[0.45em] bg-popover py-[0.14em] pr-[0.8em] pl-[0.65em] text-left text-sm leading-[1.3] font-medium text-balance ring ring-accented edge-forced ring-inset"
       classList={{ "text-negative": props.negative }}
     >
       <span
@@ -97,7 +97,7 @@ function IssueLink(props: {
   return (
     <a
       href={props.href}
-      class="pointer-events-auto relative inline-flex min-h-6 max-w-full items-center gap-[0.4em] rounded-full bg-popover py-[0.14em] pr-[0.65em] pl-[0.8em] text-left text-sm leading-[1.3] font-medium text-balance shadow-sm ring ring-foreground/8 transition-shadow hover:shadow-md focus-visible:outline-offset-[max(2px,0.12em)] pointer-coarse:before:absolute pointer-coarse:before:inset-x-0 pointer-coarse:before:-inset-y-2.5"
+      class="pointer-events-auto relative inline-flex min-h-6 max-w-full items-center gap-[0.4em] rounded-full bg-popover py-[0.14em] pr-[0.65em] pl-[0.8em] text-left text-sm leading-[1.3] font-medium text-balance shadow-sm ring ring-foreground/8 transition-shadow edge-forced hover:shadow-md focus-visible:outline-offset-[max(2px,0.12em)] pointer-coarse:before:absolute pointer-coarse:before:inset-x-0 pointer-coarse:before:-inset-y-2.5"
       target={!props.href.startsWith("#") ? "_blank" : undefined}
     >
       {props.children}

@@ -56,7 +56,7 @@ export function SearchBar(props: {
   };
 
   return (
-    <div class="flex items-center gap-1 rounded-md bg-container p-1.5 ring ring-border">
+    <div class="flex items-center gap-1 rounded-md bg-container p-1.5 ring ring-border edge-forced">
       <BarButton
         label={i18n("Previous", props.lang)}
         disabled={historyIndex() <= 0}
@@ -103,7 +103,7 @@ export function SearchBar(props: {
           type="q"
           name="q"
           spellcheck={false}
-          class="w-full flex-1 rounded-md border-0 bg-container-darker px-2.5 py-1 text-sm placeholder:text-dimmed"
+          class="w-full flex-1 rounded-md border-0 bg-container-darker px-2.5 py-1 text-sm edge-forced placeholder:text-dimmed"
           placeholder="https://istrust.org/"
         />
         <BarButton label={i18n("Search", props.lang)} type="submit">
