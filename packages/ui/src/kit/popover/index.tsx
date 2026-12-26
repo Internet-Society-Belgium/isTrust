@@ -1,15 +1,6 @@
-/* global AbortController */
-import {
-  createEffect,
-  createSignal,
-  createUniqueId,
-  JSX,
-  onCleanup,
-  Show,
-} from "solid-js";
+import { createSignal, createUniqueId, JSX, Show } from "solid-js";
 import { Portal } from "solid-js/web";
-import { TAB_STOP } from "../focus";
-import { open_overlay } from "../overlay";
+import { createOverlay } from "../overlay";
 import { Tip } from "../tip";
 import { ARROW_WIDTH, place_popover, shift_popover } from "./place";
 
@@ -29,43 +20,7 @@ export function Popover(props: {
   let anchor!: HTMLDivElement;
   let content!: HTMLDivElement;
 
-  // Only while it is open, the page moves it and closes it: Escape and a
-  // press elsewhere (an overlay). As the browser's, it stays open when the
-  // focus leaves it.
-  createEffect(() => {
-    if (!open()) return;
-    const overlay = open_overlay({
-      anchor: trigger,
-      contains: (node) =>
-        node instanceof Node &&
-        (trigger.contains(node) || content.contains(node)),
-      close: (reason) => {
-        // Escape gives the focus in it back to the trigger.
-        const focus_in = content.contains(document.activeElement);
-        setOpen(false);
-        if (reason === "escape" && focus_in) trigger.focus();
-      },
-    });
-    const listening = new AbortController();
-    const { signal } = listening;
-    // Only `window` receives `resize`.
-    window.addEventListener("resize", resize, { passive: true, signal });
-    // Any scroll, a box's inside the page too, moves the trigger.
-    document.addEventListener("scroll", resize, {
-      capture: true,
-      passive: true,
-      signal,
-    });
-    onCleanup(() => {
-      overlay.remove();
-      listening.abort();
-    });
-  });
-
-  // What Tab stops on in it, such as its links.
-  const focusables = () => [...content.querySelectorAll<HTMLElement>(TAB_STOP)];
-
-  const resize = () => {
+  const place = () => {
     const place = place_popover(
       trigger.getBoundingClientRect(),
       { width: window.innerWidth, height: window.innerHeight },
@@ -94,31 +49,30 @@ export function Popover(props: {
     content.style.pointerEvents = "auto";
   };
 
+  // While it is open, the page moves it and closes it: Escape and a press
+  // elsewhere. As the browser's, it stays open when the focus leaves it, and
+  // a tip in it keeps within its content, not the window its arrow needs.
+  createOverlay(open, {
+    trigger: () => trigger,
+    box: () => layer,
+    area: () => content,
+    place,
+    close: (reason) => {
+      // Escape gives the focus in it back to the trigger.
+      const focus_in = content.contains(document.activeElement);
+      setOpen(false);
+      if (reason === "escape" && focus_in) trigger.focus();
+    },
+  });
+
   return (
     <>
       {/* No tip over its own open popover. */}
       <Tip content={props.label} kind="control" disabled={open()} class="flex">
         <button
           ref={trigger}
-          onClick={() => {
-            if (open()) {
-              setOpen(false);
-            } else {
-              setOpen(true);
-              // In the top layer: over any stacking context of the page.
-              layer.showPopover();
-              resize();
-            }
-          }}
-          // As the browser's: the focus stays on the button, and Tab goes on
-          // into the popover, which is drawn elsewhere.
-          onKeyDown={(event) => {
-            if (event.key !== "Tab" || event.shiftKey || !open()) return;
-            const first = focusables().at(0);
-            if (first === undefined) return;
-            event.preventDefault();
-            first.focus();
-          }}
+          // As the browser's, the focus stays on the button.
+          onClick={() => setOpen(!open())}
           aria-label={props.label}
           aria-haspopup="dialog"
           aria-expanded={open()}
@@ -129,26 +83,16 @@ export function Popover(props: {
         </button>
       </Tip>
 
-      <Show when={open()}>
-        <Portal>
-          {/* The window, in the top layer; the page's overlays close it, not
-              the browser (`manual`). */}
-          <div
-            ref={layer}
-            popover="manual"
-            class="pointer-events-none fixed inset-0 m-0 size-full max-h-none max-w-none overflow-visible border-0 bg-transparent p-0"
-            // Out of its ends, back to the button, then on as if the popover
-            // were not there.
-            onKeyDown={(event) => {
-              // A tip in it took the key, into its own links.
-              if (event.key !== "Tab" || event.defaultPrevented) return;
-              const all = focusables();
-              const end = event.shiftKey ? all.at(0) : all.at(-1);
-              if (event.target !== end) return;
-              trigger.focus();
-              if (event.shiftKey) event.preventDefault();
-            }}
-          >
+      <Portal>
+        {/* The window, in the top layer while open; the page's overlays close
+            it, not the browser (`manual`). Always there, so it is in the page
+            when the overlay shows it; its content only while open. */}
+        <div
+          ref={layer}
+          popover="manual"
+          class="pointer-events-none fixed inset-0 m-0 size-full max-h-none max-w-none overflow-visible border-0 bg-transparent p-0"
+        >
+          <Show when={open()}>
             <div
               ref={anchor}
               // A drop shadow follows the arrow's shape; a box shadow would
@@ -200,9 +144,9 @@ export function Popover(props: {
                 {props.children}
               </div>
             </div>
-          </div>
-        </Portal>
-      </Show>
+          </Show>
+        </div>
+      </Portal>
     </>
   );
 }

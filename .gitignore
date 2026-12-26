@@ -201,3 +201,6 @@ sketch
 # Playwright (tests/e2e-chrome)
 playwright-report
 test-results
+
+# Vitest browser mode: failure screenshots and attachments
+.vitest/
