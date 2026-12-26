@@ -1,61 +1,41 @@
-// When a tip opens and closes: every rule in one place, with no DOM. `Tip`
-// turns the page's events into `TipEvent`s and runs the `TipEffect`s back.
-
-// A hover shows the tip after this: the browser's `interest-delay-start`.
+// The browser's `interest-delay-start`.
 export const HOVER_MS = 500;
-// Out of the triangle toward the tip, or resting in it, the tip goes after this.
 export const AIM_MS = 400;
-// The pointer left the tip itself: the browser's `interest-delay-end`.
+// The browser's `interest-delay-end`.
 export const LEAVE_MS = 250;
 
 export type TipKind = "label" | "toggletip" | "control";
 
 export type TipState = {
   kind: TipKind;
-  // What it wraps is off (a disabled button): it doesn't open.
   disabled: boolean;
   open: boolean;
-  // A hover opened it: the pointer leaving closes it even with the keyboard's
-  // focus on it. A click or a tap opened it: the pointer leaving keeps it.
   opened_by: "hover" | "keyboard" | "press" | undefined;
-  // The pointer left what it wraps and may be on its way to the tip.
   aiming: boolean;
 };
 
-// The pointer events come from a mouse or a pen only: a finger only taps.
+// A finger only taps: pointer events come from a mouse or a pen.
 export type TipEvent =
   | { type: "hover_enter" }
-  // `held`: the keyboard's focus is on what it wraps or in the tip.
   | { type: "hover_leave"; held: boolean }
-  // The pointer moved while aiming: still inside the triangle to the tip?
   | { type: "aim_move"; toward: boolean }
   | { type: "tip_enter" }
   | { type: "tip_leave"; held: boolean }
   | { type: "outside_press" }
-  // `keyboard`: the focus came from the keyboard (`:focus-visible`); a tap
-  // focuses too, and shows on click.
+  // A tap focuses too, and shows on click.
   | { type: "focus_in"; keyboard: boolean }
-  // `to_inside`: the focus went to what it wraps or into the tip.
-  // `pressing`: a press on the tip is on its way. Safari and Firefox on macOS
-  // don't focus a clicked link, so the focus leaves for nowhere before the
-  // click lands.
+  // Safari and Firefox on macOS don't focus a clicked link: the focus leaves
+  // for nowhere before the click lands.
   | { type: "focus_out"; to_inside: boolean; pressing: boolean }
-  // A tap, a click, a screen reader's activation. `selecting`: it ends a text
-  // selection in what it wraps, which is no click.
   | { type: "click"; selecting: boolean }
-  // Enter or Space on a toggletip's button.
   | { type: "activate_key" }
-  // `focus_in_tip`: the focus is in the tip, and goes back to what it wraps.
   | { type: "escape"; focus_in_tip: boolean }
   | { type: "disabled"; value: boolean }
-  // A `wait` ran out.
   | { type: "timeout"; action: "show" | "hide" };
 
 export type TipEffect =
-  // Replaces any wait still running.
   | { type: "wait"; ms: number; then: TipEvent }
   | { type: "cancel_wait" }
-  // Listen to the pointer's moves while it aims at the tip, or stop.
   | { type: "track_aim"; on: boolean }
   | { type: "focus_trigger" };
 
@@ -97,20 +77,15 @@ const hide_in = (state: TipState, ms: number): Step => ({
   effects: [{ type: "wait", ms, then: { type: "timeout", action: "hide" } }],
 });
 
-// A pointer passing by doesn't hide it: a click or a tap opened it, or the
-// keyboard did and its focus is still on what it wraps or in the tip.
 const stays = (state: TipState, held: boolean) =>
   state.opened_by === "press" || (state.opened_by === "keyboard" && held);
 
-// Opens the tip, or closes one a click, a tap or the keyboard opened. One a
-// hover opened stays, now opened by the click.
 const toggle = (state: TipState, by: "keyboard" | "press"): Step =>
   state.open && state.opened_by !== "hover" ? hide(state) : show(state, by);
 
 export function step(state: TipState, event: TipEvent): Step {
   switch (event.type) {
     case "hover_enter": {
-      // Back from the tip, or a new hover.
       const effects: TipEffect[] = [];
       const next = stop_aiming(state, effects);
       effects.push(
@@ -125,7 +100,6 @@ export function step(state: TipState, event: TipEvent): Step {
       return { state: next, effects };
     }
     case "hover_leave":
-      // Before its hover's wait was over.
       if (!state.open) return hide(state);
       if (stays(state, event.held)) return { state, effects: [] };
       return {
@@ -157,7 +131,6 @@ export function step(state: TipState, event: TipEvent): Step {
         ? hide(state)
         : { state, effects: [] };
     case "click":
-      // A control runs instead.
       if (event.selecting || state.kind === "control")
         return { state, effects: [] };
       return toggle(state, "press");
@@ -170,7 +143,6 @@ export function step(state: TipState, event: TipEvent): Step {
     }
     case "disabled": {
       const next = { ...state, disabled: event.value };
-      // Turned off while shown: a click on Previous reached the first search.
       return event.value ? hide(next) : { state: next, effects: [] };
     }
     case "timeout":

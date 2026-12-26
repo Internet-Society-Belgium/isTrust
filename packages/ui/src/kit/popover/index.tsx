@@ -9,21 +9,17 @@ import { createOverlay } from "../overlay";
 import { Slider } from "../slider";
 import { Tip } from "../tip";
 
-// From the window's edges.
 const MARGIN = 20;
 const ARROW_WIDTH = 16;
 const ARROW_HEIGHT = 8;
-// The arrow stays this far inside the popover's sides.
 const ARROW_INSET = 10;
-// A pixel between the arrow and the button.
 const BUTTON_GAP = 1;
-// The tallest it grows, with room to spare (15rem less its padding).
+// 15rem less its padding.
 const MAX_HEIGHT = 236;
 
 export function Popover(props: {
   trigger: JSX.Element;
   triggerClass?: string;
-  // Names the trigger, in its tip and for screen readers, and the dialog.
   label: string;
   children: JSX.Element;
 }) {
@@ -36,12 +32,6 @@ export function Popover(props: {
   let arrow!: HTMLDivElement;
   let content!: HTMLDivElement;
 
-  // While it is open, the page moves it and closes it: Escape and a press
-  // elsewhere. As the browser's, it stays open when the focus leaves it, and
-  // a tip in it keeps within its content. Under the button when it fits
-  // there or there is more room there, else over it; centred in the window,
-  // moved toward the arrow to keep it over the popover, and no taller than
-  // the room on its side.
   const placed = createOverlay(open, {
     trigger: () => trigger,
     box: () => box,
@@ -52,9 +42,7 @@ export function Popover(props: {
       centre: "window",
       arrow: { width: ARROW_WIDTH, inset: ARROW_INSET },
     },
-    // Its own height, not the room it had last time: what it scrolls, and
-    // its border (high contrast). Read only, so where it was scrolled to
-    // stays as it is placed again on each scroll.
+    // Read without writing: a write would reset where it was scrolled to.
     size: () => ({
       width: panel.offsetWidth,
       height: Math.min(
@@ -63,7 +51,6 @@ export function Popover(props: {
       ),
     }),
     close: (reason) => {
-      // Escape gives the focus in it back to the trigger.
       const focus_in = content.contains(document.activeElement);
       setOpen(false);
       if (reason === "escape" && focus_in) trigger.focus();
@@ -74,7 +61,6 @@ export function Popover(props: {
     const at = placed();
     if (at === undefined) return;
     content.style.maxHeight = `${at.height.toString()}px`;
-    // Over the popover's edge, pointing at the button.
     arrow.style.left = `${(at.arrow - at.x).toString()}px`;
     arrow.style.top = at.below ? `-${ARROW_HEIGHT.toString()}px` : "100%";
     arrow.style.transform = `rotate(${at.below ? "180" : "0"}deg)`;
@@ -87,7 +73,6 @@ export function Popover(props: {
       <Tip content={props.label} kind="control" disabled={open()} class="flex">
         <button
           ref={trigger}
-          // As the browser's, the focus stays on the button.
           onClick={() => setOpen(!open())}
           aria-label={props.label}
           aria-haspopup="dialog"
@@ -120,9 +105,6 @@ export function Popover(props: {
               id={id}
               role="dialog"
               aria-label={props.label}
-              // Its scrollbar is the slider, its clipped sides fade. High
-              // contrast drops the ring, a shadow: a border draws its edge
-              // instead.
               class="bg-popover ring-accented w-max max-w-[min(17.5rem,calc(100vw-40px))] min-w-30 [scrollbar-width:none] overflow-y-auto overscroll-contain rounded-xl shadow-xl ring outline-none forced-colors:border forced-colors:border-[CanvasText] [&::-webkit-scrollbar]:hidden"
               tabIndex={-1}
             >
@@ -132,8 +114,7 @@ export function Popover(props: {
 
             <div
               ref={arrow}
-              // A drop shadow follows the arrow's shape; a box shadow would
-              // draw a rectangle.
+              // A box shadow would draw a rectangle, not the arrow.
               class="absolute flex drop-shadow-xl"
             >
               <svg
@@ -142,7 +123,6 @@ export function Popover(props: {
                 viewBox="0 0 255 127.5"
               >
                 <path
-                  // A curve at the point: a rounded tip.
                   d="M 0,0 L 97.5,97.5 Q 127.5,127.5 157.5,97.5 L 255,0"
                   class="fill-popover stroke-accented"
                   stroke-width="20"

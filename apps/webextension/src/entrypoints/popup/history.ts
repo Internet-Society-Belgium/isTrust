@@ -46,8 +46,7 @@ async function read(domain: string) {
   return visits;
 }
 
-// The visits, read from the user's browser where it gives extensions its
-// history: Safari and Firefox on Android don't.
+// Safari and Firefox on Android give extensions no history.
 export const visits = (lang: string): VisitReader | UnavailableError =>
   "history" in browser
     ? { browser: browser_name(import.meta.env.BROWSER), read }

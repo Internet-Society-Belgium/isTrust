@@ -33,8 +33,7 @@ export function pastPeriod(lang: string, date: string, now: Date) {
     return i18n("# days ago", lang, [d.toString()]);
   }
 
-  // Whole months, as the rules count them: `now` moved back by `month + 1`
-  // months is past `then`. At least 1: 30 days can be less than a month.
+  // At least 1: 30 days can be less than a month.
   let whole = 0;
   while (
     new Date(now).setMonth(now.getMonth() - (whole + 1)) >= then.getTime()

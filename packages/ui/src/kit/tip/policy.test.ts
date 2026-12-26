@@ -10,7 +10,6 @@ import {
   TipState,
 } from "./policy";
 
-// Runs the events one after the other, a `wait` firing only when asked.
 const run = (state: TipState, ...events: TipEvent[]) =>
   events.reduce((at, event) => step(at, event).state, state);
 

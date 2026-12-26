@@ -1,4 +1,3 @@
-// isTrust's logo: the brand, so not in kit.
 export function IconIsTrust(props: { size?: "md" }) {
   return (
     <svg

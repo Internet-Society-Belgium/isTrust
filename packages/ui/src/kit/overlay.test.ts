@@ -1,8 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { create_overlays } from "./overlay";
 
-// An overlay whose nodes are strings: its anchor, what it draws, and what
-// overlays nested in it draw (they are in it in the page).
 const overlay = (
   closed: string[],
   name: string,
@@ -20,7 +18,6 @@ const overlay = (
   in_box: (node: unknown) => nodes.includes(node as string),
 });
 
-// A popover (button `button`, content `content`) with a tip on `word` in it.
 const popover_with_tip = (tip_escapable = true) => {
   const closed: string[] = [];
   const page = create_overlays();
@@ -117,7 +114,6 @@ describe("overlays", () => {
     page.open(tip("word tip", "word", ["word tip"]));
     page.open(tip("row tip", "row", ["row tip", "term", "term tip"]));
     expect(closed).toEqual(["word tip"]);
-    // A tip on a term in the row's: the row's is its parent.
     page.open(tip("term tip", "term", ["term tip"]));
     expect(closed).toEqual(["word tip"]);
   });

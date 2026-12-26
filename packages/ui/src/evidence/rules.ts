@@ -1,16 +1,13 @@
 import i18n from "@istrust/i18n";
 import type { RuleId } from "@istrust/rules";
 
-// What a rule says when it fires: its text in the user's language, and where
-// it shows. A banner shows above the brief; on its row, the text explains the
-// value in a tip, or replaces it. Its colour is its rule's category.
 type Statement = {
   // eslint-disable-next-line no-unused-vars
   text: (lang: string) => string;
   show: "banner" | "tip" | "text";
 };
 
-// Every rule, in banner order: a banner shows above those after it.
+// In banner order.
 export const STATEMENTS = {
   "server.blacklisted": {
     show: "banner",
@@ -92,7 +89,6 @@ export type BannerRuleId = {
 
 export type RowRuleId = Exclude<RuleId, BannerRuleId>;
 
-// A rule's entry, read without its exact type.
 export const statement = (rule: RuleId): Statement => STATEMENTS[rule];
 
 export const BANNER_RULES = (Object.keys(STATEMENTS) as RuleId[]).filter(

@@ -6,11 +6,9 @@ import { IconCalendar1, IconHistory } from "../../kit/icon";
 import { unavailable_error, type UnavailableError } from "../model/env";
 import { defineItem, requires, type Section } from "./section";
 
-// What the visits are, under their source: the user's browser.
 const history_note = (lang: string) =>
   i18n("Read locally from this browser", lang);
 
-// Why an app that can read the history has no visits: the browser keeps them.
 export const history_unavailable = (lang: string) =>
   unavailable_error(i18n("Browser doesn't share history", lang));
 

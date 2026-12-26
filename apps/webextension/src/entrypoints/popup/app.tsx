@@ -90,7 +90,6 @@ export function App() {
   const full_page = () =>
     mode() === "detached" ||
     (import.meta.env.BROWSER === "firefox" && os() === "android");
-  // Shown in a page or a sheet, not a popup: the brief sits in a framed card.
   const framed = () => full_page() || import.meta.env.BROWSER === "safari-ios";
 
   return (

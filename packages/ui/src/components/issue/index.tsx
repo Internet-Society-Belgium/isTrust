@@ -12,10 +12,6 @@ import { issue_view, type IssueView } from "./view";
 export { issue_view, type IssueView } from "./view";
 export type { App } from "./url";
 
-// An error, over what it keeps from its data: it covers its nearest positioned
-// box (an item's row, a section's cover, the header) behind an 80% mask, and
-// says what went wrong in the middle. `check`, when given, names what failed
-// in the bug report.
 export function Issue(props: {
   error: Error;
   lang: string;
@@ -72,8 +68,6 @@ function IssueBody(props: { view: IssueView }) {
   );
 }
 
-// Where there is nowhere useful to go: a flat label, not a pill, so it
-// doesn't look like a button. Red when it is the user's own mistake.
 function IssueNote(props: { negative: boolean; children: JSX.Element }) {
   return (
     <p
@@ -95,9 +89,6 @@ function IssueNote(props: { negative: boolean; children: JSX.Element }) {
   );
 }
 
-// A pill. Its sizes, shadow and focus gap are in `em`, so it keeps its look
-// when the user enlarges the text; the focus ring (`base` layer) sits outside
-// it, clear of its shadow. Its icon, after the text, shows where it goes.
 function IssueLink(props: {
   href: string;
   icon: JSX.Element;

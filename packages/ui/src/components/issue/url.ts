@@ -1,10 +1,7 @@
-// The app a report comes from: the website, or the extension and the build
-// target it was made for (WXT's `import.meta.env.BROWSER`).
 export type App = { name: "website" } | { name: "extension"; build: string };
 
 const box = (checked: boolean) => (checked ? "x" : " ");
 
-// `check`, when known, is the check that failed.
 export function issueBug(errorMessage: string, app: App, check?: string) {
   const build = app.name === "extension" ? app.build : undefined;
 

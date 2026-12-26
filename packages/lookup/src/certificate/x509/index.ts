@@ -51,8 +51,6 @@ export async function get_data(cert: X509Certificate) {
   }
 
   if (organization !== undefined) {
-    // The CA's record: this certificate on crt.sh, found by its fingerprint
-    // whichever source returned it.
     const fingerprint = Array.from(
       new Uint8Array(await cert.getThumbprint("SHA-256")),
       (byte) => byte.toString(16).padStart(2, "0"),

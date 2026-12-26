@@ -19,9 +19,6 @@ const CATEGORY = {
   },
 };
 
-// A message above the brief, coloured by its rule's category. When it `arrives` (rather
-// than being there from the start), it opens its own space, so what is below
-// glides down instead of jumping; for users who ask for less motion, it fades.
 export function Banner(props: {
   category: Exclude<RuleCategory, "neutral">;
   arrives?: boolean;

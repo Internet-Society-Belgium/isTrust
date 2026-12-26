@@ -221,7 +221,6 @@ describe("not confirmed", () => {
   });
 });
 
-// isTrust may raise a concern on its own, but never reassure (ADR-0001).
 test("only a source's verdict or a CA's owner verification is positive", () => {
   const verdicts = [
     lookup.keys.server.blacklist,

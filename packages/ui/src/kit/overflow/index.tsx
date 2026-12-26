@@ -4,17 +4,10 @@ import { TAB_STOP } from "../focus";
 import { Slider, type SliderHandle } from "../slider";
 import { LINE_PX, scrolls } from "../slider/thumb";
 
-// Clips a line of text at either end and fades the clipped side. Clipped text
-// scrolls as any scrolled box does (a swipe, a sideways wheel or Shift and the
-// wheel, a trackpad), with the arrow keys, or with a slider that shows under
-// it on hover, tap or focus. With `from="end"`, it shows its end first.
 // shortcut: assumes a left-to-right page (`scrollLeft` from 0 up); handle a
 // negative `scrollLeft` once a right-to-left language ships.
 export function Overflow(props: { from?: "end"; children: JSX.Element }) {
-  // Clipped, as last measured: it can scroll.
   const [scrollable, setScrollable] = createSignal<boolean>(false);
-  // Inside a Tab stop already (a tip's word, a link, a button): that one takes
-  // the arrow keys, and the line is no second Tab stop.
   const [tabStop, setTabStop] = createSignal<HTMLElement | undefined>();
 
   let root!: HTMLDivElement;
@@ -22,20 +15,16 @@ export function Overflow(props: { from?: "end"; children: JSX.Element }) {
   let content!: HTMLDivElement;
   let slider!: SliderHandle;
 
-  // What takes the focus for the line.
   const focus_target = () => tabStop() ?? scroller;
   const clipped = () => scrolls(scroller.scrollWidth - scroller.clientWidth);
 
-  // Its width and its text can change after it is drawn: a resized window, a
-  // late font, a row updated in place (even with a text of the same width).
-  // The end of a domain matters most: it shows again.
+  // The end of a domain matters most: it shows again on a change.
   const on_change = () => {
     if (props.from === "end") slider.scroll_quietly(scroller.scrollWidth);
     setScrollable(clipped());
   };
 
   const on_arrow = (event: KeyboardEvent) => {
-    // Unclipped, the keys are the page's.
     if (!clipped()) return;
     if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
     scroller.scrollBy({
@@ -52,8 +41,7 @@ export function Overflow(props: { from?: "end"; children: JSX.Element }) {
     setTabStop(stop ?? undefined);
     const listening = new AbortController();
     const { signal } = listening;
-    // A click focuses the line even at -1: the focus goes on to the Tab stop,
-    // so it always rests there (its keys, Shift+Tab, its focus ring).
+    // A click focuses the line even at -1: pass the focus on to the Tab stop.
     if (stop)
       scroller.addEventListener(
         "focus",
@@ -87,8 +75,7 @@ export function Overflow(props: { from?: "end"; children: JSX.Element }) {
       <div
         ref={scroller}
         data-testid="overflow"
-        // Inside a Tab stop, -1: Firefox and Chrome make a scrolled box a Tab
-        // stop by themselves.
+        // Firefox and Chrome make a scrolled box a Tab stop by themselves.
         tabIndex={tabStop() !== undefined ? -1 : scrollable() ? 0 : undefined}
         class="[scrollbar-width:none] overflow-x-auto overflow-y-hidden overscroll-x-contain text-nowrap [&::-webkit-scrollbar]:hidden"
       >

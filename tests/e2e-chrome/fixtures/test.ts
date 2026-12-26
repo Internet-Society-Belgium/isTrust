@@ -15,14 +15,12 @@ import { variants, type Variant } from "./variants";
 
 export { expect };
 
-// The scenario a test replays: the recorded one, changed by its variant.
 const scenario_of = (scenario_domain: string, variant: Variant) =>
   variants[variant](load_scenario(scenario_domain));
 
-/** The domain of the recorded scenario (scenarios/istrust.org.json). */
 export const domain = "istrust.org";
 
-/** Live runs and the recorder: some services (crt.sh in particular) take minutes. */
+// crt.sh can take minutes.
 export const live_timeout = 4 * 60_000;
 
 export const extension_path = path.join(
@@ -31,17 +29,13 @@ export const extension_path = path.join(
 );
 
 export interface Options {
-  /** Scenario file in scenarios/, by domain. */
   scenario_domain: string;
-  /** A change to the recorded scenario, see fixtures/variants.ts. */
   variant: Variant;
-  /** Live projects: no stubs, no frozen clock, real services. */
   live: boolean;
 }
 
 interface Fixtures {
   network: Network | undefined;
-  /** Fakes the timers, still from the recording date: `page.clock.runFor` moves them. */
   fake_clock: () => Promise<void>;
 }
 
@@ -50,8 +44,6 @@ export const test = base.extend<Options & Fixtures>({
   variant: ["recorded", { option: true }],
   live: [false, { option: true }],
 
-  // Auto: every test runs offline unless its project is live. It loads the
-  // scenario itself, so a live run (or the recorder) needs no scenario file.
   network: [
     async ({ context, scenario_domain, variant, live }, use) => {
       if (live) {
@@ -73,7 +65,6 @@ export const test = base.extend<Options & Fixtures>({
 
   fake_clock: async ({ context, scenario_domain, variant, live }, use) => {
     await use(async () => {
-      // Live: today's date, as the services answer today.
       const time = live
         ? undefined
         : new Date(scenario_of(scenario_domain, variant).recorded_at);
@@ -85,13 +76,11 @@ export const test = base.extend<Options & Fixtures>({
 interface ExtensionFixtures {
   service_worker: Worker;
   extension_id: string;
-  /** Opens the popup page, the way the toolbar button shows it. */
   open_popup: (query?: string) => Promise<Page>;
 }
 
-// The extension only loads in a persistent context, with Chromium's new
-// headless mode (`channel: "chromium"`): the default headless shell can't run
-// extensions.
+// Extensions need a persistent context and the new headless mode
+// (`channel: "chromium"`).
 export async function launch_extension(): Promise<BrowserContext> {
   return await chromium.launchPersistentContext("", {
     channel: "chromium",
@@ -129,10 +118,8 @@ export const extension_test = test.extend<ExtensionFixtures>({
     await use(new URL(service_worker.url()).host);
   },
 
-  // Without a query, the popup analyzes the active tab. Playwright can't reach
-  // the toolbar popup itself, so the popup page opens in a background tab: the
-  // tab under test stays active, and the popup reads it as it would from the
-  // toolbar. With a query, it opens detached (`?q=`), as the context menu does.
+  // Playwright can't reach the toolbar popup: it opens in a background tab, so
+  // the tab under test stays active.
   open_popup: async ({ context, service_worker, extension_id }, use) => {
     await use(async (query?: string) => {
       const url = `chrome-extension://${extension_id}/popup.html`;
@@ -153,7 +140,6 @@ export const extension_test = test.extend<ExtensionFixtures>({
   },
 });
 
-/** The content of a result item once its data arrived, e.g. `ready(page, "dnssec")`. */
 export function ready(page: Page, testid: string): Locator {
   return page.getByTestId(testid).locator('[data-state="ready"]');
 }
@@ -161,11 +147,7 @@ export function ready(page: Page, testid: string): Locator {
 const settled =
   '[data-state="ready"], [data-state="empty"], [data-state="error"]';
 
-/**
- * Waits until the checks have finished. Before the domain is known, an item
- * shows as `idle`, then `loading`, so wait for the DNSSEC and registration items
- * to settle, then for nothing to be loading.
- */
+// An item shows `idle`, then `loading`, before the domain is known.
 export async function wait_for_results(
   page: Page,
   timeout = 60_000,
