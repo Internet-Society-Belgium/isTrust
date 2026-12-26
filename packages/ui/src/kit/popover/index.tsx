@@ -105,7 +105,7 @@ export function Popover(props: {
               id={id}
               role="dialog"
               aria-label={props.label}
-              class="bg-popover ring-accented w-max max-w-[min(17.5rem,calc(100vw-40px))] min-w-30 [scrollbar-width:none] overflow-y-auto overscroll-contain rounded-xl shadow-xl ring outline-none forced-colors:border forced-colors:border-[CanvasText] [&::-webkit-scrollbar]:hidden"
+              class="w-max max-w-[min(17.5rem,calc(100vw-40px))] min-w-30 [scrollbar-width:none] overflow-y-auto overscroll-contain rounded-xl bg-popover shadow-xl ring ring-accented outline-none forced-colors:border forced-colors:border-[CanvasText] [&::-webkit-scrollbar]:hidden"
               tabIndex={-1}
             >
               {/* What it scrolls, one box: the slider measures it. */}

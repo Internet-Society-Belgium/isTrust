@@ -26,7 +26,7 @@ export function Issue(props: {
     });
 
   return (
-    <div class="bg-container/80 absolute inset-0 z-1 flex items-center justify-center py-0.5">
+    <div class="absolute inset-0 z-1 flex items-center justify-center bg-container/80 py-0.5">
       <IssueBody view={view()} />
     </div>
   );
@@ -72,7 +72,7 @@ function IssueNote(props: { negative: boolean; children: JSX.Element }) {
   return (
     <p
       role="note"
-      class="ring-accented inline-flex max-w-full items-center gap-[0.4em] rounded-[0.45em] bg-white py-[0.14em] pr-[0.8em] pl-[0.65em] text-left text-sm leading-[1.3] font-medium text-balance ring-1 ring-inset"
+      class="inline-flex max-w-full items-center gap-[0.4em] rounded-[0.45em] bg-white py-[0.14em] pr-[0.8em] pl-[0.65em] text-left text-sm leading-[1.3] font-medium text-balance ring-1 ring-accented ring-inset"
       classList={{ "text-negative": props.negative }}
     >
       <span

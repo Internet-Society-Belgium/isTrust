@@ -75,7 +75,7 @@ function SourceGroup(props: {
   return (
     <div class="border-border px-2.5 py-2 not-first:border-t">
       <div
-        class={`mb-0.5 flex items-center gap-1 text-xs leading-4 ${props.verified === true ? "text-positive font-semibold" : "text-muted font-medium"}`}
+        class={`mb-0.5 flex items-center gap-1 text-xs leading-4 ${props.verified === true ? "font-semibold text-positive" : "font-medium text-muted"}`}
       >
         <Show when={props.verified}>
           <span class="flex-none text-sm">
@@ -116,7 +116,7 @@ function SourceGroup(props: {
                             href={link.href}
                             target="_blank"
                             aria-label={`${kind()} · ${link_label(link.href)}`}
-                            class="text-muted/70 hover:text-muted focus-visible:text-muted relative flex rounded-full p-1 text-sm transition-colors hover:bg-current/10 pointer-coarse:before:absolute pointer-coarse:before:-inset-x-1 pointer-coarse:before:-inset-y-1.5"
+                            class="relative flex rounded-full p-1 text-sm text-muted/70 transition-colors hover:bg-current/10 hover:text-muted focus-visible:text-muted pointer-coarse:before:absolute pointer-coarse:before:-inset-x-1 pointer-coarse:before:-inset-y-1.5"
                           >
                             <Dynamic component={KINDS[link.kind].Icon} />
                           </a>
@@ -128,7 +128,7 @@ function SourceGroup(props: {
               </div>
               <Show when={props.note}>
                 {(note) => (
-                  <span class="text-muted block text-xs leading-4">
+                  <span class="block text-xs leading-4 text-muted">
                     {note()}
                   </span>
                 )}

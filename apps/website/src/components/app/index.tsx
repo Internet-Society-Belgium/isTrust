@@ -103,12 +103,12 @@ export function App(props: { lang: string }) {
   };
 
   return (
-    <div class="xs:w-sm relative flex w-xs flex-col gap-2">
+    <div class="relative flex w-xs flex-col gap-2 xs:w-sm">
       <ErrorBoundary
         fallback={(error: Error) => {
           console.error(error);
           return (
-            <div class="bg-container ring-border rounded-lg p-4 ring-1">
+            <div class="rounded-lg bg-container p-4 ring-1 ring-border">
               <div class="relative h-8 p-1">
                 <Issue
                   app={{ name: "website" }}
@@ -131,7 +131,7 @@ export function App(props: { lang: string }) {
           }}
         />
 
-        <div class="bg-container ring-border rounded-lg p-4 ring-1">
+        <div class="rounded-lg bg-container p-4 ring-1 ring-border">
           <div class="flex flex-col">
             <Brief brief={brief}>
               <Show when={debug()}>

@@ -252,12 +252,12 @@ export function Slider(props: {
             "inset-x-0 bottom-0.5 h-0.5": x,
             "inset-y-0 right-0 w-0.5": !x,
           }}
-          class="bg-border absolute rounded-full forced-colors:bg-[GrayText]"
+          class="absolute rounded-full bg-border forced-colors:bg-[GrayText]"
         />
         <div
           data-testid="thumb"
           classList={{ "bottom-0.5 h-0.5": x, "right-0 w-0.5": !x }}
-          class="bg-dimmed group-data-dragging/slider:bg-muted/70 absolute rounded-full transition-colors forced-colors:bg-[CanvasText]"
+          class="absolute rounded-full bg-dimmed transition-colors group-data-dragging/slider:bg-muted/70 forced-colors:bg-[CanvasText]"
           style={
             x
               ? {
