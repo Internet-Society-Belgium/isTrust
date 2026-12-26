@@ -5,7 +5,6 @@ import {
   JSX,
   Show,
 } from "solid-js";
-import { Fades } from "../fade";
 import { createOverlay } from "../overlay";
 import { Slider } from "../slider";
 import { Tip } from "../tip";
@@ -125,8 +124,6 @@ export function Popover(props: {
               <div>{props.children}</div>
             </div>
 
-            <Fades axis="y" scroller={() => content} rounded />
-
             <div
               ref={arrow}
               // A drop shadow follows the arrow's shape; a box shadow would
@@ -148,7 +145,12 @@ export function Popover(props: {
               </svg>
             </div>
 
-            <Slider axis="y" scroller={() => content} area={() => panel} />
+            <Slider
+              axis="y"
+              scroller={() => content}
+              area={() => panel}
+              rounded
+            />
           </div>
         </Show>
       </div>

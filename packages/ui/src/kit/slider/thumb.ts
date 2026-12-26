@@ -3,6 +3,10 @@
 // width, and `left` where the thumb starts. Beside a box that scrolls down,
 // they are its heights and the thumb's top.
 
+// It scrolls `max` pixels: enough to scroll. One pixel of slack: scrolling can
+// stop a fraction short of the end.
+export const scrolls = (max: number) => max > 1;
+
 // A thumb is never narrower than this, so it stays easy to grab.
 export const THUMB_MIN = 24;
 
@@ -59,4 +63,18 @@ export function wheel_unit(mode: number, page: number): number {
   if (mode === 1) return LINE_PX;
   if (mode === 2) return page;
   return 1;
+}
+
+// How strong a scrolled box's fade is on either side, from 0 to 1: it grows
+// over the first `reach` pixels scrolled, and goes over the last `reach`.
+// `position` is how far it is scrolled, `max` how far it can be.
+export function fade_of(
+  position: number,
+  max: number,
+  reach: number,
+): { start: number; end: number } {
+  if (!scrolls(max) || reach <= 0) return { start: 0, end: 0 };
+  const strength = (scrolled: number) =>
+    Math.min(1, Math.max(0, scrolled / reach));
+  return { start: strength(position), end: strength(max - position) };
 }
