@@ -119,6 +119,12 @@ describe("overlays", () => {
     expect(closed).toEqual(["word tip"]);
   });
 
+  it("a tip in a popover has the popover as its parent", () => {
+    const { popover, tip } = popover_with_tip();
+    expect(tip.parent()?.anchor).toBe("button");
+    expect(popover.parent()).toBeUndefined();
+  });
+
   it("a removed overlay is closed no more", () => {
     const { closed, page, tip } = popover_with_tip();
     tip.remove();

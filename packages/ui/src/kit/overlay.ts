@@ -1,9 +1,10 @@
-/* global document */
-// Overlays (`CONTEXT.md`): what Escape or a press elsewhere closes, a popover
-// or a tip. They nest: a tip in a popover is its child.
+/* global AbortController, document, window */
+import { createEffect, onCleanup, type Accessor } from "solid-js";
+import { TAB_STOP } from "./focus";
 
-// A popover, whose sides a tip in it keeps within.
-export const DIALOG = '[role="dialog"]';
+// Overlays (`CONTEXT.md`): what Escape or a press elsewhere closes, a popover
+// or a tip, drawn in the top layer. They nest: a tip in a popover is its
+// child. `createOverlay` is the one way in; the stack below it has no DOM.
 
 export type OverlayOptions = {
   // Where it opened from (what a tip wraps, a popover's button): an overlay
@@ -18,6 +19,8 @@ export type OverlayOptions = {
   escapable?(): boolean;
   // A tip: opening it closes any other tip but its parents.
   tip?: boolean;
+  // What an overlay nested in it keeps within.
+  area?: unknown;
 };
 
 export type OverlayHandle = {
@@ -26,6 +29,8 @@ export type OverlayHandle = {
   holds(node: unknown): boolean;
   // It closed: Escape and presses no longer reach it.
   remove(): void;
+  // The overlay it is nested in, if any.
+  parent(): OverlayOptions | undefined;
 };
 
 // The open overlays of one page, without the page: `open_overlay` wires one
@@ -85,6 +90,7 @@ export function create_overlays() {
       }
       return {
         holds: (node) => holds(overlay, node),
+        parent: () => parent(overlay),
         remove: () => {
           const at = open.indexOf(overlay);
           if (at !== -1) open.splice(at, 1);
@@ -147,7 +153,7 @@ const page = create_overlays();
 let listening = false;
 
 // Opens an overlay on the page: Escape and presses elsewhere close it.
-export function open_overlay(overlay: OverlayOptions): OverlayHandle {
+function open_overlay(overlay: OverlayOptions): OverlayHandle {
   if (!listening) {
     listening = true;
     // In the capture phase: before what the focus is on handles the key.
@@ -185,4 +191,115 @@ export function open_overlay(overlay: OverlayOptions): OverlayHandle {
     );
   }
   return page.open(overlay);
+}
+
+export type CreateOverlayOptions = {
+  // What it opens from (what a tip wraps, a popover's button), and the box
+  // drawn in the top layer (`popover="manual"`), mounted while it is open.
+  trigger: () => HTMLElement;
+  box: () => HTMLElement;
+  // What an overlay nested in it keeps within: the box, unless it is wider
+  // than what it shows (a popover's box is the window, for its arrow).
+  area?: () => HTMLElement;
+  // Puts the box in place, within the parent's area when it is nested: on
+  // open, on any scroll, a box's inside the page too, and on resize.
+  // eslint-disable-next-line no-unused-vars
+  place(parent?: DOMRect): void;
+  // Escape or a press elsewhere. The owner closes it, and gives the focus
+  // back on Escape when it wants.
+  // eslint-disable-next-line no-unused-vars
+  close(reason: "escape" | "outside"): void;
+  // Tab went past its last Tab stop, back to the trigger and on.
+  tab_out?(): void;
+  escapable?(): boolean;
+  tip?: boolean;
+};
+
+// An overlay, while `open()` holds: in the top layer, in place, closed by
+// Escape and presses elsewhere, and in the Tab order right after its trigger
+// although it is drawn at the end of the page, as the browser's popovers.
+// `holds`: the node is in it, or in an overlay nested in it.
+export function createOverlay(
+  open: Accessor<boolean>,
+  options: CreateOverlayOptions,
+) {
+  let handle: OverlayHandle | undefined;
+
+  createEffect(() => {
+    if (!open()) return;
+    const trigger = options.trigger();
+    const box = options.box();
+    const opened = open_overlay({
+      anchor: trigger,
+      area: options.area?.() ?? box,
+      contains: (node) =>
+        node instanceof Node && (trigger.contains(node) || box.contains(node)),
+      close: (reason) => {
+        options.close(reason);
+      },
+      escapable: () => options.escapable?.() ?? true,
+      tip: options.tip,
+    });
+    handle = opened;
+
+    const place = () => {
+      const area = opened.parent()?.area;
+      options.place(
+        area instanceof Element ? area.getBoundingClientRect() : undefined,
+      );
+    };
+    box.showPopover();
+    place();
+
+    const listening = new AbortController();
+    const { signal } = listening;
+    // Only `window` receives `resize`.
+    window.addEventListener("resize", place, { passive: true, signal });
+    document.addEventListener("scroll", place, {
+      capture: true,
+      passive: true,
+      signal,
+    });
+
+    const stops = () => [...box.querySelectorAll<HTMLElement>(TAB_STOP)];
+    // Tab goes on from the trigger into it.
+    trigger.addEventListener(
+      "keydown",
+      (event) => {
+        if (event.target !== trigger || event.key !== "Tab" || event.shiftKey)
+          return;
+        const first = stops().at(0);
+        if (first === undefined) return;
+        event.preventDefault();
+        first.focus();
+      },
+      { signal },
+    );
+    // Out of its ends, back to the trigger, then on as if it were not there.
+    box.addEventListener(
+      "keydown",
+      (event) => {
+        // An overlay nested in it took the key, into its own Tab stops.
+        if (event.key !== "Tab" || event.defaultPrevented) return;
+        const all = stops();
+        const end = event.shiftKey ? all.at(0) : all.at(-1);
+        if (end === undefined || event.target !== end) return;
+        trigger.focus();
+        if (event.shiftKey) event.preventDefault();
+        else options.tab_out?.();
+      },
+      { signal },
+    );
+
+    onCleanup(() => {
+      opened.remove();
+      handle = undefined;
+      listening.abort();
+      if (box.matches(":popover-open")) box.hidePopover();
+    });
+  });
+
+  return {
+    holds: (node: unknown) => handle?.holds(node) === true,
+  };
 }

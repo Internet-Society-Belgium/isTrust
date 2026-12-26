@@ -137,7 +137,7 @@ The small box that shows a short text about what it wraps, the same with a mouse
 _Avoid_: Tooltip, hint, `title`
 
 **Overlay**:
-A box drawn over the page that Escape or a press elsewhere closes: a popover, or a tip. Overlays nest: a tip in a popover is its child, and a press on it is no press elsewhere for the popover. Escape closes the innermost overlay of the one the focus is in, and keeps its parents open. One tip shows at a time, beside its parents. Not one of the UI package's layers (ADR-0006).
+A box drawn over the page, in the browser's top layer, that Escape or a press elsewhere closes: a popover, or a tip. Overlays nest: a tip in a popover is its child, and a press on it is no press elsewhere for the popover. Escape closes the innermost overlay of the one the focus is in, and keeps its parents open. One tip shows at a time, beside its parents. Not one of the UI package's layers (ADR-0006).
 _Avoid_: Layer, modal
 
 ## Domain

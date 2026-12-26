@@ -8,8 +8,7 @@ import {
   onMount,
 } from "solid-js";
 import { Portal } from "solid-js/web";
-import { TAB_STOP } from "../focus";
-import { DIALOG, open_overlay, OverlayHandle } from "../overlay";
+import { createOverlay } from "../overlay";
 import { in_view, place_tip } from "./place";
 import { initial, step, TipEffect, TipEvent } from "./policy";
 import { on_the_way_to } from "./triangle";
@@ -68,16 +67,9 @@ export function Tip(
   let moving_focus = false;
 
   const dispatch = (event: TipEvent) => {
-    const was_open = state.open;
     const next = step(state, event);
     state = next.state;
     setOpen(state.open);
-    // In the top layer while open: over any stacking context of the page.
-    if (state.open && !was_open) {
-      tip.showPopover();
-      place();
-    }
-    if (!state.open && was_open) tip.hidePopover();
     for (const effect of next.effects) run(effect);
   };
 
@@ -108,16 +100,13 @@ export function Tip(
     }
   };
 
-  // What can take the focus in the tip, such as a link to read more.
-  const focusables = () => [...tip.querySelectorAll<HTMLElement>(TAB_STOP)];
-
-  const place = () => {
+  // Within the popover it sits in, if any.
+  const place = (popover?: DOMRect) => {
     const box = trigger.getBoundingClientRect();
     const window_size = {
       width: window.innerWidth,
       height: window.innerHeight,
     };
-    const popover = trigger.closest(DIALOG)?.getBoundingClientRect();
     // Out of view (scrolled away, or on its way in as the focus scrolls to
     // it), what it wraps has no tip to show, until it is back.
     tip.style.visibility = in_view(box, window_size, popover) ? "" : "hidden";
@@ -141,25 +130,40 @@ export function Tip(
     });
   };
 
-  // The tip is drawn at the end of the page (`Portal`): inside it is not
-  // inside `trigger`.
-  const inside = (node: unknown) =>
-    node instanceof Node && (trigger.contains(node) || tip.contains(node));
-
   // The keyboard's focus is on what it wraps or in the tip.
   const held = () =>
     trigger.matches(":focus-visible") ||
     tip.querySelector(":focus-visible") !== null;
 
-  // While it is open: the overlay holds a tip nested in it too.
-  let overlay: OverlayHandle | undefined;
+  // While it is open, Escape and a press elsewhere close it, and the page
+  // moves it (focus scrolls what it reaches into view, the window resizes).
+  const overlay = createOverlay(open, {
+    trigger: () => trigger,
+    box: () => tip,
+    place,
+    tip: true,
+    escapable: () => tip.style.visibility !== "hidden",
+    close: (reason) => {
+      dispatch(
+        reason === "escape"
+          ? {
+              type: "escape",
+              focus_in_tip: tip.contains(document.activeElement),
+            }
+          : { type: "outside_press" },
+      );
+    },
+    tab_out: () => {
+      dispatch({ type: "tab_out" });
+    },
+  });
 
+  // The tip is drawn at the end of the page (`Portal`): the overlay knows
+  // what is in it, and in a tip nested in it.
   const on_focus_out = (event: FocusEvent) => {
     dispatch({
       type: "focus_out",
-      to_inside:
-        inside(event.relatedTarget) ||
-        overlay?.holds(event.relatedTarget) === true,
+      to_inside: overlay.holds(event.relatedTarget),
     });
   };
 
@@ -184,46 +188,21 @@ export function Tip(
     dispatch({ type: "disabled", value: props.disabled === true });
   });
 
-  // Only while it is open, Escape and a press elsewhere close it (an overlay),
-  // and the page moves it (focus scrolls what it reaches into view, the window
-  // resizes). A press on the tip ends wherever it is released.
+  // Only while it is open, a press on the tip ends wherever it is released.
   createEffect(() => {
     if (!open()) return;
-    const opened = open_overlay({
-      anchor: trigger,
-      contains: inside,
-      tip: true,
-      escapable: () => tip.style.visibility !== "hidden",
-      close: (reason) => {
-        dispatch(
-          reason === "escape"
-            ? {
-                type: "escape",
-                focus_in_tip: tip.contains(document.activeElement),
-              }
-            : { type: "outside_press" },
-        );
-      },
-    });
-    overlay = opened;
     const listening = new AbortController();
-    const { signal } = listening;
     const released = () => {
       dispatch({ type: "release" });
     };
     for (const type of ["pointerup", "pointercancel"])
-      document.addEventListener(type, released, { capture: true, signal });
-    document.addEventListener("scroll", place, {
-      capture: true,
-      passive: true,
-      signal,
-    });
-    window.addEventListener("resize", place, { passive: true, signal });
+      document.addEventListener(type, released, {
+        capture: true,
+        signal: listening.signal,
+      });
     onCleanup(() => {
       // Closed, or gone while open.
       document.removeEventListener("pointermove", on_the_way);
-      opened.remove();
-      overlay = undefined;
       listening.abort();
     });
   });
@@ -288,14 +267,7 @@ export function Tip(
         ) {
           event.preventDefault();
           dispatch({ type: "activate_key" });
-          return;
         }
-        // Tab goes on into the tip's links, which are drawn elsewhere.
-        if (event.key !== "Tab" || event.shiftKey || !open()) return;
-        const first = focusables().at(0);
-        if (first === undefined) return;
-        event.preventDefault();
-        first.focus();
       }}
     >
       {props.children}
@@ -325,17 +297,6 @@ export function Tip(
             dispatch({ type: "tip_press" });
           }}
           onFocusOut={on_focus_out}
-          onKeyDown={(event) => {
-            // Out of the tip's ends, back to what it wraps, then on as if the
-            // tip were not there.
-            if (event.key !== "Tab") return;
-            const all = focusables();
-            const end = event.shiftKey ? all.at(0) : all.at(-1);
-            if (event.target !== end) return;
-            trigger.focus();
-            if (event.shiftKey) event.preventDefault();
-            else dispatch({ type: "tab_out" });
-          }}
         >
           {props.content}
         </div>
