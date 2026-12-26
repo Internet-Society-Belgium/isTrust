@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { scroll_at, THUMB_MIN, thumb_of, wheel_dx, wheel_unit } from "./thumb";
+import {
+  scroll_at,
+  THUMB_MIN,
+  thumb_of,
+  wheel_dx,
+  wheel_dy,
+  wheel_unit,
+} from "./thumb";
 
 // A line of 200px in view out of 800px: 600px to scroll, the thumb 50px wide
 // with 150px to travel.
@@ -53,6 +60,17 @@ describe("wheel_dx", () => {
 
   it("scrolls the line with Shift and the wheel", () => {
     expect(wheel_dx(0, 40, true)).toBe(40);
+  });
+});
+
+describe("wheel_dy", () => {
+  it("scrolls the box down with a vertical wheel, even with some jitter", () => {
+    expect(wheel_dy(0, 40)).toBe(40);
+    expect(wheel_dy(3, -40)).toBe(-40);
+  });
+
+  it("leaves a sideways wheel to the page", () => {
+    expect(wheel_dy(40, 3)).toBe(0);
   });
 });
 

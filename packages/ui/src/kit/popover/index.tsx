@@ -1,7 +1,17 @@
 import { createSignal, createUniqueId, JSX, Show } from "solid-js";
 import { createOverlay } from "../overlay";
+import { place } from "../place";
+import { Slider } from "../slider";
 import { Tip } from "../tip";
-import { ARROW_WIDTH, place_popover, shift_popover } from "./place";
+
+// From the window's edges.
+const MARGIN = 20;
+const ARROW_WIDTH = 16;
+const ARROW_HEIGHT = 8;
+// The arrow stays this far inside the popover's sides.
+const ARROW_INSET = 10;
+// A pixel between the arrow and the button.
+const BUTTON_GAP = 1;
 
 export function Popover(props: {
   trigger: JSX.Element;
@@ -14,48 +24,46 @@ export function Popover(props: {
   const id = createUniqueId();
 
   let trigger!: HTMLButtonElement;
-  let layer!: HTMLDivElement;
-  let container!: HTMLDivElement;
-  let anchor!: HTMLDivElement;
+  let box!: HTMLDivElement;
+  let panel!: HTMLDivElement;
+  let arrow!: HTMLDivElement;
   let content!: HTMLDivElement;
 
-  const place = () => {
-    const place = place_popover(
+  // Under the button when it fits there or there is more room there, else
+  // over it; centred in the window, moved toward the arrow to keep it over
+  // the popover, and no taller than the room on its side.
+  const place_popover = () => {
+    content.style.maxHeight = "";
+    const at = place(
       trigger.getBoundingClientRect(),
+      { width: panel.offsetWidth, height: content.offsetHeight },
       { width: window.innerWidth, height: window.innerHeight },
-      content.offsetHeight,
+      {
+        margin: MARGIN,
+        gap: ARROW_HEIGHT + BUTTON_GAP,
+        centre: "window",
+        arrow: { width: ARROW_WIDTH, inset: ARROW_INSET },
+      },
     );
-    const { align, box, arrow } = place;
-
-    anchor.style.transform = `rotate(${align === "top" ? "0" : "180"}deg)`;
-    anchor.style.left = `${arrow.x.toString()}px`;
-    anchor.style.top = `${arrow.y.toString()}px`;
-
-    container.style.left = `${box.x.toString()}px`;
-    container.style.top = `${box.y.toString()}px`;
-    container.style.width = `${box.width.toString()}px`;
-    container.style.height = `${box.height.toString()}px`;
-    container.style.alignItems = align === "top" ? "flex-end" : "flex-start";
-
-    // Its layout width, which a shift doesn't change.
-    const shift = shift_popover(place, content.offsetWidth);
-    content.style.transform =
-      shift === 0 ? "" : `translate(${shift.toString()}px, 0px)`;
-
-    container.style.opacity = "1";
-    anchor.style.opacity = "1";
-
-    content.style.pointerEvents = "auto";
+    if (at.height < content.offsetHeight)
+      content.style.maxHeight = `${at.height.toString()}px`;
+    box.style.left = `${at.x.toString()}px`;
+    box.style.top = `${at.y.toString()}px`;
+    // Over the popover's edge, pointing at the button.
+    arrow.style.left = `${(at.arrow - at.x).toString()}px`;
+    arrow.style.top = at.below ? `-${ARROW_HEIGHT.toString()}px` : "100%";
+    arrow.style.transform = `rotate(${at.below ? "180" : "0"}deg)`;
+    panel.style.opacity = "1";
   };
 
   // While it is open, the page moves it and closes it: Escape and a press
   // elsewhere. As the browser's, it stays open when the focus leaves it, and
-  // a tip in it keeps within its content, not the window its arrow needs.
+  // a tip in it keeps within its content.
   createOverlay(open, {
     trigger: () => trigger,
-    box: () => layer,
+    box: () => box,
     area: () => content,
-    place,
+    place: place_popover,
     close: (reason) => {
       // Escape gives the focus in it back to the trigger.
       const focus_in = content.contains(document.activeElement);
@@ -82,52 +90,30 @@ export function Popover(props: {
         </button>
       </Tip>
 
-      {/* The window, in the top layer while open; the page's overlays close
-          it, not the browser (`manual`). Always there, so it is in the page
-          when the overlay shows it; its content only while open. Right after
-          the button: Tab goes from it into the content, and on past it. It
+      {/* In the top layer while open; the page's overlays close it, not the
+          browser (`manual`). Always there, so it is in the page when the
+          overlay shows it; its content only while open. Right after the
+          button: Tab goes from it into the content, and on past it. It
           inherits what it sits in (a rule's colour): it sets its own. */}
       <div
-        ref={layer}
+        ref={box}
         popover="manual"
-        class="pointer-events-none fixed inset-0 m-0 size-full max-h-none max-w-none overflow-visible border-0 bg-transparent p-0 text-left text-base leading-normal font-normal tracking-normal whitespace-normal text-slate-900 normal-case not-italic"
+        class="fixed inset-auto m-0 overflow-visible border-0 bg-transparent p-0 text-left text-base leading-normal font-normal tracking-normal whitespace-normal text-slate-900 normal-case not-italic"
       >
         <Show when={open()}>
           <div
-            ref={anchor}
-            // A drop shadow follows the arrow's shape; a box shadow would
-            // draw a rectangle.
-            class="absolute drop-shadow-xl transition-opacity"
-            style={{ opacity: "0", "z-index": 11 }}
-          >
-            <svg
-              width={`${ARROW_WIDTH.toString()}px`}
-              height="8px"
-              viewBox="0 0 255 127.5"
-            >
-              <path
-                // A curve at the point: a rounded tip.
-                d="M 0,0 L 97.5,97.5 Q 127.5,127.5 157.5,97.5 L 255,0"
-                class="fill-popover stroke-accented"
-                stroke-width="20"
-                stroke-linejoin="round"
-              />
-            </svg>
-          </div>
-
-          <div
-            ref={container}
-            class="pointer-events-none absolute flex justify-center transition motion-reduce:transition-none"
-            style={{ opacity: "0", "z-index": 10 }}
+            ref={panel}
+            class="relative w-max transition-opacity motion-reduce:transition-none"
+            style={{ opacity: "0" }}
           >
             <div
               ref={content}
               id={id}
               role="dialog"
               aria-label={props.label}
-              // High contrast drops the ring, a shadow: a border draws its
-              // edge instead.
-              class="ring-accented max-h-59 w-max max-w-[min(17.5rem,100%)] min-w-30 overflow-y-auto overscroll-contain rounded-xl shadow-xl ring outline-none forced-colors:border forced-colors:border-[CanvasText]"
+              // Its scrollbar is the slider. High contrast drops the ring, a
+              // shadow: a border draws its edge instead.
+              class="ring-accented max-h-59 w-max max-w-[min(17.5rem,calc(100vw-40px))] min-w-30 [scrollbar-width:none] overflow-y-auto overscroll-contain rounded-xl shadow-xl ring outline-none forced-colors:border forced-colors:border-[CanvasText] [&::-webkit-scrollbar]:hidden"
               // A white background with a shadow on each edge that hides
               // content: white covers scroll with the content, the shadows
               // stay with the box.
@@ -141,8 +127,32 @@ export function Popover(props: {
               }}
               tabIndex={-1}
             >
-              {props.children}
+              {/* What it scrolls, one box: the slider measures it. */}
+              <div>{props.children}</div>
             </div>
+
+            <div
+              ref={arrow}
+              // A drop shadow follows the arrow's shape; a box shadow would
+              // draw a rectangle.
+              class="absolute flex drop-shadow-xl"
+            >
+              <svg
+                width={`${ARROW_WIDTH.toString()}px`}
+                height={`${ARROW_HEIGHT.toString()}px`}
+                viewBox="0 0 255 127.5"
+              >
+                <path
+                  // A curve at the point: a rounded tip.
+                  d="M 0,0 L 97.5,97.5 Q 127.5,127.5 157.5,97.5 L 255,0"
+                  class="fill-popover stroke-accented"
+                  stroke-width="20"
+                  stroke-linejoin="round"
+                />
+              </svg>
+            </div>
+
+            <Slider axis="y" scroller={() => content} area={() => panel} />
           </div>
         </Show>
       </div>
