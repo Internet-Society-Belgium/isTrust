@@ -115,14 +115,14 @@ function SourceGroup(props: {
                 <span class="flex flex-none gap-0.5 pointer-coarse:gap-2">
                   <For each={by_kind(source.links)}>
                     {(link) => {
-                      const label = () =>
-                        `${KINDS[link.kind].name(props.lang)} · ${link_label(link.href)}`;
+                      const kind = () => KINDS[link.kind].name(props.lang);
+                      // The tip says the kind; screen readers get the address too.
                       return (
-                        <Tip content={label()} kind="control" class="flex">
+                        <Tip content={kind()} kind="control" class="flex">
                           <a
                             href={link.href}
                             target="_blank"
-                            aria-label={label()}
+                            aria-label={`${kind()} · ${link_label(link.href)}`}
                             class="text-muted/70 hover:text-muted focus-visible:text-muted relative flex rounded-full p-1 text-sm transition-colors hover:bg-current/10 pointer-coarse:before:absolute pointer-coarse:before:-inset-x-1 pointer-coarse:before:-inset-y-1.5"
                           >
                             <Dynamic component={KINDS[link.kind].Icon} />

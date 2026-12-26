@@ -267,8 +267,9 @@ test("Tab goes from DNSSEC into its tip's link, and on past it", async ({
   await page.keyboard.press("Tab");
   await expect(link).toBeFocused();
 
+  // On to the row's Sources button: its tip replaces the word's.
   await page.keyboard.press("Tab");
-  await expect(tip).toBeHidden();
+  await expect(tip).toHaveText(i18n("Sources", "en"));
   await expect(word).not.toBeFocused();
   await expect(page.getByTestId("tip").locator(":focus")).toHaveCount(0);
 });
@@ -409,7 +410,26 @@ test("names the search buttons in their tips, none while disabled", async ({
   await expect(tip).toHaveText(i18n("Refresh", "en"));
 });
 
-test("names each source link by its kind and address", async ({ page }) => {
+test("names the Sources button in its tip, gone once it opens", async ({
+  page,
+}) => {
+  await page.goto(`/en/#${domain}`);
+  await wait_for_results(page);
+  const sources = page
+    .getByTestId("registration")
+    .getByRole("button", { name: i18n("Sources", "en") });
+
+  await sources.hover();
+  await expect(shown_tip(page)).toHaveText(i18n("Sources", "en"));
+
+  await sources.click();
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await expect(shown_tip(page)).toBeHidden();
+});
+
+test("names each source link by its kind and address, its tip by its kind", async ({
+  page,
+}) => {
   await page.goto(`/en/#${domain}`);
   await wait_for_results(page);
   const name = `${i18n("Website", "en")} · gandi.net`;
@@ -423,7 +443,7 @@ test("names each source link by its kind and address", async ({ page }) => {
 
   await expect(link).toHaveAttribute("href", "https://www.gandi.net/");
   await link.hover();
-  await expect(shown_tip(page)).toHaveText(name);
+  await expect(shown_tip(page)).toHaveText(i18n("Website", "en"));
 
   // A press on the tip, drawn outside the popover, keeps the popover open.
   await shown_tip(page).click();

@@ -10,12 +10,13 @@ import {
 import { Portal } from "solid-js/web";
 import { TAB_STOP } from "../focus";
 import { open_overlay } from "../overlay";
+import { Tip } from "../tip";
 import { ARROW_WIDTH, place_popover, shift_popover } from "./place";
 
 export function Popover(props: {
   trigger: JSX.Element;
   triggerClass?: string;
-  // Names the trigger and the dialog for screen readers.
+  // Names the trigger, in its tip and for screen readers, and the dialog.
   label: string;
   children: JSX.Element;
 }) {
@@ -95,35 +96,38 @@ export function Popover(props: {
 
   return (
     <>
-      <button
-        ref={trigger}
-        onClick={() => {
-          if (open()) {
-            setOpen(false);
-          } else {
-            setOpen(true);
-            // In the top layer: over any stacking context of the page.
-            layer.showPopover();
-            resize();
-          }
-        }}
-        // As the browser's: the focus stays on the button, and Tab goes on
-        // into the popover, which is drawn elsewhere.
-        onKeyDown={(event) => {
-          if (event.key !== "Tab" || event.shiftKey || !open()) return;
-          const first = focusables().at(0);
-          if (first === undefined) return;
-          event.preventDefault();
-          first.focus();
-        }}
-        aria-label={props.label}
-        aria-haspopup="dialog"
-        aria-expanded={open()}
-        aria-controls={open() ? id : undefined}
-        class={`${props.triggerClass !== undefined ? props.triggerClass : ""} rounded-full p-1 transition-colors`}
-      >
-        {props.trigger}
-      </button>
+      {/* No tip over its own open popover. */}
+      <Tip content={props.label} kind="control" disabled={open()} class="flex">
+        <button
+          ref={trigger}
+          onClick={() => {
+            if (open()) {
+              setOpen(false);
+            } else {
+              setOpen(true);
+              // In the top layer: over any stacking context of the page.
+              layer.showPopover();
+              resize();
+            }
+          }}
+          // As the browser's: the focus stays on the button, and Tab goes on
+          // into the popover, which is drawn elsewhere.
+          onKeyDown={(event) => {
+            if (event.key !== "Tab" || event.shiftKey || !open()) return;
+            const first = focusables().at(0);
+            if (first === undefined) return;
+            event.preventDefault();
+            first.focus();
+          }}
+          aria-label={props.label}
+          aria-haspopup="dialog"
+          aria-expanded={open()}
+          aria-controls={open() ? id : undefined}
+          class={`${props.triggerClass !== undefined ? props.triggerClass : ""} rounded-full p-1 transition-colors`}
+        >
+          {props.trigger}
+        </button>
+      </Tip>
 
       <Show when={open()}>
         <Portal>
