@@ -1,9 +1,10 @@
 import i18n from "@istrust/i18n";
 import { ErrorBoundary, JSX, Match, Show, Switch } from "solid-js";
-import { Issue, issue_view, type App } from "../components/issue";
-import { IconOctagonAlert } from "../kit/icon";
-import { after_mount } from "../kit/motion";
-import { Spinner } from "../kit/spinner";
+import { IconOctagonAlert } from "../../kit/icon";
+import { after_mount } from "../../kit/motion";
+import { Spinner } from "../../kit/spinner";
+import type { App } from "../../shell/app";
+import { Issue, issue_view } from "../../shell/issue";
 import { ItemState } from "./state";
 
 export { item_state, type CheckState, type ItemState } from "./state";

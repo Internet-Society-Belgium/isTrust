@@ -1,9 +1,9 @@
 import i18n from "@istrust/i18n";
 import { history, keys, type VisitReader } from "@istrust/lookup";
 import { Show } from "solid-js";
-import { frequency, pastPeriod } from "../../components/date/text";
 import { IconCalendar1, IconHistory } from "../../kit/icon";
-import { unavailable_error, type UnavailableError } from "../model/env";
+import { unavailable_error, type UnavailableError } from "../env";
+import { frequency, pastPeriod } from "../parts/date/text";
 import { defineItem, requires, type Section } from "./section";
 
 const history_note = (lang: string) =>

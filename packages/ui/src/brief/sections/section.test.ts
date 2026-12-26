@@ -1,11 +1,11 @@
 import * as lookup from "@istrust/lookup";
 import { expect, test } from "vitest";
-import { checks } from "../model/checks";
 import {
   unavailable_error,
   type BriefEnv,
   type UnavailableError,
-} from "../model/env";
+} from "../env";
+import { checks } from "../model/checks";
 import { cover, covers, requires } from "./section";
 
 const cache: lookup.Cache = {

@@ -1,4 +1,4 @@
-export type App = { name: "website" } | { name: "extension"; build: string };
+import type { App } from "../app";
 
 const box = (checked: boolean) => (checked ? "x" : " ");
 

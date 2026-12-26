@@ -1,6 +1,6 @@
 /* global AbortController, clearTimeout */
 import { createSignal, onCleanup, onMount } from "solid-js";
-import { in_overlay as in_overlay_of } from "../overlay";
+import { in_overlay as in_overlay_of } from "../dom/overlay";
 import {
   fade_of,
   scroll_at,

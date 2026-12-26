@@ -6,11 +6,11 @@ import {
   IconInfo,
   IconOctagonAlert,
 } from "../../kit/icon";
-import type { App } from "./url";
+import type { App } from "../app";
 import { issue_view, type IssueView } from "./view";
 
 export { issue_view, type IssueView } from "./view";
-export type { App } from "./url";
+export type { App } from "../app";
 
 export function Issue(props: {
   error: Error;

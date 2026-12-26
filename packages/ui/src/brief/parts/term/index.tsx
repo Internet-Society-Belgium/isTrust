@@ -1,6 +1,6 @@
 import i18n from "@istrust/i18n";
-import { IconArrowUpRight } from "../../kit/icon";
-import { Tip } from "../../kit/tip";
+import { IconArrowUpRight } from "../../../kit/icon";
+import { Tip } from "../../../kit/tip";
 
 export function TermDNSSEC(props: { lang: string }) {
   return (

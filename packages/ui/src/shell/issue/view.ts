@@ -1,6 +1,7 @@
 import i18n from "@istrust/i18n";
 import type * as lookup from "@istrust/lookup";
-import { issueBug, issueFeature, issueURL, type App } from "./url";
+import type { App } from "../app";
+import { issueBug, issueFeature, issueURL } from "./url";
 
 export type IssueView =
   | { kind: "message"; text: string }

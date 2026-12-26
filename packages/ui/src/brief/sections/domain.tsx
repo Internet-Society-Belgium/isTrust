@@ -1,8 +1,6 @@
 import i18n from "@istrust/i18n";
 import { keys } from "@istrust/lookup";
 import { Show } from "solid-js";
-import { pastPeriod } from "../../components/date/text";
-import { TermDNSSEC } from "../../components/term";
 import {
   IconCalendarPlus,
   IconShield,
@@ -10,6 +8,8 @@ import {
   IconShieldX,
 } from "../../kit/icon";
 import { after_mount } from "../../kit/motion";
+import { pastPeriod } from "../parts/date/text";
+import { TermDNSSEC } from "../parts/term";
 import { defineItem, type Section } from "./section";
 
 const registration = defineItem({
