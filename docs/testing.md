@@ -2,7 +2,7 @@
 
 Unit tests live in `packages/lookup`, `packages/rules` and `packages/ui` (vitest), E2E tests in `tests/e2e-chrome` (Playwright, see [E2E tests](#e2e-tests)).
 
-`packages/rules` tests, and the `packages/ui` tests but its `*.browser.test.ts`, run in Node, without a DOM. The rules tests run every rule on its cases in `rules.test.ts` (one finding it fires on, one it stays quiet on): type checking fails until a new rule has them. The `ui` tests check pure logic in `.ts` files (such as `evidence/rules.ts`), not the components: keep new logic in such a file. What needs a real page (the top layer, focus, the Tab order, presses) goes in a `*.browser.test.ts` file instead: the `browser` project in `packages/ui/vitest.config.js` runs those in headless Chromium (Vitest browser mode), offline, through the module's interface (for example `kit/overlay.browser.test.ts` drives `createOverlay`). They need the Chromium the E2E tests install. Evaluation belongs in `packages/rules` (ADR-0006). A rule reads the current date from its `Context`, never from `new Date()`.
+`packages/rules` and `packages/ui` tests run in Node, without a DOM. The rules tests run every rule on its cases in `rules.test.ts` (one finding it fires on, one it stays quiet on): type checking fails until a new rule has them. The `ui` tests check pure logic in `.ts` files (such as `evidence/rules.ts`), not the components: keep new logic in such a file. Evaluation belongs in `packages/rules` (ADR-0006). A rule reads the current date from its `Context`, never from `new Date()`.
 
 The `packages/lookup` unit tests come in two kinds:
 
@@ -21,7 +21,7 @@ Name a new test `*.live.test.ts` if it reaches the network, and `*.test.ts` othe
 | `npm run test:live`, `npm run test:e2e:live`          | Yes     | No            |
 | `npm run record:e2e`                                  | Yes     | No            |
 
-Apart from these, only `npm ci` and `npx -w e2e-chrome playwright install chromium` need the network, to install dependencies and the browser. `npm run test` needs that browser too, for the `ui` browser tests.
+Apart from these, only `npm ci` and `npx -w e2e-chrome playwright install chromium` need the network, to install dependencies and the browser.
 
 ## When a live test fails
 
