@@ -4,4 +4,10 @@ import { defineConfig, globalIgnores } from "eslint/config";
 export default defineConfig([
   globalIgnores(["playwright-report", "test-results"]),
   ...typescriptConfig,
+  // Playwright reads a fixture's dependencies from its first argument's pattern.
+  {
+    rules: {
+      "no-empty-pattern": ["error", { allowObjectPatternsAsParameters: true }],
+    },
+  },
 ]);

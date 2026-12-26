@@ -17,6 +17,7 @@ import {
   onMount,
   resetErrorBoundaries,
   Show,
+  untrack,
 } from "solid-js";
 
 // The search text in the URL hash, decoded so it matches what was searched.
@@ -70,19 +71,13 @@ export function App(props: { lang: string }) {
     canBypassCORS: false,
     visits: unavailable_error(
       // Each language has its own page, so `lang` never changes here.
-      // eslint-disable-next-line solid/reactivity
-      i18n("Only available in the extension", props.lang),
+      untrack(() => i18n("Only available in the extension", props.lang)),
       "#_get",
     ),
   });
 
   const search = (text: string) => {
-    if (
-      // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
-      navigator.storage !== undefined &&
-      // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
-      navigator.storage.persist !== undefined
-    ) {
+    if ("storage" in navigator && "persist" in navigator.storage) {
       navigator.storage.persist().catch(console.error);
     }
 

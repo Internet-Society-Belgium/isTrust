@@ -1,18 +1,8 @@
-import { Cache } from "@/type";
+import { memory_cache } from "@/utils/cache/memory";
 import { expect, test } from "vitest";
 import { get_effective_domain } from ".";
 
-/* eslint-disable @typescript-eslint/require-await */
-let store: Record<string, string> = {};
-const cache: Cache = {
-  set: async (key: string, value: string) => {
-    store[key] = value;
-  },
-  get: async (key: string) => store[key],
-  clear: async () => {
-    store = {};
-  },
-};
+const cache = memory_cache();
 
 test("en.wikipedia.org", async () => {
   const effectiveDomain = await get_effective_domain("en.wikipedia.org", cache);
