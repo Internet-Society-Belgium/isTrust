@@ -35,7 +35,13 @@ export interface Item<K extends Key<Finding<unknown>>> {
   Description?: Component<{ lang: string }>;
   // `finding` is the first one, once it has arrived.
   Icon: Component<{ finding?: FindingOf<K> }>;
-  Content: Component<{ finding: FindingOf<K>; index: number; lang: string }>;
+  // `now` is the brief's date, the one its rules are tested against.
+  Content: Component<{
+    finding: FindingOf<K>;
+    index: number;
+    lang: string;
+    now: Date;
+  }>;
 }
 
 // An item whose finding type is checked against its key, then forgotten, so

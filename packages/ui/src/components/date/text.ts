@@ -33,13 +33,15 @@ export function pastPeriod(lang: string, date: string, now: Date) {
     return i18n("# days ago", lang, [d.toString()]);
   }
 
-  // At least 1: 30 days or more can still fall in the same calendar month.
-  const month = Math.max(
-    1,
-    now.getMonth() -
-      then.getMonth() +
-      12 * (now.getFullYear() - then.getFullYear()),
-  );
+  // Whole months, as the rules count them: `now` moved back by `month + 1`
+  // months is past `then`. At least 1: 30 days can be less than a month.
+  let whole = 0;
+  while (
+    new Date(now).setMonth(now.getMonth() - (whole + 1)) >= then.getTime()
+  ) {
+    whole++;
+  }
+  const month = Math.max(1, whole);
 
   if (month < 12) {
     const m = Math.round(month);

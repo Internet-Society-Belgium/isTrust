@@ -135,6 +135,7 @@ export function run_checks(
   return {
     domain_state,
     names,
+    now,
     context,
     runs,
     arrived,
