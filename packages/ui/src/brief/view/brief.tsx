@@ -1,4 +1,5 @@
-import { For, JSX } from "solid-js";
+import { For, JSX, Show } from "solid-js";
+import { DomainSlot } from "../../async";
 import { HeaderDomain } from "../../components/header";
 import { EnvContext, EvidenceBanners, type EvidenceEnv } from "../../evidence";
 import type { BriefModel } from "../model/create";
@@ -26,11 +27,21 @@ export function Brief(props: { brief: BriefModel; children?: JSX.Element }) {
     // reactive: reading it once is enough.
     // eslint-disable-next-line solid/reactivity
     <EnvContext.Provider value={evidence_env(props.brief)}>
-      <HeaderDomain
-        app={props.brief.env.app}
-        lang={props.brief.env.lang}
-        domain={props.brief.domain()}
-      />
+      {/* The box a failure covers (Issue), not the whole card. */}
+      <div
+        data-testid="header-domain"
+        class="relative mb-2 flex min-h-7 items-center justify-center text-xl"
+      >
+        <DomainSlot
+          app={props.brief.env.app}
+          lang={props.brief.env.lang}
+          state={props.brief.domain_state()}
+        >
+          <Show when={props.brief.names()}>
+            {(names) => <HeaderDomain names={names()} />}
+          </Show>
+        </DomainSlot>
+      </div>
 
       <EvidenceBanners found={props.brief.arrived()} />
 

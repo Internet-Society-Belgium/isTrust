@@ -236,3 +236,36 @@ test("the rules' registration is pending until a check gives it", async () => {
   expect(none.model.context().registered).toBeUndefined();
   none.dispose();
 });
+
+test("the domain is idle without a query, and loading while it resolves", async () => {
+  const b = brief([], undefined);
+  expect(b.model.domain_state()).toStrictEqual({ state: "idle" });
+
+  b.setText("example.org");
+  expect(b.model.domain_state()).toStrictEqual({ state: "loading" });
+  await tick();
+  expect(b.model.domain_state()).toStrictEqual({ state: "ready", more: false });
+  b.dispose();
+});
+
+test("an invalid domain fails as the user's mistake, named for the report", async () => {
+  const b = brief([], "not a domain");
+  await tick();
+  expect(b.model.domain_state()).toMatchObject({
+    state: "error",
+    check: "domain",
+    error: { name: "UserError" },
+  });
+  b.dispose();
+});
+
+test("a reload keeps the domain on screen while it resolves again", async () => {
+  const b = brief([], "example.org");
+  await tick();
+  b.model.reload();
+  expect(b.model.domain_state()).toStrictEqual({ state: "ready", more: true });
+  expect(b.model.names()?.effective).toBe("example.org");
+  await tick();
+  expect(b.model.domain_state()).toStrictEqual({ state: "ready", more: false });
+  b.dispose();
+});
