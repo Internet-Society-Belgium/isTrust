@@ -1,7 +1,7 @@
+import { IconAlert, IconThumbsDown, IconThumbsUp } from "@/kit/icon";
 import type { RuleCategory } from "@istrust/rules";
 import { JSX } from "solid-js";
 import { Dynamic } from "solid-js/web";
-import { IconAlert, IconThumbsDown, IconThumbsUp } from "../../../kit/icon";
 
 // Written out in full, so Tailwind finds the classes.
 const CATEGORY = {

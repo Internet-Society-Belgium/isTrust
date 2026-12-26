@@ -1,8 +1,4 @@
-import i18n from "@istrust/i18n";
-import type * as lookup from "@istrust/lookup";
-import { For, JSX, Show } from "solid-js";
-import { Dynamic } from "solid-js/web";
-import { Country } from "../../../kit/country";
+import { Country } from "@/kit/country";
 import {
   IconDatabase,
   IconFileText,
@@ -10,15 +6,18 @@ import {
   IconInfo,
   IconServer,
   IconShieldCheck,
-} from "../../../kit/icon";
-import { Popover } from "../../../kit/popover";
-import { Tip } from "../../../kit/tip";
+} from "@/kit/icon";
+import { Popover } from "@/kit/popover";
+import { Tip } from "@/kit/tip";
+import i18n from "@istrust/i18n";
+import type * as lookup from "@istrust/lookup";
+import { For, JSX, Show } from "solid-js";
+import { Dynamic } from "solid-js/web";
 import { by_kind, link_label, split_sources } from "./group";
 
 export function Source<S extends lookup.Source>(props: {
   sources: S[];
   lang: string;
-  // eslint-disable-next-line no-unused-vars
   verified?: (source: S) => boolean;
   note?: string;
 }) {
@@ -58,7 +57,6 @@ export function Source<S extends lookup.Source>(props: {
 
 const KINDS: Record<
   lookup.LinkKind,
-  // eslint-disable-next-line no-unused-vars
   { Icon: () => JSX.Element; name: (lang: string) => string }
 > = {
   record: { Icon: IconFileText, name: (lang) => i18n("Record", lang) },

@@ -1,5 +1,5 @@
+import type { App } from "@/shell/app";
 import type * as lookup from "@istrust/lookup";
-import type { App } from "../shell/app";
 
 export function unavailable_error(description: string, link?: string) {
   const error = new Error(description);

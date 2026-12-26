@@ -1,7 +1,18 @@
 // Adapted from https://github.com/corvudev/corvu/blob/main/packages/corvu/tsup.config.ts
 
+import { existsSync, readdirSync, rmSync } from "node:fs";
 import { solidPlugin } from "esbuild-plugin-solid";
 import { defineConfig } from "tsup";
+
+// Once per run, not per rebuild: both builds write to dist, and the Tailwind CLI
+// writes styles.css only when the styles change.
+for (const entry of existsSync("dist")
+  ? readdirSync("dist", { withFileTypes: true })
+  : []) {
+  if (entry.name !== "styles.css") {
+    rmSync(`dist/${entry.name}`, { recursive: true, force: true });
+  }
+}
 
 /**
  * @param jsx {boolean}
@@ -12,9 +23,6 @@ function generateConfig(jsx) {
     target: "esnext",
     platform: "browser",
     format: "esm",
-    // Keep the styles: the Tailwind CLI writes them, and only again when they
-    // change, while tsup cleans on every rebuild in watch mode.
-    clean: ["!styles.css"],
     dts: !jsx,
     entry: [
       "src/brief/index.tsx",

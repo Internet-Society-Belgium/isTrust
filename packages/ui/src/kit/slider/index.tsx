@@ -1,6 +1,6 @@
 /* global AbortController, clearTimeout */
+import { in_overlay as in_overlay_of } from "@/kit/dom/overlay";
 import { createSignal, onCleanup, onMount } from "solid-js";
-import { in_overlay as in_overlay_of } from "../dom/overlay";
 import {
   fade_of,
   scroll_at,
@@ -17,7 +17,6 @@ const REACH = 16;
 export type SliderHandle = {
   reveal: () => void;
   // Not the user's scroll: it shows no slider.
-  // eslint-disable-next-line no-unused-vars
   scroll_quietly: (to: number) => void;
 };
 
@@ -27,7 +26,6 @@ export function Slider(props: {
   area: () => HTMLElement;
   held?: () => boolean;
   rounded?: boolean;
-  // eslint-disable-next-line no-unused-vars
   ref?: (handle: SliderHandle) => void;
 }) {
   const [thumb, setThumb] = createSignal({ left: 0, width: 0 });

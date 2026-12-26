@@ -1,5 +1,5 @@
+import { source_error } from "@/utils/error";
 import { z } from "zod/mini";
-import { source_error } from "../../utils/error";
 
 // https://datatracker.ietf.org/doc/rfc9224/
 const rdapBootstrapSchema = z.object({

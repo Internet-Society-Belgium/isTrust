@@ -1,16 +1,16 @@
-import { JSX, Match, Show, Switch } from "solid-js";
 import {
   IconArrowDown,
   IconExternalLink,
   IconGitHub,
   IconInfo,
   IconOctagonAlert,
-} from "../../kit/icon";
-import type { App } from "../app";
+} from "@/kit/icon";
+import type { App } from "@/shell/app";
+import { JSX, Match, Show, Switch } from "solid-js";
 import { issue_view, type IssueView } from "./view";
 
 export { issue_view, type IssueView } from "./view";
-export type { App } from "../app";
+export type { App } from "@/shell/app";
 
 export function Issue(props: {
   error: Error;

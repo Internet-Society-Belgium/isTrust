@@ -1,15 +1,15 @@
-import i18n from "@istrust/i18n";
-import { keys } from "@istrust/lookup";
-import { Show } from "solid-js";
+import { pastPeriod } from "@/brief/parts/date/text";
+import { TermDNSSEC } from "@/brief/parts/term";
 import {
   IconCalendarPlus,
   IconShield,
   IconShieldCheck,
   IconShieldX,
-} from "../../kit/icon";
-import { after_mount } from "../../kit/motion";
-import { pastPeriod } from "../parts/date/text";
-import { TermDNSSEC } from "../parts/term";
+} from "@/kit/icon";
+import { after_mount } from "@/kit/motion";
+import i18n from "@istrust/i18n";
+import { keys } from "@istrust/lookup";
+import { Show } from "solid-js";
 import { defineItem, type Section } from "./section";
 
 const registration = defineItem({

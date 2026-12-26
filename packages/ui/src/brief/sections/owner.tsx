@@ -1,8 +1,8 @@
+import { Country } from "@/kit/country";
+import { IconBuilding, IconEarth, IconUser } from "@/kit/icon";
+import { ListAdditionalItem } from "@/kit/list";
 import i18n from "@istrust/i18n";
 import { keys } from "@istrust/lookup";
-import { Country } from "../../kit/country";
-import { IconBuilding, IconEarth, IconUser } from "../../kit/icon";
-import { ListAdditionalItem } from "../../kit/list";
 import { defineItem, type Section } from "./section";
 
 const individual = defineItem({

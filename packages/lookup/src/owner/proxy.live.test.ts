@@ -1,5 +1,5 @@
+import { Cache } from "@/type";
 import { expect, test } from "vitest";
-import { Cache } from "../type";
 import { matches_proxy, proxy_patterns } from "./proxy";
 
 /* eslint-disable @typescript-eslint/require-await */

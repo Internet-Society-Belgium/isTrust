@@ -1,9 +1,9 @@
+import type { UnavailableError } from "@/brief/env";
+import type { RowRuleId } from "@/brief/evidence";
+import { item_state, type CheckState } from "@/brief/state/state";
 import type { Check, Finding, Key } from "@istrust/lookup";
 import type { rules } from "@istrust/rules";
 import type { Component } from "solid-js";
-import type { UnavailableError } from "../env";
-import type { RowRuleId } from "../evidence";
-import { item_state, type CheckState } from "../state/state";
 
 export type AnyCheck = Check<Record<string, Key<unknown>>>;
 
@@ -19,9 +19,7 @@ export interface Item<K extends Key<Finding<unknown>>> {
   testid: string;
   shows: K;
   rules?: RulesReading<K>[];
-  // eslint-disable-next-line no-unused-vars
   title: (lang: string) => string;
-  // eslint-disable-next-line no-unused-vars
   sourceNote?: (lang: string) => string;
   Description?: Component<{ lang: string }>;
   Icon: Component<{ finding?: FindingOf<K> }>;
@@ -41,7 +39,6 @@ export const defineItem = <K extends Key<Finding<unknown>>>(item: Item<K>) =>
   item as unknown as AnyItem;
 
 export interface Section {
-  // eslint-disable-next-line no-unused-vars
   title: (lang: string) => string;
   items: AnyItem[];
   checks?: AnyCheck[];
@@ -51,7 +48,6 @@ export interface Section {
 export function requires<T>(
   section: Section,
   given: T | UnavailableError,
-  // eslint-disable-next-line no-unused-vars
   check: (given: T) => AnyCheck,
 ): Section {
   return given instanceof Error

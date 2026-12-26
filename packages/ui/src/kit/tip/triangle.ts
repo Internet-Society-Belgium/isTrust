@@ -1,4 +1,4 @@
-import type { Box } from "../dom/place";
+import type { Box } from "@/kit/dom/place";
 
 type Point = { x: number; y: number };
 

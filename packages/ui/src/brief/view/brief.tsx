@@ -1,8 +1,12 @@
+import {
+  EnvContext,
+  EvidenceBanners,
+  type EvidenceEnv,
+} from "@/brief/evidence";
+import type { BriefModel } from "@/brief/model/create";
+import { DomainSlot } from "@/brief/state";
+import { HeaderDomain } from "@/shell/header";
 import { For, JSX, Show } from "solid-js";
-import { HeaderDomain } from "../../shell/header";
-import { EnvContext, EvidenceBanners, type EvidenceEnv } from "../evidence";
-import type { BriefModel } from "../model/create";
-import { DomainSlot } from "../state";
 import { SectionView } from "./section";
 
 function evidence_env(brief: BriefModel): EvidenceEnv {

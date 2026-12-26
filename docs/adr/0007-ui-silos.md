@@ -25,5 +25,5 @@ Everything else in ADR-0006 holds: the evidence table, the sections as data, the
 
 ## Consequences
 
-- The apps import `brief/index`, `kit` and `shell`. An app that imports anything else fails lint.
+- The apps import `@istrust/ui/brief`, `@istrust/ui/shell/*` and `@istrust/ui/kit/*`: the package's `exports` lists only these, so any other path doesn't resolve.
 - ESLint `no-restricted-imports` rules per folder enforce the direction, inside `brief` too. `kit` imports nothing outside `kit`, no `@istrust` package included. `shell`, `brief/parts` and `brief/state` import only types from `@istrust/lookup` and `@istrust/rules`.

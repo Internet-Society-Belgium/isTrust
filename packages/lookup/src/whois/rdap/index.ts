@@ -6,20 +6,11 @@ import {
   link_kind,
   LinkKind,
   Source,
-} from "../../type";
-import {
-  out_of_date,
-  releaseMutex,
-  updated,
-  waitMutex,
-} from "../../utils/cache";
-import { parse_tld } from "../../utils/domain";
-import {
-  feature_missing_error,
-  source_error,
-  user_error,
-} from "../../utils/error";
-import { WHOISData } from "../type";
+} from "@/type";
+import { out_of_date, releaseMutex, updated, waitMutex } from "@/utils/cache";
+import { parse_tld } from "@/utils/domain";
+import { feature_missing_error, source_error, user_error } from "@/utils/error";
+import { WHOISData } from "@/whois/type";
 import {
   JCard,
   RdapResult,

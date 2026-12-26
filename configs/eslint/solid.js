@@ -1,6 +1,4 @@
-import eslint from "@eslint/js";
 import * as tsParser from "@typescript-eslint/parser";
-import prettierConfig from "eslint-config-prettier";
 import solidTsConfig from "eslint-plugin-solid/configs/typescript";
 import { defineConfig } from "eslint/config";
 
@@ -24,4 +22,4 @@ export const config = {
   },
 };
 
-export default defineConfig(eslint.configs.recommended, prettierConfig, config);
+export default defineConfig(config);

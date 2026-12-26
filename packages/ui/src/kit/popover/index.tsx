@@ -1,3 +1,6 @@
+import { createOverlay } from "@/kit/dom/overlay";
+import { Slider } from "@/kit/slider";
+import { Tip } from "@/kit/tip";
 import {
   createEffect,
   createSignal,
@@ -5,9 +8,6 @@ import {
   JSX,
   Show,
 } from "solid-js";
-import { createOverlay } from "../dom/overlay";
-import { Slider } from "../slider";
-import { Tip } from "../tip";
 
 const MARGIN = 20;
 const ARROW_WIDTH = 16;

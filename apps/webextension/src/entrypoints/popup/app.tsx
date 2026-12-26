@@ -5,10 +5,10 @@ import {
   BriefDebug,
   createBrief,
   local_storage_cache,
-} from "@istrust/ui/brief/index";
-import { FooterWebsiteAvailability } from "@istrust/ui/shell/footer/index";
-import { HeaderLogo } from "@istrust/ui/shell/header/index";
-import { Issue } from "@istrust/ui/shell/issue/index";
+} from "@istrust/ui/brief";
+import { FooterWebsiteAvailability } from "@istrust/ui/shell/footer";
+import { HeaderLogo } from "@istrust/ui/shell/header";
+import { Issue } from "@istrust/ui/shell/issue";
 import { browser } from "#imports";
 import { createSignal, ErrorBoundary, onMount, Show } from "solid-js";
 import { visits } from "./history";

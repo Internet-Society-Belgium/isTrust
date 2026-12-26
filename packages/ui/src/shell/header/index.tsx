@@ -1,7 +1,7 @@
+import { Overflow } from "@/kit/overflow";
+import { IconIsTrust } from "@/shell/logo";
 import type * as lookup from "@istrust/lookup";
 import { Show } from "solid-js";
-import { Overflow } from "../../kit/overflow";
-import { IconIsTrust } from "../logo";
 import { split_domain } from "./split";
 
 export function HeaderLogo() {

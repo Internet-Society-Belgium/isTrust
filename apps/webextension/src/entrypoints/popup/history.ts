@@ -3,7 +3,7 @@ import {
   history_unavailable,
   type UnavailableError,
   type VisitReader,
-} from "@istrust/ui/brief/index";
+} from "@istrust/ui/brief";
 import { browser } from "#imports";
 
 // Reads the visits to a domain from the browser history.

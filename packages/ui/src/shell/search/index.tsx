@@ -1,14 +1,13 @@
+import { IconNext, IconPrevious, IconReload } from "@/kit/icon";
+import { Tip } from "@/kit/tip";
+import { IconIsTrust } from "@/shell/logo";
 import i18n from "@istrust/i18n";
 import { createEffect, createSignal, JSX, on, onMount } from "solid-js";
-import { IconNext, IconPrevious, IconReload } from "../../kit/icon";
-import { Tip } from "../../kit/tip";
-import { IconIsTrust } from "../logo";
 
 export function SearchBar(props: {
   lang: string;
   initValue?: string;
   reload: () => void;
-  // eslint-disable-next-line no-unused-vars
   search: (text: string) => void;
 }) {
   const [historyIndex, setHistoryIndex] = createSignal<number>(0);

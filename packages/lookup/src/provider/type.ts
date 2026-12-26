@@ -1,4 +1,4 @@
-import { Finding } from "../type";
+import { Finding } from "@/type";
 
 export type ProviderType = "disposable_email" | "url_shortener";
 

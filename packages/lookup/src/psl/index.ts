@@ -1,7 +1,7 @@
-import { Cache } from "../type";
-import { out_of_date, releaseMutex, updated, waitMutex } from "../utils/cache";
-import { parse_tld } from "../utils/domain";
-import { source_error } from "../utils/error";
+import { Cache } from "@/type";
+import { out_of_date, releaseMutex, updated, waitMutex } from "@/utils/cache";
+import { parse_tld } from "@/utils/domain";
+import { source_error } from "@/utils/error";
 
 // https://publicsuffix.org/list/
 const CACHING_DAYS = 7;

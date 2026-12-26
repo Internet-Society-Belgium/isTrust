@@ -7,6 +7,7 @@ import dns_promises from "node:dns/promises";
 import https from "node:https";
 import net from "node:net";
 import { describe, expect, test } from "vitest";
+// eslint-disable-next-line no-restricted-imports -- the guard sits beside the vitest config, outside src
 import {
   check_network_attempts,
   take_network_attempts,

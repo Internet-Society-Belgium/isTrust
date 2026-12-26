@@ -1,4 +1,4 @@
-import { Cache, improve_findings } from "../type";
+import { Cache, improve_findings } from "@/type";
 import * as disposable_email from "./disposable_email";
 import { ProviderData } from "./type";
 import * as url_shortener from "./url_shortener";

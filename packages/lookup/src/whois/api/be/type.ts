@@ -1,5 +1,5 @@
+import { source_error } from "@/utils/error";
 import { z } from "zod/mini";
-import { source_error } from "../../../utils/error";
 
 const registrationSchema = z.object({
   domainInfo: z.object({

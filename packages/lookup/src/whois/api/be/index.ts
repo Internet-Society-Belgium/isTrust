@@ -1,9 +1,9 @@
-import { Source } from "../../../type";
+import { Source } from "@/type";
 import {
   feature_require_webextension_error,
   source_error,
-} from "../../../utils/error";
-import { WHOISData } from "../../type";
+} from "@/utils/error";
+import { WHOISData } from "@/whois/type";
 import { validate_contact, validate_registration } from "./type";
 
 export async function get_data(domain: string, canBypassCORS: boolean) {
