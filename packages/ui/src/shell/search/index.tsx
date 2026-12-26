@@ -56,7 +56,7 @@ export function SearchBar(props: {
   };
 
   return (
-    <div class="flex items-center gap-1 rounded-md bg-container p-1.5 ring ring-border edge-forced">
+    <div class="flex items-center gap-1 rounded-lg bg-container p-1.5 ring ring-border edge-forced">
       <BarButton
         label={i18n("Previous", props.lang)}
         disabled={historyIndex() <= 0}
@@ -132,7 +132,7 @@ function BarButton(props: {
         aria-label={props.label}
         type={props.type ?? "button"}
         disabled={props.disabled}
-        class="flex-none rounded p-1.5 transition-colors enabled:hover:bg-container-darker disabled:cursor-not-allowed disabled:text-dimmed pointer-coarse:p-2.5"
+        class="flex-none rounded-md p-1.5 transition-colors enabled:hover:bg-container-darker disabled:cursor-not-allowed disabled:text-dimmed pointer-coarse:p-2.5"
         onClick={() => props.onClick?.()}
       >
         {props.children}
