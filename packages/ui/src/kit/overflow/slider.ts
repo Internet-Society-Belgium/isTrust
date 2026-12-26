@@ -42,8 +42,8 @@ export function scroll_at(
   return Math.min(max, Math.max(0, (left / travel) * max));
 }
 
-// Chrome's step for a line of a wheel or an arrow key.
-const LINE_PX = 40;
+// Chrome's step for a line of a wheel or an arrow key, used in every browser.
+export const LINE_PX = 40;
 
 // Pixels in one unit of a wheel's delta: Firefox counts in lines, some mice
 // in pages (`WheelEvent.deltaMode`).

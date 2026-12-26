@@ -473,7 +473,7 @@ test.describe("a clipped name with a tip", () => {
     await expect(line).toHaveAttribute("tabindex", "-1");
     await word.focus();
     await page.keyboard.press("ArrowRight");
-    // One arrow key's step (`ARROW_PX`).
+    // One arrow key's step (`LINE_PX`).
     await expect.poll(() => line.evaluate((e) => e.scrollLeft)).toBe(40);
     await page.keyboard.press("Tab");
     await expect(line).not.toBeFocused();
