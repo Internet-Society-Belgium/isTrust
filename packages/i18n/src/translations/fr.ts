@@ -129,4 +129,11 @@ export const fr: Translations = {
     "est géré par Internet Society Chapter Belgium vzw/asbl (association sans but lucratif)",
   "less than 1 day a year": "moins d'un jour par an",
   now: "maintenant",
+  "Empty URL or domain name": "URL ou nom de domaine vide",
+  "IP addresses are not supported":
+    "Les adresses IP ne sont pas prises en charge",
+  "Invalid TLD": "Extension de domaine invalide",
+  "Invalid URL or domain name": "URL ou nom de domaine invalide",
+  "Invalid domain name": "Nom de domaine invalide",
+  "No TLD": "Aucune extension de domaine",
 };

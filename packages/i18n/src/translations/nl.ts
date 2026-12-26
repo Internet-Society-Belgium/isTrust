@@ -129,4 +129,10 @@ export const nl: Translations = {
     "wordt beheerd door Internet Society Chapter Belgium vzw/asbl (vereniging zonder winstoogmerk)",
   "less than 1 day a year": "minder dan 1 dag per jaar",
   now: "nu",
+  "Empty URL or domain name": "Lege URL of domeinnaam",
+  "IP addresses are not supported": "IP-adressen worden niet ondersteund",
+  "Invalid TLD": "Ongeldige domeinextensie",
+  "Invalid URL or domain name": "Ongeldige URL of domeinnaam",
+  "Invalid domain name": "Ongeldige domeinnaam",
+  "No TLD": "Geen domeinextensie",
 };

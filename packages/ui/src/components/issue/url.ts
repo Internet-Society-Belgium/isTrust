@@ -1,20 +1,22 @@
-/* global window */
-import { isServer } from "solid-js/web";
+// The app a report comes from: the website, or the extension and the build
+// target it was made for (WXT's `import.meta.env.BROWSER`).
+export type App = { name: "website" } | { name: "extension"; build: string };
+
+const box = (checked: boolean) => (checked ? "x" : " ");
 
 // `check`, when known, is the check that failed.
-export function issueBug(errorMessage: string, check?: string) {
-  const hostname = isServer ? undefined : window.location.hostname;
-  const protocol = isServer ? undefined : window.location.protocol;
+export function issueBug(errorMessage: string, app: App, check?: string) {
+  const build = app.name === "extension" ? app.build : undefined;
 
   return `# Scope
 Where did the error happened
 
-- [${hostname !== undefined && hostname.endsWith("istrust.org") ? "x" : " "}] istrust.org
-- [ ] webextension
-    - [${protocol === "chrome-extension:" ? "x" : " "}] chrome
-    - [${protocol === "moz-extension:" ? "x" : " "}] firefox
-    - [ ] safari
-    - [${protocol === "edge-extension:" ? "x" : " "}] edge
+- [${box(app.name === "website")}] istrust.org
+- [${box(app.name === "extension")}] webextension
+    - [${box(build === "chrome")}] chrome
+    - [${box(build === "firefox")}] firefox
+    - [${box(build?.startsWith("safari") === true)}] safari
+    - [${box(build === "edge")}] edge
 
 # Input URL or domain name
 

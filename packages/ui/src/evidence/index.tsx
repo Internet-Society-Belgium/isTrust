@@ -2,6 +2,7 @@ import * as lookup from "@istrust/lookup";
 import * as rules from "@istrust/rules";
 import { createContext, For, Index, JSX, Show, useContext } from "solid-js";
 import { Banner } from "../components/banner";
+import type { App } from "../components/issue";
 import { Source } from "../components/source";
 import { after_mount } from "../kit/motion";
 import { Tip } from "../kit/tip";
@@ -17,17 +18,18 @@ const TEXT: Partial<Record<rules.RuleCategory, string>> = {
 
 export type { RowRuleId };
 
-// What every evidence component needs: the user's language, the base URL for
-// links back to the website, and what the rules are tested against, one for
-// the whole brief.
+// What every evidence component needs: the user's language, which app it is
+// (for bug reports), and what the rules are tested against, one for the whole
+// brief.
 export interface EvidenceEnv {
   lang: string;
-  base?: string;
+  app: App;
   context: () => rules.Context;
 }
 
 export const EnvContext = createContext<EvidenceEnv>({
   lang: "en",
+  app: { name: "website" },
   context: () => ({ now: new Date() }),
 });
 
