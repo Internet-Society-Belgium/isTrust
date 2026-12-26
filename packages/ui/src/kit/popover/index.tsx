@@ -5,7 +5,7 @@ import {
   JSX,
   Show,
 } from "solid-js";
-import { createOverlay } from "../overlay";
+import { createOverlay } from "../dom/overlay";
 import { Slider } from "../slider";
 import { Tip } from "../tip";
 

@@ -8,8 +8,8 @@ import {
   local_storage_cache,
   unavailable_error,
 } from "@istrust/ui/brief/index";
-import { Issue } from "@istrust/ui/components/issue/index";
-import { SearchBar } from "@istrust/ui/components/search/index";
+import { Issue } from "@istrust/ui/shell/issue/index";
+import { SearchBar } from "@istrust/ui/shell/search/index";
 import {
   createSignal,
   ErrorBoundary,

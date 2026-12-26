@@ -1,8 +1,8 @@
 import * as lookup from "@istrust/lookup";
 import * as rules from "@istrust/rules";
 import { Accessor, createMemo, createResource } from "solid-js";
-import type { CheckState, ItemState } from "../../async";
 import type { AnyCheck } from "../sections/section";
+import type { CheckState, ItemState } from "../state";
 
 const logged = (error: unknown) => {
   console.error(error);

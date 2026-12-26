@@ -1,9 +1,9 @@
 import type { Check, Finding, Key } from "@istrust/lookup";
 import type { rules } from "@istrust/rules";
 import type { Component } from "solid-js";
-import { item_state, type CheckState } from "../../async/state";
-import type { RowRuleId } from "../../evidence";
-import type { UnavailableError } from "../model/env";
+import type { UnavailableError } from "../env";
+import type { RowRuleId } from "../evidence";
+import { item_state, type CheckState } from "../state/state";
 
 export type AnyCheck = Check<Record<string, Key<unknown>>>;
 

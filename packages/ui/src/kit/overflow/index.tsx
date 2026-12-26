@@ -1,6 +1,6 @@
 /* global AbortController */
 import { createSignal, JSX, onCleanup, onMount } from "solid-js";
-import { TAB_STOP } from "../focus";
+import { TAB_STOP } from "../dom/focus";
 import { Slider, type SliderHandle } from "../slider";
 import { LINE_PX, scrolls } from "../slider/thumb";
 

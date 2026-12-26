@@ -7,7 +7,7 @@ import {
   onCleanup,
   onMount,
 } from "solid-js";
-import { createOverlay, pressing_in } from "../overlay";
+import { createOverlay, pressing_in } from "../dom/overlay";
 import { initial, step, TipEffect, TipEvent } from "./policy";
 import { on_the_way_to } from "./triangle";
 

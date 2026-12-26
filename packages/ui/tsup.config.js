@@ -17,9 +17,9 @@ function generateConfig(jsx) {
     clean: ["!styles.css"],
     dts: !jsx,
     entry: [
-      "src/*/index.tsx",
+      "src/brief/index.tsx",
       "src/kit/*/index.tsx",
-      "src/components/*/index.tsx",
+      "src/shell/*/index.tsx",
     ],
     outDir: "dist/",
     treeshake: { preset: "smallest" },

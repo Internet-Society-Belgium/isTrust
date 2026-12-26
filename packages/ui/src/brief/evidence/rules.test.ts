@@ -1,6 +1,6 @@
 import { fires, RuleId, rules } from "@istrust/rules";
 import { expect, test } from "vitest";
-import { pastPeriod } from "../components/date/text";
+import { pastPeriod } from "../parts/date/text";
 import { BANNER_RULES, statement } from "./rules";
 
 test("no neutral rule shows in a banner", () => {

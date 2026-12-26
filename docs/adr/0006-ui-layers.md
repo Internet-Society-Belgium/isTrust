@@ -1,5 +1,7 @@
 # The UI package is split into layers that depend in one direction
 
+Its folders are superseded by ADR-0007.
+
 `packages/ui` held components that each did several jobs: an alert banner waited for its check, interpreted the finding, translated its text, and drew the banner. The extension popup and the website each built the whole brief again. The UI package is split into layers, and each layer only imports the layers below it. Each layer is a folder of `packages/ui/src`:
 
 | Layer         | Rule                                                                           |

@@ -2,8 +2,8 @@
 import * as lookup from "@istrust/lookup";
 import { createRoot, createSignal } from "solid-js";
 import { expect, test } from "vitest";
-import { item_state } from "../../async/state";
 import type { AnyCheck } from "../sections/section";
+import { item_state } from "../state/state";
 import { by_arrival, run_checks } from "./run";
 
 const { keys } = lookup;

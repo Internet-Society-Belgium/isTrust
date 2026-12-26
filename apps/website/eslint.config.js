@@ -9,7 +9,7 @@ export default defineConfig([
   ...solidConfig,
   {
     // The apps supply what they can do and lay out the page. The brief
-    // does the rest (ADR-0006).
+    // does the rest (ADR-0007).
     files: ["src/**/*.{ts,tsx,astro}"],
     rules: {
       "no-restricted-imports": [
@@ -17,10 +17,9 @@ export default defineConfig([
         {
           patterns: [
             {
-              regex:
-                "^@istrust/(lookup|rules|ui/(?!brief/index$|kit/|components/))",
+              regex: "^@istrust/(lookup|rules|ui/(?!brief/index$|kit/|shell/))",
               message:
-                "apps import only brief/index, kit and components (ADR-0006).",
+                "apps import only brief/index, kit and shell (ADR-0007).",
             },
           ],
         },
