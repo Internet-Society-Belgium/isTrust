@@ -96,6 +96,16 @@ export function Overflow(props: { from?: "end"; children: JSX.Element }) {
     setTabStop(stop ?? undefined);
     const listening = new AbortController();
     const { signal } = listening;
+    // A click focuses the line even at -1: the focus goes on to the Tab stop,
+    // so it always rests there (its keys, Shift+Tab, its focus ring).
+    if (stop)
+      scroller.addEventListener(
+        "focus",
+        () => {
+          stop.focus({ preventScroll: true });
+        },
+        { signal },
+      );
     focus_target().addEventListener("keydown", on_arrow, { signal });
     focus_target().addEventListener("focus", reveal, { signal });
     focus_target().addEventListener("blur", reveal, { signal });
