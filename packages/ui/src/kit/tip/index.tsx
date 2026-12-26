@@ -211,7 +211,7 @@ export function Tip(
         popover="manual"
         data-testid="tip"
         // 16px: `MARGIN` on each side, as its placement leaves.
-        class="fixed inset-auto m-0 w-max max-w-[min(17rem,calc(100vw-16px))] animate-fade-in cursor-auto overflow-visible rounded-md border-0 bg-popover px-2 py-1 reset-inherited text-[13px]/4.5 wrap-anywhere shadow-md edge-forced"
+        class="fixed inset-auto m-0 w-max max-w-[min(17rem,calc(100vw-16px))] animate-fade-in cursor-auto overflow-visible rounded-md border-0 bg-popover px-2 py-1 reset-inherited text-xs/4.5 wrap-anywhere shadow-md edge-forced"
         onPointerEnter={() => {
           dispatch({ type: "tip_enter" });
         }}
