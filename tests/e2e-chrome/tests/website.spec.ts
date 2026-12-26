@@ -303,7 +303,9 @@ test("Enter on the DNSSEC tip's link follows it", async ({ page }) => {
 
 test("a click opens and closes the DNSSEC tip, unless a hover opened it", async ({
   page,
+  fake_clock,
 }) => {
+  await fake_clock();
   await page.goto(`/en/#${domain}`);
   await wait_for_results(page);
   const word = dnssec_word(page);
@@ -317,11 +319,16 @@ test("a click opens and closes the DNSSEC tip, unless a hover opened it", async 
   await expect(tip).toBeHidden();
   await expect(word).toHaveAttribute("aria-expanded", "false");
 
-  // Opened by a hover, a click keeps it.
+  // Opened by a hover, a click keeps it, even once the mouse is gone.
   await page.mouse.move(0, 0);
   await word.hover();
+  await page.clock.runFor(1_000);
   await expect(tip).toBeVisible();
   await word.click();
+  await expect(tip).toBeVisible();
+  await page.mouse.move(0, 0, { steps: 5 });
+  // Longer than the waits to hide.
+  await page.clock.runFor(1_000);
   await expect(tip).toBeVisible();
 });
 
@@ -355,7 +362,7 @@ test("a tip the keyboard opened stays while the mouse passes", async ({
 test.describe("on a touch screen", () => {
   test.use({ hasTouch: true });
 
-  test("a tapped tip stays until a tap elsewhere", async ({
+  test("a tapped tip stays until a tap elsewhere, or on it again", async ({
     page,
     fake_clock,
   }) => {
@@ -370,6 +377,13 @@ test.describe("on a touch screen", () => {
     await page.clock.runFor(10_000);
     await expect(tip).toBeVisible();
     await page.touchscreen.tap(2, 2);
+    await expect(tip).toBeHidden();
+
+    // A second tap on the icon closes it too.
+    const icon = page.getByTestId("registration").getByRole("img").first();
+    await icon.tap();
+    await expect(tip).toBeVisible();
+    await icon.tap();
     await expect(tip).toBeHidden();
   });
 });

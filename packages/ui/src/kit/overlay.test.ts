@@ -96,6 +96,22 @@ describe("overlays", () => {
     expect(closed).toEqual(["popover"]);
   });
 
+  it("a tip opening closes the other tips, not its parents nor popovers", () => {
+    const closed: string[] = [];
+    const page = create_overlays();
+    const tip = (name: string, anchor: string, nodes: string[]) => ({
+      ...overlay(closed, name, anchor, nodes),
+      tip: true,
+    });
+    page.open(overlay(closed, "popover", "button", ["content", "word"]));
+    page.open(tip("word tip", "word", ["word tip"]));
+    page.open(tip("row tip", "row", ["row tip", "term"]));
+    expect(closed).toEqual(["word tip"]);
+    // A tip on a term in the row's: the row's is its parent.
+    page.open(tip("term tip", "term", ["term tip"]));
+    expect(closed).toEqual(["word tip"]);
+  });
+
   it("a removed overlay is closed no more", () => {
     const { closed, page, tip } = popover_with_tip();
     tip.remove();

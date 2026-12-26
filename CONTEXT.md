@@ -133,11 +133,11 @@ How an indicator is shown: highlighted so the user notices it (for example, "reg
 _Avoid_: Warning, error
 
 **Tip**:
-The small box that shows a short text about what it wraps, the same with a mouse, a keyboard or a finger: the name of an icon or a button, or what a word or a value means. It stays until the pointer or the focus leaves, Escape, a press elsewhere, or, for a toggletip, a second click. One that tells what a word or a value means (a rule's text, DNSSEC) is a toggletip: what it wraps is a button, and its tip may hold a link. A widget, not a kind of statement: a statement of any category may show in a tip.
+The small box that shows a short text about what it wraps, the same with a mouse, a keyboard or a finger: the name of an icon or a button, or what a word or a value means. It stays until the pointer or the focus leaves, Escape, a press elsewhere, a second click, or another tip opening. One a click or a tap opened stays when the pointer leaves. One that tells what a word or a value means (a rule's text, DNSSEC) is a toggletip: what it wraps is a button, and its tip may hold a link. A widget, not a kind of statement: a statement of any category may show in a tip.
 _Avoid_: Tooltip, hint, `title`
 
 **Overlay**:
-A box drawn over the page that Escape or a press elsewhere closes: a popover, or a tip. Overlays nest: a tip in a popover is its child, and a press on it is no press elsewhere for the popover. Escape closes the innermost overlay of the one the focus is in, and keeps its parents open. Not one of the UI package's layers (ADR-0006).
+A box drawn over the page that Escape or a press elsewhere closes: a popover, or a tip. Overlays nest: a tip in a popover is its child, and a press on it is no press elsewhere for the popover. Escape closes the innermost overlay of the one the focus is in, and keeps its parents open. One tip shows at a time, beside its parents. Not one of the UI package's layers (ADR-0006).
 _Avoid_: Layer, modal
 
 ## Domain
