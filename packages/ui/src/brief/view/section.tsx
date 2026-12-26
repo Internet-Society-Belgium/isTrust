@@ -36,6 +36,7 @@ export function SectionView(props: { brief: BriefModel; section: Section }) {
                 findings={view.findings}
                 checks={view.checks}
                 row={index() + 1}
+                now={props.brief.now()}
               />
             );
           }}
@@ -71,6 +72,7 @@ function ItemView(props: {
   findings: lookup.Finding<unknown>[];
   checks: CheckState[];
   row: number;
+  now: Date;
 }) {
   const env = useContext(EnvContext);
   const title = () => props.item.title(env.lang);
@@ -118,6 +120,7 @@ function ItemView(props: {
                 finding={finding()}
                 index={index}
                 lang={env.lang}
+                now={props.now}
               />
             </EvidenceRow>
           )}

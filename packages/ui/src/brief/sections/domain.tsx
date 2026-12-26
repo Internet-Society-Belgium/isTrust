@@ -1,7 +1,7 @@
 import i18n from "@istrust/i18n";
 import { keys } from "@istrust/lookup";
 import { Show } from "solid-js";
-import { DatePastPeriod } from "../../components/date";
+import { pastPeriod } from "../../components/date/text";
 import { TermDNSSEC } from "../../components/term";
 import {
   IconCalendarPlus,
@@ -23,7 +23,7 @@ const registration = defineItem({
       <Show when={props.index === 0} fallback={i18n("and", props.lang)}>
         {i18n("Registered", props.lang)}
       </Show>{" "}
-      <DatePastPeriod lang={props.lang} date={props.finding.value} />
+      {pastPeriod(props.lang, props.finding.value, props.now)}
     </>
   ),
 });
