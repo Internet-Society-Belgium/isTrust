@@ -15,6 +15,8 @@ export type OverlayOptions = {
   // Its nodes, its anchor included, and those of any overlay nested in it.
   // eslint-disable-next-line no-unused-vars
   contains(node: unknown): boolean;
+  // Escape or a press elsewhere. The owner closes it, and gives the focus
+  // back on Escape when it wants.
   // eslint-disable-next-line no-unused-vars
   close(reason: "escape" | "outside"): void;
   // Escape is its own now. A tip scrolled out of view lets it through.
@@ -106,17 +108,9 @@ export function create_overlays() {
           : open.filter(
               (overlay) => overlay === at || ancestors(overlay).includes(at),
             );
-      // The deepest, and of those the last opened.
-      const innermost = scope
-        .filter(escapable)
-        .reduce<OverlayOptions | undefined>(
-          (best, overlay) =>
-            best === undefined ||
-            ancestors(overlay).length >= ancestors(best).length
-              ? overlay
-              : best,
-          undefined,
-        );
+      // One tip shows at a time, beside its parents: the last opened is the
+      // deepest.
+      const innermost = scope.filter(escapable).at(-1);
       const target =
         innermost ??
         (at === undefined ? undefined : ancestors(at).find(escapable));
@@ -144,6 +138,12 @@ export function create_overlays() {
 
 const page = create_overlays();
 let listening = false;
+// Where the press on its way started, if one is.
+let down: EventTarget | null = null;
+
+// A press that started in `node` is on its way.
+export const pressing_in = (node: Node) =>
+  down instanceof Node && node.contains(down);
 
 // Opens an overlay on the page: Escape and presses elsewhere close it.
 function open_overlay(overlay: OverlayOptions): OverlayHandle {
@@ -159,7 +159,6 @@ function open_overlay(overlay: OverlayOptions): OverlayHandle {
       { capture: true },
     );
     // A swipe ends in a cancel: it scrolls, and closes nothing.
-    let down: EventTarget | null = null;
     document.addEventListener(
       "pointerdown",
       (event) => {
@@ -186,7 +185,10 @@ function open_overlay(overlay: OverlayOptions): OverlayHandle {
   return page.open(overlay);
 }
 
-export type CreateOverlayOptions = {
+export type CreateOverlayOptions = Pick<
+  OverlayOptions,
+  "close" | "escapable" | "tip"
+> & {
   // What it opens from (what a tip wraps, a popover's button), and the box
   // drawn in the top layer (`popover="manual"`), mounted while it is open,
   // right after it in the page.
@@ -199,12 +201,6 @@ export type CreateOverlayOptions = {
   // open, on any scroll, a box's inside the page too, and on resize.
   // eslint-disable-next-line no-unused-vars
   place(parent?: DOMRect): void;
-  // Escape or a press elsewhere. The owner closes it, and gives the focus
-  // back on Escape when it wants.
-  // eslint-disable-next-line no-unused-vars
-  close(reason: "escape" | "outside"): void;
-  escapable?(): boolean;
-  tip?: boolean;
 };
 
 // An overlay, while `open()` holds: in the top layer, in place, and closed by
@@ -218,15 +214,13 @@ export function createOverlay(
     const trigger = options.trigger();
     const box = options.box();
     const opened = open_overlay({
+      close: options.close,
+      escapable: options.escapable,
+      tip: options.tip,
       anchor: trigger,
       area: options.area?.() ?? box,
       contains: (node) =>
         node instanceof Node && (trigger.contains(node) || box.contains(node)),
-      close: (reason) => {
-        options.close(reason);
-      },
-      escapable: () => options.escapable?.() ?? true,
-      tip: options.tip,
     });
 
     const place = () => {

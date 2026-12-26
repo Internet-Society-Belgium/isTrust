@@ -138,20 +138,11 @@ describe("tip policy", () => {
   });
 
   it("the focus leaving hides it, unless it went inside or a press is on the tip", () => {
-    expect(run(keyboard(), { type: "focus_out", to_inside: true }).open).toBe(
-      true,
-    );
-    expect(run(keyboard(), { type: "focus_out", to_inside: false }).open).toBe(
-      false,
-    );
-    const pressed = run(keyboard(), { type: "tip_press" });
-    expect(run(pressed, { type: "focus_out", to_inside: false }).open).toBe(
-      true,
-    );
-    expect(
-      run(pressed, { type: "release" }, { type: "focus_out", to_inside: false })
-        .open,
-    ).toBe(false);
+    const out = (to_inside: boolean, pressing: boolean) =>
+      run(keyboard(), { type: "focus_out", to_inside, pressing }).open;
+    expect(out(true, false)).toBe(true);
+    expect(out(false, false)).toBe(false);
+    expect(out(false, true)).toBe(true);
   });
 
   it("Escape hides it, and gives the focus back from the tip", () => {
