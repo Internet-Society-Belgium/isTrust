@@ -1,9 +1,8 @@
 /* global AbortController */
 import { createSignal, JSX, onCleanup, onMount } from "solid-js";
-import { Fades } from "../fade";
 import { TAB_STOP } from "../focus";
 import { Slider, type SliderHandle } from "../slider";
-import { LINE_PX } from "../slider/thumb";
+import { LINE_PX, scrolls } from "../slider/thumb";
 
 // Clips a line of text at either end and fades the clipped side. Clipped text
 // scrolls as any scrolled box does (a swipe, a sideways wheel or Shift and the
@@ -25,8 +24,7 @@ export function Overflow(props: { from?: "end"; children: JSX.Element }) {
 
   // What takes the focus for the line.
   const focus_target = () => tabStop() ?? scroller;
-  // One pixel of slack: scrolling can stop a fraction short of the end.
-  const clipped = () => scroller.scrollWidth - scroller.clientWidth > 1;
+  const clipped = () => scrolls(scroller.scrollWidth - scroller.clientWidth);
 
   // Its width and its text can change after it is drawn: a resized window, a
   // late font, a row updated in place (even with a text of the same width).
@@ -98,8 +96,6 @@ export function Overflow(props: { from?: "end"; children: JSX.Element }) {
           {props.children}
         </div>
       </div>
-
-      <Fades axis="x" scroller={() => scroller} />
 
       <Slider
         axis="x"
