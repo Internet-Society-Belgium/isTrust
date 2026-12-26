@@ -97,7 +97,7 @@ export function Popover(props: {
         <Show when={open()}>
           <div
             ref={panel}
-            class="relative w-max transition-opacity motion-reduce:transition-none"
+            class="relative w-max transition-opacity"
             style={{ opacity: "0" }}
           >
             <div

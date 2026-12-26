@@ -169,7 +169,7 @@ export function Slider(props: {
   };
 
   const fade =
-    "from-container pointer-events-none absolute to-transparent transition-opacity duration-200 motion-reduce:transition-none";
+    "from-container pointer-events-none absolute to-transparent transition-opacity duration-200";
   return (
     <>
       <div
