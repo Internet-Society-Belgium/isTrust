@@ -66,9 +66,9 @@ export type TipEffect =
 
 type Step = { state: TipState; effects: TipEffect[] };
 
-export const initial = (kind: TipKind, disabled = false): TipState => ({
+export const initial = (kind: TipKind): TipState => ({
   kind,
-  disabled,
+  disabled: false,
   open: false,
   opened_by: undefined,
   pressing: false,

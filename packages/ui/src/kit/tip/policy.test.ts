@@ -164,7 +164,11 @@ describe("tip policy", () => {
     expect(off.open).toBe(false);
     expect(run(off, { type: "focus_in", keyboard: true }).open).toBe(false);
     expect(
-      run(initial("control", true), { type: "timeout", action: "show" }).open,
+      run(
+        initial("control"),
+        { type: "disabled", value: true },
+        { type: "timeout", action: "show" },
+      ).open,
     ).toBe(false);
   });
 });
