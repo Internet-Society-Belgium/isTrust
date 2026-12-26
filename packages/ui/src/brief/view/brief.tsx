@@ -5,9 +5,6 @@ import { EnvContext, EvidenceBanners, type EvidenceEnv } from "../../evidence";
 import type { BriefModel } from "../model/create";
 import { SectionView } from "./section";
 
-// The env of the brief's evidence: the app's language and name, read
-// through so they stay reactive, and what the brief's rules are tested
-// against.
 function evidence_env(brief: BriefModel): EvidenceEnv {
   return {
     get lang() {
@@ -20,11 +17,9 @@ function evidence_env(brief: BriefModel): EvidenceEnv {
   };
 }
 
-// All the evidence about one domain. `children` follow the sections.
 export function Brief(props: { brief: BriefModel; children?: JSX.Element }) {
   return (
-    // A brief keeps one env object, and its getters, such as `lang`, stay
-    // reactive: reading it once is enough.
+    // Its getters stay reactive: reading it once is enough.
     // eslint-disable-next-line solid/reactivity
     <EnvContext.Provider value={evidence_env(props.brief)}>
       {/* The box a failure covers (Issue), not the whole card. */}

@@ -346,8 +346,6 @@ function get_country(vcardArray: JCard) {
   return;
 }
 
-// A registrar link's kind from its relation (RFC 8288), else from its address.
-// None for RDAP links.
 export function rdap_link_kind(
   rel: string | undefined,
   href: string,

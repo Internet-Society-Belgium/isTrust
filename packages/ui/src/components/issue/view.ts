@@ -2,15 +2,12 @@ import i18n from "@istrust/i18n";
 import type * as lookup from "@istrust/lookup";
 import { issueBug, issueFeature, issueURL, type App } from "./url";
 
-// What an error shows: the user's own mistake, a note, where to get what is
-// missing, or a link to report it.
 export type IssueView =
   | { kind: "message"; text: string }
   | { kind: "note"; text: string }
   | { kind: "get"; text: string; href: string }
   | { kind: "report"; text: string; href: string };
 
-// lookup's messages about what the user typed, translated.
 // shortcut: a new `user_error` message shows in English until it is added
 // here; derive the list from lookup once it exports its messages.
 // eslint-disable-next-line no-unused-vars
@@ -56,8 +53,6 @@ const BY_TYPE: Record<
   SourceError: report,
 };
 
-// Why the app lacks something (the brief's `unavailable_error`), as the app
-// gave it, already translated.
 type Unavailable = Error & { description: string; link?: string };
 
 const is_unavailable = (error: Error): error is Unavailable =>

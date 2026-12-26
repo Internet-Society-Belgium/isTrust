@@ -1,6 +1,3 @@
-// The website (apps/website), offline: every service answers from
-// scenarios/istrust.org.json. Texts are checked through @istrust/i18n, so the
-// same assertions hold in every language.
 import i18n, { translatedLangs } from "@istrust/i18n";
 import type { Locator, Page } from "@playwright/test";
 import {
@@ -11,23 +8,19 @@ import {
   wait_for_results,
 } from "../fixtures/test";
 
-// The tip on screen: every tip is in the page, hidden while closed.
 const shown_tip = (page: Page) =>
   page.getByTestId("tip").filter({ visible: true });
 
-// The DNSSEC word, a toggletip's button: the row's icon is an image.
 const dnssec_word = (page: Page) =>
   page
     .getByTestId("dnssec")
     .getByRole("button", { name: "DNSSEC", exact: true });
 
-// The owner's name in the `proxy` variants: a word with a tip.
 const owner_word = (page: Page) =>
   page
     .getByTestId("organization")
     .getByRole("button", { name: /^Internet Society/ });
 
-// Where it is on screen.
 const box_of = async (locator: Locator) => {
   const box = await locator.boundingBox();
   if (box === null) throw new Error("It is not on screen");
@@ -169,14 +162,11 @@ test("shows one link over rows that failed the same way", async ({ page }) => {
       page.getByTestId(testid).locator('[data-state="error"]'),
     ).toBeVisible();
   }
-  // One over the owner's three rows, one over the registration.
   await expect(
     page.getByRole("link", { name: i18n("Feature not available", "en") }),
   ).toHaveCount(2);
 });
 
-// The row's text says the same: the icon is not a Tab stop, but screen
-// readers still get its name.
 test("explains a row's icon on hover, and to screen readers", async ({
   page,
 }) => {
@@ -216,14 +206,12 @@ test("explains DNSSEC in a tip that keeps its link in reach", async ({
     i18n("https://www.dnsbelgium.be/en/secure/dnssec", "en"),
   );
 
-  // On its way to the link, diagonally across the gap: the tip stays.
   const box = await box_of(link);
   await page.mouse.move(box.x + box.width - 2, box.y + box.height / 2, {
     steps: 10,
   });
   await expect(link).toBeVisible();
 
-  // Off elsewhere: it goes.
   await page.mouse.move(0, 0, { steps: 5 });
   await expect(tip).toBeHidden();
 });
@@ -243,8 +231,6 @@ test("Tab goes from DNSSEC into its tip's link, and on past it", async ({
   await page.keyboard.press("Tab");
   await expect(link).toBeFocused();
 
-  // Escape closes it and gives the focus back to the word; Enter opens and
-  // closes it, as a toggle button.
   await page.keyboard.press("Escape");
   await expect(tip).toBeHidden();
   await expect(word).toBeFocused();
@@ -257,7 +243,6 @@ test("Tab goes from DNSSEC into its tip's link, and on past it", async ({
   await page.keyboard.press("Tab");
   await expect(link).toBeFocused();
 
-  // On to the row's Sources button: its tip replaces the word's.
   await page.keyboard.press("Tab");
   await expect(tip).toHaveText(i18n("Sources", "en"));
   await expect(word).not.toBeFocused();
@@ -288,7 +273,6 @@ test("Enter on the DNSSEC tip's link follows it", async ({ page }) => {
   });
   await page.keyboard.press("Enter");
   await expect(page.locator("body")).toHaveAttribute("data-followed");
-  // The key was the link's, not the word's: the tip stays.
   await expect(link).toBeVisible();
 });
 
@@ -302,7 +286,6 @@ test("a click opens and closes the DNSSEC tip, unless a hover opened it", async 
   const word = dnssec_word(page);
   const tip = shown_tip(page);
 
-  // A click, as a screen reader's activation, toggles it.
   await word.click();
   await expect(tip).toBeVisible();
   await expect(word).toHaveAttribute("aria-expanded", "true");
@@ -310,7 +293,6 @@ test("a click opens and closes the DNSSEC tip, unless a hover opened it", async 
   await expect(tip).toBeHidden();
   await expect(word).toHaveAttribute("aria-expanded", "false");
 
-  // Opened by a hover, a click keeps it, even once the mouse is gone.
   await page.mouse.move(0, 0);
   await word.hover();
   await page.clock.runFor(1_000);
@@ -318,7 +300,6 @@ test("a click opens and closes the DNSSEC tip, unless a hover opened it", async 
   await word.click();
   await expect(tip).toBeVisible();
   await page.mouse.move(0, 0, { steps: 5 });
-  // Longer than the waits to hide.
   await page.clock.runFor(1_000);
   await expect(tip).toBeVisible();
 });
@@ -337,11 +318,9 @@ test("a tip the keyboard opened stays while the mouse passes", async ({
   await expect(tip).toBeVisible();
   await word.hover();
   await page.mouse.move(0, 0, { steps: 5 });
-  // Longer than the waits to hide.
   await page.clock.runFor(1_000);
   await expect(tip).toBeVisible();
 
-  // Closed by the keyboard, a hover that passes by doesn't open it later.
   await page.keyboard.press("Escape");
   await expect(tip).toBeHidden();
   await word.hover();
@@ -370,7 +349,6 @@ test.describe("on a touch screen", () => {
     await page.touchscreen.tap(2, 2);
     await expect(tip).toBeHidden();
 
-    // A second tap on the icon closes it too.
     const icon = page.getByTestId("registration").getByRole("img").first();
     await icon.tap();
     await expect(tip).toBeVisible();
@@ -388,11 +366,9 @@ test("names the search buttons in their tips, none while disabled", async ({
   await wait_for_results(page);
   const tip = shown_tip(page);
 
-  // One search so far: nothing to go back to.
   const previous = page.getByRole("button", { name: i18n("Previous", "en") });
   await expect(previous).toBeDisabled();
   await previous.hover({ force: true });
-  // Well past the hover delay.
   await page.clock.runFor(2000);
   await expect(tip).toBeHidden();
 
@@ -425,7 +401,6 @@ test("names each source link by its kind and address, its tip by its kind", asyn
   const name = `${i18n("Website", "en")} · gandi.net`;
   const link = page.getByRole("link", { name });
 
-  // The registrar's link is in the registration row's Sources popover.
   await page
     .getByTestId("registration")
     .getByRole("button", { name: i18n("Sources", "en") })
@@ -435,11 +410,9 @@ test("names each source link by its kind and address, its tip by its kind", asyn
   await link.hover();
   await expect(shown_tip(page)).toHaveText(i18n("Website", "en"));
 
-  // A press on the tip, drawn outside the popover, keeps the popover open.
   await shown_tip(page).click();
   await expect(link).toBeVisible();
 
-  // Escape closes the innermost layer first: the tip, then the popover.
   await page.keyboard.press("Escape");
   await expect(shown_tip(page)).toBeHidden();
   await expect(link).toBeVisible();
@@ -458,11 +431,10 @@ test.describe("a clipped name with a tip", () => {
     const word = owner_word(page);
     const line = word.getByTestId("overflow");
 
-    // The word is the Tab stop: the line in it is not a second one.
     await expect(line).toHaveAttribute("tabindex", "-1");
     await word.focus();
     await page.keyboard.press("ArrowRight");
-    // One arrow key's step (`LINE_PX`).
+    // `LINE_PX`
     await expect.poll(() => line.evaluate((e) => e.scrollLeft)).toBe(40);
     await page.keyboard.press("Tab");
     await expect(line).not.toBeFocused();
@@ -475,13 +447,11 @@ test.describe("a clipped name with a tip", () => {
     const word = owner_word(page);
     const tip = shown_tip(page);
 
-    // The click rests the focus on the word, not on the line in it.
     await word.click();
     await expect(tip).toBeVisible();
     await expect(word).toBeFocused();
     await page.keyboard.press("Enter");
     await expect(tip).toBeHidden();
-    // Shift+Tab leaves the word.
     await page.keyboard.press("Shift+Tab");
     await expect(word).not.toBeFocused();
   });
@@ -493,11 +463,9 @@ test.describe("a clipped name with a tip", () => {
     const line = word.getByTestId("overflow");
     const tip = shown_tip(page);
 
-    // A click opens it; the drag that follows ends in a click too, which is
-    // no second click on the word.
+    // The drag ends in a click too, which is no second click on the word.
     await word.click();
     await expect(tip).toBeVisible();
-    // On the line, its slider shows.
     const slider = word.getByTestId("slider");
     await line.hover();
     await expect(slider).toHaveCSS("opacity", "1");
@@ -524,13 +492,10 @@ test.describe("a word's tip outside an open popover", () => {
     const popover = page.getByRole("dialog");
     await expect(popover).toBeVisible();
 
-    // The mouse rests on a word of another row: its tip opens.
     const word = owner_word(page);
     await word.hover();
     await expect(shown_tip(page)).toBeVisible();
 
-    // The focus is on the popover's button: one Escape closes it, and the
-    // tip.
     await page.keyboard.press("Escape");
     await expect(popover).toBeHidden();
     await expect(shown_tip(page)).toBeHidden();
@@ -542,7 +507,6 @@ test("a flag in the Sources popover is a Tab stop that shows its country", async
 }) => {
   await page.goto(`/en/#${domain}`);
   await wait_for_results(page);
-  // The DNSSEC resolvers each have a country.
   await page
     .getByTestId("dnssec")
     .getByRole("button", { name: i18n("Sources", "en") })
@@ -551,9 +515,6 @@ test("a flag in the Sources popover is a Tab stop that shows its country", async
   const flag = page.getByRole("dialog").getByTestId("tip-trigger").first();
   await expect(flag).toHaveAttribute("role", "img");
 
-  // Tab goes from the Sources button into the popover, and reaches the flag,
-  // which shows its name.
-  // The flag comes within the first few Tab stops; 10 bounds the loop.
   for (let i = 0; i < 10; i++) {
     if (await flag.evaluate((e) => e === document.activeElement)) break;
     await page.keyboard.press("Tab");
@@ -571,7 +532,6 @@ test.describe("a clipped line's slider", () => {
   test("scrolls like a scrollbar", async ({ page }) => {
     await page.goto(`/en/#${domain}`);
     await wait_for_results(page);
-    // The owner's line, and its slider.
     const organization = page.getByTestId("organization");
     const line = organization.getByTestId("overflow").first();
     const slider = organization.getByTestId("slider").first();
@@ -592,23 +552,19 @@ test.describe("a clipped line's slider", () => {
       .getByTestId("thumb")
       .evaluate((e) => e.getBoundingClientRect().width);
 
-    // A click on the text doesn't scroll it.
     await page.mouse.click(text.x + text.width - 4, text.y + 4);
     expect(await scroll()).toBe(0);
 
-    // A click on the track scrolls a page toward it, as a scrollbar's.
     const view = await line.evaluate((e) => e.clientWidth);
     await page.mouse.click(bar.x + bar.width / 2, y);
     await expect.poll(scroll).toBe(Math.min(view, max));
 
-    // With Alt, it puts the thumb's middle under the pointer.
     await to(0);
     await page.keyboard.down("Alt");
     await page.mouse.click(bar.x + bar.width / 2, y);
     await page.keyboard.up("Alt");
     expect(await scroll()).toBeCloseTo(max / 2, -1);
 
-    // The thumb follows the pointer that drags it.
     await to(0);
     await page.mouse.move(bar.x + 4, y);
     await page.mouse.down();
@@ -619,8 +575,6 @@ test.describe("a clipped line's slider", () => {
       -1,
     );
 
-    // A wheel scrolls the page, not the line; a sideways wheel (or a
-    // trackpad's swipe) scrolls the line, as any scrolled box.
     await to(0);
     await page.mouse.wheel(0, 40);
     await line.scrollIntoViewIfNeeded();
@@ -629,7 +583,6 @@ test.describe("a clipped line's slider", () => {
     await page.mouse.wheel(40, 0);
     await expect.poll(scroll).toBe(40);
 
-    // Over the slider too, which sits beside the line.
     await to(0);
     await page.mouse.move(again.x + 4, again.y + again.height + 1);
     await page.mouse.wheel(40, 0);
@@ -638,7 +591,6 @@ test.describe("a clipped line's slider", () => {
 });
 
 test.describe("a popover with less room than it needs", () => {
-  // The window is shorter than the popover: it clips on either side.
   test.use({ viewport: { width: 320, height: 100 } });
 
   test("keeps where it was scrolled to", async ({ page }) => {
@@ -654,7 +606,6 @@ test.describe("a popover with less room than it needs", () => {
     await sources.click();
     const popover = page.getByRole("dialog");
     await expect(popover).toBeVisible();
-    // Clipped: it scrolls.
     expect(await popover.evaluate((e) => e.scrollHeight > e.clientHeight)).toBe(
       true,
     );
@@ -664,7 +615,6 @@ test.describe("a popover with less room than it needs", () => {
     await expect
       .poll(() => popover.evaluate((e) => e.scrollTop))
       .toBeGreaterThan(0);
-    // Still there once the scroll has settled.
     await page.waitForTimeout(200);
     expect(await popover.evaluate((e) => e.scrollTop)).toBeGreaterThan(0);
   });

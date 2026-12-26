@@ -11,39 +11,21 @@ import {
   wheel_unit,
 } from "./thumb";
 
-// It hides this long after the last scroll, as an overlay scrollbar.
 const HIDE_MS = 1000;
-// How deep a fade is, and how far the box scrolls before it is at its full
-// strength.
 const REACH = 16;
 
 export type SliderHandle = {
-  // Shows it (the focus came or went), and hides it later unless it is held.
   reveal: () => void;
-  // Scrolls the box to `to` without showing it: the code's scroll, not the
-  // user's.
+  // Not the user's scroll: it shows no slider.
   // eslint-disable-next-line no-unused-vars
   scroll_quietly: (to: number) => void;
 };
 
-// The slider of a box that scrolls with its scrollbar hidden: under a line
-// (`x`) or beside a box that scrolls down (`y`), over its edge, so nothing
-// moves when it shows. It shows while the box scrolls and while the pointer,
-// a finger, a drag or `held` is on it; it hides a second after. The thumb
-// drags, a press on the track scrolls a page toward it, and a wheel over it
-// scrolls the box, as a scrollbar's. The box itself is what screen readers
-// and the keyboard use.
-// It also fades the box's clipped sides, in the page's colour. Each grows as
-// the box scrolls away from its side, so it comes and goes with the scroll;
-// a jump (a page, Home) eases.
 export function Slider(props: {
   axis: "x" | "y";
-  // The box that scrolls; its first child is what it scrolls.
   scroller: () => HTMLElement;
-  // Where the pointer or a finger keeps it shown: the box and around it.
   area: () => HTMLElement;
   held?: () => boolean;
-  // Inside a box with rounded corners (`rounded-xl`): the fades follow them.
   rounded?: boolean;
   // eslint-disable-next-line no-unused-vars
   ref?: (handle: SliderHandle) => void;
@@ -54,18 +36,13 @@ export function Slider(props: {
   const [dragging, setDragging] = createSignal<boolean>(false);
 
   let slider!: HTMLDivElement;
-  // The pointer (a mouse or a pen) or a finger is on the area.
   let hovered = false;
   let touched = false;
   let hide_delay: ReturnType<typeof setTimeout> | undefined;
-  // Where the thumb was grabbed, from its start.
   let grab = 0;
-  // Where the code last scrolled the box: that scroll shows no slider.
   let scrolled_by_code: number | undefined;
 
-  // Along the axis: the box's size in view, its full size, and how far it is
-  // scrolled.
-  // Read once: no slider changes its axis.
+  // No slider changes its axis.
   // eslint-disable-next-line solid/reactivity
   const x = props.axis === "x";
   const size = () =>
@@ -81,7 +58,6 @@ export function Slider(props: {
   const scroll_by = (by: number) => {
     props.scroller().scrollBy(x ? { left: by } : { top: by });
   };
-  // Where the pointer is along the strip.
   const along = (event: PointerEvent, bar: HTMLElement) => {
     const rect = bar.getBoundingClientRect();
     return x ? event.clientX - rect.left : event.clientY - rect.top;
@@ -113,8 +89,6 @@ export function Slider(props: {
     },
   });
 
-  // In a tip or a popover drawn from the area: in it in the page, not on
-  // screen.
   const in_overlay = (target: EventTarget | null) =>
     in_overlay_of(target, props.area());
 
@@ -132,7 +106,6 @@ export function Slider(props: {
       },
       { passive: true, signal },
     );
-    // A mouse or a pen hovers; a finger only taps.
     area.addEventListener(
       "pointerover",
       (event) => {
@@ -157,22 +130,19 @@ export function Slider(props: {
       "pointerdown",
       (event) => {
         if (in_overlay(event.target)) return;
-        // A pen hovers, as a mouse does.
         touched = event.pointerType === "touch";
         reveal();
       },
       { signal },
     );
-    // A swipe ends in a cancel: the browser takes it over to scroll.
     const untouch = () => {
       touched = false;
       reveal();
     };
     scroller.addEventListener("pointerup", untouch, { signal });
     scroller.addEventListener("pointercancel", untouch, { signal });
-    // A drag or a press on the slider ends in a click: it is no press on what
-    // the box sits in (a tip's word). On the element: Solid's listener on the
-    // page comes too late to stop it.
+    // A drag on the slider is no click on what holds the box. On the element:
+    // Solid's delegated listener comes too late to stop it.
     slider.addEventListener(
       "click",
       (event) => {
@@ -180,8 +150,6 @@ export function Slider(props: {
       },
       { signal },
     );
-    // Its size and what it scrolls can change after it is drawn: a resized
-    // window, a late font, content arriving.
     const resize_observer = new ResizeObserver(measure);
     resize_observer.observe(scroller);
     if (scroller.firstElementChild)
@@ -193,7 +161,6 @@ export function Slider(props: {
     });
   });
 
-  // The thumb's start goes under the pointer, less where it was grabbed.
   const drag_to = (event: PointerEvent, bar: HTMLElement) => {
     scroll_to(scroll_at(size(), full(), along(event, bar) - grab));
   };
@@ -238,31 +205,20 @@ export function Slider(props: {
         classList={{
           "opacity-100": shown(),
           "pointer-events-none opacity-0": !shown(),
-          // Under a line, only in leading, where no letter reaches: the 2px
-          // under its descenders (Inter, measured), and as much of the next
-          // line's leading above its letters, over that line (`z-1`). A click
-          // on the text never lands on it.
+          // In the leading under the line's descenders: a click on the text never
+          // lands on it.
           "inset-x-0 -bottom-0.5 h-1": x,
-          // Beside a box, inside its edge, clear of its rounded corners.
           "inset-y-3 right-0.5 w-1": !x,
         }}
-        // On a touch screen, a finger goes through to the box and swipes it, as
-        // with a phone's scroll indicators.
         // shortcut: a touch-first device (`pointer: coarse`) lets every input
         // through, so an iPad's pen or mouse cannot drag the thumb; upgrade if
         // users ask.
-        // High contrast drops backgrounds: the track and the thumb take system
-        // colors, as a scrollbar does.
         class="group/slider absolute z-1 touch-none transition-opacity forced-colors:forced-color-adjust-none pointer-coarse:pointer-events-none"
-        // The thumb drags. A press on the track scrolls a page toward the
-        // pointer, as a scrollbar does; with Alt or Shift, it puts the thumb's
-        // middle under the pointer, then drags it.
         onPointerDown={(event) => {
           if (event.button !== 0) return;
           const bar = event.currentTarget;
           const { left, width } = thumb();
           const at = along(event, bar);
-          // No text selection, nor focus taken from the text.
           event.preventDefault();
           const on_thumb = at >= left && at <= left + width;
           if (!on_thumb && !event.altKey && !event.shiftKey) {
@@ -279,12 +235,9 @@ export function Slider(props: {
         onPointerMove={(event) => {
           if (dragging()) drag_to(event, event.currentTarget);
         }}
-        // The drag holds the pointer: it ends when the pointer goes, on an up
-        // or a cancel.
         onLostPointerCapture={() => {
           drag(false);
         }}
-        // The strip is beside the box, not in it: it passes the wheel on.
         onWheel={(event) => {
           const delta = x
             ? wheel_dx(event.deltaX, event.deltaY, event.shiftKey)

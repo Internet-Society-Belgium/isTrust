@@ -22,7 +22,6 @@
 
   --breakpoint-xs: 26rem;
 
-  /* Inter, which each app bundles; the system's font until it loads. */
   --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
 }
 

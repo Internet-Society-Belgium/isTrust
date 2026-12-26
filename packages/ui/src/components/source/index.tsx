@@ -18,10 +18,8 @@ import { by_kind, link_label, split_sources } from "./group";
 export function Source<S extends lookup.Source>(props: {
   sources: S[];
   lang: string;
-  // The sources that verified the claim: they come first.
   // eslint-disable-next-line no-unused-vars
   verified?: (source: S) => boolean;
-  // Said under each source, such as where its data stays.
   note?: string;
 }) {
   const split = () => split_sources(props.sources, props.verified);
@@ -31,7 +29,6 @@ export function Source<S extends lookup.Source>(props: {
       <Popover
         trigger={<IconInfo />}
         label={i18n("Sources", props.lang)}
-        // Its text colour, faint: the colour of the rule it belongs to, if any.
         triggerClass="hover:bg-current/10"
       >
         <Show when={split().verified.length > 0}>
@@ -59,7 +56,6 @@ export function Source<S extends lookup.Source>(props: {
   );
 }
 
-// Each kind's icon and name, the name read with the link's address.
 const KINDS: Record<
   lookup.LinkKind,
   // eslint-disable-next-line no-unused-vars
@@ -116,7 +112,6 @@ function SourceGroup(props: {
                   <For each={by_kind(source.links)}>
                     {(link) => {
                       const kind = () => KINDS[link.kind].name(props.lang);
-                      // The tip says the kind; screen readers get the address too.
                       return (
                         <Tip content={kind()} kind="control" class="flex">
                           <a

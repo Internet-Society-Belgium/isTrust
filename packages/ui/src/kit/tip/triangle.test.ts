@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 import { in_triangle, on_the_way_to } from "./triangle";
 
 describe("in_triangle", () => {
-  // Left the word at (50, 0); the tip's top edge runs from (0, 10) to (100, 10).
   const a = { x: 50, y: 0 };
   const b = { x: 0, y: 10 };
   const c = { x: 100, y: 10 };

@@ -8,12 +8,9 @@ import { ItemState } from "./state";
 
 export { item_state, type CheckState, type ItemState } from "./state";
 
-// The `data-state` markers (idle, loading, error, empty, ready, unavailable)
-// are hooks for the E2E tests in tests/e2e-chrome: they don't
-// depend on the language, unlike the text. They are set in this folder only
+// The `data-state` markers are hooks for the E2E tests, set only here
 // (ADR-0006).
 
-// A spinner for data still on its way.
 function Pending() {
   return (
     <div data-state="loading" class="p-1">
@@ -22,7 +19,6 @@ function Pending() {
   );
 }
 
-// A check failed: the description, and a link to report the error.
 function Fault(props: {
   app: App;
   lang: string;
@@ -43,7 +39,6 @@ function Fault(props: {
   );
 }
 
-// Nothing to show: muted text. It fades in when it arrives after a wait.
 function Quiet(props: {
   state: ItemState["state"];
   fade?: boolean;
@@ -60,9 +55,6 @@ function Quiet(props: {
   );
 }
 
-// One item's slot: the state it is in (`item_state` of the checks that
-// declare its key), and its children once one of them found data. The
-// boundary catches what fails while drawing the children.
 export function Slot(props: {
   app: App;
   lang: string;
@@ -75,10 +67,7 @@ export function Slot(props: {
     const current = props.state;
     return current.state === "ready" && current.more;
   };
-  // What arrives after the slot is on screen fades in where the spinner was.
-  // The spinner leaves at once, so nothing moves while it is visible. What is
-  // there from the start shows without motion, and a reload keeps the ready
-  // box, so its kept data doesn't move either.
+  // The spinner leaves at once: nothing moves while it is visible.
   const arrived = after_mount();
   return (
     <ErrorBoundary
@@ -133,10 +122,6 @@ export function Slot(props: {
   );
 }
 
-// The domain the brief is about, in the header: what to type while there is
-// none, "Configuring" while it resolves, the user's mistake in red, any other
-// failure over the header, and the names once found (kept, with a spinner,
-// while a reload resolves them again).
 export function DomainSlot(props: {
   app: App;
   lang: string;

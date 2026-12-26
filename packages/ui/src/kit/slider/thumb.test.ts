@@ -9,8 +9,6 @@ import {
   wheel_unit,
 } from "./thumb";
 
-// A line of 200px in view out of 800px: 600px to scroll, the thumb 50px wide
-// with 150px to travel.
 const width = 200;
 const full = 800;
 

@@ -11,49 +11,27 @@ import { createOverlay, pressing_in } from "../overlay";
 import { initial, step, TipEffect, TipEvent } from "./policy";
 import { on_the_way_to } from "./triangle";
 
-// From the window's edges, and between the tip and what it wraps.
 const MARGIN = 8;
 const GAP = 6;
 
-// A short text about what it wraps, the same with a mouse, a keyboard or a
-// finger. Closed, it opens on a hover, on keyboard focus, or on a tap (or a
-// screen reader's activation). Open, it stays until the pointer leaves both it
-// and what it wraps (unless a click or a tap opened it, or the keyboard's focus
-// is on them), Escape, a press elsewhere, the focus leaving both, a second
-// click, or another tip opening.
-// The pointer can move onto it. A list of things to click goes in a `Popover`.
-// When it opens and closes is `policy.ts`; this turns the page's events into
-// the policy's, and does what the policy says.
 export function Tip(
   props: {
-    // What the tip says: any JSX. Screen readers get its text as the name or
-    // the description of what it wraps.
     content: JSX.Element;
-    // What it wraps is off (a disabled button): no tip.
     disabled?: boolean;
     class?: string;
-    // What it wraps.
     children: JSX.Element;
   } &
-    // What the tip is to what it wraps:
-    // - "label": the name of an icon, read by screen readers as its name. Opens
-    //   on tap; a Tab stop only when `focusable` (a row's icon is none: the
-    //   row's text says the same).
-    // - "toggletip": what a word or a value means, maybe with a link to read
-    //   more, in reach of the pointer and of Tab. What it wraps is a button
-    //   that opens and closes it, described by it.
-    // - "control": the name of a button or link that names itself. Opens on
-    //   hover and focus only: a tap runs the control.
+    // label: an icon's name. toggletip: a button that shows what something means.
+    // control: names a button or link; a tap runs it.
     (
       | {
           kind: "label";
-          // A label nothing else on screen says (a flag's country): a Tab stop.
           focusable?: boolean;
         }
       | { kind: "toggletip" | "control" }
     ),
 ) {
-  // Read once: no tip changes its kind.
+  // No tip changes its kind.
   // eslint-disable-next-line solid/reactivity
   let state = initial(props.kind);
   const [open, setOpen] = createSignal<boolean>(false);
@@ -61,11 +39,8 @@ export function Tip(
 
   let trigger!: HTMLSpanElement;
   let tip!: HTMLDivElement;
-  // The policy's one wait.
   let timer: ReturnType<typeof setTimeout> | undefined;
-  // Where the pointer left what it wraps, for the triangle to the tip.
   let left_at = { x: 0, y: 0 };
-  // The policy is moving the focus back to what it wraps.
   let moving_focus = false;
 
   const dispatch = (event: TipEvent) => {
@@ -94,7 +69,6 @@ export function Tip(
         else document.removeEventListener("pointermove", on_the_way);
         return;
       case "focus_trigger":
-        // The focus it moves back itself opens nothing.
         moving_focus = true;
         trigger.focus();
         moving_focus = false;
@@ -102,9 +76,6 @@ export function Tip(
     }
   };
 
-  // Leaving what it wraps for the tip, the pointer crosses a gap, often
-  // diagonally. While it moves inside the triangle from where it left to the
-  // tip's near edge, it is on its way.
   const on_the_way = (event: PointerEvent) => {
     dispatch({
       type: "aim_move",
@@ -112,17 +83,10 @@ export function Tip(
     });
   };
 
-  // The keyboard's focus is on what it wraps or in the tip.
   const held = () =>
     trigger.matches(":focus-visible") ||
     tip.querySelector(":focus-visible") !== null;
 
-  // While it is open, Escape and a press elsewhere close it, and the page
-  // moves it (focus scrolls what it reaches into view, the window resizes):
-  // centred under what it wraps, or over it when it doesn't fit below and
-  // there is more room above; never past the window's edges, nor the sides
-  // of the popover it sits in when it fits between them. Out of view, what
-  // it wraps has no tip to show, until it is back.
   createOverlay(open, {
     trigger: () => trigger,
     box: () => tip,
@@ -142,7 +106,6 @@ export function Tip(
     },
   });
 
-  // A tip nested in it is in it too. Tab out of it goes on past what it wraps.
   const on_focus_out = (event: FocusEvent) => {
     const to = event.relatedTarget;
     dispatch({
@@ -161,9 +124,7 @@ export function Tip(
     });
   };
 
-  // A tap, a click, a screen reader's activation.
   const on_click = () => {
-    // The end of a text selection in what it wraps is no click.
     const selection = window.getSelection();
     dispatch({
       type: "click",
@@ -172,8 +133,7 @@ export function Tip(
         trigger.contains(selection.anchorNode),
     });
   };
-  // On the element itself, not Solid's listener on the page: iOS Safari sends
-  // a tap's click only to an element that listens.
+  // iOS Safari sends a tap's click only to an element that listens.
   onMount(() => {
     if (props.kind !== "control") trigger.addEventListener("click", on_click);
   });
@@ -182,16 +142,13 @@ export function Tip(
     dispatch({ type: "disabled", value: props.disabled === true });
   });
 
-  // In the browser only: the server draws it, and has no page.
   onMount(() => {
     onCleanup(() => {
       clearTimeout(timer);
-      // Gone while open.
       document.removeEventListener("pointermove", on_the_way);
     });
   });
 
-  // What what it wraps is to screen readers.
   const roles = (): JSX.HTMLAttributes<HTMLSpanElement> => {
     if (props.kind === "label")
       return {
@@ -208,7 +165,7 @@ export function Tip(
     };
   };
 
-  // `span`s, not `div`s: they may sit in a sentence, even inside a `p`.
+  // `span`s: a tip may sit in a sentence, even inside a `p`.
   return (
     <>
       <span
@@ -216,7 +173,6 @@ export function Tip(
         data-testid="tip-trigger"
         class={props.class}
         {...roles()}
-        // A mouse or a pen hovers; a finger only taps.
         // shortcut: a pen that can't hover leaves right after its tap, so its
         // tip goes after the aim's wait; treat that pen as a finger if it shows.
         onPointerEnter={(event) => {
@@ -230,9 +186,7 @@ export function Tip(
         onFocusIn={on_focus_in}
         onFocusOut={on_focus_out}
         onKeyDown={(event) => {
-          // Its own keys only, not those of what it wraps (a link).
           if (event.target !== trigger) return;
-          // A toggletip's button opens and closes it.
           if (
             props.kind === "toggletip" &&
             (event.key === "Enter" || event.key === " ")
@@ -252,14 +206,10 @@ export function Tip(
       <span
         ref={tip}
         id={id}
-        // A toggletip's is no `tooltip`: it may hold a link.
+        // A toggletip may hold a link: it is no `tooltip`.
         role={props.kind === "toggletip" ? undefined : "tooltip"}
         popover="manual"
         data-testid="tip"
-        // A popover's own inset, margin and border are the browser's. It
-        // inherits what it sits in (a line that doesn't wrap, a help
-        // cursor): it sets its own. High contrast drops the shadow: a border
-        // draws its edge instead.
         class="bg-popover animate-fade-in fixed inset-auto m-0 w-max max-w-[min(17rem,calc(100vw-1rem))] cursor-auto overflow-visible rounded-md border-0 px-2 py-1 text-left text-[13px] leading-4.5 font-normal tracking-normal wrap-anywhere whitespace-normal text-slate-900 normal-case not-italic shadow-md forced-colors:border forced-colors:border-[CanvasText]"
         onPointerEnter={() => {
           dispatch({ type: "tip_enter" });

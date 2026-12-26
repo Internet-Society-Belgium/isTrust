@@ -22,7 +22,6 @@ export function SearchBar(props: {
     });
   });
 
-  // Each new value, from the URL or at mount, fills the input and searches.
   createEffect(
     on(
       () => props.initValue,
@@ -116,7 +115,6 @@ export function SearchBar(props: {
   );
 }
 
-// An icon button of the bar. Its tip is its name; a disabled one has none.
 function BarButton(props: {
   label: string;
   disabled?: boolean;

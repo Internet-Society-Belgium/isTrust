@@ -1,10 +1,5 @@
-// What a source's link leads to: this domain's entry in the source's data
-// (`record`), the list or database behind the finding (`data`), the service
-// the check used (`service`), or the organization's home page (`website`).
 export type LinkKind = "record" | "data" | "service" | "website";
 
-// A query's domain names: `absolute` is the full host name, `effective` the
-// registrable part of it.
 export interface DomainNames {
   absolute: string;
   effective: string;
@@ -21,16 +16,11 @@ export interface Source {
   links: Link[];
 }
 
-// How strictly a source verified a claim about the owner: `identity` (who the
-// owner is) or `legitimacy` (that the owner legally exists and operates).
 export type OwnerVerification = "identity" | "legitimacy";
 
 export type LabelId = "privacy" | "proxy";
 
-// A source of a claim about the owner. Only a certificate authority sets
-// `verification`; without it, the source only passed on what the owner
-// declared. `issued` is when the verification was given (a certificate's
-// issue date), as an ISO date.
+// Without `verification`, the source passed on what the owner declared.
 export interface OwnerSource extends Source {
   verification?: OwnerVerification;
   issued?: string;
@@ -54,8 +44,7 @@ export function merge_findings<T, S extends Source>(
 ) {
   if (array1 === undefined && array2 === undefined) return;
 
-  // Clone: improve_findings updates findings in place, and the inputs belong
-  // to the caller (the UI merges the same check results more than once).
+  // Clone: improve_findings mutates, and the inputs are the caller's.
   let findings = structuredClone(array1 || []);
   for (const a2 of structuredClone(array2 || [])) {
     findings = improve_findings(findings, a2);
@@ -100,16 +89,14 @@ export function improve_findings<T, S extends Source>(
 
 const VERIFICATION_RANK = { identity: 1, legitimacy: 2 };
 
-// 0 for a declared source, higher for a stricter verification.
 export function verification_rank(source: {
   verification?: OwnerVerification;
 }) {
   return source.verification ? VERIFICATION_RANK[source.verification] : 0;
 }
 
-// Certificates of the same CA issued on different days stay apart: the rules
-// judge each one by its date, and merging an older, stricter verification with
-// a newer date would pass a previous owner's verification as current.
+// Same CA on different days stays apart: a merge would pass an older
+// verification as current.
 const issued = (source: Source) => (source as OwnerSource).issued;
 
 function improve_sources<S extends Source>(sources: S[], source: S) {
@@ -132,7 +119,6 @@ function improve_sources<S extends Source>(sources: S[], source: S) {
     return sources;
   }
 
-  // Keep the strictest verification of the same source.
   const ownerMatch: OwnerSource = match;
   const ownerSource: OwnerSource = source;
   if (verification_rank(ownerSource) > verification_rank(ownerMatch)) {
@@ -153,8 +139,6 @@ function improve_sources<S extends Source>(sources: S[], source: S) {
   return sources;
 }
 
-// Adds `link` unless `links` has the same page: the first one found is kept,
-// with its kind.
 export function improve_links(links: Link[], link: Link) {
   if (!links.some((l) => same_page(l.href, link.href))) {
     links.push(link);
@@ -163,8 +147,6 @@ export function improve_links(links: Link[], link: Link) {
   return links;
 }
 
-// Whether two links lead to the same page: the scheme and a leading "www."
-// don't count.
 function same_page(a: string, b: string) {
   try {
     const aUrl = new URL(a);
@@ -178,8 +160,6 @@ function same_page(a: string, b: string) {
   }
 }
 
-// A link's kind from its address alone: a home page (no path, or only a
-// language, and no query) is the `website`, any other page a `service`.
 export function link_kind(href: string): LinkKind {
   try {
     const url = new URL(href);
@@ -192,8 +172,7 @@ export function link_kind(href: string): LinkKind {
   }
 }
 
-// Whether two values are the same: names ignore case, accents, punctuation and
-// spaces. The locale is fixed so every user merges findings the same way.
+// A fixed locale: every user merges findings the same way.
 const NAMES = new Intl.Collator("en", {
   sensitivity: "base",
   ignorePunctuation: true,

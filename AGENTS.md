@@ -25,6 +25,7 @@ npm workspaces orchestrated by Turborepo. Node `>=24` (see `.nvmrc`), npm 11.
 - Add a user-facing string with `i18n("<English text>", …)` and add the key to `fr.ts` and `nl.ts`.
 - Never edit generated files or build output by hand.
 - Branch from `v2` and open pull requests against `v2`. Commits follow Conventional Commits. Don't bump versions.
+- Keep comments to a minimum. Code explains itself through names and structure; a comment only gives a why the code can't show, in one line.
 - Use the glossary's terms (`CONTEXT.md`) and respect the ADRs (`docs/adr/`).
 
 ## Docs

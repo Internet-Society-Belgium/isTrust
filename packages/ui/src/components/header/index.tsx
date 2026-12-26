@@ -15,8 +15,6 @@ export function HeaderLogo() {
   );
 }
 
-// The domain the brief is about: the subdomain muted, the end shown first
-// when the line is too narrow.
 export function HeaderDomain(props: { names: lookup.DomainNames }) {
   const split = () => split_domain(props.names);
   return (

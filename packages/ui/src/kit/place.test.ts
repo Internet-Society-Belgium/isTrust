@@ -45,7 +45,6 @@ describe("place, a popover", () => {
     centre: "window" as const,
     arrow: { width: 16, inset: 10 },
   };
-  // A popover this tall fits under a button in the top half, not the bottom.
   const size = (height = 200) => ({ width: 200, height });
   const button = (x: number, y: number) => ({
     left: x,
@@ -82,9 +81,7 @@ describe("place, a popover", () => {
   });
 
   it("moves toward an arrow past either side, to keep it inside", () => {
-    // The arrow at 34..50: 10px in from the popover's left side.
     expect(place(button(30, 100), size(), view, popover).x).toBe(24);
-    // The arrow at 350..366: 10px in from its right side.
     expect(place(button(346, 100), size(), view, popover).x).toBe(176);
   });
 });

@@ -1,6 +1,5 @@
 import i18n from "@istrust/i18n";
 
-// Where else the brief is: the website, at `base`, on the same query.
 export function FooterWebsiteAvailability(props: {
   base: string;
   lang: string;

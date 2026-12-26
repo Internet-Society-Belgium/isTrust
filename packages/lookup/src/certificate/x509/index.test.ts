@@ -16,7 +16,6 @@ function pem_to_base64(pem: string) {
   return pem.replace(/-----(BEGIN|END) CERTIFICATE-----|\s/g, "");
 }
 
-// The CA's record: the certificate on crt.sh, by its SHA-256 fingerprint.
 function record(pem: string) {
   const der = Buffer.from(pem_to_base64(pem), "base64");
   const fingerprint = createHash("sha256").update(der).digest("hex");
