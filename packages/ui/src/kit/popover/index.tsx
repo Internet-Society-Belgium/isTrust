@@ -8,7 +8,8 @@ import {
   Show,
 } from "solid-js";
 import { Portal } from "solid-js/web";
-import { TIP } from "../layer";
+import { open_overlay } from "../overlay";
+import { ARROW_WIDTH, place_popover, shift_popover } from "./place";
 
 export function Popover(props: {
   trigger: JSX.Element;
@@ -25,9 +26,21 @@ export function Popover(props: {
   let anchor!: HTMLDivElement;
   let content!: HTMLDivElement;
 
-  // Only while it is open, the page moves it and closes it.
+  // Only while it is open, the page moves it and closes it: Escape and a
+  // press elsewhere (an overlay), or the focus leaving it.
   createEffect(() => {
     if (!open()) return;
+    const overlay = open_overlay({
+      anchor: trigger,
+      contains: (node) =>
+        node instanceof Node &&
+        (trigger.contains(node) || content.contains(node)),
+      close: (reason) => {
+        setOpen(false);
+        // Escape gives the focus back to the trigger.
+        if (reason === "escape") trigger.focus();
+      },
+    });
     const listening = new AbortController();
     const { signal } = listening;
     // Only `window` receives `resize`.
@@ -38,122 +51,48 @@ export function Popover(props: {
       passive: true,
       signal,
     });
-    document.addEventListener("keydown", closeOnEscape, { signal });
-    document.addEventListener("pointerdown", closeOnEvent, {
-      passive: true,
-      signal,
-    });
-    // An open popover holds the focus: focus leaving it closes it.
-    document.addEventListener("focus", closeOnEvent, {
-      capture: true,
-      passive: true,
-      signal,
-    });
+    // An open popover holds the focus: focus leaving it closes it. A tip in
+    // it is drawn outside it, but is still in it.
+    document.addEventListener(
+      "focus",
+      (event) => {
+        if (!overlay.holds(event.target)) setOpen(false);
+      },
+      { capture: true, passive: true, signal },
+    );
     onCleanup(() => {
+      overlay.remove();
       listening.abort();
     });
   });
 
   const resize = () => {
-    const windowVisibleWidth = window.innerWidth;
-    const windowVisibleHeight = window.innerHeight;
-
-    const triggerVisibleRect = trigger.getBoundingClientRect();
-
-    const triggerRect = {
-      y: triggerVisibleRect.y + window.scrollY,
-      x: triggerVisibleRect.x + window.scrollX,
-      width: triggerVisibleRect.width,
-      height: triggerVisibleRect.height,
-    };
-
-    const windowMargin = 20;
-
-    const triggerVisibleHeightProportion =
-      triggerVisibleRect.y / windowVisibleHeight;
-
-    const align = triggerVisibleHeightProportion < 0.5 ? "bottom" : "top";
-
-    const arrowMargin = 10;
-
-    const safeX = Math.min(triggerRect.x - arrowMargin, windowMargin);
-    const safeY =
-      align === "top" ? windowMargin : triggerRect.y + triggerRect.height;
-    const safeWidth =
-      windowVisibleWidth -
-      safeX -
-      Math.min(
-        windowVisibleWidth - (triggerRect.x + triggerRect.width + arrowMargin),
-        windowMargin,
-      );
-    const safeHeight =
-      align === "top"
-        ? triggerRect.y - safeY
-        : windowVisibleHeight - windowMargin - safeY;
-
-    const anchorWidth = 16;
-    // A pixel between the arrow and the trigger, and the arrow's height.
-    const trigger_gap = 1;
-    const anchor_gap = 8 + trigger_gap;
-    const anchorX = triggerRect.x + triggerRect.width / 2 - anchorWidth / 2;
+    const place = place_popover(
+      trigger.getBoundingClientRect(),
+      { width: window.innerWidth, height: window.innerHeight },
+      { x: window.scrollX, y: window.scrollY },
+    );
+    const { align, box, arrow } = place;
 
     anchor.style.transform = `rotate(${align === "top" ? "0" : "180"}deg)`;
-    anchor.style.left = `${anchorX.toString()}px`;
-    anchor.style.top = `${(align === "top" ? triggerRect.y - anchor_gap : triggerRect.y + triggerRect.height + trigger_gap).toString()}px`;
+    anchor.style.left = `${arrow.x.toString()}px`;
+    anchor.style.top = `${arrow.y.toString()}px`;
 
-    container.style.left = `${safeX.toString()}px`;
-    container.style.top = `${(safeY + (align === "top" ? 0 : anchor_gap)).toString()}px`;
-    container.style.width = `${safeWidth.toString()}px`;
-    container.style.height = `${(safeHeight - anchor_gap).toString()}px`;
+    container.style.left = `${box.x.toString()}px`;
+    container.style.top = `${box.y.toString()}px`;
+    container.style.width = `${box.width.toString()}px`;
+    container.style.height = `${box.height.toString()}px`;
     container.style.alignItems = align === "top" ? "flex-end" : "flex-start";
 
-    // Measured where it would be unshifted: a shift from an earlier call
-    // would count twice.
-    content.style.transform = "";
-    const contentVisibleRect = content.getBoundingClientRect();
-
-    const diffAnchorContentLeft = anchorX - contentVisibleRect.x;
-    const diffAnchorContentRight = -(
-      contentVisibleRect.x +
-      contentVisibleRect.width -
-      (anchorX + anchorWidth)
-    );
-
-    if (diffAnchorContentLeft < 0) {
-      content.style.transform = `translate(${(diffAnchorContentLeft - arrowMargin).toString()}px, 0px)`;
-    } else if (diffAnchorContentRight > 0) {
-      content.style.transform = `translate(${(diffAnchorContentRight + arrowMargin).toString()}px, 0px)`;
-    }
+    // Its layout width, which a shift doesn't change.
+    const shift = shift_popover(place, content.offsetWidth);
+    content.style.transform =
+      shift === 0 ? "" : `translate(${shift.toString()}px, 0px)`;
 
     container.style.opacity = "1";
     anchor.style.opacity = "1";
 
     content.style.pointerEvents = "auto";
-  };
-
-  const closeOnEscape = (event: KeyboardEvent) => {
-    // A tip open in it took this Escape (the innermost layer closes first).
-    if (event.defaultPrevented) return;
-
-    // Escape closes it and gives the focus back to the trigger.
-    if (event.key === "Escape") {
-      setOpen(false);
-      trigger.focus();
-    }
-  };
-
-  const closeOnEvent = (event: Event) => {
-    const target = event.target;
-
-    // A tip in it is drawn outside it (`data-tip`): a press on that tip, such
-    // as to select a link's address, stays in the popover.
-    const in_tip = target instanceof Element && target.closest(TIP) !== null;
-    if (
-      !(target instanceof Node) ||
-      (!trigger.contains(target) && !content.contains(target) && !in_tip)
-    ) {
-      setOpen(false);
-    }
   };
 
   return (
@@ -189,7 +128,11 @@ export function Popover(props: {
             class="absolute drop-shadow-xl transition-opacity"
             style={{ opacity: "0", "z-index": 11 }}
           >
-            <svg width="16px" height="8px" viewBox="0 0 255 127.5">
+            <svg
+              width={`${ARROW_WIDTH.toString()}px`}
+              height="8px"
+              viewBox="0 0 255 127.5"
+            >
               <path
                 // A curve at the point: a rounded tip.
                 d="M 0,0 L 97.5,97.5 Q 127.5,127.5 157.5,97.5 L 255,0"
