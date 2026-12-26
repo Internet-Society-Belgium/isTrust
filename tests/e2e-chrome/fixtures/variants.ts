@@ -9,6 +9,8 @@ const whois_proxies = response_key(
   "GET",
   "https://raw.githubusercontent.com/Internet-Society-Belgium/whois-proxy/main/proxy.json",
 );
+const rdap = (domain: string) =>
+  response_key("GET", `https://rdap.gandi.net/domain/${domain}`);
 const url_shorteners = response_key(
   "GET",
   "https://raw.githubusercontent.com/hagezi/dns-blocklists/main/wildcard/urlshortener-onlydomains.txt",
@@ -39,6 +41,31 @@ function with_response(
   };
 }
 
+// The registrant's organization as recorded, and long enough to be clipped
+// on a narrow screen whatever the font, with room for a slider's thumb to
+// travel.
+const OWNER = "Internet Society Chapter Belgium vzw/asbl";
+const LONG_OWNER = `${OWNER}${" and all of its members".repeat(20)}`;
+
+const long_owner = (scenario: Scenario): Scenario =>
+  with_response(scenario, rdap(scenario.domain), (body) => {
+    if (!body.includes(OWNER)) {
+      throw new Error(
+        `The recorded RDAP response names no "${OWNER}": update the variant`,
+      );
+    }
+    return body.replace(OWNER, LONG_OWNER);
+  });
+
+// The registrant's organization is listed as a whois proxy.
+const proxy = (scenario: Scenario): Scenario =>
+  with_response(scenario, whois_proxies, (body) =>
+    JSON.stringify([
+      ...(JSON.parse(body) as object[]),
+      { pattern: [`^${OWNER}`], provider: "https://www.isoc.be/" },
+    ]),
+  );
+
 export const variants = {
   recorded: (scenario: Scenario) => scenario,
 
@@ -64,16 +91,13 @@ export const variants = {
 
   // The registrant's organization is listed as a whois proxy: its row
   // explains it in a tip.
-  proxy: (scenario: Scenario): Scenario =>
-    with_response(scenario, whois_proxies, (body) =>
-      JSON.stringify([
-        ...(JSON.parse(body) as object[]),
-        {
-          pattern: ["^Internet Society Chapter Belgium vzw/asbl$"],
-          provider: "https://www.isoc.be/",
-        },
-      ]),
-    ),
+  proxy,
+
+  // The registrant's organization has a name too long for its line.
+  long_owner,
+
+  // Both: a clipped name with a tip.
+  long_proxy: (scenario: Scenario): Scenario => proxy(long_owner(scenario)),
 } satisfies Record<string, (scenario: Scenario) => Scenario>;
 
 export type Variant = keyof typeof variants;

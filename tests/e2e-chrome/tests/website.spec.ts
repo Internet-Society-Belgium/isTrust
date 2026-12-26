@@ -15,27 +15,17 @@ import {
 const shown_tip = (page: Page) =>
   page.getByTestId("tip").filter({ visible: true });
 
-// The DNSSEC word, not the row's icon (its name holds "DNSSEC" too).
+// The DNSSEC word, a toggletip's button: the row's icon is an image.
 const dnssec_word = (page: Page) =>
   page
     .getByTestId("dnssec")
-    .getByTestId("tip-trigger")
-    .filter({ hasText: /^DNSSEC/ })
-    .first();
+    .getByRole("button", { name: "DNSSEC", exact: true });
 
-// The owner's name in the `proxy` variant: a word with a tip.
+// The owner's name in the `proxy` variants: a word with a tip.
 const owner_word = (page: Page) =>
   page
     .getByTestId("organization")
-    .getByTestId("tip-trigger")
-    .filter({ hasText: "Internet Society" })
-    .first();
-
-// Makes a line long enough to be clipped whatever the font.
-const clip = (line: Locator, dots = 100) =>
-  line.evaluate((e, dots) => {
-    e.firstElementChild?.append(" ·".repeat(dots));
-  }, dots);
+    .getByRole("button", { name: /^Internet Society/ });
 
 // Where it is on screen.
 const box_of = async (locator: Locator) => {
@@ -458,7 +448,7 @@ test("names each source link by its kind and address, its tip by its kind", asyn
 });
 
 test.describe("a clipped name with a tip", () => {
-  test.use({ variant: "proxy", viewport: { width: 320, height: 900 } });
+  test.use({ variant: "long_proxy", viewport: { width: 320, height: 900 } });
 
   test("is one Tab stop, whose arrow keys scroll the name", async ({
     page,
@@ -467,7 +457,6 @@ test.describe("a clipped name with a tip", () => {
     await wait_for_results(page);
     const word = owner_word(page);
     const line = word.getByTestId("overflow");
-    await clip(line);
 
     // The word is the Tab stop: the line in it is not a second one.
     await expect(line).toHaveAttribute("tabindex", "-1");
@@ -484,7 +473,6 @@ test.describe("a clipped name with a tip", () => {
     await page.goto(`/en/#${domain}`);
     await wait_for_results(page);
     const word = owner_word(page);
-    await clip(word.getByTestId("overflow"));
     const tip = shown_tip(page);
 
     // The click rests the focus on the word, not on the line in it.
@@ -503,7 +491,6 @@ test.describe("a clipped name with a tip", () => {
     await wait_for_results(page);
     const word = owner_word(page);
     const line = word.getByTestId("overflow");
-    await clip(line);
     const tip = shown_tip(page);
 
     // A click opens it; the drag that follows ends in a click too, which is
@@ -579,16 +566,15 @@ test("a flag in the Sources popover is a Tab stop that shows its country", async
 });
 
 test.describe("a clipped line's slider", () => {
-  test.use({ viewport: { width: 320, height: 900 } });
+  test.use({ variant: "long_owner", viewport: { width: 320, height: 900 } });
 
   test("scrolls like a scrollbar", async ({ page }) => {
     await page.goto(`/en/#${domain}`);
     await wait_for_results(page);
-    // A row's line (the header's shows its end first), and its slider.
-    const line = page.getByTestId("overflow").last();
-    const slider = page.getByTestId("slider").last();
-    // Long, so the thumb has room to travel.
-    await clip(line, 200);
+    // The owner's line, and its slider.
+    const organization = page.getByTestId("organization");
+    const line = organization.getByTestId("overflow").first();
+    const slider = organization.getByTestId("slider").first();
     const scroll = () => line.evaluate((e) => e.scrollLeft);
     const to = (x: number) =>
       line.evaluate((e, x) => {
