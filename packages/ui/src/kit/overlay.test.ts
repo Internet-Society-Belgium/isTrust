@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { create_overlays } from "./overlay";
 
-// An overlay whose nodes are strings: its anchor and what it draws.
+// An overlay whose nodes are strings: its anchor, what it draws, and what
+// overlays nested in it draw (they are in it in the page).
 const overlay = (
   closed: string[],
   name: string,
@@ -23,7 +24,7 @@ const popover_with_tip = (tip_escapable = true) => {
   const closed: string[] = [];
   const page = create_overlays();
   const popover = page.open(
-    overlay(closed, "popover", "button", ["content", "word"]),
+    overlay(closed, "popover", "button", ["content", "word", "tip"]),
   );
   const tip = page.open(overlay(closed, "tip", "word", ["tip"], tip_escapable));
   return { closed, page, popover, tip };
@@ -75,10 +76,9 @@ describe("overlays", () => {
   });
 
   it("a press on a tip in a popover keeps both open", () => {
-    const { closed, page, popover } = popover_with_tip();
+    const { closed, page } = popover_with_tip();
     page.press("tip", "tip");
     expect(closed).toEqual([]);
-    expect(popover.holds("tip")).toBe(true);
   });
 
   it("a press in the popover closes its tip only", () => {
@@ -110,9 +110,11 @@ describe("overlays", () => {
       ...overlay(closed, name, anchor, nodes),
       tip: true,
     });
-    page.open(overlay(closed, "popover", "button", ["content", "word"]));
+    page.open(
+      overlay(closed, "popover", "button", ["content", "word", "word tip"]),
+    );
     page.open(tip("word tip", "word", ["word tip"]));
-    page.open(tip("row tip", "row", ["row tip", "term"]));
+    page.open(tip("row tip", "row", ["row tip", "term", "term tip"]));
     expect(closed).toEqual(["word tip"]);
     // A tip on a term in the row's: the row's is its parent.
     page.open(tip("term tip", "term", ["term tip"]));

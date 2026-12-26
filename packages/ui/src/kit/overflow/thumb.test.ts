@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { scroll_at, THUMB_MIN, thumb_of, wheel_dx, wheel_unit } from "./slider";
+import { scroll_at, THUMB_MIN, thumb_of, wheel_dx, wheel_unit } from "./thumb";
 
 // A line of 200px in view out of 800px: 600px to scroll, the thumb 50px wide
 // with 150px to travel.

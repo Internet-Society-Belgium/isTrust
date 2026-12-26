@@ -50,8 +50,6 @@ export type TipEvent =
   | { type: "activate_key" }
   // `focus_in_tip`: the focus is in the tip, and goes back to what it wraps.
   | { type: "escape"; focus_in_tip: boolean }
-  // Tab past the tip's last link.
-  | { type: "tab_out" }
   | { type: "disabled"; value: boolean }
   // A `wait` ran out.
   | { type: "timeout"; action: "show" | "hide" };
@@ -159,7 +157,6 @@ export function step(state: TipState, event: TipEvent): Step {
     case "release":
       return { state: { ...state, pressing: false }, effects: [] };
     case "outside_press":
-    case "tab_out":
       return hide(state);
     case "focus_in":
       return event.keyboard ? show(state, "keyboard") : { state, effects: [] };

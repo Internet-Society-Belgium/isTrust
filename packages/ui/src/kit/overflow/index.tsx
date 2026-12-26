@@ -1,7 +1,8 @@
 /* global AbortController, clearTimeout */
 import { createSignal, JSX, onCleanup, onMount } from "solid-js";
 import { TAB_STOP } from "../focus";
-import { LINE_PX, scroll_at, thumb_of, wheel_dx, wheel_unit } from "./slider";
+import { Slider } from "./slider";
+import { LINE_PX, thumb_of } from "./thumb";
 
 // The slider hides this long after the last scroll, as an overlay scrollbar.
 const HIDE_MS = 1000;
@@ -25,15 +26,19 @@ export function Overflow(props: { from?: "end"; children: JSX.Element }) {
   let root!: HTMLDivElement;
   let scroller!: HTMLDivElement;
   let content!: HTMLDivElement;
-  let slider!: HTMLDivElement;
   // The pointer (a mouse or a pen) or a finger is on the line.
   let hovered = false;
   let touched = false;
   let hide_delay: ReturnType<typeof setTimeout> | undefined;
-  // Where the thumb was grabbed, from its left edge.
-  let grab = 0;
   // Where the code last scrolled the line: that scroll shows no slider.
   let scrolled_by_code: number | undefined;
+
+  // In a tip or a popover drawn from the line: in the line in the page, not
+  // on screen.
+  const in_overlay = (target: EventTarget) => {
+    const box = (target as Element).closest("[popover]");
+    return box !== null && root.contains(box);
+  };
 
   // What takes the focus for the line.
   const focus_target = () => tabStop() ?? scroller;
@@ -90,8 +95,8 @@ export function Overflow(props: { from?: "end"; children: JSX.Element }) {
   };
 
   onMount(() => {
-    // shortcut: finds its host through the DOM and stops the slider's click
-    // for a Tip it sits in; pass the host in explicitly once a third kind of
+    // shortcut: finds its host through the DOM, and the slider stops its
+    // click for a Tip it sits in; pass the host in explicitly once a third kind of
     // host appears.
     const stop = root.parentElement?.closest<HTMLElement>(TAB_STOP);
     setTabStop(stop ?? undefined);
@@ -110,18 +115,6 @@ export function Overflow(props: { from?: "end"; children: JSX.Element }) {
     focus_target().addEventListener("keydown", on_arrow, { signal });
     focus_target().addEventListener("focus", reveal, { signal });
     focus_target().addEventListener("blur", reveal, { signal });
-    // A drag or a press on the slider ends in a click: it is no press on what
-    // the line sits in (a tip's word). On the element: Solid's listener on the
-    // page comes too late to stop it.
-    slider.addEventListener(
-      "click",
-      (event) => {
-        event.stopPropagation();
-      },
-      {
-        signal,
-      },
-    );
     const resize_observer = new ResizeObserver(on_change);
     resize_observer.observe(scroller);
     resize_observer.observe(content);
@@ -139,21 +132,6 @@ export function Overflow(props: { from?: "end"; children: JSX.Element }) {
     });
   });
 
-  // The thumb's left edge goes under the pointer, less where it was grabbed.
-  const drag_to = (event: PointerEvent, bar: HTMLElement) => {
-    const x = event.clientX - bar.getBoundingClientRect().left;
-    scroller.scrollLeft = scroll_at(
-      scroller.clientWidth,
-      scroller.scrollWidth,
-      x - grab,
-    );
-  };
-
-  const release = () => {
-    setDragging(false);
-    reveal();
-  };
-
   // A swipe ends in a cancel: the browser takes it over to scroll.
   const untouch = () => {
     touched = false;
@@ -168,10 +146,12 @@ export function Overflow(props: { from?: "end"; children: JSX.Element }) {
       data-dragging={dragging() ? "" : undefined}
       classList={{ "select-none": dragging() }}
       class="group/slider relative min-w-0"
-      onPointerEnter={(event) => {
+      onPointerOver={(event) => {
         // A mouse or a pen hovers; a finger only taps.
         if (event.pointerType === "touch") return;
-        hovered = true;
+        const over = !in_overlay(event.target);
+        if (over === hovered) return;
+        hovered = over;
         reveal();
       }}
       onPointerLeave={(event) => {
@@ -201,6 +181,7 @@ export function Overflow(props: { from?: "end"; children: JSX.Element }) {
           scrolled_by_code = undefined;
         }}
         onPointerDown={(event) => {
+          if (in_overlay(event.target)) return;
           // A pen hovers, as a mouse does.
           touched = event.pointerType === "touch";
           reveal();
@@ -220,80 +201,16 @@ export function Overflow(props: { from?: "end"; children: JSX.Element }) {
         class="pointer-events-none absolute inset-y-0 right-0 h-full w-4 transition-colors"
       />
 
-      {/* The slider: over the bottom of the line, so nothing moves when it
-          shows. The text itself is what screen readers and the keyboard use. */}
-      <div
-        ref={slider}
-        aria-hidden="true"
-        data-testid="slider"
-        classList={{
-          "opacity-100": shown(),
-          "pointer-events-none opacity-0": !shown(),
-        }}
-        // Only in leading, where no letter reaches: the 2px under this line's
-        // descenders (Inter, measured), and as much of the next line's leading
-        // above its letters, over that line (`z-1`). A click on the text never
-        // lands on it.
-        // On a touch screen, a finger goes through to the line and swipes it,
-        // as with a phone's scroll indicators.
-        // shortcut: a touch-first device (`pointer: coarse`) lets every input
-        // through, so an iPad's pen or mouse cannot drag the thumb; upgrade if
-        // users ask.
-        // High contrast drops backgrounds: the track and the thumb take system
-        // colors, as a scrollbar does.
-        class="absolute inset-x-0 -bottom-0.5 z-1 h-1 touch-none transition-opacity forced-colors:forced-color-adjust-none pointer-coarse:pointer-events-none"
-        // The thumb drags. A press on the track scrolls a page toward the
-        // pointer, as a scrollbar does; with Alt or Shift, it puts the thumb's
-        // middle under the pointer, then drags it.
-        onPointerDown={(event) => {
-          if (event.button !== 0) return;
-          const bar = event.currentTarget;
-          const { left, width } = thumb();
-          const x = event.clientX - bar.getBoundingClientRect().left;
-          // No text selection, nor focus taken from the text.
-          event.preventDefault();
-          const on_thumb = x >= left && x <= left + width;
-          if (!on_thumb && !event.altKey && !event.shiftKey) {
-            // shortcut: one page a press; a held press doesn't repeat it.
-            scroller.scrollBy({
-              left: x < left ? -scroller.clientWidth : scroller.clientWidth,
-            });
-            reveal();
-            return;
-          }
-          grab = on_thumb ? x - left : width / 2;
-          bar.setPointerCapture(event.pointerId);
-          setDragging(true);
-          drag_to(event, bar);
+      <Slider
+        scroller={() => scroller}
+        thumb={thumb}
+        shown={shown}
+        onDrag={(value) => {
+          setDragging(value);
           reveal();
         }}
-        onPointerMove={(event) => {
-          if (dragging()) drag_to(event, event.currentTarget);
-        }}
-        // The drag holds the pointer: it ends when the pointer goes, on an up
-        // or a cancel.
-        onLostPointerCapture={release}
-        // The strip is beside the line, not in it: it passes the wheel on.
-        onWheel={(event) => {
-          const dx =
-            wheel_dx(event.deltaX, event.deltaY, event.shiftKey) *
-            wheel_unit(event.deltaMode, scroller.clientWidth);
-          if (dx === 0) return;
-          event.preventDefault();
-          scroller.scrollLeft += dx;
-        }}
-      >
-        {/* In the line's leading, under the descenders: it covers no text. */}
-        <div class="bg-border absolute inset-x-0 bottom-0.5 h-0.5 rounded-full forced-colors:bg-[GrayText]" />
-        <div
-          data-testid="thumb"
-          class="bg-dimmed group-data-dragging/slider:bg-muted/70 absolute bottom-0.5 h-0.5 rounded-full transition-colors forced-colors:bg-[CanvasText]"
-          style={{
-            left: `${thumb().left.toString()}px`,
-            width: `${thumb().width.toString()}px`,
-          }}
-        />
-      </div>
+        reveal={reveal}
+      />
     </div>
   );
 }
