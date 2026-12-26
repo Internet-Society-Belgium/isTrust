@@ -1,6 +1,6 @@
-import { Cache } from "../type";
-import { out_of_date, releaseMutex, updated, waitMutex } from "../utils/cache";
-import { source_error } from "../utils/error";
+import { Cache } from "@/type";
+import { out_of_date, releaseMutex, updated, waitMutex } from "@/utils/cache";
+import { source_error } from "@/utils/error";
 import {
   validate_whois_proxy,
   validate_whois_proxy_patterns,

@@ -1,9 +1,9 @@
-import { expect, test } from "@playwright/test";
 import {
   record_failure,
   response_key,
   type Scenario,
-} from "../fixtures/scenario";
+} from "@/fixtures/scenario";
+import { expect, test } from "@playwright/test";
 
 const key = response_key("GET", "https://api.quad9.net/search/istrust.org");
 

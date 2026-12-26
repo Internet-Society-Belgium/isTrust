@@ -1,4 +1,4 @@
-import { Link, OwnerVerification } from "../../type";
+import { Link, OwnerVerification } from "@/type";
 
 export interface X509Issuer {
   organization: string;

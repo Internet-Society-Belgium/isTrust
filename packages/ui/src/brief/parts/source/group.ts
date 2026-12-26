@@ -2,7 +2,6 @@ import type * as lookup from "@istrust/lookup";
 
 export function split_sources<S extends lookup.Source>(
   sources: S[],
-  // eslint-disable-next-line no-unused-vars
   verified?: (source: S) => boolean,
 ) {
   const accepted = sources.filter((source) => verified?.(source) === true);

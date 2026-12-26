@@ -1,4 +1,4 @@
-import type { App } from "../app";
+import type { App } from "@/shell/app";
 
 const box = (checked: boolean) => (checked ? "x" : " ");
 

@@ -3,6 +3,11 @@ import prettierConfig from "eslint-config-prettier";
 import { defineConfig } from "eslint/config";
 import tsEslint from "typescript-eslint";
 
+export const parent_imports = {
+  regex: "^\\.\\./",
+  message: "Import from a parent folder through `@/`.",
+};
+
 export const config = {
   files: ["**/*.{ts,tsx}"],
   extends: [
@@ -21,6 +26,7 @@ export const config = {
   rules: {
     eqeqeq: ["error", "always"],
     "@typescript-eslint/strict-boolean-expressions": "error",
+    "no-restricted-imports": ["error", { patterns: [parent_imports] }],
   },
 };
 

@@ -1,5 +1,5 @@
+import { Tip } from "@/kit/tip";
 import { Match, Switch } from "solid-js";
-import { Tip } from "../tip";
 import { Flag } from "./flag";
 import { regionName } from "./name";
 

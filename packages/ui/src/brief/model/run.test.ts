@@ -1,9 +1,9 @@
 /* global setTimeout */
+import type { AnyCheck } from "@/brief/sections/section";
+import { item_state } from "@/brief/state/state";
 import * as lookup from "@istrust/lookup";
 import { createRoot, createSignal } from "solid-js";
 import { expect, test } from "vitest";
-import type { AnyCheck } from "../sections/section";
-import { item_state } from "../state/state";
 import { by_arrival, run_checks } from "./run";
 
 const { keys } = lookup;
@@ -22,7 +22,6 @@ const env: lookup.Env = { cache, canBypassCORS: false };
 
 // A check of the owner's organization that answers when the test says so.
 function held(id: string) {
-  // eslint-disable-next-line no-unused-vars
   const answers: Array<(value: string[] | Error) => void> = [];
   const check: AnyCheck = {
     id,
@@ -202,7 +201,6 @@ test("a key no check declares is unavailable, and no query is idle", async () =>
 });
 
 test("the rules' registration is pending until a check gives it", async () => {
-  // eslint-disable-next-line no-unused-vars
   let answer: (value: string[]) => void = () => undefined;
   const whois: AnyCheck = {
     id: "whois",

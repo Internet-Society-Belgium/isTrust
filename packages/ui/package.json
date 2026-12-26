@@ -7,10 +7,20 @@
   "type": "module",
   "exports": {
     ".": "./dist/styles.css",
-    "./*": {
-      "types": "./dist/*.d.ts",
-      "solid": "./dist/*.jsx",
-      "default": "./dist/*.js"
+    "./brief": {
+      "types": "./dist/brief/index.d.ts",
+      "solid": "./dist/brief/index.jsx",
+      "default": "./dist/brief/index.js"
+    },
+    "./shell/*": {
+      "types": "./dist/shell/*/index.d.ts",
+      "solid": "./dist/shell/*/index.jsx",
+      "default": "./dist/shell/*/index.js"
+    },
+    "./kit/*": {
+      "types": "./dist/kit/*/index.d.ts",
+      "solid": "./dist/kit/*/index.jsx",
+      "default": "./dist/kit/*/index.js"
     }
   },
   "files": [

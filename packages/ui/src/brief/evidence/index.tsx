@@ -1,11 +1,11 @@
+import { Banner } from "@/brief/parts/banner";
+import { Source } from "@/brief/parts/source";
+import { after_mount } from "@/kit/motion";
+import { Tip } from "@/kit/tip";
+import type { App } from "@/shell/app";
 import * as lookup from "@istrust/lookup";
 import * as rules from "@istrust/rules";
 import { createContext, For, Index, JSX, Show, useContext } from "solid-js";
-import { after_mount } from "../../kit/motion";
-import { Tip } from "../../kit/tip";
-import type { App } from "../../shell/app";
-import { Banner } from "../parts/banner";
-import { Source } from "../parts/source";
 import { BANNER_RULES, RowRuleId, statement, STATEMENTS } from "./rules";
 
 // Written out in full, so Tailwind finds the classes.

@@ -1,8 +1,8 @@
 /* global AbortController */
+import { TAB_STOP } from "@/kit/dom/focus";
+import { Slider, type SliderHandle } from "@/kit/slider";
+import { LINE_PX, scrolls } from "@/kit/slider/thumb";
 import { createSignal, JSX, onCleanup, onMount } from "solid-js";
-import { TAB_STOP } from "../dom/focus";
-import { Slider, type SliderHandle } from "../slider";
-import { LINE_PX, scrolls } from "../slider/thumb";
 
 // shortcut: assumes a left-to-right page (`scrollLeft` from 0 up); handle a
 // negative `scrollLeft` once a right-to-left language ships.

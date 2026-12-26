@@ -1,13 +1,18 @@
+import { EnvContext, EvidenceRow, EvidenceSource } from "@/brief/evidence";
+import type { BriefModel } from "@/brief/model/create";
+import {
+  cover,
+  covers,
+  type AnyItem,
+  type Section,
+} from "@/brief/sections/section";
+import { item_state, Slot, type CheckState } from "@/brief/state";
+import { List } from "@/kit/list";
+import { Tip } from "@/kit/tip";
+import { Issue } from "@/shell/issue";
 import type * as lookup from "@istrust/lookup";
 import { createMemo, For, Show, useContext } from "solid-js";
 import { Dynamic } from "solid-js/web";
-import { List } from "../../kit/list";
-import { Tip } from "../../kit/tip";
-import { Issue } from "../../shell/issue";
-import { EnvContext, EvidenceRow, EvidenceSource } from "../evidence";
-import type { BriefModel } from "../model/create";
-import { cover, covers, type AnyItem, type Section } from "../sections/section";
-import { item_state, Slot, type CheckState } from "../state";
 import { Frame } from "./frame";
 
 // Any section: its items, and over them what keeps them from their data

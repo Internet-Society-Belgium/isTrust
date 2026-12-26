@@ -3,17 +3,16 @@
 // extension, which calls more services because it can bypass CORS) and saves
 // every response, trimmed so the file stays small. Review the diff before
 // committing it: the expectations in the tests may need to follow.
-import type { BrowserContext, Route } from "@playwright/test";
-import { doh_authenticated, is_doh_request } from "../fixtures/doh";
-import { handle_common_request } from "../fixtures/network";
-import { seed_random } from "../fixtures/random";
+import { doh_authenticated, is_doh_request } from "@/fixtures/doh";
+import { handle_common_request } from "@/fixtures/network";
+import { seed_random } from "@/fixtures/random";
 import {
   record_failure,
   response_key,
   save_scenario,
   type RecordedResponse,
   type Scenario,
-} from "../fixtures/scenario";
+} from "@/fixtures/scenario";
 import {
   domain,
   expect,
@@ -22,7 +21,8 @@ import {
   live_timeout,
   test,
   wait_for_results,
-} from "../fixtures/test";
+} from "@/fixtures/test";
+import type { BrowserContext, Route } from "@playwright/test";
 
 const is_text = (content_type: string) =>
   /json|text|javascript|xml/.test(content_type);

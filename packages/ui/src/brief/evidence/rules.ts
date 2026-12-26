@@ -2,7 +2,6 @@ import i18n from "@istrust/i18n";
 import type { RuleId } from "@istrust/rules";
 
 type Statement = {
-  // eslint-disable-next-line no-unused-vars
   text: (lang: string) => string;
   show: "banner" | "tip" | "text";
 };

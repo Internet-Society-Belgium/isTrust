@@ -1,4 +1,4 @@
-import { WHOISData } from "../type";
+import { WHOISData } from "@/whois/type";
 import * as be from "./be";
 
 const apis = new Map<

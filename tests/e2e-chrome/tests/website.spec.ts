@@ -1,12 +1,6 @@
+import { domain, expect, ready, test, wait_for_results } from "@/fixtures/test";
 import i18n, { translatedLangs } from "@istrust/i18n";
 import type { Locator, Page } from "@playwright/test";
-import {
-  domain,
-  expect,
-  ready,
-  test,
-  wait_for_results,
-} from "../fixtures/test";
 
 const shown_tip = (page: Page) =>
   page.getByTestId("tip").filter({ visible: true });

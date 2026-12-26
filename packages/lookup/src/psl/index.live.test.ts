@@ -1,6 +1,6 @@
+import { Cache } from "@/type";
 import { expect, test } from "vitest";
 import { get_effective_domain } from ".";
-import { Cache } from "../type";
 
 /* eslint-disable @typescript-eslint/require-await */
 let store: Record<string, string> = {};

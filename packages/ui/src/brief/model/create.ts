@@ -1,6 +1,6 @@
+import type { BriefEnv } from "@/brief/env";
+import { sections } from "@/brief/sections";
 import { Accessor } from "solid-js";
-import type { BriefEnv } from "../env";
-import { sections } from "../sections";
 import { checks } from "./checks";
 import { run_checks } from "./run";
 

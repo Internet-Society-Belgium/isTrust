@@ -7,9 +7,9 @@ import {
   createBrief,
   local_storage_cache,
   unavailable_error,
-} from "@istrust/ui/brief/index";
-import { Issue } from "@istrust/ui/shell/issue/index";
-import { SearchBar } from "@istrust/ui/shell/search/index";
+} from "@istrust/ui/brief";
+import { Issue } from "@istrust/ui/shell/issue";
+import { SearchBar } from "@istrust/ui/shell/search";
 import {
   createSignal,
   ErrorBoundary,

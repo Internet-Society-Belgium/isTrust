@@ -5,6 +5,7 @@
     "declaration": true,
     "esModuleInterop": true,
     "forceConsistentCasingInFileNames": true,
+    "ignoreDeprecations": "6.0",
     "inlineSources": false,
     "isolatedModules": true,
     "module": "ESNext",
@@ -14,8 +15,7 @@
     "preserveWatchOutput": true,
     "skipLibCheck": true,
     "strict": true,
-    "target": "ESNext",
-    "ignoreDeprecations": "6.0"
+    "target": "ESNext"
   },
   "display": "Base",
   "exclude": ["node_modules"]

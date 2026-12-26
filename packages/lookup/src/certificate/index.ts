@@ -3,7 +3,7 @@ import {
   OwnerFinding,
   OwnerSource,
   verification_rank,
-} from "../type";
+} from "@/type";
 import * as crtsh from "./crtsh";
 import * as merkelmap from "./merkelmap";
 import * as sslmate from "./sslmate";

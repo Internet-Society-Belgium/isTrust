@@ -1,4 +1,4 @@
-import { Translations } from "../types";
+import { Translations } from "@/types";
 
 export const nl: Translations = {
   "# day ago": "# dag geleden",

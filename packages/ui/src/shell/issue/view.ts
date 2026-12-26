@@ -1,6 +1,6 @@
+import type { App } from "@/shell/app";
 import i18n from "@istrust/i18n";
 import type * as lookup from "@istrust/lookup";
-import type { App } from "../app";
 import { issueBug, issueFeature, issueURL } from "./url";
 
 export type IssueView =
@@ -11,7 +11,6 @@ export type IssueView =
 
 // shortcut: a new `user_error` message shows in English until it is added
 // here; derive the list from lookup once it exports its messages.
-// eslint-disable-next-line no-unused-vars
 const USER_MESSAGES: Partial<Record<string, (lang: string) => string>> = {
   "Invalid TLD": (lang) => i18n("Invalid TLD", lang),
   "Invalid URL or domain name": (lang) =>
@@ -34,7 +33,6 @@ const report = (error: Error, where: Where): IssueView => ({
 // One entry per kind of lookup error: a new kind doesn't compile without it.
 const BY_TYPE: Record<
   lookup.ErrorType,
-  // eslint-disable-next-line no-unused-vars
   (error: Error, where: Where) => IssueView
 > = {
   UserError: (error, { lang }) => ({

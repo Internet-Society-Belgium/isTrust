@@ -1,5 +1,5 @@
-import { Source } from "../../type";
-import { BlacklistData } from "../type";
+import { BlacklistData } from "@/blacklist/type";
+import { Source } from "@/type";
 import { validate_meta, validate_response } from "./type";
 
 export async function get_data(domain: string) {

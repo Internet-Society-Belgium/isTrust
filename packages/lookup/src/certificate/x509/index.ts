@@ -1,5 +1,5 @@
+import { OwnerVerification } from "@/type";
 import * as x509 from "@peculiar/x509";
-import { OwnerVerification } from "../../type";
 import * as oid from "./oid";
 import { X509Data, X509Issuer } from "./type";
 

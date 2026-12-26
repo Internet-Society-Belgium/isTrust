@@ -1,6 +1,8 @@
 import astroConfig from "@istrust/eslint-config/astro";
 import solidConfig from "@istrust/eslint-config/solid";
-import typescriptConfig from "@istrust/eslint-config/typescript";
+import typescriptConfig, {
+  parent_imports,
+} from "@istrust/eslint-config/typescript";
 import { defineConfig } from "eslint/config";
 
 export default defineConfig([
@@ -16,10 +18,11 @@ export default defineConfig([
         "error",
         {
           patterns: [
+            parent_imports,
             {
-              regex: "^@istrust/(lookup|rules|ui/(?!brief/index$|kit/|shell/))",
+              regex: "^@istrust/(lookup|rules)(/|$)",
               message:
-                "apps import only brief/index, kit and shell (ADR-0007).",
+                "apps import the brief, kit and shell of @istrust/ui only (ADR-0007).",
             },
           ],
         },

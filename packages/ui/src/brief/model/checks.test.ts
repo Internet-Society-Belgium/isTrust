@@ -1,6 +1,6 @@
+import { requires } from "@/brief/sections/section";
 import * as lookup from "@istrust/lookup";
 import { expect, test } from "vitest";
-import { requires } from "../sections/section";
 import { checks } from "./checks";
 
 const { keys } = lookup;

@@ -1,5 +1,5 @@
+import type { BriefModel } from "@/brief/model/create";
 import { For, Show } from "solid-js";
-import type { BriefModel } from "../model/create";
 import { Frame } from "./frame";
 
 // What each check found, as it returned it.

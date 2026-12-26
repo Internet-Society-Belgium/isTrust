@@ -4,11 +4,8 @@ import { in_view, place, type Place, type PlaceOptions } from "./place";
 
 export type OverlayOptions = {
   anchor: unknown;
-  // eslint-disable-next-line no-unused-vars
   contains(node: unknown): boolean;
-  // eslint-disable-next-line no-unused-vars
   in_box?(node: unknown): boolean;
-  // eslint-disable-next-line no-unused-vars
   close(reason: "escape" | "outside"): void;
   escapable?(): boolean;
   tip?: boolean;
@@ -103,7 +100,6 @@ export function create_overlays() {
       return target !== undefined;
     },
 
-    // eslint-disable-next-line no-unused-vars
     in_overlay(node: unknown, from: (anchor: unknown) => boolean): boolean {
       return open.some(
         (overlay) => from(overlay.anchor) && overlay.in_box?.(node) === true,
