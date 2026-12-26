@@ -1,5 +1,6 @@
 /* global AbortController, clearTimeout */
 import { createSignal, onCleanup, onMount } from "solid-js";
+import { in_overlay as in_overlay_of } from "../overlay";
 import { scroll_at, thumb_of, wheel_dx, wheel_dy, wheel_unit } from "./thumb";
 
 // It hides this long after the last scroll, as an overlay scrollbar.
@@ -97,10 +98,8 @@ export function Slider(props: {
 
   // In a tip or a popover drawn from the area: in it in the page, not on
   // screen.
-  const in_overlay = (target: EventTarget | null) => {
-    const box = target instanceof Element ? target.closest("[popover]") : null;
-    return box !== null && props.area().contains(box);
-  };
+  const in_overlay = (target: EventTarget | null) =>
+    in_overlay_of(target, props.area());
 
   onMount(() => {
     const scroller = props.scroller();
