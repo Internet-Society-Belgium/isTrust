@@ -1,12 +1,8 @@
 import i18n from "@istrust/i18n";
 import { createEffect, createSignal, JSX, on, onMount } from "solid-js";
-import {
-  IconIsTrust,
-  IconNext,
-  IconPrevious,
-  IconReload,
-} from "../../kit/icon";
+import { IconNext, IconPrevious, IconReload } from "../../kit/icon";
 import { Tip } from "../../kit/tip";
+import { IconIsTrust } from "../logo";
 
 export function SearchBar(props: {
   lang: string;

@@ -1,7 +1,7 @@
 import type * as lookup from "@istrust/lookup";
 import { Show } from "solid-js";
-import { IconIsTrust } from "../../kit/icon";
 import { Overflow } from "../../kit/overflow";
+import { IconIsTrust } from "../logo";
 import { split_domain } from "./split";
 
 export function HeaderLogo() {
