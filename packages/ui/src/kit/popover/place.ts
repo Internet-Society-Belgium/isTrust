@@ -1,5 +1,4 @@
-// Where a popover goes. Its box, arrow and button are in page coordinates
-// (the window's, plus its scroll).
+// Where a popover goes, in window coordinates: it is drawn in the top layer.
 
 type Rect = { x: number; y: number; width: number; height: number };
 type Size = { width: number; height: number };
@@ -15,7 +14,8 @@ const BUTTON_GAP = 1;
 const ARROW_GAP = 8 + BUTTON_GAP;
 
 export type PopoverPlace = {
-  // Under the button when it is in the window's top half, else over it.
+  // Under the button when it fits there or there is more room there, else
+  // over it.
   align: "top" | "bottom";
   // The box the popover is centred in, along the side it is on.
   box: Rect;
@@ -23,36 +23,42 @@ export type PopoverPlace = {
   arrow: { x: number; y: number };
 };
 
-// `button` is in window coordinates, as `getBoundingClientRect` gives it.
+// `button` as `getBoundingClientRect` gives it; `height`, the popover's.
 export function place_popover(
   button: Rect,
   window_size: Size,
-  scroll: { x: number; y: number },
+  height: number,
 ): PopoverPlace {
-  const at = { ...button, x: button.x + scroll.x, y: button.y + scroll.y };
-  const align = button.y / window_size.height < 0.5 ? "bottom" : "top";
-  const x = Math.min(at.x - ARROW_MARGIN, WINDOW_MARGIN);
-  const y = align === "top" ? WINDOW_MARGIN : at.y + at.height;
+  const room_below = window_size.height - (button.y + button.height);
+  const align =
+    room_below >= ARROW_GAP + height + WINDOW_MARGIN || room_below >= button.y
+      ? "bottom"
+      : "top";
+  const x = Math.min(button.x - ARROW_MARGIN, WINDOW_MARGIN);
+  const y = align === "top" ? WINDOW_MARGIN : button.y + button.height;
   const width =
     window_size.width -
     x -
     Math.min(
-      window_size.width - (at.x + at.width + ARROW_MARGIN),
+      window_size.width - (button.x + button.width + ARROW_MARGIN),
       WINDOW_MARGIN,
     );
-  const height =
-    align === "top" ? at.y - y : window_size.height - WINDOW_MARGIN - y;
+  const box_height =
+    align === "top" ? button.y - y : window_size.height - WINDOW_MARGIN - y;
   return {
     align,
     box: {
       x,
       y: y + (align === "top" ? 0 : ARROW_GAP),
       width,
-      height: height - ARROW_GAP,
+      height: box_height - ARROW_GAP,
     },
     arrow: {
-      x: at.x + at.width / 2 - ARROW_WIDTH / 2,
-      y: align === "top" ? at.y - ARROW_GAP : at.y + at.height + BUTTON_GAP,
+      x: button.x + button.width / 2 - ARROW_WIDTH / 2,
+      y:
+        align === "top"
+          ? button.y - ARROW_GAP
+          : button.y + button.height + BUTTON_GAP,
     },
   };
 }

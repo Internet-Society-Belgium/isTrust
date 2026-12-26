@@ -76,14 +76,21 @@ describe("overlays", () => {
 
   it("a press on a tip in a popover keeps both open", () => {
     const { closed, page, popover } = popover_with_tip();
-    page.press("tip");
+    page.press("tip", "tip");
     expect(closed).toEqual([]);
     expect(popover.holds("tip")).toBe(true);
   });
 
   it("a press in the popover closes its tip only", () => {
     const { closed, page } = popover_with_tip();
-    page.press("content");
+    page.press("content", "content");
+    expect(closed).toEqual(["tip"]);
+  });
+
+  it("a drag out of the popover, or into it, keeps it open", () => {
+    const { closed, page } = popover_with_tip();
+    page.press("content", "page");
+    page.press("page", "content");
     expect(closed).toEqual(["tip"]);
   });
 
@@ -92,7 +99,7 @@ describe("overlays", () => {
     const page = create_overlays();
     page.open(overlay(closed, "popover", "button", ["content"]));
     page.open(overlay(closed, "outside", "row", ["outside tip"]));
-    page.press("outside tip");
+    page.press("outside tip", "outside tip");
     expect(closed).toEqual(["popover"]);
   });
 
@@ -115,7 +122,7 @@ describe("overlays", () => {
   it("a removed overlay is closed no more", () => {
     const { closed, page, tip } = popover_with_tip();
     tip.remove();
-    page.press("page");
+    page.press("page", "page");
     expect(closed).toEqual(["popover"]);
   });
 });

@@ -72,7 +72,12 @@ export function Tip(
     const next = step(state, event);
     state = next.state;
     setOpen(state.open);
-    if (state.open && !was_open) place();
+    // In the top layer while open: over any stacking context of the page.
+    if (state.open && !was_open) {
+      tip.showPopover();
+      place();
+    }
+    if (!state.open && was_open) tip.hidePopover();
     for (const effect of next.effects) run(effect);
   };
 
@@ -294,17 +299,21 @@ export function Tip(
       }}
     >
       {props.children}
-      {/* Always there, hidden while closed: screen readers read it as the
-          name or the description, and the content is drawn once. */}
+      {/* Always there, hidden while closed (a `popover` shows only when
+          open): screen readers read it as the name or the description, and
+          the content is drawn once. The page's overlays close it, not the
+          browser (`manual`). */}
       <Portal>
         <div
           ref={tip}
           id={id}
           // A toggletip's is no `tooltip`: it may hold a link.
           role={props.kind === "toggletip" ? undefined : "tooltip"}
-          hidden={!open()}
+          popover="manual"
           data-testid="tip"
-          class="bg-popover animate-fade-in fixed z-20 w-max max-w-[min(17rem,calc(100vw-1rem))] rounded-md px-2 py-1 text-left text-[13px] leading-4.5 font-normal wrap-anywhere text-slate-900 shadow-md"
+          // A popover's own inset, margin and border are the browser's. High
+          // contrast drops the shadow: a border draws its edge instead.
+          class="bg-popover animate-fade-in fixed inset-auto m-0 w-max max-w-[min(17rem,calc(100vw-1rem))] overflow-visible rounded-md border-0 px-2 py-1 text-left text-[13px] leading-4.5 font-normal wrap-anywhere text-slate-900 shadow-md forced-colors:border forced-colors:border-[CanvasText]"
           onPointerEnter={() => {
             dispatch({ type: "tip_enter" });
           }}

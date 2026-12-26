@@ -512,7 +512,8 @@ test.describe("a word's tip outside an open popover", () => {
     await page.goto(`/en/#${domain}`);
     await wait_for_results(page);
     const sources = page.getByRole("button", { name: i18n("Sources", "en") });
-    await sources.first().click();
+    // The last row's: its popover covers no word above it.
+    await sources.last().click();
     const popover = page.getByRole("dialog");
     await expect(popover).toBeVisible();
 
@@ -521,7 +522,8 @@ test.describe("a word's tip outside an open popover", () => {
     await word.hover();
     await expect(shown_tip(page)).toBeVisible();
 
-    // The focus is in the popover: one Escape closes it, and the tip.
+    // The focus is on the popover's button: one Escape closes it, and the
+    // tip.
     await page.keyboard.press("Escape");
     await expect(popover).toBeHidden();
     await expect(shown_tip(page)).toBeHidden();
@@ -542,7 +544,8 @@ test("a flag in the Sources popover is a Tab stop that shows its country", async
   const flag = page.getByRole("dialog").getByTestId("tip-trigger").first();
   await expect(flag).toHaveAttribute("role", "img");
 
-  // The popover holds the focus: Tab reaches the flag, which shows its name.
+  // Tab goes from the Sources button into the popover, and reaches the flag,
+  // which shows its name.
   // The flag comes within the first few Tab stops; 10 bounds the loop.
   for (let i = 0; i < 10; i++) {
     if (await flag.evaluate((e) => e === document.activeElement)) break;
@@ -587,8 +590,16 @@ test.describe("a clipped line's slider", () => {
     await page.mouse.click(text.x + text.width - 4, text.y + 4);
     expect(await scroll()).toBe(0);
 
-    // A click on the track puts the thumb's middle under the pointer.
+    // A click on the track scrolls a page toward it, as a scrollbar's.
+    const view = await line.evaluate((e) => e.clientWidth);
     await page.mouse.click(bar.x + bar.width / 2, y);
+    await expect.poll(scroll).toBe(Math.min(view, max));
+
+    // With Alt, it puts the thumb's middle under the pointer.
+    await to(0);
+    await page.keyboard.down("Alt");
+    await page.mouse.click(bar.x + bar.width / 2, y);
+    await page.keyboard.up("Alt");
     expect(await scroll()).toBeCloseTo(max / 2, -1);
 
     // The thumb follows the pointer that drags it.
