@@ -1,6 +1,6 @@
 import { For, JSX } from "solid-js";
+import { HeaderDomain } from "../../components/header";
 import { EnvContext, EvidenceBanners, type EvidenceEnv } from "../../evidence";
-import { HeaderDomain } from "../../kit/header";
 import type { BriefModel } from "../model/create";
 import { SectionView } from "./section";
 

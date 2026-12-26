@@ -2,7 +2,7 @@ import i18n from "@istrust/i18n";
 import type * as lookup from "@istrust/lookup";
 import { For, JSX, Show } from "solid-js";
 import { Dynamic } from "solid-js/web";
-import { Country } from "../country";
+import { Country } from "../../kit/country";
 import {
   IconDatabase,
   IconFileText,
@@ -10,9 +10,9 @@ import {
   IconInfo,
   IconServer,
   IconShieldCheck,
-} from "../icon";
-import { Popover } from "../popover";
-import { Tip } from "../tip";
+} from "../../kit/icon";
+import { Popover } from "../../kit/popover";
+import { Tip } from "../../kit/tip";
 import { by_kind, link_label, split_sources } from "./group";
 
 export function Source<S extends lookup.Source>(props: {

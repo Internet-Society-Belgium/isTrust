@@ -1,6 +1,6 @@
 import i18n from "@istrust/i18n";
 import { ErrorBoundary, JSX, Match, Show, Switch } from "solid-js";
-import { Issue } from "../kit/issue";
+import { Issue } from "../components/issue";
 import { after_mount } from "../kit/motion";
 import { Spinner } from "../kit/spinner";
 import { ItemState } from "./state";

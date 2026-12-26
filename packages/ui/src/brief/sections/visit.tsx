@@ -1,7 +1,7 @@
 import i18n from "@istrust/i18n";
 import { history, keys, type VisitReader } from "@istrust/lookup";
 import { Show } from "solid-js";
-import { DateFrequency, DatePastPeriod } from "../../kit/date";
+import { DateFrequency, DatePastPeriod } from "../../components/date";
 import { IconCalendar1, IconHistory } from "../../kit/icon";
 import { unavailable_error, type UnavailableError } from "../model/env";
 import { defineItem, requires, type Section } from "./section";

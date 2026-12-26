@@ -1,6 +1,6 @@
 import i18n from "@istrust/i18n";
-import { IconArrowUpRight } from "../icon";
-import { Tip } from "../tip";
+import { IconArrowUpRight } from "../../kit/icon";
+import { Tip } from "../../kit/tip";
 
 // A term most readers don't know: its tip says what it means, with a link to
 // read more. Marked with a dotted underline: a word is not expected to react.

@@ -1,9 +1,9 @@
 import * as lookup from "@istrust/lookup";
 import * as rules from "@istrust/rules";
 import { createContext, For, Index, JSX, Show, useContext } from "solid-js";
-import { Banner } from "../kit/banner";
+import { Banner } from "../components/banner";
+import { Source } from "../components/source";
 import { after_mount } from "../kit/motion";
-import { Source } from "../kit/source";
 import { Tip } from "../kit/tip";
 import { BANNER_RULES, RowRuleId, statement, STATEMENTS } from "./rules";
 

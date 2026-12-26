@@ -15,8 +15,10 @@ export default defineConfig([
         {
           patterns: [
             {
-              regex: "^@istrust/(lookup|rules|ui/(?!brief/index$|kit/))",
-              message: "apps import only brief/index and kit (ADR-0006).",
+              regex:
+                "^@istrust/(lookup|rules|ui/(?!brief/index$|kit/|components/))",
+              message:
+                "apps import only brief/index, kit and components (ADR-0006).",
             },
           ],
         },
