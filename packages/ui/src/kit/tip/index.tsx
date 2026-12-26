@@ -7,6 +7,7 @@ import {
   JSX,
   onCleanup,
   onMount,
+  untrack,
 } from "solid-js";
 import { initial, step, TipEffect, TipEvent } from "./policy";
 import { on_the_way_to } from "./triangle";
@@ -32,8 +33,7 @@ export function Tip(
     ),
 ) {
   // No tip changes its kind.
-  // eslint-disable-next-line solid/reactivity
-  let state = initial(props.kind);
+  let state = untrack(() => initial(props.kind));
   const [open, setOpen] = createSignal<boolean>(false);
   const id = createUniqueId();
 

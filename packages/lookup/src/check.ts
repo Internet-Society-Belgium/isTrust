@@ -1,4 +1,4 @@
-import { Cache, merge_findings } from "./type";
+import { Cache, Finding, merge_findings } from "./type";
 
 // What a finding is about.
 export type Subject = "owner" | "domain" | "server" | "provider";
@@ -36,12 +36,13 @@ export interface Findings {
   toJSON(): Record<string, unknown[]>;
 }
 
-/* eslint-disable @typescript-eslint/no-explicit-any */
-export const findings = (...pairs: [Key<any>, any[]][]): Findings => {
+export const findings = <T extends unknown[]>(
+  ...pairs: { [I in keyof T]: [Key<T[I]>, T[I][]] }
+): Findings => {
   const byId = new Map<string, [Key<unknown>, unknown[]]>();
   for (const [k, values] of pairs) {
     const existing = byId.get(k.id);
-    byId.set(k.id, [k, [...(existing?.[1] ?? []), ...(values as unknown[])]]);
+    byId.set(k.id, [k, [...(existing?.[1] ?? []), ...values]]);
   }
   return {
     get: <F>(k: Key<F>) => (byId.get(k.id)?.[1] ?? []) as F[],
@@ -57,16 +58,18 @@ export const findings = (...pairs: [Key<any>, any[]][]): Findings => {
 // Merges the findings of several checks, key by key: the same value found
 // twice becomes one finding with the sources and labels of both.
 export const merge = (...all: Findings[]): Findings => {
-  const byId = new Map<string, [Key<unknown>, any[]]>();
+  const byId = new Map<string, [Key<unknown>, Finding<unknown>[]]>();
   for (const found of all) {
     for (const [k, values] of found.entries()) {
-      const merged = merge_findings(byId.get(k.id)?.[1], values as any[]);
+      const merged = merge_findings(
+        byId.get(k.id)?.[1],
+        values as Finding<unknown>[],
+      );
       byId.set(k.id, [k, merged ?? []]);
     }
   }
   return findings(...byId.values());
 };
-/* eslint-enable @typescript-eslint/no-explicit-any */
 
 export interface Env {
   cache: Cache;

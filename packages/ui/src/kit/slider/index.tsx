@@ -1,6 +1,6 @@
 /* global AbortController, clearTimeout */
 import { in_overlay as in_overlay_of } from "@/kit/dom/overlay";
-import { createSignal, onCleanup, onMount } from "solid-js";
+import { createSignal, onCleanup, onMount, untrack } from "solid-js";
 import {
   fade_of,
   scroll_at,
@@ -41,8 +41,7 @@ export function Slider(props: {
   let scrolled_by_code: number | undefined;
 
   // No slider changes its axis.
-  // eslint-disable-next-line solid/reactivity
-  const x = props.axis === "x";
+  const x = untrack(() => props.axis === "x");
   const size = () =>
     x ? props.scroller().clientWidth : props.scroller().clientHeight;
   const full = () =>
@@ -78,7 +77,7 @@ export function Slider(props: {
     if (!held) hide_delay = setTimeout(() => setShown(false), HIDE_MS);
   };
 
-  // eslint-disable-next-line solid/reactivity
+  // eslint-disable-next-line solid/reactivity -- called once, at setup
   props.ref?.({
     reveal,
     scroll_quietly: (to) => {

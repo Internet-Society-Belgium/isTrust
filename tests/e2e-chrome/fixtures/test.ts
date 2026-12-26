@@ -103,7 +103,6 @@ export async function extension_id_of(context: BrowserContext) {
 }
 
 export const extension_test = test.extend<ExtensionFixtures>({
-  // eslint-disable-next-line no-empty-pattern
   context: async ({}, use) => {
     const context = await launch_extension();
     await use(context);
