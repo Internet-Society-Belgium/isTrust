@@ -10,7 +10,7 @@ const button = (name: string) => {
   return element;
 };
 
-// A box drawn at the end of the page, as a `Portal` draws it.
+// A box drawn in the top layer.
 const box_of = (...stops: HTMLElement[]) => {
   const box = document.createElement("div");
   box.popover = "manual";
@@ -37,11 +37,10 @@ const overlay = (
   const calls = {
     place: [] as (DOMRect | undefined)[],
     close: [] as string[],
-    tab_out: 0,
   };
-  const handle = createRoot((dispose) => {
+  createRoot((dispose) => {
     disposers.push(dispose);
-    return createOverlay(open, {
+    createOverlay(open, {
       trigger: () => trigger,
       box: () => box,
       place: (parent) => calls.place.push(parent),
@@ -49,13 +48,10 @@ const overlay = (
         calls.close.push(reason);
         setOpen(false);
       },
-      tab_out: () => {
-        calls.tab_out++;
-      },
       ...options,
     });
   });
-  return { calls, handle, setOpen };
+  return { calls, setOpen };
 };
 
 // A page: a button before the trigger and one after it, and a box with two
@@ -107,71 +103,10 @@ describe("createOverlay", () => {
     expect(parent.calls.place).toHaveLength(3);
   });
 
-  it("Tab goes from the trigger into the box, only while it is open", async () => {
-    const { trigger, after, first, box } = page();
-    const { setOpen } = overlay(trigger, box);
-
-    trigger.focus();
-    await userEvent.keyboard("{Tab}");
-    expect(document.activeElement).toBe(after);
-
-    setOpen(true);
-    trigger.focus();
-    await userEvent.keyboard("{Tab}");
-    expect(document.activeElement).toBe(first);
-  });
-
-  it("Tab passes by a box with no Tab stop", async () => {
-    const { trigger, after } = page();
-    const { setOpen } = overlay(trigger, box_of());
-    setOpen(true);
-
-    trigger.focus();
-    await userEvent.keyboard("{Tab}");
-    expect(document.activeElement).toBe(after);
-  });
-
-  it("Tab past the last stop goes on after the trigger", async () => {
-    const { trigger, after, last, box } = page();
-    const { calls, setOpen } = overlay(trigger, box);
-    setOpen(true);
-
-    last.focus();
-    await userEvent.keyboard("{Tab}");
-    expect(document.activeElement).toBe(after);
-    expect(calls.tab_out).toBe(1);
-  });
-
-  it("Shift+Tab before the first stop goes back to the trigger", async () => {
-    const { trigger, first, box } = page();
-    const { calls, setOpen } = overlay(trigger, box);
-    setOpen(true);
-
-    first.focus();
-    await userEvent.keyboard("{Shift>}{Tab}{/Shift}");
-    expect(document.activeElement).toBe(trigger);
-    expect(calls.tab_out).toBe(0);
-  });
-
-  it("leaves a Tab a nested overlay took", async () => {
-    const { trigger, last, box } = page();
-    const { calls, setOpen } = overlay(trigger, box);
-    setOpen(true);
-    last.addEventListener("keydown", (event) => {
-      event.preventDefault();
-    });
-
-    last.focus();
-    await userEvent.keyboard("{Tab}");
-    expect(document.activeElement).toBe(last);
-    expect(calls.tab_out).toBe(0);
-  });
-
   it("a press in the trigger or the box keeps it, one elsewhere closes it", async () => {
     const { trigger, after, first, box } = page();
-    const { calls, handle, setOpen } = overlay(trigger, box);
+    const { calls, setOpen } = overlay(trigger, box);
     setOpen(true);
-    expect(handle.holds(first)).toBe(true);
 
     await userEvent.click(trigger);
     await userEvent.click(first);
@@ -179,7 +114,6 @@ describe("createOverlay", () => {
 
     await userEvent.click(after);
     expect(calls.close).toEqual(["outside"]);
-    expect(handle.holds(first)).toBe(false);
   });
 
   it("listens to nothing once closed", async () => {

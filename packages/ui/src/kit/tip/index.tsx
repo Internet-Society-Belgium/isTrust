@@ -7,7 +7,6 @@ import {
   onCleanup,
   onMount,
 } from "solid-js";
-import { Portal } from "solid-js/web";
 import { createOverlay } from "../overlay";
 import { in_view, place_tip } from "./place";
 import { initial, step, TipEffect, TipEvent } from "./policy";
@@ -137,7 +136,7 @@ export function Tip(
 
   // While it is open, Escape and a press elsewhere close it, and the page
   // moves it (focus scrolls what it reaches into view, the window resizes).
-  const overlay = createOverlay(open, {
+  createOverlay(open, {
     trigger: () => trigger,
     box: () => tip,
     place,
@@ -153,17 +152,23 @@ export function Tip(
           : { type: "outside_press" },
       );
     },
-    tab_out: () => {
-      dispatch({ type: "tab_out" });
-    },
   });
 
-  // The tip is drawn at the end of the page (`Portal`): the overlay knows
-  // what is in it, and in a tip nested in it.
+  // A tip nested in it is in it too. Tab out of it goes on past what it wraps.
   const on_focus_out = (event: FocusEvent) => {
+    const to = event.relatedTarget;
     dispatch({
       type: "focus_out",
-      to_inside: overlay.holds(event.relatedTarget),
+      to_inside:
+        to instanceof Node && (trigger.contains(to) || tip.contains(to)),
+    });
+  };
+
+  const on_focus_in = (event: FocusEvent) => {
+    if (moving_focus) return;
+    dispatch({
+      type: "focus_in",
+      keyboard: (event.target as Element).matches(":focus-visible"),
     });
   };
 
@@ -228,79 +233,74 @@ export function Tip(
     };
   };
 
-  // A `span`, not a `div`: it may sit in a sentence, even inside a `p`.
+  // `span`s, not `div`s: they may sit in a sentence, even inside a `p`.
   return (
-    <span
-      ref={trigger}
-      data-testid="tip-trigger"
-      class={props.class}
-      {...roles()}
-      // A mouse or a pen hovers; a finger only taps.
-      // shortcut: a pen that can't hover leaves right after its tap, so its
-      // tip goes after the aim's wait; treat that pen as a finger if it shows.
-      onPointerEnter={(event) => {
-        if (event.pointerType !== "touch") dispatch({ type: "hover_enter" });
-      }}
-      onPointerLeave={(event) => {
-        if (event.pointerType === "touch") return;
-        left_at = { x: event.clientX, y: event.clientY };
-        dispatch({ type: "hover_leave", held: held() });
-      }}
-      onFocusIn={(event) => {
-        if (moving_focus) return;
-        // Also the tip's, which Solid passes on to where the `Portal` sits.
-        dispatch({
-          type: "focus_in",
-          keyboard: event.target.matches(":focus-visible"),
-        });
-      }}
-      onFocusOut={on_focus_out}
-      onKeyDown={(event) => {
-        // Its own keys only. A key in the tip (Enter on its link, even in a
-        // nested tip) reaches here too: Solid passes the tip's events on to
-        // where the `Portal` sits.
-        if (event.target !== trigger) return;
-        // A toggletip's button opens and closes it.
-        if (
-          props.kind === "toggletip" &&
-          (event.key === "Enter" || event.key === " ")
-        ) {
-          event.preventDefault();
-          dispatch({ type: "activate_key" });
-        }
-      }}
-    >
-      {props.children}
-      {/* Always there, hidden while closed (a `popover` shows only when
-          open): screen readers read it as the name or the description, and
-          the content is drawn once. The page's overlays close it, not the
-          browser (`manual`). */}
-      <Portal>
-        <div
-          ref={tip}
-          id={id}
-          // A toggletip's is no `tooltip`: it may hold a link.
-          role={props.kind === "toggletip" ? undefined : "tooltip"}
-          popover="manual"
-          data-testid="tip"
-          // A popover's own inset, margin and border are the browser's. High
-          // contrast drops the shadow: a border draws its edge instead.
-          class="bg-popover animate-fade-in fixed inset-auto m-0 w-max max-w-[min(17rem,calc(100vw-1rem))] overflow-visible rounded-md border-0 px-2 py-1 text-left text-[13px] leading-4.5 font-normal wrap-anywhere text-slate-900 shadow-md forced-colors:border forced-colors:border-[CanvasText]"
-          onPointerEnter={() => {
-            dispatch({ type: "tip_enter" });
-          }}
-          onPointerLeave={(event) => {
-            if (event.pointerType !== "touch")
-              dispatch({ type: "tip_leave", held: held() });
-          }}
-          onPointerDown={() => {
-            dispatch({ type: "tip_press" });
-          }}
-          onFocusOut={on_focus_out}
-        >
-          {props.content}
-        </div>
-      </Portal>
-    </span>
+    <>
+      <span
+        ref={trigger}
+        data-testid="tip-trigger"
+        class={props.class}
+        {...roles()}
+        // A mouse or a pen hovers; a finger only taps.
+        // shortcut: a pen that can't hover leaves right after its tap, so its
+        // tip goes after the aim's wait; treat that pen as a finger if it shows.
+        onPointerEnter={(event) => {
+          if (event.pointerType !== "touch") dispatch({ type: "hover_enter" });
+        }}
+        onPointerLeave={(event) => {
+          if (event.pointerType === "touch") return;
+          left_at = { x: event.clientX, y: event.clientY };
+          dispatch({ type: "hover_leave", held: held() });
+        }}
+        onFocusIn={on_focus_in}
+        onFocusOut={on_focus_out}
+        onKeyDown={(event) => {
+          // Its own keys only, not those of what it wraps (a link).
+          if (event.target !== trigger) return;
+          // A toggletip's button opens and closes it.
+          if (
+            props.kind === "toggletip" &&
+            (event.key === "Enter" || event.key === " ")
+          ) {
+            event.preventDefault();
+            dispatch({ type: "activate_key" });
+          }
+        }}
+      >
+        {props.children}
+      </span>
+      {/* Always there, hidden while closed (a `popover` shows only when open):
+        screen readers read it as the name or the description, and the content
+        is drawn once. Beside what it wraps, not in it: it is no part of its
+        name, and no link in a button. The page's overlays close it, not the
+        browser (`manual`). */}
+      <span
+        ref={tip}
+        id={id}
+        // A toggletip's is no `tooltip`: it may hold a link.
+        role={props.kind === "toggletip" ? undefined : "tooltip"}
+        popover="manual"
+        data-testid="tip"
+        // A popover's own inset, margin and border are the browser's. It
+        // inherits what it sits in (a line that doesn't wrap, a help
+        // cursor): it sets its own. High contrast drops the shadow: a border
+        // draws its edge instead.
+        class="bg-popover animate-fade-in fixed inset-auto m-0 w-max max-w-[min(17rem,calc(100vw-1rem))] cursor-auto overflow-visible rounded-md border-0 px-2 py-1 text-left text-[13px] leading-4.5 font-normal tracking-normal wrap-anywhere whitespace-normal text-slate-900 normal-case not-italic shadow-md forced-colors:border forced-colors:border-[CanvasText]"
+        onPointerEnter={() => {
+          dispatch({ type: "tip_enter" });
+        }}
+        onPointerLeave={(event) => {
+          if (event.pointerType !== "touch")
+            dispatch({ type: "tip_leave", held: held() });
+        }}
+        onPointerDown={() => {
+          dispatch({ type: "tip_press" });
+        }}
+        onFocusIn={on_focus_in}
+        onFocusOut={on_focus_out}
+      >
+        {props.content}
+      </span>
+    </>
   );
 }

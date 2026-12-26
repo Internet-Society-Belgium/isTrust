@@ -168,9 +168,8 @@ describe("tip policy", () => {
     });
   });
 
-  it("a press elsewhere and Tab out of the tip hide it", () => {
+  it("a press elsewhere hides it", () => {
     expect(run(clicked(), { type: "outside_press" }).open).toBe(false);
-    expect(run(keyboard(), { type: "tab_out" }).open).toBe(false);
   });
 
   it("turned off, it hides and doesn't open", () => {
