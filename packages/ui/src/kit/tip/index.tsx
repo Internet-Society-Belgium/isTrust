@@ -9,16 +9,10 @@ import {
 } from "solid-js";
 import { Portal } from "solid-js/web";
 import { TAB_STOP } from "../focus";
-import { DIALOG } from "../layer";
+import { DIALOG, open_overlay } from "../overlay";
 import { in_view, place_tip } from "./place";
+import { initial, step, TipEffect, TipEvent } from "./policy";
 import { on_the_way_to } from "./triangle";
-
-// A hover shows the tip after this.
-const HOVER_MS = 300;
-// Out of the triangle toward the tip, or resting in it, the tip goes after this.
-const AIM_MS = 400;
-// The pointer left the tip itself.
-const LEAVE_MS = 150;
 
 // A short text about what it wraps, the same with a mouse, a keyboard or a
 // finger. Closed, it opens on a hover, on keyboard focus, or on a tap (or a
@@ -26,6 +20,8 @@ const LEAVE_MS = 150;
 // and what it wraps (unless the keyboard's focus is on them), Escape, a press
 // elsewhere, the focus leaving both, or a second click on a toggletip.
 // The pointer can move onto it. A list of things to click goes in a `Popover`.
+// When it opens and closes is `policy.ts`; this turns the page's events into
+// the policy's, and does what the policy says.
 export function Tip(
   props: {
     // What the tip says: any JSX. Screen readers get its text as the name or
@@ -55,42 +51,59 @@ export function Tip(
       | { kind: "toggletip" | "control" }
     ),
 ) {
+  // Read once: no tip changes its kind.
+  // eslint-disable-next-line solid/reactivity
+  let state = initial(props.kind, props.disabled === true);
   const [open, setOpen] = createSignal<boolean>(false);
   const id = createUniqueId();
 
   let trigger!: HTMLSpanElement;
   let tip!: HTMLDivElement;
-  // The hover's wait to show, or the wait to hide.
+  // The policy's one wait.
   let timer: ReturnType<typeof setTimeout> | undefined;
-  // A press on the tip is on its way: Safari and Firefox on macOS don't focus
-  // a clicked link, so the focus leaves for nowhere before the click lands.
-  let pressing = false;
-  // A hover opened it: a click on what it wraps keeps it open.
-  let by_hover = false;
+  // Where the pointer left what it wraps, for the triangle to the tip.
+  let left_at = { x: 0, y: 0 };
+  // The policy is moving the focus back to what it wraps.
+  let moving_focus = false;
+
+  const dispatch = (event: TipEvent) => {
+    const was_open = state.open;
+    const next = step(state, event);
+    state = next.state;
+    setOpen(state.open);
+    if (state.open && !was_open) place();
+    for (const effect of next.effects) run(effect);
+  };
+
+  const run = (effect: TipEffect) => {
+    switch (effect.type) {
+      case "wait":
+        clearTimeout(timer);
+        timer = setTimeout(() => {
+          dispatch(effect.then);
+        }, effect.ms);
+        return;
+      case "cancel_wait":
+        clearTimeout(timer);
+        return;
+      case "track_aim":
+        if (effect.on)
+          document.addEventListener("pointermove", on_the_way, {
+            passive: true,
+          });
+        else document.removeEventListener("pointermove", on_the_way);
+        return;
+      case "focus_trigger":
+        // The focus it moves back itself opens nothing.
+        moving_focus = true;
+        trigger.focus();
+        moving_focus = false;
+        return;
+    }
+  };
 
   // What can take the focus in the tip, such as a link to read more.
   const focusables = () => [...tip.querySelectorAll<HTMLElement>(TAB_STOP)];
-
-  const show = (hovered = false) => {
-    if (props.disabled === true) return;
-    clearTimeout(timer);
-    by_hover = hovered;
-    setOpen(true);
-    place();
-  };
-
-  const hide = () => {
-    clearTimeout(timer);
-    // A press that ended off the tip.
-    pressing = false;
-    by_hover = false;
-    setOpen(false);
-  };
-
-  const hide_in = (ms: number) => {
-    clearTimeout(timer);
-    timer = setTimeout(hide, ms);
-  };
 
   const place = () => {
     const box = trigger.getBoundingClientRect();
@@ -114,61 +127,38 @@ export function Tip(
 
   // Leaving what it wraps for the tip, the pointer crosses a gap, often
   // diagonally. While it moves inside the triangle from where it left to the
-  // tip's near edge, it is on its way: the tip stays. Out of it, or resting
-  // in it, the tip goes.
-  let left_at: { x: number; y: number } | undefined;
-
+  // tip's near edge, it is on its way.
   const on_the_way = (event: PointerEvent) => {
-    if (left_at === undefined) return;
-    if (on_the_way_to(event, left_at, tip.getBoundingClientRect())) {
-      hide_in(AIM_MS);
-    } else {
-      stop_aiming();
-      hide();
-    }
-  };
-
-  const stop_aiming = () => {
-    left_at = undefined;
-    document.removeEventListener("pointermove", on_the_way);
+    dispatch({
+      type: "aim_move",
+      toward: on_the_way_to(event, left_at, tip.getBoundingClientRect()),
+    });
   };
 
   // The tip is drawn at the end of the page (`Portal`): inside it is not
   // inside `trigger`.
-  const inside = (node: EventTarget | null) =>
+  const inside = (node: unknown) =>
     node instanceof Node && (trigger.contains(node) || tip.contains(node));
 
-  // The keyboard opened it, and its focus is still on what it wraps or in the
-  // tip: a pointer passing by doesn't hide it.
-  const held_by_keyboard = () =>
-    !by_hover &&
-    (trigger.matches(":focus-visible") ||
-      tip.querySelector(":focus-visible") !== null);
+  // The keyboard's focus is on what it wraps or in the tip.
+  const held = () =>
+    trigger.matches(":focus-visible") ||
+    tip.querySelector(":focus-visible") !== null;
 
-  // The focus left for neither what it wraps nor the tip.
   const on_focus_out = (event: FocusEvent) => {
-    if (!pressing && !inside(event.relatedTarget)) hide();
+    dispatch({ type: "focus_out", to_inside: inside(event.relatedTarget) });
   };
 
-  // Opens the tip, or closes a toggletip a click, a tap or the keyboard
-  // opened. One a hover opened stays.
-  const toggle = () => {
-    if (props.kind === "toggletip" && open() && !by_hover) {
-      hide();
-      return;
-    }
-    show();
-  };
-  // A tap, a click, a screen reader's activation. A control runs instead.
+  // A tap, a click, a screen reader's activation.
   const on_click = () => {
     // The end of a text selection in what it wraps is no click.
     const selection = window.getSelection();
-    if (
-      selection?.isCollapsed === false &&
-      trigger.contains(selection.anchorNode)
-    )
-      return;
-    toggle();
+    dispatch({
+      type: "click",
+      selecting:
+        selection?.isCollapsed === false &&
+        trigger.contains(selection.anchorNode),
+    });
   };
   // On the element itself, not Solid's listener on the page: iOS Safari sends
   // a tap's click only to an element that listens.
@@ -176,45 +166,34 @@ export function Tip(
     if (props.kind !== "control") trigger.addEventListener("click", on_click);
   });
 
-  // Turned off while shown: a click on Previous reached the first search.
   createEffect(() => {
-    if (props.disabled === true) hide();
+    dispatch({ type: "disabled", value: props.disabled === true });
   });
 
-  // Only while it is open, the page closes it (Escape, a press elsewhere) and
-  // moves it (focus scrolls what it reaches into view, the window resizes).
-  // A press on the tip ends wherever it is released.
+  // Only while it is open, Escape and a press elsewhere close it (an overlay),
+  // and the page moves it (focus scrolls what it reaches into view, the window
+  // resizes). A press on the tip ends wherever it is released.
   createEffect(() => {
     if (!open()) return;
+    const overlay = open_overlay({
+      anchor: trigger,
+      contains: inside,
+      escapable: () => tip.style.visibility !== "hidden",
+      close: (reason) => {
+        dispatch(
+          reason === "escape"
+            ? {
+                type: "escape",
+                focus_in_tip: tip.contains(document.activeElement),
+              }
+            : { type: "outside_press" },
+        );
+      },
+    });
     const listening = new AbortController();
     const { signal } = listening;
-    // In the capture phase, so it comes before a `Popover`'s: Escape closes
-    // the innermost layer only, and gives the focus back to what it wraps.
-    document.addEventListener(
-      "keydown",
-      (event) => {
-        if (event.key !== "Escape") return;
-        // Escape goes on to the layer the user is in when the tip is not in
-        // it (a hover outside the popover that has the focus), or out of view.
-        const dialog = document.activeElement?.closest(DIALOG);
-        const in_focused_layer =
-          !(dialog instanceof Element) || dialog.contains(trigger);
-        if (in_focused_layer && tip.style.visibility !== "hidden")
-          event.preventDefault();
-        if (tip.contains(document.activeElement)) trigger.focus();
-        hide();
-      },
-      { capture: true, signal },
-    );
-    document.addEventListener(
-      "pointerdown",
-      (event) => {
-        if (!inside(event.target)) hide();
-      },
-      { passive: true, signal },
-    );
     const released = () => {
-      pressing = false;
+      dispatch({ type: "release" });
     };
     for (const type of ["pointerup", "pointercancel"])
       document.addEventListener(type, released, { capture: true, signal });
@@ -225,7 +204,9 @@ export function Tip(
     });
     window.addEventListener("resize", place, { passive: true, signal });
     onCleanup(() => {
-      stop_aiming();
+      // Closed, or gone while open.
+      document.removeEventListener("pointermove", on_the_way);
+      overlay.remove();
       listening.abort();
     });
   });
@@ -262,32 +243,20 @@ export function Tip(
       // shortcut: a pen that can't hover leaves right after its tap, so its
       // tip goes after the aim's wait; treat that pen as a finger if it shows.
       onPointerEnter={(event) => {
-        if (event.pointerType === "touch") return;
-        // Back from the tip, or a new hover.
-        stop_aiming();
-        clearTimeout(timer);
-        if (!open())
-          timer = setTimeout(() => {
-            show(true);
-          }, HOVER_MS);
+        if (event.pointerType !== "touch") dispatch({ type: "hover_enter" });
       }}
       onPointerLeave={(event) => {
         if (event.pointerType === "touch") return;
-        // Before its hover's wait was over.
-        if (!open()) {
-          hide();
-          return;
-        }
-        if (held_by_keyboard()) return;
         left_at = { x: event.clientX, y: event.clientY };
-        document.addEventListener("pointermove", on_the_way, {
-          passive: true,
-        });
-        hide_in(AIM_MS);
+        dispatch({ type: "hover_leave", held: held() });
       }}
       onFocusIn={(event) => {
-        // The keyboard's focus only: a tap focuses too, and shows on click.
-        if (event.target.matches(":focus-visible")) show();
+        if (moving_focus) return;
+        // Also the tip's, which Solid passes on to where the `Portal` sits.
+        dispatch({
+          type: "focus_in",
+          keyboard: event.target.matches(":focus-visible"),
+        });
       }}
       onFocusOut={on_focus_out}
       onKeyDown={(event) => {
@@ -301,7 +270,7 @@ export function Tip(
           (event.key === "Enter" || event.key === " ")
         ) {
           event.preventDefault();
-          toggle();
+          dispatch({ type: "activate_key" });
           return;
         }
         // Tab goes on into the tip's links, which are drawn elsewhere.
@@ -321,21 +290,18 @@ export function Tip(
           id={id}
           // A toggletip's is no `tooltip`: it may hold a link.
           role={props.kind === "toggletip" ? undefined : "tooltip"}
-          // A `Popover` it sits in keeps open on a press on it (`TIP`, kit/layer.ts).
-          data-tip
           hidden={!open()}
           data-testid="tip"
           class="bg-popover animate-fade-in fixed z-20 w-max max-w-[min(17rem,calc(100vw-1rem))] rounded-md px-2 py-1 text-left text-[13px] leading-4.5 font-normal wrap-anywhere text-slate-900 shadow-md"
           onPointerEnter={() => {
-            stop_aiming();
-            clearTimeout(timer);
+            dispatch({ type: "tip_enter" });
           }}
           onPointerLeave={(event) => {
-            if (event.pointerType !== "touch" && !held_by_keyboard())
-              hide_in(LEAVE_MS);
+            if (event.pointerType !== "touch")
+              dispatch({ type: "tip_leave", held: held() });
           }}
           onPointerDown={() => {
-            pressing = true;
+            dispatch({ type: "tip_press" });
           }}
           onFocusOut={on_focus_out}
           onKeyDown={(event) => {
@@ -347,7 +313,7 @@ export function Tip(
             if (event.target !== end) return;
             trigger.focus();
             if (event.shiftKey) event.preventDefault();
-            else hide();
+            else dispatch({ type: "tab_out" });
           }}
         >
           {props.content}

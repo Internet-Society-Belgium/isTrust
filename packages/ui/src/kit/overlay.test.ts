@@ -1,0 +1,97 @@
+import { describe, expect, it } from "vitest";
+import { create_overlays } from "./overlay";
+
+// An overlay whose nodes are strings: its anchor and what it draws.
+const overlay = (
+  closed: string[],
+  name: string,
+  anchor: string,
+  nodes: string[],
+  escapable = true,
+) => ({
+  anchor,
+  contains: (node: unknown) =>
+    node === anchor || nodes.includes(node as string),
+  close: () => {
+    closed.push(name);
+  },
+  escapable: () => escapable,
+});
+
+// A popover (button `button`, content `content`) with a tip on `word` in it.
+const popover_with_tip = (tip_escapable = true) => {
+  const closed: string[] = [];
+  const page = create_overlays();
+  const popover = page.open(
+    overlay(closed, "popover", "button", ["content", "word"]),
+  );
+  const tip = page.open(overlay(closed, "tip", "word", ["tip"], tip_escapable));
+  return { closed, page, popover, tip };
+};
+
+describe("overlays", () => {
+  it("Escape closes a tip in the focused popover, not the popover", () => {
+    const { closed, page } = popover_with_tip();
+    page.escape("content");
+    expect(closed).toEqual(["tip"]);
+  });
+
+  it("Escape in a tip closes it only", () => {
+    const { closed, page } = popover_with_tip();
+    page.escape("tip");
+    expect(closed).toEqual(["tip"]);
+  });
+
+  it("Escape goes on to the popover past a tip out of view", () => {
+    const { closed, page } = popover_with_tip(false);
+    page.escape("word");
+    expect(closed).toEqual(["tip", "popover"]);
+  });
+
+  it("Escape closes a tip a hover opened outside the focused popover", () => {
+    const { closed, page } = popover_with_tip();
+    const other: string[] = [];
+    page.open(overlay(other, "outside", "row", ["outside tip"]));
+    page.escape("tip");
+    expect(closed).toEqual(["tip"]);
+    expect(other).toEqual(["outside"]);
+  });
+
+  it("Escape with the focus in no overlay closes the innermost first", () => {
+    const { closed, page, tip } = popover_with_tip();
+    page.escape("page");
+    expect(closed).toEqual(["tip"]);
+    tip.remove();
+    page.escape("page");
+    expect(closed).toEqual(["tip", "popover"]);
+  });
+
+  it("a press on a tip in a popover keeps both open", () => {
+    const { closed, page, popover } = popover_with_tip();
+    page.press("tip");
+    expect(closed).toEqual([]);
+    expect(popover.holds("tip")).toBe(true);
+  });
+
+  it("a press in the popover closes its tip only", () => {
+    const { closed, page } = popover_with_tip();
+    page.press("content");
+    expect(closed).toEqual(["tip"]);
+  });
+
+  it("a press on a tip that isn't the popover's closes the popover", () => {
+    const closed: string[] = [];
+    const page = create_overlays();
+    page.open(overlay(closed, "popover", "button", ["content"]));
+    page.open(overlay(closed, "outside", "row", ["outside tip"]));
+    page.press("outside tip");
+    expect(closed).toEqual(["popover"]);
+  });
+
+  it("a removed overlay is closed no more", () => {
+    const { closed, page, tip } = popover_with_tip();
+    tip.remove();
+    page.press("page");
+    expect(closed).toEqual(["popover"]);
+  });
+});

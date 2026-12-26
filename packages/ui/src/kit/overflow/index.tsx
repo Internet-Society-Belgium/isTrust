@@ -92,6 +92,9 @@ export function Overflow(props: { from?: "end"; children: JSX.Element }) {
   };
 
   onMount(() => {
+    // shortcut: finds its host through the DOM and stops the slider's click
+    // for a Tip it sits in; pass the host in explicitly once a third kind of
+    // host appears.
     const stop = root.parentElement?.closest<HTMLElement>(TAB_STOP);
     setTabStop(stop ?? undefined);
     const listening = new AbortController();
