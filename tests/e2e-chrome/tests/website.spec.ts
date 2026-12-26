@@ -453,11 +453,15 @@ test.describe("a clipped name with a tip", () => {
     await clip(word.getByTestId("overflow"));
     const tip = shown_tip(page);
 
-    // The click focuses the line in the word: its keys are the word's.
+    // The click rests the focus on the word, not on the line in it.
     await word.click();
     await expect(tip).toBeVisible();
+    await expect(word).toBeFocused();
     await page.keyboard.press("Enter");
     await expect(tip).toBeHidden();
+    // Shift+Tab leaves the word.
+    await page.keyboard.press("Shift+Tab");
+    await expect(word).not.toBeFocused();
   });
 
   test("keeps its tip open while its slider is dragged", async ({ page }) => {
