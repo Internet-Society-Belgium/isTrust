@@ -1,4 +1,4 @@
-/* global AbortController, clearTimeout */
+/* global clearTimeout */
 import {
   createEffect,
   createSignal,
@@ -7,7 +7,7 @@ import {
   onCleanup,
   onMount,
 } from "solid-js";
-import { createOverlay } from "../overlay";
+import { createOverlay, pressing_in } from "../overlay";
 import { in_view, place } from "../place";
 import { initial, step, TipEffect, TipEvent } from "./policy";
 import { on_the_way_to } from "./triangle";
@@ -167,6 +167,7 @@ export function Tip(
       type: "focus_out",
       to_inside:
         to instanceof Node && (trigger.contains(to) || tip.contains(to)),
+      pressing: pressing_in(tip),
     });
   };
 
@@ -199,27 +200,13 @@ export function Tip(
     dispatch({ type: "disabled", value: props.disabled === true });
   });
 
-  // Only while it is open, a press on the tip ends wherever it is released.
-  createEffect(() => {
-    if (!open()) return;
-    const listening = new AbortController();
-    const released = () => {
-      dispatch({ type: "release" });
-    };
-    for (const type of ["pointerup", "pointercancel"])
-      document.addEventListener(type, released, {
-        capture: true,
-        signal: listening.signal,
-      });
+  // In the browser only: the server draws it, and has no page.
+  onMount(() => {
     onCleanup(() => {
-      // Closed, or gone while open.
+      clearTimeout(timer);
+      // Gone while open.
       document.removeEventListener("pointermove", on_the_way);
-      listening.abort();
     });
-  });
-
-  onCleanup(() => {
-    clearTimeout(timer);
   });
 
   // What what it wraps is to screen readers.
@@ -298,9 +285,6 @@ export function Tip(
         onPointerLeave={(event) => {
           if (event.pointerType !== "touch")
             dispatch({ type: "tip_leave", held: held() });
-        }}
-        onPointerDown={() => {
-          dispatch({ type: "tip_press" });
         }}
         onFocusIn={on_focus_in}
         onFocusOut={on_focus_out}

@@ -1,8 +1,12 @@
-/* global document, window, Event, HTMLElement */
+/* global document, window, Event, HTMLElement, PointerEvent */
 import { createRoot, createSignal } from "solid-js";
 import { afterEach, describe, expect, it } from "vitest";
 import { userEvent } from "vitest/browser";
-import { createOverlay, type CreateOverlayOptions } from "./overlay";
+import {
+  createOverlay,
+  pressing_in,
+  type CreateOverlayOptions,
+} from "./overlay";
 
 const button = (name: string) => {
   const element = document.createElement("button");
@@ -114,6 +118,18 @@ describe("createOverlay", () => {
 
     await userEvent.click(after);
     expect(calls.close).toEqual(["outside"]);
+  });
+
+  it("knows a press in the box is on its way until it ends", () => {
+    const { trigger, after, first, box } = page();
+    const { setOpen } = overlay(trigger, box);
+    setOpen(true);
+
+    first.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }));
+    expect(pressing_in(box)).toBe(true);
+    expect(pressing_in(after)).toBe(false);
+    after.dispatchEvent(new PointerEvent("pointerup", { bubbles: true }));
+    expect(pressing_in(box)).toBe(false);
   });
 
   it("listens to nothing once closed", async () => {

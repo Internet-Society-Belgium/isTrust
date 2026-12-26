@@ -18,9 +18,6 @@ export type TipState = {
   // A hover opened it: the pointer leaving closes it even with the keyboard's
   // focus on it. A click or a tap opened it: the pointer leaving keeps it.
   opened_by: "hover" | "keyboard" | "press" | undefined;
-  // A press on the tip is on its way: Safari and Firefox on macOS don't focus
-  // a clicked link, so the focus leaves for nowhere before the click lands.
-  pressing: boolean;
   // The pointer left what it wraps and may be on its way to the tip.
   aiming: boolean;
 };
@@ -34,15 +31,15 @@ export type TipEvent =
   | { type: "aim_move"; toward: boolean }
   | { type: "tip_enter" }
   | { type: "tip_leave"; held: boolean }
-  | { type: "tip_press" }
-  // A press ended, wherever it was released.
-  | { type: "release" }
   | { type: "outside_press" }
   // `keyboard`: the focus came from the keyboard (`:focus-visible`); a tap
   // focuses too, and shows on click.
   | { type: "focus_in"; keyboard: boolean }
   // `to_inside`: the focus went to what it wraps or into the tip.
-  | { type: "focus_out"; to_inside: boolean }
+  // `pressing`: a press on the tip is on its way. Safari and Firefox on macOS
+  // don't focus a clicked link, so the focus leaves for nowhere before the
+  // click lands.
+  | { type: "focus_out"; to_inside: boolean; pressing: boolean }
   // A tap, a click, a screen reader's activation. `selecting`: it ends a text
   // selection in what it wraps, which is no click.
   | { type: "click"; selecting: boolean }
@@ -69,7 +66,6 @@ export const initial = (kind: TipKind): TipState => ({
   disabled: false,
   open: false,
   opened_by: undefined,
-  pressing: false,
   aiming: false,
 });
 
@@ -91,7 +87,7 @@ const hide = (state: TipState): Step => {
   const effects: TipEffect[] = [{ type: "cancel_wait" }];
   const next = stop_aiming(state, effects);
   return {
-    state: { ...next, open: false, opened_by: undefined, pressing: false },
+    state: { ...next, open: false, opened_by: undefined },
     effects,
   };
 };
@@ -152,16 +148,12 @@ export function step(state: TipState, event: TipEvent): Step {
       return stays(state, event.held)
         ? { state, effects: [] }
         : hide_in(state, LEAVE_MS);
-    case "tip_press":
-      return { state: { ...state, pressing: true }, effects: [] };
-    case "release":
-      return { state: { ...state, pressing: false }, effects: [] };
     case "outside_press":
       return hide(state);
     case "focus_in":
       return event.keyboard ? show(state, "keyboard") : { state, effects: [] };
     case "focus_out":
-      return !state.pressing && !event.to_inside
+      return !event.pressing && !event.to_inside
         ? hide(state)
         : { state, effects: [] };
     case "click":
