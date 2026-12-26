@@ -636,3 +636,36 @@ test.describe("a clipped line's slider", () => {
     await expect.poll(scroll).toBe(40);
   });
 });
+
+test.describe("a popover with less room than it needs", () => {
+  // The window is shorter than the popover: it clips on either side.
+  test.use({ viewport: { width: 320, height: 100 } });
+
+  test("keeps where it was scrolled to", async ({ page }) => {
+    await page.goto(`/en/#${domain}`);
+    await wait_for_results(page);
+    const sources = page
+      .getByTestId("dnssec")
+      .getByRole("button", { name: i18n("Sources", "en") })
+      .first();
+    await sources.evaluate((e) => {
+      e.scrollIntoView({ block: "center" });
+    });
+    await sources.click();
+    const popover = page.getByRole("dialog");
+    await expect(popover).toBeVisible();
+    // Clipped: it scrolls.
+    expect(await popover.evaluate((e) => e.scrollHeight > e.clientHeight)).toBe(
+      true,
+    );
+
+    await popover.hover();
+    await page.mouse.wheel(0, 40);
+    await expect
+      .poll(() => popover.evaluate((e) => e.scrollTop))
+      .toBeGreaterThan(0);
+    // Still there once the scroll has settled.
+    await page.waitForTimeout(200);
+    expect(await popover.evaluate((e) => e.scrollTop)).toBeGreaterThan(0);
+  });
+});

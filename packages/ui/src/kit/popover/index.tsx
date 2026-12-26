@@ -17,6 +17,8 @@ const ARROW_HEIGHT = 8;
 const ARROW_INSET = 10;
 // A pixel between the arrow and the button.
 const BUTTON_GAP = 1;
+// The tallest it grows, with room to spare (15rem less its padding).
+const MAX_HEIGHT = 236;
 
 export function Popover(props: {
   trigger: JSX.Element;
@@ -50,11 +52,16 @@ export function Popover(props: {
       centre: "window",
       arrow: { width: ARROW_WIDTH, inset: ARROW_INSET },
     },
-    size: () => {
-      // Its own height, not the room it had last time.
-      content.style.maxHeight = "";
-      return { width: panel.offsetWidth, height: content.offsetHeight };
-    },
+    // Its own height, not the room it had last time: what it scrolls, and
+    // its border (high contrast). Read only, so where it was scrolled to
+    // stays as it is placed again on each scroll.
+    size: () => ({
+      width: panel.offsetWidth,
+      height: Math.min(
+        content.scrollHeight + content.offsetHeight - content.clientHeight,
+        MAX_HEIGHT,
+      ),
+    }),
     close: (reason) => {
       // Escape gives the focus in it back to the trigger.
       const focus_in = content.contains(document.activeElement);
@@ -66,8 +73,7 @@ export function Popover(props: {
   createEffect(() => {
     const at = placed();
     if (at === undefined) return;
-    if (at.height < content.offsetHeight)
-      content.style.maxHeight = `${at.height.toString()}px`;
+    content.style.maxHeight = `${at.height.toString()}px`;
     // Over the popover's edge, pointing at the button.
     arrow.style.left = `${(at.arrow - at.x).toString()}px`;
     arrow.style.top = at.below ? `-${ARROW_HEIGHT.toString()}px` : "100%";
@@ -117,7 +123,7 @@ export function Popover(props: {
               // Its scrollbar is the slider, its clipped sides fade. High
               // contrast drops the ring, a shadow: a border draws its edge
               // instead.
-              class="bg-popover ring-accented max-h-59 w-max max-w-[min(17.5rem,calc(100vw-40px))] min-w-30 [scrollbar-width:none] overflow-y-auto overscroll-contain rounded-xl shadow-xl ring outline-none forced-colors:border forced-colors:border-[CanvasText] [&::-webkit-scrollbar]:hidden"
+              class="bg-popover ring-accented w-max max-w-[min(17.5rem,calc(100vw-40px))] min-w-30 [scrollbar-width:none] overflow-y-auto overscroll-contain rounded-xl shadow-xl ring outline-none forced-colors:border forced-colors:border-[CanvasText] [&::-webkit-scrollbar]:hidden"
               tabIndex={-1}
             >
               {/* What it scrolls, one box: the slider measures it. */}
