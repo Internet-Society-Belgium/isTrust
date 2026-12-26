@@ -51,11 +51,6 @@
   }
 }
 
-/* A top-layer popover inherits from where it sits: it sets its own text. */
-@utility reset-inherited {
-  @apply text-left font-normal tracking-normal whitespace-normal text-foreground normal-case not-italic;
-}
-
 /* A box whose scrollbar is a slider. `-webkit-` for Safari before 18.2. */
 @utility scrollbar-hidden {
   scrollbar-width: none;

@@ -92,7 +92,7 @@ export function Popover(props: {
       <div
         ref={box}
         popover="manual"
-        class="fixed inset-auto m-0 overflow-visible border-0 bg-transparent p-0 reset-inherited text-base/normal"
+        class="fixed inset-auto m-0 overflow-visible border-0 bg-transparent p-0 text-left text-base/normal font-normal tracking-normal whitespace-normal text-foreground normal-case not-italic"
       >
         <Show when={open()}>
           <div
