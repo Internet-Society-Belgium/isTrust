@@ -1,4 +1,5 @@
 import { createSignal, createUniqueId, JSX, Show } from "solid-js";
+import { Fades } from "../fade";
 import { createOverlay } from "../overlay";
 import { place } from "../place";
 import { Slider } from "../slider";
@@ -111,25 +112,17 @@ export function Popover(props: {
               id={id}
               role="dialog"
               aria-label={props.label}
-              // Its scrollbar is the slider. High contrast drops the ring, a
-              // shadow: a border draws its edge instead.
-              class="ring-accented max-h-59 w-max max-w-[min(17.5rem,calc(100vw-40px))] min-w-30 [scrollbar-width:none] overflow-y-auto overscroll-contain rounded-xl shadow-xl ring outline-none forced-colors:border forced-colors:border-[CanvasText] [&::-webkit-scrollbar]:hidden"
-              // A white background with a shadow on each edge that hides
-              // content: white covers scroll with the content, the shadows
-              // stay with the box.
-              style={{
-                background: `
-                  linear-gradient(var(--color-popover) 40%, transparent) center top / 100% 28px no-repeat local,
-                  linear-gradient(transparent, var(--color-popover) 60%) center bottom / 100% 28px no-repeat local,
-                  linear-gradient(rgb(15 23 42 / 0.1), rgb(15 23 42 / 0)) center top / 100% 8px no-repeat scroll,
-                  linear-gradient(rgb(15 23 42 / 0), rgb(15 23 42 / 0.1)) center bottom / 100% 8px no-repeat scroll,
-                  var(--color-popover)`,
-              }}
+              // Its scrollbar is the slider, its clipped sides fade. High
+              // contrast drops the ring, a shadow: a border draws its edge
+              // instead.
+              class="bg-popover ring-accented max-h-59 w-max max-w-[min(17.5rem,calc(100vw-40px))] min-w-30 [scrollbar-width:none] overflow-y-auto overscroll-contain rounded-xl shadow-xl ring outline-none forced-colors:border forced-colors:border-[CanvasText] [&::-webkit-scrollbar]:hidden"
               tabIndex={-1}
             >
               {/* What it scrolls, one box: the slider measures it. */}
               <div>{props.children}</div>
             </div>
+
+            <Fades axis="y" scroller={() => content} rounded />
 
             <div
               ref={arrow}

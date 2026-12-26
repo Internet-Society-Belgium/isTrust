@@ -1,5 +1,6 @@
 /* global AbortController */
 import { createSignal, JSX, onCleanup, onMount } from "solid-js";
+import { Fades } from "../fade";
 import { TAB_STOP } from "../focus";
 import { Slider, type SliderHandle } from "../slider";
 import { LINE_PX } from "../slider/thumb";
@@ -11,8 +12,8 @@ import { LINE_PX } from "../slider/thumb";
 // shortcut: assumes a left-to-right page (`scrollLeft` from 0 up); handle a
 // negative `scrollLeft` once a right-to-left language ships.
 export function Overflow(props: { from?: "end"; children: JSX.Element }) {
-  const [overflowBegin, setOverflowBegin] = createSignal<boolean>(false);
-  const [overflowEnd, setOverflowEnd] = createSignal<boolean>(false);
+  // Clipped, as last measured: it can scroll.
+  const [scrollable, setScrollable] = createSignal<boolean>(false);
   // Inside a Tab stop already (a tip's word, a link, a button): that one takes
   // the arrow keys, and the line is no second Tab stop.
   const [tabStop, setTabStop] = createSignal<HTMLElement | undefined>();
@@ -24,23 +25,15 @@ export function Overflow(props: { from?: "end"; children: JSX.Element }) {
 
   // What takes the focus for the line.
   const focus_target = () => tabStop() ?? scroller;
-  const max = () => scroller.scrollWidth - scroller.clientWidth;
-  // Clipped, as last measured: it can scroll.
-  const scrollable = () => overflowBegin() || overflowEnd();
   // One pixel of slack: scrolling can stop a fraction short of the end.
-  const clipped = () => max() > 1;
-
-  const measure = () => {
-    setOverflowBegin(clipped() && scroller.scrollLeft > 0);
-    setOverflowEnd(clipped() && scroller.scrollLeft < max() - 1);
-  };
+  const clipped = () => scroller.scrollWidth - scroller.clientWidth > 1;
 
   // Its width and its text can change after it is drawn: a resized window, a
   // late font, a row updated in place (even with a text of the same width).
   // The end of a domain matters most: it shows again.
   const on_change = () => {
     if (props.from === "end") slider.scroll_quietly(scroller.scrollWidth);
-    measure();
+    setScrollable(clipped());
   };
 
   const on_arrow = (event: KeyboardEvent) => {
@@ -92,13 +85,6 @@ export function Overflow(props: { from?: "end"; children: JSX.Element }) {
 
   return (
     <div ref={root} class="relative min-w-0">
-      <div
-        classList={{
-          "from-container bg-linear-to-r to-transparent": overflowBegin(),
-        }}
-        class="pointer-events-none absolute inset-y-0 left-0 h-full w-4 transition-colors"
-      />
-
       {/* A `div`, not a `p`: it can hold the header's `h1`. */}
       <div
         ref={scroller}
@@ -107,19 +93,13 @@ export function Overflow(props: { from?: "end"; children: JSX.Element }) {
         // stop by themselves.
         tabIndex={tabStop() !== undefined ? -1 : scrollable() ? 0 : undefined}
         class="[scrollbar-width:none] overflow-x-auto overflow-y-hidden overscroll-x-contain text-nowrap [&::-webkit-scrollbar]:hidden"
-        onScroll={measure}
       >
         <div ref={content} class="w-max">
           {props.children}
         </div>
       </div>
 
-      <div
-        classList={{
-          "from-container bg-linear-to-l to-transparent": overflowEnd(),
-        }}
-        class="pointer-events-none absolute inset-y-0 right-0 h-full w-4 transition-colors"
-      />
+      <Fades axis="x" scroller={() => scroller} />
 
       <Slider
         axis="x"
