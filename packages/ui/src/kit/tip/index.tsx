@@ -8,9 +8,13 @@ import {
   onMount,
 } from "solid-js";
 import { createOverlay } from "../overlay";
-import { in_view, place_tip } from "./place";
+import { in_view, place } from "../place";
 import { initial, step, TipEffect, TipEvent } from "./policy";
 import { on_the_way_to } from "./triangle";
+
+// From the window's edges, and between the tip and what it wraps.
+const MARGIN = 8;
+const GAP = 6;
 
 // A short text about what it wraps, the same with a mouse, a keyboard or a
 // finger. Closed, it opens on a hover, on keyboard focus, or on a tap (or a
@@ -99,8 +103,10 @@ export function Tip(
     }
   };
 
-  // Within the popover it sits in, if any.
-  const place = (popover?: DOMRect) => {
+  // Centred under what it wraps, or over it when it doesn't fit below and
+  // there is more room above; never past the window's edges, nor the sides
+  // of the popover it sits in when it fits between them.
+  const place_tip = (popover?: DOMRect) => {
     const box = trigger.getBoundingClientRect();
     const window_size = {
       width: window.innerWidth,
@@ -109,11 +115,11 @@ export function Tip(
     // Out of view (scrolled away, or on its way in as the focus scrolls to
     // it), what it wraps has no tip to show, until it is back.
     tip.style.visibility = in_view(box, window_size, popover) ? "" : "hidden";
-    const { x, y } = place_tip(
+    const { x, y } = place(
       box,
       { width: tip.offsetWidth, height: tip.offsetHeight },
       window_size,
-      popover,
+      { margin: MARGIN, gap: GAP, within: popover },
     );
     tip.style.left = `${x.toString()}px`;
     tip.style.top = `${y.toString()}px`;
@@ -139,7 +145,7 @@ export function Tip(
   createOverlay(open, {
     trigger: () => trigger,
     box: () => tip,
-    place,
+    place: place_tip,
     tip: true,
     escapable: () => tip.style.visibility !== "hidden",
     close: (reason) => {

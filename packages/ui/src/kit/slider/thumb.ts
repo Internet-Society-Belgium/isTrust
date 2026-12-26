@@ -1,5 +1,7 @@
-// The maths of a clipped line's slider. `width` is the line's visible width
-// (the slider is as wide), `scroll_width` its full width.
+// The maths of a slider, along its axis: for a slider under a line, `width`
+// is the line's visible width (the slider is as wide), `scroll_width` its full
+// width, and `left` where the thumb starts. Beside a box that scrolls down,
+// they are its heights and the thumb's top.
 
 // A thumb is never narrower than this, so it stays easy to grab.
 export const THUMB_MIN = 24;
@@ -27,6 +29,12 @@ export function thumb_of(
 export function wheel_dx(dx: number, dy: number, shift: boolean): number {
   if (Math.abs(dx) > Math.abs(dy)) return dx;
   return shift ? dy : 0;
+}
+
+// How far a wheel over a slider beside a box scrolls it down: a mostly
+// vertical one. A mostly sideways one is the page's.
+export function wheel_dy(dx: number, dy: number): number {
+  return Math.abs(dy) >= Math.abs(dx) ? dy : 0;
 }
 
 // Where the line scrolls to put the thumb's left edge at `left`, kept between
