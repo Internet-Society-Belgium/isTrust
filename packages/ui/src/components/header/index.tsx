@@ -1,10 +1,8 @@
-import i18n from "@istrust/i18n";
 import type * as lookup from "@istrust/lookup";
-import { ErrorBoundary, Show, Suspense } from "solid-js";
-import { IconIsTrust, IconOctagonAlert } from "../../kit/icon";
+import { Show } from "solid-js";
+import { IconIsTrust } from "../../kit/icon";
 import { Overflow } from "../../kit/overflow";
-import { Spinner } from "../../kit/spinner";
-import { Issue, issue_view, type App } from "../issue";
+import { split_domain } from "./split";
 
 export function HeaderLogo() {
   return (
@@ -17,67 +15,18 @@ export function HeaderLogo() {
   );
 }
 
-export function HeaderDomain(props: {
-  app: App;
-  lang: string;
-  domain?: lookup.DomainNames;
-}) {
+// The domain the brief is about: the subdomain muted, the end shown first
+// when the line is too narrow.
+export function HeaderDomain(props: { names: lookup.DomainNames }) {
+  const split = () => split_domain(props.names);
   return (
-    <div
-      data-testid="header-domain"
-      class="relative mb-2 flex min-h-7 items-center justify-center text-xl"
-    >
-      <ErrorBoundary
-        fallback={(error: Error) => {
-          console.error(error);
-          const view = issue_view(error, { lang: props.lang, app: props.app });
-          // The user's own mistake stays in the header's place, in red.
-          return view.kind === "message" ? (
-            <div class="text-negative flex items-center gap-2">
-              <IconOctagonAlert />
-              <p>{view.text}</p>
-            </div>
-          ) : (
-            <Issue app={props.app} lang={props.lang} error={error} />
-          );
-        }}
-      >
-        <Suspense
-          fallback={
-            <div class="flex items-center gap-0.5">
-              <p class="text-muted">{i18n("Configuring", props.lang)}</p>
-              <div class="p-1">
-                <Spinner />
-              </div>
-            </div>
-          }
-        >
-          <Show
-            when={props.domain}
-            fallback={
-              <p class="text-muted">{i18n("Domain name", props.lang)}</p>
-            }
-          >
-            {(domain) => (
-              <Overflow from="end">
-                <h1>
-                  <Show
-                    when={domain().absolute.replace(
-                      new RegExp(`${domain().effective}$`),
-                      "",
-                    )}
-                  >
-                    {(subdomain) => (
-                      <span class="text-muted/50">{subdomain()}</span>
-                    )}
-                  </Show>
-                  <span>{domain().effective}</span>
-                </h1>
-              </Overflow>
-            )}
-          </Show>
-        </Suspense>
-      </ErrorBoundary>
-    </div>
+    <Overflow from="end">
+      <h1>
+        <Show when={split().subdomain}>
+          {(subdomain) => <span class="text-muted/50">{subdomain()}</span>}
+        </Show>
+        <span>{split().effective}</span>
+      </h1>
+    </Overflow>
   );
 }

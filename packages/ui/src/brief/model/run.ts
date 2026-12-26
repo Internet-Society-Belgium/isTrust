@@ -1,8 +1,14 @@
 import * as lookup from "@istrust/lookup";
 import * as rules from "@istrust/rules";
 import { Accessor, createMemo, createResource } from "solid-js";
-import type { CheckState } from "../../async";
+import type { CheckState, ItemState } from "../../async";
 import type { AnyCheck } from "../sections/section";
+
+// Logs a failure where it is caught, and passes it on.
+const logged = (error: unknown) => {
+  console.error(error);
+  throw error;
+};
 
 // Keeps the items of `prev` still in `now`, in their order, and puts the new
 // ones after them.
@@ -24,7 +30,7 @@ export function run_checks(
   // query) from another domain (new query).
   const [domain, { refetch }] = createResource(query, async (text) => ({
     query: text,
-    names: await lookup.get_domain(text, env.cache),
+    names: await lookup.get_domain(text, env.cache).catch(logged),
   }));
   // The names the brief is about: the last ones while the same query loads
   // again, so what was found stays on screen during a reload. None while
@@ -46,7 +52,7 @@ export function run_checks(
   const runs = all.map((check) => {
     const [data] = createResource(names, async (current) => {
       const name = current[check.scope];
-      return { name, found: await check.run(name, env) };
+      return { name, found: await check.run(name, env).catch(logged) };
     });
     // What the check found for the names the brief is about, kept while it
     // runs again for them. Reads the value only once the run has ended well,
@@ -116,10 +122,18 @@ export function run_checks(
     return running ? { now: now(), registered: "pending" } : { now: now() };
   };
 
+  // How the domain stands, for the header: as an item, with the names as its
+  // data. A reload keeps them on screen while they load again (`more`).
+  const domain_state = (): ItemState => {
+    if (domain.state === "errored") {
+      return { state: "error", error: domain.error as Error, check: "domain" };
+    }
+    if (names() !== undefined) return { state: "ready", more: domain.loading };
+    return { state: domain.loading ? "loading" : "idle" };
+  };
+
   return {
-    // The header's names, read the Solid way: it suspends while they load and
-    // throws their error, for the header's boundaries.
-    domain: () => domain()?.names,
+    domain_state,
     names,
     context,
     runs,

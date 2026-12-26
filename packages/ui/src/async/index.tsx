@@ -1,6 +1,7 @@
 import i18n from "@istrust/i18n";
 import { ErrorBoundary, JSX, Match, Show, Switch } from "solid-js";
-import { Issue, type App } from "../components/issue";
+import { Issue, issue_view, type App } from "../components/issue";
+import { IconOctagonAlert } from "../kit/icon";
 import { after_mount } from "../kit/motion";
 import { Spinner } from "../kit/spinner";
 import { ItemState } from "./state";
@@ -129,5 +130,80 @@ export function Slot(props: {
         </Match>
       </Switch>
     </ErrorBoundary>
+  );
+}
+
+// The domain the brief is about, in the header: what to type while there is
+// none, "Configuring" while it resolves, the user's mistake in red, any other
+// failure over the header, and the names once found (kept, with a spinner,
+// while a reload resolves them again).
+export function DomainSlot(props: {
+  app: App;
+  lang: string;
+  state: ItemState;
+  children: JSX.Element;
+}) {
+  const state = () => props.state.state;
+  const failure = () => {
+    const current = props.state;
+    if (current.state !== "error") return undefined;
+    const view = issue_view(current.error, {
+      lang: props.lang,
+      app: props.app,
+      check: current.check,
+    });
+    return { ...current, view };
+  };
+  const more = () => {
+    const current = props.state;
+    return current.state === "ready" && current.more;
+  };
+
+  return (
+    <Switch>
+      <Match when={state() === "idle"}>
+        <Quiet state="idle">{i18n("Domain name", props.lang)}</Quiet>
+      </Match>
+      <Match when={state() === "loading"}>
+        <div class="flex items-center gap-0.5">
+          <p class="text-muted">{i18n("Configuring", props.lang)}</p>
+          <Pending />
+        </div>
+      </Match>
+      <Match when={failure()}>
+        {(failed) => (
+          <Show
+            when={failed().view.kind === "message" && failed().view}
+            fallback={
+              <Fault
+                app={props.app}
+                lang={props.lang}
+                description={i18n("Domain name", props.lang)}
+                error={failed().error}
+                check={failed().check}
+              />
+            }
+          >
+            {(view) => (
+              <div
+                data-state="error"
+                class="text-negative flex items-center gap-2"
+              >
+                <IconOctagonAlert />
+                <p>{view().text}</p>
+              </div>
+            )}
+          </Show>
+        )}
+      </Match>
+      <Match when={state() === "ready"}>
+        <div data-state="ready" class="flex min-w-0 items-center gap-0.5">
+          {props.children}
+          <Show when={more()}>
+            <Pending />
+          </Show>
+        </div>
+      </Match>
+    </Switch>
   );
 }
