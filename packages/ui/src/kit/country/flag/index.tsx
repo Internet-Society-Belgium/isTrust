@@ -3,7 +3,7 @@ import { FLAGS, OTHER } from "./flags";
 // A country's flag, round. The clip is CSS, so flags on one page share no id.
 export function Flag(props: { code: string }) {
   return (
-    <div class="flex h-4 w-4 items-center justify-center">
+    <div class="flex size-4 items-center justify-center">
       <svg
         xmlns="http://www.w3.org/2000/svg"
         width="1em"

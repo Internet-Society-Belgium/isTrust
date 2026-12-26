@@ -49,9 +49,8 @@ export function SectionView(props: { brief: BriefModel; section: Section }) {
         <For each={runs()}>
           {(run) => (
             <div
-              class="relative"
+              class="relative col-1"
               style={{
-                "grid-column": "1",
                 "grid-row-start": String(run.from + 1),
                 "grid-row-end": String(run.to + 2),
               }}
@@ -86,8 +85,8 @@ function ItemView(props: {
   return (
     <div
       data-testid={props.item.testid}
-      class="relative flex items-center gap-2"
-      style={{ "grid-column": "1", "grid-row": String(props.row) }}
+      class="relative col-1 flex items-center gap-2"
+      style={{ "grid-row": String(props.row) }}
     >
       {/* Above a cover's mask (z-1), so it still shows what is behind it. */}
       <Tip content={title()} kind="label" class="relative z-2">

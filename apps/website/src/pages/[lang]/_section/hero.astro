@@ -4,6 +4,7 @@ import isocFondationImage from "@/assets/logo/isoc-foundation.svg";
 import { App } from "@/components/app";
 import ButtonGet from "@/components/button/get.astro";
 import Button from "@/components/button/index.astro";
+import Container from "@/components/container.astro";
 import HeaderMain from "@/components/header/main.astro";
 import { stores } from "@/data/stores";
 import { getLangFromPath } from "@/i18n";
@@ -14,15 +15,15 @@ const lang = getLangFromPath(Astro.url.pathname);
 ---
 
 <div class="relative">
-  <div class="absolute inset-0 -z-2 [background-image:radial-gradient(#d4d4d4_1px,transparent_1px)] [background-size:20px_20px]"></div>
+  <div class="absolute inset-0 -z-2 bg-[radial-gradient(var(--color-accented)_1px,transparent_1px)] bg-size-[20px_20px]"></div>
 
-  <div class="absolute inset-0 -z-1 flex items-center justify-center bg-white [mask-image:radial-gradient(ellipse_at_center,transparent_20%,#000_80%)]"></div>
-  <div class="mx-auto max-w-4xl px-6 pt-12 pb-6">
+  <div class="absolute inset-0 -z-1 flex items-center justify-center bg-popover mask-[radial-gradient(ellipse_at_center,transparent_20%,#000_80%)]"></div>
+  <Container class="px-6 pt-12 pb-6">
     <div>
-      <div class="mx-auto mb-6 w-fit bg-white">
+      <div class="mx-auto mb-6 w-fit bg-popover">
         <a
           href="#_scientific-research"
-          class="bg-primary/10 text-primary border-primary/25 flex items-center gap-1 rounded-full border px-3 py-1 text-sm font-semibold"
+          class="flex items-center gap-1 rounded-full border border-primary/25 bg-primary/10 px-3 py-1 text-sm font-semibold text-primary"
         >
           {i18n("New improved version", lang)}
           <svg
@@ -44,7 +45,7 @@ const lang = getLangFromPath(Astro.url.pathname);
         </a>
       </div>
 
-      <div class="text-center sm:text-left">
+      <div class="text-center">
         <HeaderMain>
           {i18n("Verify the trustworthiness of any website", lang)}
         </HeaderMain>
@@ -66,7 +67,7 @@ const lang = getLangFromPath(Astro.url.pathname);
               <Image
                 src={value.icon()}
                 alt={key}
-                class="h-6 w-6 object-contain"
+                class="size-6 object-contain"
                 decoding="async"
                 loading="eager"
               />
@@ -120,7 +121,7 @@ const lang = getLangFromPath(Astro.url.pathname);
             width="3em"
             height="3em"
             viewBox="0 0 800 800"
-            class="text-muted mt-1"
+            class="mt-1 text-muted"
           >
             <defs>
               <marker
@@ -155,7 +156,7 @@ const lang = getLangFromPath(Astro.url.pathname);
             ></path>
           </svg>
 
-          <div class="text-muted font-semibold text-nowrap italic select-none">
+          <div class="font-semibold text-nowrap text-muted italic select-none">
             {i18n("Try it", lang)}
           </div>
         </div>
@@ -163,11 +164,11 @@ const lang = getLangFromPath(Astro.url.pathname);
         <App client:load lang={lang} />
       </div>
     </div>
-  </div>
+  </Container>
 </div>
 
-<div class="bg-white p-6">
-  <div class="mx-auto max-w-4xl">
+<div class="bg-popover p-6">
+  <Container>
     <h2 class="text-center text-lg font-semibold text-pretty">
       {i18n("Supported by", lang)}
     </h2>
@@ -202,5 +203,5 @@ const lang = getLangFromPath(Astro.url.pathname);
           />
         </Button> -->
     </div>
-  </div>
+  </Container>
 </div>

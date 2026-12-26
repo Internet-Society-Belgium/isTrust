@@ -5,12 +5,16 @@
       "cache": false
     },
     "build": {
+      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/configs/tailwind/**"],
       "outputs": ["dist/**"]
     },
     "build:chrome": {
+      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/configs/tailwind/**"],
       "outputs": ["dist/chrome-mv3/**"]
     },
-    "bundle": {},
+    "bundle": {
+      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/configs/tailwind/**"]
+    },
     "check-types": {},
     "clean": {
       "cache": false

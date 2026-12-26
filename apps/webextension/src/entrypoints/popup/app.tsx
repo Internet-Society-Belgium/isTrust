@@ -96,14 +96,14 @@ export function App() {
     <div
       class={
         framed()
-          ? "bg-background flex min-h-screen flex-col items-center justify-center gap-4"
+          ? "flex min-h-screen flex-col items-center justify-center gap-4 bg-background"
           : undefined
       }
     >
       {full_page() ? <HeaderLogo /> : <></>}
 
       <div
-        class={`bg-container xs:w-sm flex w-xs flex-col p-4 ${framed() ? "ring-border rounded-lg ring-1" : ""}`}
+        class={`flex w-xs flex-col bg-container p-4 xs:w-sm ${framed() ? "rounded-lg ring ring-border edge-forced" : ""}`}
       >
         <div class="relative flex flex-col">
           <ErrorBoundary

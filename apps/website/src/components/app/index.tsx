@@ -18,7 +18,16 @@ import {
   resetErrorBoundaries,
   Show,
   untrack,
+  type ParentProps,
 } from "solid-js";
+
+function Card(props: ParentProps) {
+  return (
+    <div class="rounded-lg bg-container p-4 ring ring-border edge-forced">
+      {props.children}
+    </div>
+  );
+}
 
 // The search text in the URL hash, decoded so it matches what was searched.
 function hashSearch(): string {
@@ -103,12 +112,12 @@ export function App(props: { lang: string }) {
   };
 
   return (
-    <div class="xs:w-sm relative flex w-xs flex-col gap-2">
+    <div class="relative flex w-xs flex-col gap-2 xs:w-sm">
       <ErrorBoundary
         fallback={(error: Error) => {
           console.error(error);
           return (
-            <div class="bg-container ring-border rounded-lg p-4 ring-1">
+            <Card>
               <div class="relative h-8 p-1">
                 <Issue
                   app={{ name: "website" }}
@@ -116,7 +125,7 @@ export function App(props: { lang: string }) {
                   error={error}
                 />
               </div>
-            </div>
+            </Card>
           );
         }}
       >
@@ -131,7 +140,7 @@ export function App(props: { lang: string }) {
           }}
         />
 
-        <div class="bg-container ring-border rounded-lg p-4 ring-1">
+        <Card>
           <div class="flex flex-col">
             <Brief brief={brief}>
               <Show when={debug()}>
@@ -139,7 +148,7 @@ export function App(props: { lang: string }) {
               </Show>
             </Brief>
           </div>
-        </div>
+        </Card>
       </ErrorBoundary>
     </div>
   );

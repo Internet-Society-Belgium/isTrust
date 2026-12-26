@@ -1,4 +1,5 @@
 ---
+import Container from "@/components/container.astro";
 import HeaderSection from "@/components/header/section.astro";
 import { langs } from "@/i18n";
 import Layout from "@/layouts/layout.astro";
@@ -12,7 +13,7 @@ const { lang } = Astro.params;
 ---
 
 <Layout>
-  <div class="mx-auto max-w-4xl p-12">
+  <Container class="p-12">
     <HeaderSection header={i18n("Privacy policy", lang)}>
       {i18n("Which personal data do we process", lang)}
     </HeaderSection>
@@ -33,5 +34,5 @@ const { lang } = Astro.params;
         dpo@isoc.be
       </a>
     </p>
-  </div>
+  </Container>
 </Layout>
