@@ -65,6 +65,7 @@ export function App(props: { lang: string }) {
     get lang() {
       return props.lang;
     },
+    app: { name: "website" },
     cache: local_storage_cache,
     canBypassCORS: false,
     visits: unavailable_error(
@@ -109,13 +110,20 @@ export function App(props: { lang: string }) {
   return (
     <div class="xs:w-sm relative flex w-xs flex-col gap-2">
       <ErrorBoundary
-        fallback={(error: Error) => (
-          <div class="bg-container ring-border rounded-lg p-4 ring-1">
-            <div class="relative h-8 p-1">
-              <Issue lang={props.lang} error={error} />
+        fallback={(error: Error) => {
+          console.error(error);
+          return (
+            <div class="bg-container ring-border rounded-lg p-4 ring-1">
+              <div class="relative h-8 p-1">
+                <Issue
+                  app={{ name: "website" }}
+                  lang={props.lang}
+                  error={error}
+                />
+              </div>
             </div>
-          </div>
-        )}
+          );
+        }}
       >
         <SearchBar
           lang={props.lang}

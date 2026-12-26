@@ -4,7 +4,7 @@ import { EnvContext, EvidenceBanners, type EvidenceEnv } from "../../evidence";
 import type { BriefModel } from "../model/create";
 import { SectionView } from "./section";
 
-// The env of the brief's evidence: the app's language and base URL, read
+// The env of the brief's evidence: the app's language and name, read
 // through so they stay reactive, and what the brief's rules are tested
 // against.
 function evidence_env(brief: BriefModel): EvidenceEnv {
@@ -12,8 +12,8 @@ function evidence_env(brief: BriefModel): EvidenceEnv {
     get lang() {
       return brief.env.lang;
     },
-    get base() {
-      return brief.env.base;
+    get app() {
+      return brief.env.app;
     },
     context: brief.context,
   };
@@ -27,7 +27,7 @@ export function Brief(props: { brief: BriefModel; children?: JSX.Element }) {
     // eslint-disable-next-line solid/reactivity
     <EnvContext.Provider value={evidence_env(props.brief)}>
       <HeaderDomain
-        base={props.brief.env.base}
+        app={props.brief.env.app}
         lang={props.brief.env.lang}
         domain={props.brief.domain()}
       />

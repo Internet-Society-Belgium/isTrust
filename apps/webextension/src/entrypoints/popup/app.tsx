@@ -43,6 +43,7 @@ export function App() {
   const [debug, setDebug] = createSignal<boolean>(false);
 
   const base = "https://istrust.org/";
+  const app = { name: "extension", build: import.meta.env.BROWSER } as const;
 
   onMount(() => {
     const urlSearchParams = new URLSearchParams(window.location.search);
@@ -80,7 +81,7 @@ export function App() {
 
   const brief = createBrief(searchQuery, {
     lang,
-    base,
+    app,
     cache: local_storage_cache,
     canBypassCORS: true,
     visits: visits(lang),
@@ -107,9 +108,10 @@ export function App() {
       >
         <div class="relative flex flex-col">
           <ErrorBoundary
-            fallback={(error: Error) => (
-              <Issue base={base} lang={lang} error={error} />
-            )}
+            fallback={(error: Error) => {
+              console.error(error);
+              return <Issue app={app} lang={lang} error={error} />;
+            }}
           >
             <Brief brief={brief}>
               <FooterWebsiteAvailability

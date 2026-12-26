@@ -2,12 +2,11 @@ import type * as lookup from "@istrust/lookup";
 import { createMemo, For, Show, useContext } from "solid-js";
 import { Dynamic } from "solid-js/web";
 import { item_state, Slot, type CheckState } from "../../async";
-import { Issue, IssueGetLink, IssueNote } from "../../components/issue";
+import { Issue } from "../../components/issue";
 import { EnvContext, EvidenceRow, EvidenceSource } from "../../evidence";
 import { List } from "../../kit/list";
 import { Tip } from "../../kit/tip";
 import type { BriefModel } from "../model/create";
-import type { UnavailableError } from "../model/env";
 import { cover, covers, type AnyItem, type Section } from "../sections/section";
 import { Frame } from "./frame";
 
@@ -51,43 +50,17 @@ export function SectionView(props: { brief: BriefModel; section: Section }) {
                 "grid-row-end": String(run.to + 2),
               }}
             >
-              <Show
-                when={run.error.name === "UnavailableError"}
-                fallback={
-                  <Issue
-                    base={env.base}
-                    lang={env.lang}
-                    error={run.error}
-                    check={run.check}
-                  />
-                }
-              >
-                <Unavailable error={run.error as UnavailableError} />
-              </Show>
+              <Issue
+                app={env.app}
+                lang={env.lang}
+                error={run.error}
+                check={run.check}
+              />
             </div>
           )}
         </For>
       </div>
     </Frame>
-  );
-}
-
-// Why the app can't find what a section shows, as the app gave it: a
-// link when it says where to get it, a note otherwise.
-function Unavailable(props: { error: UnavailableError }) {
-  const env = useContext(EnvContext);
-
-  return (
-    <Show
-      when={props.error.link}
-      fallback={<IssueNote>{props.error.description}</IssueNote>}
-    >
-      {(link) => (
-        <IssueGetLink href={`${env.base ?? ""}${link()}`}>
-          {props.error.description}
-        </IssueGetLink>
-      )}
-    </Show>
   );
 }
 
@@ -116,7 +89,7 @@ function ItemView(props: {
       {/* `async` builds on `kit` only (ADR-0006), so `Slot` takes the env as
           props, not from `EnvContext`. */}
       <Slot
-        base={env.base}
+        app={env.app}
         lang={env.lang}
         description={
           <Show when={props.item.Description} fallback={title()}>

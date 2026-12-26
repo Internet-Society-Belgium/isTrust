@@ -1,6 +1,6 @@
 import i18n from "@istrust/i18n";
 import { ErrorBoundary, JSX, Match, Show, Switch } from "solid-js";
-import { Issue } from "../components/issue";
+import { Issue, type App } from "../components/issue";
 import { after_mount } from "../kit/motion";
 import { Spinner } from "../kit/spinner";
 import { ItemState } from "./state";
@@ -23,7 +23,7 @@ function Pending() {
 
 // A check failed: the description, and a link to report the error.
 function Fault(props: {
-  base?: string;
+  app: App;
   lang: string;
   description: JSX.Element;
   error: Error;
@@ -33,7 +33,7 @@ function Fault(props: {
     <div data-state="error">
       <p class="text-muted">{props.description}</p>
       <Issue
-        base={props.base}
+        app={props.app}
         lang={props.lang}
         error={props.error}
         check={props.check}
@@ -63,7 +63,7 @@ function Quiet(props: {
 // declare its key), and its children once one of them found data. The
 // boundary catches what fails while drawing the children.
 export function Slot(props: {
-  base?: string;
+  app: App;
   lang: string;
   description: JSX.Element;
   state: ItemState;
@@ -81,14 +81,17 @@ export function Slot(props: {
   const arrived = after_mount();
   return (
     <ErrorBoundary
-      fallback={(error: Error) => (
-        <Fault
-          base={props.base}
-          lang={props.lang}
-          description={props.description}
-          error={error}
-        />
-      )}
+      fallback={(error: Error) => {
+        console.error(error);
+        return (
+          <Fault
+            app={props.app}
+            lang={props.lang}
+            description={props.description}
+            error={error}
+          />
+        );
+      }}
     >
       <Switch>
         <Match when={state() === "idle" || state() === "unavailable"}>
