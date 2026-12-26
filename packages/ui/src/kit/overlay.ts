@@ -131,10 +131,12 @@ export function create_overlays() {
       return target !== undefined;
     },
 
-    // A press closes every overlay it is not in, nor in one nested in it.
-    press(target: unknown) {
+    // A press that starts and ends outside an overlay, and outside any
+    // nested in it, closes it: as the browser's light dismiss, a drag out of
+    // it keeps it.
+    press(down: unknown, up: unknown) {
       close_all(
-        open.filter((overlay) => !holds(overlay, target)),
+        open.filter((overlay) => !holds(overlay, down) && !holds(overlay, up)),
         "outside",
       );
     },
@@ -157,12 +159,29 @@ export function open_overlay(overlay: OverlayOptions): OverlayHandle {
       },
       { capture: true },
     );
+    // A swipe ends in a cancel: it scrolls, and closes nothing.
+    let down: EventTarget | null = null;
     document.addEventListener(
       "pointerdown",
       (event) => {
-        page.press(event.target);
+        down = event.target;
       },
-      { passive: true },
+      { capture: true, passive: true },
+    );
+    document.addEventListener(
+      "pointerup",
+      (event) => {
+        if (down !== null) page.press(down, event.target);
+        down = null;
+      },
+      { capture: true, passive: true },
+    );
+    document.addEventListener(
+      "pointercancel",
+      () => {
+        down = null;
+      },
+      { capture: true, passive: true },
     );
   }
   return page.open(overlay);

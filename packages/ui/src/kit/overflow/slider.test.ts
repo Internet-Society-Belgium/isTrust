@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { scroll_at, THUMB_MIN, thumb_of, wheel_dx } from "./slider";
+import { scroll_at, THUMB_MIN, thumb_of, wheel_dx, wheel_unit } from "./slider";
 
 // A line of 200px in view out of 800px: 600px to scroll, the thumb 50px wide
 // with 150px to travel.
@@ -53,5 +53,13 @@ describe("wheel_dx", () => {
 
   it("scrolls the line with Shift and the wheel", () => {
     expect(wheel_dx(0, 40, true)).toBe(40);
+  });
+});
+
+describe("wheel_unit", () => {
+  it("counts pixels, lines (Firefox) or pages", () => {
+    expect(wheel_unit(0, width)).toBe(1);
+    expect(wheel_unit(1, width)).toBe(40);
+    expect(wheel_unit(2, width)).toBe(width);
   });
 });

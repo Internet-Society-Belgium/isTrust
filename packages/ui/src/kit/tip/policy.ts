@@ -1,12 +1,12 @@
 // When a tip opens and closes: every rule in one place, with no DOM. `Tip`
 // turns the page's events into `TipEvent`s and runs the `TipEffect`s back.
 
-// A hover shows the tip after this.
-export const HOVER_MS = 300;
+// A hover shows the tip after this: the browser's `interest-delay-start`.
+export const HOVER_MS = 500;
 // Out of the triangle toward the tip, or resting in it, the tip goes after this.
 export const AIM_MS = 400;
-// The pointer left the tip itself.
-export const LEAVE_MS = 150;
+// The pointer left the tip itself: the browser's `interest-delay-end`.
+export const LEAVE_MS = 250;
 
 export type TipKind = "label" | "toggletip" | "control";
 

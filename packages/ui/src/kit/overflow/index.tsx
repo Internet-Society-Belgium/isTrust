@@ -1,10 +1,10 @@
 /* global AbortController, clearTimeout */
 import { createSignal, JSX, onCleanup, onMount } from "solid-js";
 import { TAB_STOP } from "../focus";
-import { scroll_at, thumb_of, wheel_dx } from "./slider";
+import { scroll_at, thumb_of, wheel_dx, wheel_unit } from "./slider";
 
-// The slider hides this long after the last scroll.
-const HIDE_MS = 150;
+// The slider hides this long after the last scroll, as an overlay scrollbar.
+const HIDE_MS = 1000;
 // An arrow key scrolls by this: the same step in every browser.
 const ARROW_PX = 40;
 
@@ -241,18 +241,30 @@ export function Overflow(props: { from?: "end"; children: JSX.Element }) {
         // shortcut: a touch-first device (`pointer: coarse`) lets every input
         // through, so an iPad's pen or mouse cannot drag the thumb; upgrade if
         // users ask.
-        class="absolute inset-x-0 -bottom-0.5 z-1 h-1 touch-none transition-opacity pointer-coarse:pointer-events-none"
-        // The thumb drags; a press on the track puts the thumb's middle under
-        // the pointer, then drags it.
+        // High contrast drops backgrounds: the track and the thumb take system
+        // colors, as a scrollbar does.
+        class="absolute inset-x-0 -bottom-0.5 z-1 h-1 touch-none transition-opacity forced-colors:forced-color-adjust-none pointer-coarse:pointer-events-none"
+        // The thumb drags. A press on the track scrolls a page toward the
+        // pointer, as a scrollbar does; with Alt or Shift, it puts the thumb's
+        // middle under the pointer, then drags it.
         onPointerDown={(event) => {
           if (event.button !== 0) return;
           const bar = event.currentTarget;
           const { left, width } = thumb();
           const x = event.clientX - bar.getBoundingClientRect().left;
-          grab = x >= left && x <= left + width ? x - left : width / 2;
-          bar.setPointerCapture(event.pointerId);
           // No text selection, nor focus taken from the text.
           event.preventDefault();
+          const on_thumb = x >= left && x <= left + width;
+          if (!on_thumb && !event.altKey && !event.shiftKey) {
+            // shortcut: one page a press; a held press doesn't repeat it.
+            scroller.scrollBy({
+              left: x < left ? -scroller.clientWidth : scroller.clientWidth,
+            });
+            reveal();
+            return;
+          }
+          grab = on_thumb ? x - left : width / 2;
+          bar.setPointerCapture(event.pointerId);
           setDragging(true);
           drag_to(event, bar);
           reveal();
@@ -264,20 +276,20 @@ export function Overflow(props: { from?: "end"; children: JSX.Element }) {
         // or a cancel.
         onLostPointerCapture={release}
         // The strip is beside the line, not in it: it passes the wheel on.
-        // shortcut: a wheel that counts in lines (Firefox) moves a pixel a
-        // line; scale by `deltaMode` if it feels slow there.
         onWheel={(event) => {
-          const dx = wheel_dx(event.deltaX, event.deltaY, event.shiftKey);
+          const dx =
+            wheel_dx(event.deltaX, event.deltaY, event.shiftKey) *
+            wheel_unit(event.deltaMode, scroller.clientWidth);
           if (dx === 0) return;
           event.preventDefault();
           scroller.scrollLeft += dx;
         }}
       >
         {/* In the line's leading, under the descenders: it covers no text. */}
-        <div class="bg-border absolute inset-x-0 bottom-0.5 h-0.5 rounded-full" />
+        <div class="bg-border absolute inset-x-0 bottom-0.5 h-0.5 rounded-full forced-colors:bg-[GrayText]" />
         <div
           data-testid="thumb"
-          class="bg-dimmed group-data-dragging/slider:bg-muted/70 absolute bottom-0.5 h-0.5 rounded-full transition-colors"
+          class="bg-dimmed group-data-dragging/slider:bg-muted/70 absolute bottom-0.5 h-0.5 rounded-full transition-colors forced-colors:bg-[CanvasText]"
           style={{
             left: `${thumb().left.toString()}px`,
             width: `${thumb().width.toString()}px`,
