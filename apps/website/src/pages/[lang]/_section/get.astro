@@ -18,7 +18,7 @@ const lang = getLangFromPath(Astro.url.pathname);
     {Object.entries(stores).map(([key, value]) => (
       <ButtonStore href={value.link}>
         <div class="flex items-center justify-center gap-2 p-2">
-          <Image src={value.icon()} alt={key} class="h-8 w-8 object-contain" />
+          <Image src={value.icon()} alt={key} class="size-8 object-contain" />
           <p class="font-semibold">
             {key === "chrome"
               ? "Chrome"

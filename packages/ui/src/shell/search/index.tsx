@@ -56,7 +56,7 @@ export function SearchBar(props: {
   };
 
   return (
-    <div class="flex items-center gap-1 rounded-md bg-container p-1.5 ring-1 ring-border">
+    <div class="flex items-center gap-1 rounded-md bg-container p-1.5 ring ring-border">
       <BarButton
         label={i18n("Previous", props.lang)}
         disabled={historyIndex() <= 0}

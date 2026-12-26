@@ -210,7 +210,8 @@ export function Tip(
         role={props.kind === "toggletip" ? undefined : "tooltip"}
         popover="manual"
         data-testid="tip"
-        class="fixed inset-auto m-0 w-max max-w-[min(17rem,calc(100vw-1rem))] animate-fade-in cursor-auto overflow-visible rounded-md border-0 bg-popover px-2 py-1 reset-inherited text-[13px]/4.5 wrap-anywhere shadow-md forced-colors:border forced-colors:border-[CanvasText]"
+        // 16px: `MARGIN` on each side, as its placement leaves.
+        class="fixed inset-auto m-0 w-max max-w-[min(17rem,calc(100vw-16px))] animate-fade-in cursor-auto overflow-visible rounded-md border-0 bg-popover px-2 py-1 reset-inherited text-[13px]/4.5 wrap-anywhere shadow-md forced-colors:border forced-colors:border-[CanvasText]"
         onPointerEnter={() => {
           dispatch({ type: "tip_enter" });
         }}

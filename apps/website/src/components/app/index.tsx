@@ -108,7 +108,7 @@ export function App(props: { lang: string }) {
         fallback={(error: Error) => {
           console.error(error);
           return (
-            <div class="rounded-lg bg-container p-4 ring-1 ring-border">
+            <div class="rounded-lg bg-container p-4 ring ring-border">
               <div class="relative h-8 p-1">
                 <Issue
                   app={{ name: "website" }}
@@ -131,7 +131,7 @@ export function App(props: { lang: string }) {
           }}
         />
 
-        <div class="rounded-lg bg-container p-4 ring-1 ring-border">
+        <div class="rounded-lg bg-container p-4 ring ring-border">
           <div class="flex flex-col">
             <Brief brief={brief}>
               <Show when={debug()}>

@@ -44,7 +44,7 @@ const lang = getLangFromPath(Astro.url.pathname);
         </a>
       </div>
 
-      <div class="text-center sm:text-left">
+      <div class="text-center">
         <HeaderMain>
           {i18n("Verify the trustworthiness of any website", lang)}
         </HeaderMain>
@@ -66,7 +66,7 @@ const lang = getLangFromPath(Astro.url.pathname);
               <Image
                 src={value.icon()}
                 alt={key}
-                class="h-6 w-6 object-contain"
+                class="size-6 object-contain"
                 decoding="async"
                 loading="eager"
               />

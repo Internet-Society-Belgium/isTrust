@@ -17,7 +17,7 @@ export function TermDNSSEC(props: { lang: string }) {
               props.lang,
             )}
             target="_blank"
-            class="group mt-0.5 flex w-fit items-center gap-0.75 text-xs leading-4 text-muted"
+            class="group mt-0.5 flex w-fit items-center gap-0.75 text-xs text-muted"
           >
             <span class="underline-offset-2 group-hover:underline">
               {i18n("Learn more", props.lang)}
