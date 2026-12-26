@@ -1,4 +1,5 @@
 ---
+import Container from "@/components/container.astro";
 import Footer from "./footer.astro";
 import Header from "./header.astro";
 import LayoutMinimal from "./minimal.astro";
@@ -6,9 +7,9 @@ import LayoutMinimal from "./minimal.astro";
 
 <LayoutMinimal>
   <header class="bg-background/75 border-border sticky top-0 z-100 border-b backdrop-blur">
-    <div class="mx-auto max-w-4xl">
+    <Container>
       <Header />
-    </div>
+    </Container>
   </header>
 
   <main>
@@ -16,8 +17,8 @@ import LayoutMinimal from "./minimal.astro";
   </main>
 
   <footer class="border-border border-t">
-    <div class="mx-auto max-w-4xl">
+    <Container>
       <Footer />
-    </div>
+    </Container>
   </footer>
 </LayoutMinimal>

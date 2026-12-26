@@ -4,6 +4,7 @@ import isocFondationImage from "@/assets/logo/isoc-foundation.svg";
 import { App } from "@/components/app";
 import ButtonGet from "@/components/button/get.astro";
 import Button from "@/components/button/index.astro";
+import Container from "@/components/container.astro";
 import HeaderMain from "@/components/header/main.astro";
 import { stores } from "@/data/stores";
 import { getLangFromPath } from "@/i18n";
@@ -17,7 +18,7 @@ const lang = getLangFromPath(Astro.url.pathname);
   <div class="absolute inset-0 -z-2 bg-[radial-gradient(var(--color-neutral-300)_1px,transparent_1px)] bg-size-[20px_20px]"></div>
 
   <div class="absolute inset-0 -z-1 flex items-center justify-center bg-white mask-[radial-gradient(ellipse_at_center,transparent_20%,#000_80%)]"></div>
-  <div class="mx-auto max-w-4xl px-6 pt-12 pb-6">
+  <Container class="px-6 pt-12 pb-6">
     <div>
       <div class="mx-auto mb-6 w-fit bg-white">
         <a
@@ -163,11 +164,11 @@ const lang = getLangFromPath(Astro.url.pathname);
         <App client:load lang={lang} />
       </div>
     </div>
-  </div>
+  </Container>
 </div>
 
 <div class="bg-white p-6">
-  <div class="mx-auto max-w-4xl">
+  <Container>
     <h2 class="text-center text-lg font-semibold text-pretty">
       {i18n("Supported by", lang)}
     </h2>
@@ -202,5 +203,5 @@ const lang = getLangFromPath(Astro.url.pathname);
           />
         </Button> -->
     </div>
-  </div>
+  </Container>
 </div>

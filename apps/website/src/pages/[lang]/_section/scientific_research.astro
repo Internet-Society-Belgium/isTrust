@@ -5,7 +5,9 @@ import rmaImage from "@/assets/academic/rma.png";
 import uclouvainImage from "@/assets/academic/uclouvain.png";
 import ulbImage from "@/assets/academic/ulb.png";
 import unamurImage from "@/assets/academic/unamur.png";
+import ButtonDocument from "@/components/button/document.astro";
 import Button from "@/components/button/index.astro";
+import Container from "@/components/container.astro";
 import { getLangFromPath } from "@/i18n";
 import i18n from "@istrust/i18n";
 import { Image } from "astro:assets";
@@ -13,7 +15,7 @@ import { Image } from "astro:assets";
 const lang = getLangFromPath(Astro.url.pathname);
 ---
 
-<div class="mx-auto flex max-w-4xl flex-wrap items-center p-6">
+<Container class="flex flex-wrap items-center p-6">
   <div class="flex-1/2">
     <h2 class="text-4xl font-bold tracking-tight">
       {i18n("Scientific research", lang)}
@@ -26,13 +28,9 @@ const lang = getLangFromPath(Astro.url.pathname);
     </p>
 
     <div class="mt-3">
-      <a
-        href="/Empower users to identify phishing websites.pdf"
-        target="_blank"
-        class="ring-accented bg-elevated hover:bg-accented/75 rounded-md px-3 py-2 text-sm font-medium text-nowrap ring ring-inset"
-      >
+      <ButtonDocument href="/Empower users to identify phishing websites.pdf">
         {i18n("View document", lang)}
-      </a>
+      </ButtonDocument>
     </div>
   </div>
 
@@ -82,4 +80,4 @@ const lang = getLangFromPath(Astro.url.pathname);
       </Button>
     </div>
   </div>
-</div>
+</Container>

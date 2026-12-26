@@ -1,5 +1,6 @@
 ---
 import ButtonStore from "@/components/button/store.astro";
+import Container from "@/components/container.astro";
 import HeaderSection from "@/components/header/section.astro";
 import { stores } from "@/data/stores";
 import { getLangFromPath } from "@/i18n";
@@ -9,7 +10,7 @@ import { Image } from "astro:assets";
 const lang = getLangFromPath(Astro.url.pathname);
 ---
 
-<div class="mx-auto max-w-4xl p-6">
+<Container class="p-6">
   <HeaderSection header={i18n("Platform", lang)}>
     {i18n("Get the extension", lang)}
   </HeaderSection>
@@ -36,4 +37,4 @@ const lang = getLangFromPath(Astro.url.pathname);
       </ButtonStore>
     ))}
   </div>
-</div>
+</Container>
