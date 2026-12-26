@@ -1,12 +1,10 @@
 /* global AbortController, clearTimeout */
 import { createSignal, JSX, onCleanup, onMount } from "solid-js";
 import { TAB_STOP } from "../focus";
-import { scroll_at, thumb_of, wheel_dx, wheel_unit } from "./slider";
+import { LINE_PX, scroll_at, thumb_of, wheel_dx, wheel_unit } from "./slider";
 
 // The slider hides this long after the last scroll, as an overlay scrollbar.
 const HIDE_MS = 1000;
-// An arrow key scrolls by this: the same step in every browser.
-const ARROW_PX = 40;
 
 // Clips a line of text at either end and fades the clipped side. Clipped text
 // scrolls as any scrolled box does (a swipe, a sideways wheel or Shift and the
@@ -86,7 +84,7 @@ export function Overflow(props: { from?: "end"; children: JSX.Element }) {
     if (!clipped()) return;
     if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
     scroller.scrollBy({
-      left: event.key === "ArrowRight" ? ARROW_PX : -ARROW_PX,
+      left: event.key === "ArrowRight" ? LINE_PX : -LINE_PX,
     });
     event.preventDefault();
   };
