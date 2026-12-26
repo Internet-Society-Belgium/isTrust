@@ -77,7 +77,7 @@ export function Overflow(props: { from?: "end"; children: JSX.Element }) {
         data-testid="overflow"
         // Firefox and Chrome make a scrolled box a Tab stop by themselves.
         tabIndex={tabStop() !== undefined ? -1 : scrollable() ? 0 : undefined}
-        class="[scrollbar-width:none] overflow-x-auto overflow-y-hidden overscroll-x-contain text-nowrap [&::-webkit-scrollbar]:hidden"
+        class="scrollbar-hidden overflow-x-auto overflow-y-hidden overscroll-x-contain text-nowrap"
       >
         <div ref={content} class="w-max">
           {props.children}

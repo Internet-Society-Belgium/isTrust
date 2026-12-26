@@ -14,9 +14,9 @@ const lang = getLangFromPath(Astro.url.pathname);
 ---
 
 <div class="relative">
-  <div class="absolute inset-0 -z-2 [background-image:radial-gradient(#d4d4d4_1px,transparent_1px)] [background-size:20px_20px]"></div>
+  <div class="absolute inset-0 -z-2 bg-[radial-gradient(var(--color-neutral-300)_1px,transparent_1px)] bg-size-[20px_20px]"></div>
 
-  <div class="absolute inset-0 -z-1 flex items-center justify-center bg-white [mask-image:radial-gradient(ellipse_at_center,transparent_20%,#000_80%)]"></div>
+  <div class="absolute inset-0 -z-1 flex items-center justify-center bg-white mask-[radial-gradient(ellipse_at_center,transparent_20%,#000_80%)]"></div>
   <div class="mx-auto max-w-4xl px-6 pt-12 pb-6">
     <div>
       <div class="mx-auto mb-6 w-fit bg-white">
