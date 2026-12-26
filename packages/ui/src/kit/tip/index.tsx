@@ -53,7 +53,7 @@ export function Tip(
 ) {
   // Read once: no tip changes its kind.
   // eslint-disable-next-line solid/reactivity
-  let state = initial(props.kind, props.disabled === true);
+  let state = initial(props.kind);
   const [open, setOpen] = createSignal<boolean>(false);
   const id = createUniqueId();
 

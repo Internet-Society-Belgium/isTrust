@@ -78,7 +78,9 @@ export function create_overlays() {
     // none; past one it isn't for (a tip out of view), the nearest parent it
     // is for. It keeps that overlay's parents open, and closes the rest (a
     // tip a hover opened elsewhere).
-    escape(focused: unknown) {
+    // True when an overlay took it: the page and the browser don't get it
+    // (an extension's popup closes on an Escape the page leaves).
+    escape(focused: unknown): boolean {
       const at = open.findLast((overlay) => overlay.contains(focused));
       const escapable = (overlay: OverlayOptions) =>
         overlay.escapable?.() ?? true;
@@ -107,6 +109,7 @@ export function create_overlays() {
         open.filter((overlay) => !kept.includes(overlay)),
         "escape",
       );
+      return target !== undefined;
     },
 
     // A press closes every overlay it is not in, nor in one nested in it.
@@ -130,7 +133,8 @@ export function open_overlay(overlay: OverlayOptions): OverlayHandle {
     document.addEventListener(
       "keydown",
       (event) => {
-        if (event.key === "Escape") page.escape(document.activeElement);
+        if (event.key === "Escape" && page.escape(document.activeElement))
+          event.preventDefault();
       },
       { capture: true },
     );

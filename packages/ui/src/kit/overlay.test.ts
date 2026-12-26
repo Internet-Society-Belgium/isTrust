@@ -32,7 +32,7 @@ const popover_with_tip = (tip_escapable = true) => {
 describe("overlays", () => {
   it("Escape closes a tip in the focused popover, not the popover", () => {
     const { closed, page } = popover_with_tip();
-    page.escape("content");
+    expect(page.escape("content")).toBe(true);
     expect(closed).toEqual(["tip"]);
   });
 
@@ -64,6 +64,14 @@ describe("overlays", () => {
     tip.remove();
     page.escape("page");
     expect(closed).toEqual(["tip", "popover"]);
+  });
+
+  it("Escape with only a tip out of view open is the page's", () => {
+    const closed: string[] = [];
+    const page = create_overlays();
+    page.open(overlay(closed, "tip", "word", ["tip"], false));
+    expect(page.escape("page")).toBe(false);
+    expect(closed).toEqual(["tip"]);
   });
 
   it("a press on a tip in a popover keeps both open", () => {
