@@ -16,6 +16,8 @@ export type OverlayOptions = {
   close(reason: "escape" | "outside"): void;
   // Escape is its own now. A tip scrolled out of view lets it through.
   escapable?(): boolean;
+  // A tip: opening it closes any other tip but its parents.
+  tip?: boolean;
 };
 
 export type OverlayHandle = {
@@ -52,18 +54,35 @@ export function create_overlays() {
         (other === overlay || ancestors(other).includes(overlay)),
     );
 
-  // Innermost first, skipping any an earlier close took with it.
+  // Innermost first, skipping any an earlier close took with it. Out of the
+  // stack at once: its own `remove` may come later.
   const close_all = (
     overlays: OverlayOptions[],
     reason: "escape" | "outside",
   ) => {
-    for (const overlay of overlays.reverse())
-      if (open.includes(overlay)) overlay.close(reason);
+    for (const overlay of overlays.reverse()) {
+      const at = open.indexOf(overlay);
+      if (at === -1) continue;
+      open.splice(at, 1);
+      overlay.close(reason);
+    }
   };
 
   return {
     open(overlay: OverlayOptions): OverlayHandle {
       open.push(overlay);
+      if (overlay.tip === true) {
+        const parents = ancestors(overlay);
+        close_all(
+          open.filter(
+            (other) =>
+              other.tip === true &&
+              other !== overlay &&
+              !parents.includes(other),
+          ),
+          "outside",
+        );
+      }
       return {
         holds: (node) => holds(overlay, node),
         remove: () => {

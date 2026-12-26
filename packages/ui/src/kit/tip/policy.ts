@@ -15,8 +15,8 @@ export type TipState = {
   // What it wraps is off (a disabled button): it doesn't open.
   disabled: boolean;
   open: boolean;
-  // A hover opened it: a click on what it wraps keeps it open, and the pointer
-  // leaving closes it even with the keyboard's focus on it.
+  // A hover opened it: the pointer leaving closes it even with the keyboard's
+  // focus on it. A click or a tap opened it: the pointer leaving keeps it.
   opened_by: "hover" | "keyboard" | "press" | undefined;
   // A press on the tip is on its way: Safari and Firefox on macOS don't focus
   // a clicked link, so the focus leaves for nowhere before the click lands.
@@ -103,17 +103,15 @@ const hide_in = (state: TipState, ms: number): Step => ({
   effects: [{ type: "wait", ms, then: { type: "timeout", action: "hide" } }],
 });
 
-// The keyboard opened it, and its focus is still on what it wraps or in the
-// tip: a pointer passing by doesn't hide it.
-const held_by_keyboard = (state: TipState, held: boolean) =>
-  state.opened_by !== "hover" && held;
+// A pointer passing by doesn't hide it: a click or a tap opened it, or the
+// keyboard did and its focus is still on what it wraps or in the tip.
+const stays = (state: TipState, held: boolean) =>
+  state.opened_by === "press" || (state.opened_by === "keyboard" && held);
 
-// Opens the tip, or closes a toggletip a click, a tap or the keyboard opened.
-// One a hover opened stays.
+// Opens the tip, or closes one a click, a tap or the keyboard opened. One a
+// hover opened stays, now opened by the click.
 const toggle = (state: TipState, by: "keyboard" | "press"): Step =>
-  state.kind === "toggletip" && state.open && state.opened_by !== "hover"
-    ? hide(state)
-    : show(state, by);
+  state.open && state.opened_by !== "hover" ? hide(state) : show(state, by);
 
 export function step(state: TipState, event: TipEvent): Step {
   switch (event.type) {
@@ -135,7 +133,7 @@ export function step(state: TipState, event: TipEvent): Step {
     case "hover_leave":
       // Before its hover's wait was over.
       if (!state.open) return hide(state);
-      if (held_by_keyboard(state, event.held)) return { state, effects: [] };
+      if (stays(state, event.held)) return { state, effects: [] };
       return {
         state: { ...state, aiming: true },
         effects: [
@@ -153,7 +151,7 @@ export function step(state: TipState, event: TipEvent): Step {
       return { state: next, effects };
     }
     case "tip_leave":
-      return held_by_keyboard(state, event.held)
+      return stays(state, event.held)
         ? { state, effects: [] }
         : hide_in(state, LEAVE_MS);
     case "tip_press":

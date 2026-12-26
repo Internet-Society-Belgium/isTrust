@@ -9,7 +9,7 @@ import {
 } from "solid-js";
 import { Portal } from "solid-js/web";
 import { TAB_STOP } from "../focus";
-import { DIALOG, open_overlay } from "../overlay";
+import { DIALOG, open_overlay, OverlayHandle } from "../overlay";
 import { in_view, place_tip } from "./place";
 import { initial, step, TipEffect, TipEvent } from "./policy";
 import { on_the_way_to } from "./triangle";
@@ -17,8 +17,9 @@ import { on_the_way_to } from "./triangle";
 // A short text about what it wraps, the same with a mouse, a keyboard or a
 // finger. Closed, it opens on a hover, on keyboard focus, or on a tap (or a
 // screen reader's activation). Open, it stays until the pointer leaves both it
-// and what it wraps (unless the keyboard's focus is on them), Escape, a press
-// elsewhere, the focus leaving both, or a second click on a toggletip.
+// and what it wraps (unless a click or a tap opened it, or the keyboard's focus
+// is on them), Escape, a press elsewhere, the focus leaving both, a second
+// click, or another tip opening.
 // The pointer can move onto it. A list of things to click goes in a `Popover`.
 // When it opens and closes is `policy.ts`; this turns the page's events into
 // the policy's, and does what the policy says.
@@ -145,8 +146,16 @@ export function Tip(
     trigger.matches(":focus-visible") ||
     tip.querySelector(":focus-visible") !== null;
 
+  // While it is open: the overlay holds a tip nested in it too.
+  let overlay: OverlayHandle | undefined;
+
   const on_focus_out = (event: FocusEvent) => {
-    dispatch({ type: "focus_out", to_inside: inside(event.relatedTarget) });
+    dispatch({
+      type: "focus_out",
+      to_inside:
+        inside(event.relatedTarget) ||
+        overlay?.holds(event.relatedTarget) === true,
+    });
   };
 
   // A tap, a click, a screen reader's activation.
@@ -175,9 +184,10 @@ export function Tip(
   // resizes). A press on the tip ends wherever it is released.
   createEffect(() => {
     if (!open()) return;
-    const overlay = open_overlay({
+    const opened = open_overlay({
       anchor: trigger,
       contains: inside,
+      tip: true,
       escapable: () => tip.style.visibility !== "hidden",
       close: (reason) => {
         dispatch(
@@ -190,6 +200,7 @@ export function Tip(
         );
       },
     });
+    overlay = opened;
     const listening = new AbortController();
     const { signal } = listening;
     const released = () => {
@@ -206,7 +217,8 @@ export function Tip(
     onCleanup(() => {
       // Closed, or gone while open.
       document.removeEventListener("pointermove", on_the_way);
-      overlay.remove();
+      opened.remove();
+      overlay = undefined;
       listening.abort();
     });
   });

@@ -104,10 +104,24 @@ describe("tip policy", () => {
     expect(run(hovered(), { type: "click", selecting: false }).open).toBe(true);
   });
 
-  it("a second click keeps a label open", () => {
+  it("a second click closes a label too", () => {
     expect(
       run(clicked("label"), { type: "click", selecting: false }).open,
-    ).toBe(true);
+    ).toBe(false);
+  });
+
+  it("the pointer leaving keeps a tip a click opened, or a hover then a click", () => {
+    for (const state of [
+      clicked(),
+      run(hovered(), { type: "click", selecting: false }),
+    ]) {
+      expect(step(state, { type: "hover_leave", held: false }).effects).toEqual(
+        [],
+      );
+      expect(step(state, { type: "tip_leave", held: false }).effects).toEqual(
+        [],
+      );
+    }
   });
 
   it("a click doesn't open a control, nor does the end of a selection", () => {
