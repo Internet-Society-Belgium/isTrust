@@ -23,7 +23,7 @@ const lang = getLangFromPath(Astro.url.pathname);
   <div class="relative">
     <select
       onchange="window.location.pathname = this.options[this.selectedIndex].value"
-      class="bg-elevated/50 border-border hover:bg-elevated hover:border-accented pointer-events-auto w-full appearance-none rounded-md border py-1 pr-5 pl-2 text-sm transition-colors"
+      class="pointer-events-auto w-full appearance-none rounded-md border border-border bg-elevated/50 py-1 pr-5 pl-2 text-sm transition-colors hover:border-accented hover:bg-elevated"
     >
       {langs.sort().map((l) => (
         <option
