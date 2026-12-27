@@ -10,10 +10,15 @@
     "generate:types": {
       "inputs": [
         "$TURBO_DEFAULT$",
-        "$TURBO_ROOT$/apps/*/src/**",
-        "$TURBO_ROOT$/apps/*/scripts/**",
-        "$TURBO_ROOT$/packages/lookup/src/**",
-        "$TURBO_ROOT$/packages/ui/src/**"
+        "$TURBO_ROOT$/apps/**/scripts/*.js",
+        "$TURBO_ROOT$/apps/*/src/**/*.ts",
+        "$TURBO_ROOT$/apps/*/src/**/*.tsx",
+        "$TURBO_ROOT$/apps/website/src/**/*.astro",
+        "$TURBO_ROOT$/packages/lookup/**/*.ts",
+        "$TURBO_ROOT$/packages/ui/src/**/*.ts",
+        "$TURBO_ROOT$/packages/ui/**/*.tsx",
+        "!$TURBO_ROOT$/**/node_modules/**",
+        "!$TURBO_ROOT$/packages/*/dist/**"
       ],
       "outputs": ["src/types.ts"]
     },

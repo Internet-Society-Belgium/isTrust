@@ -2,23 +2,23 @@
   "extends": ["//"],
   "tasks": {
     "build": {
-      "dependsOn": ["generate"]
+      "dependsOn": ["generate:wxt"]
     },
     "bundle": {
-      "dependsOn": ["generate"]
+      "dependsOn": ["generate:wxt"]
     },
     "check-types": {
-      "dependsOn": ["generate"]
+      "dependsOn": ["generate:wxt"]
     },
     "dev": {
-      "dependsOn": ["@istrust/i18n#build"]
+      "dependsOn": ["generate:wxt"]
     },
-    "generate": {
+    "generate:wxt": {
       "dependsOn": ["^build"],
       "outputs": [".wxt/**", "public/_locales/**"]
     },
     "lint": {
-      "dependsOn": ["generate"]
+      "dependsOn": ["generate:wxt"]
     }
   }
 }
