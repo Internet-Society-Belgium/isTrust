@@ -1,5 +1,17 @@
 import i18n from "@istrust/i18n";
 
+// A day, as in "1 Feb 2026": when a CA verified an owner, the date the rules
+// compare with the registration. `day` is a day (YYYY-MM-DD), not an instant,
+// so it is shown in UTC: in the user's time zone it could fall a day earlier.
+export function day_text(lang: string, day: string) {
+  return new Date(day).toLocaleDateString(lang, {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    timeZone: "UTC",
+  });
+}
+
 export function pastPeriod(lang: string, date: string, now: Date) {
   const then = new Date(date);
 

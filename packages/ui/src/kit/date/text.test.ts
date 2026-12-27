@@ -1,6 +1,6 @@
 import i18n from "@istrust/i18n";
-import { describe, expect, test } from "vitest";
-import { frequency, pastPeriod } from "./text";
+import { afterEach, describe, expect, test, vi } from "vitest";
+import { day_text, frequency, pastPeriod } from "./text";
 
 const now = new Date(2026, 5, 15, 12);
 
@@ -115,4 +115,18 @@ describe("frequency", () => {
       i18n("less than 1 day a year", "en"),
     );
   });
+});
+
+describe("day_text", () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
+  test.each(["UTC", "America/Los_Angeles", "Asia/Tokyo"])(
+    "shows the same day in %s",
+    (zone) => {
+      vi.stubEnv("TZ", zone);
+      expect(day_text("en", "2024-05-01")).toBe("May 1, 2024");
+    },
+  );
 });

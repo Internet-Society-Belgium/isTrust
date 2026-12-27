@@ -52,7 +52,7 @@ export const test = base.extend<Options & Fixtures>({
         await use(undefined);
         return;
       }
-      const scenario = variants[variant](load_scenario(scenario_domain));
+      const scenario = await variants[variant](load_scenario(scenario_domain));
       await context.clock.setFixedTime(new Date(scenario.recorded_at));
       await seed_random(context);
       const network = await replay_network(context, scenario);

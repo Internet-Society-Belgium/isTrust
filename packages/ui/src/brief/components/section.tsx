@@ -1,7 +1,15 @@
 import type * as lookup from "@istrust/lookup";
+import * as rules from "@istrust/rules";
 import { createMemo, For, Show, useContext } from "solid-js";
 import { Dynamic } from "solid-js/web";
-import { item_state, Slot, type CheckState } from "../../async";
+import {
+  item_state,
+  Slot,
+  verification_state,
+  VerificationMark,
+  VerificationNotice,
+  type CheckState,
+} from "../../async";
 import { EnvContext, EvidenceRow, EvidenceSource } from "../../evidence";
 import { Issue, IssueGetLink, IssueNote } from "../../kit/issue";
 import { List } from "../../kit/list";
@@ -101,6 +109,7 @@ function ItemView(props: {
   const env = useContext(EnvContext);
   const title = () => props.item.title(env.lang);
   const state = createMemo(() => item_state(props.checks));
+  const owner = () => props.item.shows.subject === "owner";
 
   return (
     <div
@@ -127,10 +136,17 @@ function ItemView(props: {
         <List
           each={props.findings}
           suffix={(finding) => (
-            <EvidenceSource
-              finding={finding()}
-              note={props.item.sourceNote?.(env.lang)}
-            />
+            <Show
+              when={owner()}
+              fallback={
+                <EvidenceSource
+                  finding={finding()}
+                  note={props.item.sourceNote?.(env.lang)}
+                />
+              }
+            >
+              <OwnerSource finding={finding()} checks={props.checks} />
+            </Show>
           )}
         >
           {(finding, index) => (
@@ -150,5 +166,36 @@ function ItemView(props: {
         </List>
       </Slot>
     </div>
+  );
+}
+
+// The sources of a value about the owner, opened by how far it is verified
+// for the current owner: verified by a source, verified by a CA before the
+// domain's registration, or, from the checks that could verify it, still being
+// checked, only declared, or not checked because the check failed. A CA's
+// verification waits for the registration date it is compared with
+// (ADR-0002).
+function OwnerSource(props: {
+  finding: lookup.Finding<unknown, lookup.OwnerSource>;
+  checks: CheckState[];
+}) {
+  const env = useContext(EnvContext);
+  const ctx = createMemo(() => env.context());
+  const state = () =>
+    verification_state(rules.standing(props.finding, ctx()), props.checks);
+
+  return (
+    <EvidenceSource
+      finding={props.finding}
+      trigger={<VerificationMark state={state()} lang={env.lang} />}
+      heading={
+        <VerificationNotice
+          state={state()}
+          lang={env.lang}
+          base={env.base}
+          undated={rules.uncompared(props.finding, ctx())}
+        />
+      }
+    />
   );
 }

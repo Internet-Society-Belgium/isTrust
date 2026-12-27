@@ -226,6 +226,61 @@ export function IconInfo() {
   );
 }
 
+// The info icon with a filled dot in its corner: a notice waits inside.
+export function IconInfoNotice() {
+  return (
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      width="1em"
+      height="1em"
+      viewBox="0 0 24 24"
+      data-copyright="Icon from Lucide by Lucide Contributors - https://github.com/lucide-icons/lucide/blob/main/LICENSE"
+    >
+      <g
+        fill="none"
+        stroke="currentColor"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        stroke-width="2"
+      >
+        <path d="M14.5 2.3A10 10 0 1 0 21.7 9.5" />
+        <path d="M12 16v-4m0-4h.01" />
+      </g>
+      <circle cx="19.5" cy="4.5" r="3.5" fill="currentColor" />
+    </svg>
+  );
+}
+
+// A filled badge with a check: the only filled icon of a row, so a verified
+// value stands out without colour.
+export function IconBadgeCheck() {
+  return (
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      width="1em"
+      height="1em"
+      viewBox="0 0 24 24"
+      data-copyright="Icon from Lucide by Lucide Contributors - https://github.com/lucide-icons/lucide/blob/main/LICENSE"
+    >
+      <path
+        fill="currentColor"
+        stroke="currentColor"
+        stroke-linejoin="round"
+        stroke-width="2"
+        d="M3.85 8.62a4 4 0 0 1 4.78-4.77a4 4 0 0 1 6.74 0a4 4 0 0 1 4.78 4.78a4 4 0 0 1 0 6.74a4 4 0 0 1-4.77 4.78a4 4 0 0 1-6.75 0a4 4 0 0 1-4.78-4.77a4 4 0 0 1 0-6.76"
+      />
+      <path
+        fill="none"
+        stroke="var(--color-background)"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        stroke-width="2.5"
+        d="m9 12l2 2l4-4"
+      />
+    </svg>
+  );
+}
+
 export function IconCornerDownRight() {
   return (
     <svg

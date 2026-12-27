@@ -1,11 +1,18 @@
 import i18n from "@istrust/i18n";
 import { ErrorBoundary, JSX, Match, Show, Switch } from "solid-js";
+import { IconBadgeCheck, IconInfo, IconInfoNotice } from "../kit/icon";
 import { Issue } from "../kit/issue";
 import { after_mount } from "../kit/motion";
 import { Spinner } from "../kit/spinner";
-import { ItemState } from "./state";
+import { ItemState, VerificationState } from "./state";
 
-export { item_state, type CheckState, type ItemState } from "./state";
+export {
+  item_state,
+  verification_state,
+  type CheckState,
+  type ItemState,
+  type VerificationState,
+} from "./state";
 
 // The `data-state` markers (idle, loading, error, empty, ready, unavailable)
 // are hooks for the E2E tests in tests/e2e-chrome: they don't
@@ -126,5 +133,98 @@ export function Slot(props: {
         </Match>
       </Switch>
     </ErrorBoundary>
+  );
+}
+
+// What a value's verification state says, in the user's language.
+function verification_title(state: VerificationState, lang: string) {
+  switch (state.status) {
+    case "checking":
+      return i18n("Checking verification", lang);
+    case "verified":
+      return i18n("Verified", lang);
+    case "outdated":
+      return i18n("Verified before the current registration", lang);
+    case "declared":
+      return i18n("Declared, not verified", lang);
+    case "failed":
+      return i18n("Verification could not be checked", lang);
+  }
+}
+
+// The icon at the end of a value about the owner, which opens its sources: a
+// spinner while it is being checked, a filled badge once verified, the info
+// icon when only declared or verified for a previous owner, and the info
+// icon with a dot when it could not be checked (a notice waits inside). Grey:
+// colour is kept for indicators. All the same size, so the row doesn't move
+// when one replaces another.
+export function VerificationMark(props: {
+  state: VerificationState;
+  lang: string;
+}) {
+  const status = () => props.state.status;
+  return (
+    <span
+      class="inline-flex size-4 items-center justify-center"
+      title={verification_title(props.state, props.lang)}
+      data-state={
+        status() === "checking"
+          ? "loading"
+          : status() === "failed"
+            ? "error"
+            : undefined
+      }
+    >
+      <Switch>
+        <Match when={status() === "checking"}>
+          <Spinner />
+        </Match>
+        <Match when={status() === "verified"}>
+          <IconBadgeCheck />
+        </Match>
+        <Match when={status() === "failed"}>
+          <IconInfoNotice />
+        </Match>
+        <Match when={status() === "declared" || status() === "outdated"}>
+          <IconInfo />
+        </Match>
+      </Switch>
+    </span>
+  );
+}
+
+// The heading of a value's sources: how far it is verified, and when the check
+// failed, the link to report it. `undated`: a CA verified it, but with no
+// registration date, the certificate's date was not compared.
+export function VerificationNotice(props: {
+  state: VerificationState;
+  lang: string;
+  base?: string;
+  undated?: boolean;
+}) {
+  const failure = () =>
+    props.state.status === "failed" ? props.state : undefined;
+  return (
+    <div class="mb-1">
+      <p class="font-medium">{verification_title(props.state, props.lang)}</p>
+      <Show when={props.undated === true}>
+        <p class="text-muted">
+          {i18n(
+            "Registration date unknown: certificate not compared",
+            props.lang,
+          )}
+        </p>
+      </Show>
+      <Show when={failure()}>
+        {(failure) => (
+          <Issue
+            base={props.base}
+            lang={props.lang}
+            error={failure().error}
+            check={failure().check}
+          />
+        )}
+      </Show>
+    </div>
   );
 }
