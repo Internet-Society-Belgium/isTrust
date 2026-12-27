@@ -11,7 +11,7 @@
     "build": "tsup",
     "check-types": "tsc --noEmit",
     "clean": "rm -rf .turbo dist node_modules",
-    "dev": "npm run generate:types && tsup --watch",
+    "dev": "tsup --watch",
     "format": "prettier --write \"*.{js,ts,json}\" && prettier ./src --write",
     "format:check": "prettier --check \"*.{js,ts,json}\" && prettier ./src --check",
     "generate:types": "node ./scripts/generate_types.js",

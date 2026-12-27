@@ -11,7 +11,7 @@
       "dependsOn": ["generate:wxt"]
     },
     "dev": {
-      "dependsOn": ["generate:wxt"]
+      "dependsOn": ["@istrust/i18n#build"]
     },
     "generate:wxt": {
       "dependsOn": ["^build"],
