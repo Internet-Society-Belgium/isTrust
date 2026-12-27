@@ -3,12 +3,12 @@
   "version": "4.5.3",
   "type": "module",
   "scripts": {
-    "build:chrome": "npm run generate:locales && wxt build --browser chrome --mv3",
+    "build": "wxt build --browser chrome --mv3",
     "bundle": "npm run bundle:chrome && npm run bundle:edge && npm run bundle:firefox",
-    "bundle:chrome": "npm run generate:locales && wxt zip --browser chrome --mv3",
-    "bundle:edge": "npm run generate:locales && wxt zip --browser edge --mv3",
-    "bundle:firefox": "npm run generate:locales && wxt zip --browser firefox --mv2",
-    "check-types": "npm run generate:locales && wxt prepare && tsc --noEmit",
+    "bundle:chrome": "wxt zip --browser chrome --mv3",
+    "bundle:edge": "wxt zip --browser edge --mv3",
+    "bundle:firefox": "wxt zip --browser firefox --mv2",
+    "check-types": "tsc --noEmit",
     "clean": "rm -rf .turbo .wxt dist node_modules",
     "dev": "npm run dev:chrome",
     "dev:chrome": "npm run generate:locales && wxt --browser chrome",
@@ -17,9 +17,10 @@
     "format": "prettier --write \"*.{js,ts,json}\" && prettier ./src --write",
     "format:check": "prettier --check \"*.{js,ts,json}\" && prettier ./src --check",
     "generate:locales": "node ./scripts/generate_locales.js",
-    "generate:xcode:ios": "wxt build --browser safari-ios --mv2 && node ./scripts/generate_xcode.js ios",
-    "generate:xcode:macos": "wxt build --browser safari-macos --mv2 && node ./scripts/generate_xcode.js macos",
-    "lint": "npm run generate:locales && wxt prepare && eslint src --max-warnings 0"
+    "generate:wxt": "npm run generate:locales && wxt prepare",
+    "generate:xcode:ios": "npm run generate:locales && wxt build --browser safari-ios --mv2 && node ./scripts/generate_xcode.js ios",
+    "generate:xcode:macos": "npm run generate:locales && wxt build --browser safari-macos --mv2 && node ./scripts/generate_xcode.js macos",
+    "lint": "eslint src --max-warnings 0"
   },
   "dependencies": {
     "@istrust/i18n": "*",

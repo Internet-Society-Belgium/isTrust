@@ -1,11 +1,35 @@
 {
   "extends": ["//"],
   "tasks": {
+    "build": {
+      "dependsOn": ["generate:types"]
+    },
     "check-types": {
-      "dependsOn": ["build"]
+      "dependsOn": ["generate:types"]
+    },
+    "dev": {
+      "dependsOn": ["generate:types"]
+    },
+    "generate:types": {
+      "inputs": [
+        "package.json",
+        "scripts/**",
+        "$TURBO_ROOT$/apps/**/scripts/*.js",
+        "$TURBO_ROOT$/apps/*/src/**/*.ts",
+        "$TURBO_ROOT$/apps/*/src/**/*.tsx",
+        "$TURBO_ROOT$/apps/website/src/**/*.astro",
+        "$TURBO_ROOT$/packages/lookup/**/*.ts",
+        "$TURBO_ROOT$/packages/ui/src/**/*.ts",
+        "$TURBO_ROOT$/packages/ui/**/*.tsx",
+        "!$TURBO_ROOT$/**/node_modules/**",
+        "!$TURBO_ROOT$/packages/*/dist/**",
+        "!$TURBO_ROOT$/**/*.test.ts",
+        "!$TURBO_ROOT$/**/*.d.ts"
+      ],
+      "outputs": ["src/types.ts"]
     },
     "lint": {
-      "dependsOn": ["build"]
+      "dependsOn": ["generate:types"]
     }
   }
 }

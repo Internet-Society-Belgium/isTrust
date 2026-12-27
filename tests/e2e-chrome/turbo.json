@@ -9,28 +9,16 @@
     },
     "record": {
       "cache": false,
-      "dependsOn": [
-        "@istrust/i18n#build",
-        "website#build",
-        "webextension#build:chrome"
-      ]
+      "dependsOn": ["^build"]
     },
     "test:e2e": {
-      "dependsOn": [
-        "@istrust/i18n#build",
-        "website#build",
-        "webextension#build:chrome"
-      ],
+      "dependsOn": ["^build"],
       "outputs": ["playwright-report/**", "test-results/**"],
       "passThroughEnv": ["CI", "PLAYWRIGHT_BROWSERS_PATH"]
     },
     "test:e2e:live": {
       "cache": false,
-      "dependsOn": [
-        "@istrust/i18n#build",
-        "website#build",
-        "webextension#build:chrome"
-      ],
+      "dependsOn": ["^build"],
       "passThroughEnv": ["CI", "PLAYWRIGHT_BROWSERS_PATH"]
     }
   }
