@@ -85,7 +85,7 @@ function ItemView(props: {
       style={{ "grid-row": String(props.row) }}
     >
       {/* Above a cover's mask (z-1), so it still shows what is behind it. */}
-      <Tip content={title()} kind="label" class="relative z-2">
+      <Tip content={title()} class="relative z-2">
         <Dynamic component={props.item.Icon} finding={props.findings.at(0)} />
       </Tip>
       {/* `state` may not import `evidence` (ADR-0007): `Slot` takes the env as props. */}

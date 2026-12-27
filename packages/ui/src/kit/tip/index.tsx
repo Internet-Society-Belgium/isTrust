@@ -8,7 +8,6 @@ import {
   JSX,
   onCleanup,
   onMount,
-  untrack,
 } from "solid-js";
 import { initial, step, TipEffect, TipEvent } from "./policy";
 import { on_the_way_to } from "./triangle";
@@ -16,24 +15,15 @@ import { on_the_way_to } from "./triangle";
 const MARGIN = 8;
 const GAP = 6;
 
-export function Tip(
-  props: {
-    content: JSX.Element;
-    disabled?: boolean;
-    class?: string;
-    children: JSX.Element;
-  } &
-    // label: an icon's name; toggletip: what a word means; control: a button's name.
-    (
-      | {
-          kind: "label";
-          focusable?: boolean;
-        }
-      | { kind: "toggletip" | "control" }
-    ),
-) {
-  // No tip changes its kind.
-  let state = untrack(() => initial(props.kind));
+export function Tip(props: {
+  content: JSX.Element;
+  disabled?: boolean;
+  class?: string;
+  // An icon's tip only: a word is always a Tab stop.
+  focusable?: boolean;
+  children: JSX.Element;
+}) {
+  let state = initial();
   const [open, setOpen] = createSignal<boolean>(false);
   const id = createUniqueId();
 
@@ -133,37 +123,36 @@ export function Tip(
         trigger.contains(selection.anchorNode),
     });
   };
-  // iOS Safari sends a tap's click only to an element that listens.
-  onMount(() => {
-    trigger.addEventListener("click", on_click);
-  });
 
   createEffect(() => {
     dispatch({ type: "disabled", value: props.disabled === true });
   });
 
+  // Once mounted: the page renders on the server first.
   onMount(() => {
     onCleanup(() => {
       clearTimeout(timer);
       document.removeEventListener("pointermove", on_the_way);
     });
+    // A control names itself, and its click runs it.
+    if (trigger.querySelector("a, button") !== null) {
+      tip.setAttribute("role", "tooltip");
+      return;
+    }
+    // iOS Safari sends a tap's click only to an element that listens.
+    trigger.addEventListener("click", on_click);
+    if (trigger.textContent.trim() !== "") {
+      // A word's tip may hold a link: it is no `tooltip`.
+      trigger.tabIndex = 0;
+      trigger.setAttribute("aria-describedby", id);
+      return;
+    }
+    // The tip names an icon.
+    tip.setAttribute("role", "tooltip");
+    trigger.setAttribute("role", "img");
+    trigger.setAttribute("aria-labelledby", id);
+    if (props.focusable === true) trigger.tabIndex = 0;
   });
-
-  const roles = (): JSX.HTMLAttributes<HTMLSpanElement> => {
-    if (props.kind === "label")
-      return {
-        role: "img",
-        "aria-labelledby": id,
-        tabIndex: props.focusable === true ? 0 : undefined,
-      };
-    if (props.kind === "control") return {};
-    return {
-      tabIndex: 0,
-      role: "button",
-      "aria-describedby": id,
-      "aria-expanded": open(),
-    };
-  };
 
   // `span`s: a tip may sit in a sentence, even inside a `p`.
   return (
@@ -172,7 +161,6 @@ export function Tip(
         ref={trigger}
         data-testid="tip-trigger"
         class={props.class}
-        {...roles()}
         onPointerEnter={(event) => {
           if (event.pointerType !== "touch") dispatch({ type: "hover_enter" });
         }}
@@ -183,16 +171,6 @@ export function Tip(
         }}
         onFocusIn={on_focus_in}
         onFocusOut={on_focus_out}
-        onKeyDown={(event) => {
-          if (event.target !== trigger) return;
-          if (
-            props.kind === "toggletip" &&
-            (event.key === "Enter" || event.key === " ")
-          ) {
-            event.preventDefault();
-            dispatch({ type: "activate_key" });
-          }
-        }}
       >
         {props.children}
       </span>
@@ -200,8 +178,6 @@ export function Tip(
       <span
         ref={tip}
         id={id}
-        // A toggletip may hold a link: it is no `tooltip`.
-        role={props.kind === "toggletip" ? undefined : "tooltip"}
         popover="manual"
         data-testid="tip"
         style={{ "max-width": max_width(17, MARGIN) }}

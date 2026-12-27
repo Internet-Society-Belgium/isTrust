@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* One font on every system, so text measures and wraps the same. */
+@import "@fontsource-variable/inter";
+
 /* https://tailwindcss.com/docs/colors  */
 @theme {
   --color-foreground: var(--color-slate-900);

@@ -4,7 +4,7 @@ import { by_kind, link_label, split_sources } from "./group";
 
 const CA = {
   organization: "CA",
-  links: [],
+  links: [] as lookup.Link[],
   verification: "legitimacy" as const,
 };
 const REGISTRY = { organization: "Registry", links: [] };
@@ -15,6 +15,33 @@ test("the sources `verified` accepts come apart from the others", () => {
   expect(split_sources([REGISTRY, CA, REGISTRAR], verified)).toStrictEqual({
     verified: [CA],
     others: [REGISTRY, REGISTRAR],
+  });
+});
+
+test("one organization shows once, with every link, verified if any is", () => {
+  const link = (href: string) => ({ href, kind: "record" as const });
+  const today = { ...CA, links: [link("https://ca.example/1")] };
+  const older = { ...CA, links: [link("https://ca.example/2")] };
+  const again = {
+    ...CA,
+    organization: "ca",
+    links: [link("https://ca.example/1")],
+  };
+  const verified = (source: lookup.Source) => source === today;
+  expect(
+    split_sources<lookup.Source>([older, today, again, REGISTRY], verified),
+  ).toStrictEqual({
+    verified: [{ ...CA, links: [link("https://ca.example/1")] }],
+    others: [REGISTRY],
+  });
+  expect(split_sources([older, again])).toStrictEqual({
+    verified: [],
+    others: [
+      {
+        ...CA,
+        links: [link("https://ca.example/2"), link("https://ca.example/1")],
+      },
+    ],
   });
 });
 

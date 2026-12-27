@@ -4,10 +4,7 @@ export const AIM_MS = 400;
 // The browser's `interest-delay-end`.
 export const LEAVE_MS = 250;
 
-export type TipKind = "label" | "toggletip" | "control";
-
 export type TipState = {
-  kind: TipKind;
   disabled: boolean;
   open: boolean;
   opened_by: "hover" | "keyboard" | "press" | undefined;
@@ -27,7 +24,6 @@ export type TipEvent =
   // Safari and Firefox on macOS don't focus a clicked link: focus leaves before the click.
   | { type: "focus_out"; to_inside: boolean; pressing: boolean }
   | { type: "click"; selecting: boolean }
-  | { type: "activate_key" }
   | { type: "escape"; focus_in_tip: boolean }
   | { type: "disabled"; value: boolean }
   | { type: "timeout"; action: "show" | "hide" };
@@ -40,8 +36,7 @@ export type TipEffect =
 
 type Step = { state: TipState; effects: TipEffect[] };
 
-export const initial = (kind: TipKind): TipState => ({
-  kind,
+export const initial = (): TipState => ({
   disabled: false,
   open: false,
   opened_by: undefined,
@@ -78,9 +73,6 @@ const hide_in = (state: TipState, ms: number): Step => ({
 
 const stays = (state: TipState, held: boolean) =>
   state.opened_by === "press" || (state.opened_by === "keyboard" && held);
-
-const toggle = (state: TipState, by: "keyboard" | "press"): Step =>
-  state.open && state.opened_by !== "hover" ? hide(state) : show(state, by);
 
 export function step(state: TipState, event: TipEvent): Step {
   switch (event.type) {
@@ -130,11 +122,9 @@ export function step(state: TipState, event: TipEvent): Step {
         ? hide(state)
         : { state, effects: [] };
     case "click":
-      if (event.selecting || state.kind === "control")
-        return { state, effects: [] };
-      return toggle(state, "press");
-    case "activate_key":
-      return toggle(state, "keyboard");
+      // No tip toggles: a shown one goes by the pointer, the focus, Escape or a press elsewhere.
+      if (event.selecting || state.open) return { state, effects: [] };
+      return show(state, "press");
     case "escape": {
       const hidden = hide(state);
       if (event.focus_in_tip) hidden.effects.push({ type: "focus_trigger" });

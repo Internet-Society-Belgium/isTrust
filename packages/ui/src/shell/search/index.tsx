@@ -122,12 +122,7 @@ function BarButton(props: {
   children: JSX.Element;
 }) {
   return (
-    <Tip
-      content={props.label}
-      kind="control"
-      disabled={props.disabled}
-      class="flex flex-none"
-    >
+    <Tip content={props.label} disabled={props.disabled} class="flex flex-none">
       <button
         aria-label={props.label}
         type={props.type ?? "button"}

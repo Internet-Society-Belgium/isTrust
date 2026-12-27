@@ -1,7 +1,6 @@
 import { createOverlay } from "@/kit/dom/overlay";
 import { max_width } from "@/kit/dom/place";
 import { Slider } from "@/kit/slider";
-import { Tip } from "@/kit/tip";
 import {
   createEffect,
   createSignal,
@@ -15,6 +14,8 @@ const ARROW_WIDTH = 16;
 const ARROW_HEIGHT = 8;
 const ARROW_INSET = 10;
 const BUTTON_GAP = 1;
+// Over the panel's ring, so no line crosses the arrow's base.
+const ARROW_OVERLAP = 1;
 // 15rem less its padding.
 const MAX_HEIGHT = 236;
 
@@ -39,7 +40,7 @@ export function Popover(props: {
     area: () => content,
     placement: {
       margin: MARGIN,
-      gap: ARROW_HEIGHT + BUTTON_GAP,
+      gap: ARROW_HEIGHT - ARROW_OVERLAP + BUTTON_GAP,
       centre: "window",
       arrow: { width: ARROW_WIDTH, inset: ARROW_INSET },
     },
@@ -63,27 +64,26 @@ export function Popover(props: {
     if (at === undefined) return;
     content.style.maxHeight = `${at.height.toString()}px`;
     arrow.style.left = `${(at.arrow - at.x).toString()}px`;
-    arrow.style.top = at.below ? `-${ARROW_HEIGHT.toString()}px` : "100%";
+    arrow.style.top = at.below
+      ? `-${(ARROW_HEIGHT - ARROW_OVERLAP).toString()}px`
+      : `calc(100% - ${ARROW_OVERLAP.toString()}px)`;
     arrow.style.transform = `rotate(${at.below ? "180" : "0"}deg)`;
     panel.style.opacity = "1";
   });
 
   return (
     <>
-      {/* No tip over its own open popover. */}
-      <Tip content={props.label} kind="control" disabled={open()} class="flex">
-        <button
-          ref={trigger}
-          onClick={() => setOpen(!open())}
-          aria-label={props.label}
-          aria-haspopup="dialog"
-          aria-expanded={open()}
-          aria-controls={open() ? id : undefined}
-          class={`${props.triggerClass !== undefined ? props.triggerClass : ""} rounded-full p-1 transition-colors`}
-        >
-          {props.trigger}
-        </button>
-      </Tip>
+      <button
+        ref={trigger}
+        onClick={() => setOpen(!open())}
+        aria-label={props.label}
+        aria-haspopup="dialog"
+        aria-expanded={open()}
+        aria-controls={open() ? id : undefined}
+        class={`${props.triggerClass !== undefined ? props.triggerClass : ""} flex rounded-full p-1 transition-colors`}
+      >
+        {props.trigger}
+      </button>
 
       {/* Right after the button, so Tab goes into it; the page's overlays close it (`manual`). */}
       <div

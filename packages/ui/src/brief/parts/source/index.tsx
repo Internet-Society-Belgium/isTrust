@@ -110,7 +110,7 @@ function SourceGroup(props: {
                     {(link) => {
                       const kind = () => KINDS[link.kind].name(props.lang);
                       return (
-                        <Tip content={kind()} kind="control" class="flex">
+                        <Tip content={kind()} class="flex">
                           <a
                             href={link.href}
                             target="_blank"

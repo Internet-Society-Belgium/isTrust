@@ -95,11 +95,7 @@ export function EvidenceRow(props: {
               </div>
             }
           >
-            <Tip
-              content={text()}
-              kind="toggletip"
-              class={`block cursor-help ${colour() ?? ""}`}
-            >
+            <Tip content={text()} class={`block cursor-help ${colour() ?? ""}`}>
               {props.children}
             </Tip>
           </Show>

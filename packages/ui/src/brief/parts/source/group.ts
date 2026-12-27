@@ -1,11 +1,35 @@
 import type * as lookup from "@istrust/lookup";
 
+const name = (source: lookup.Source) => source.organization.toLowerCase();
+
+// Lookup keeps a source apart per day it issued: shown, it is one row with every link.
+function merged<S extends lookup.Source>(sources: S[]): S[] {
+  const by_name = new Map<string, S>();
+  for (const source of sources) {
+    const seen = by_name.get(name(source));
+    if (seen === undefined) {
+      by_name.set(name(source), { ...source, links: [...source.links] });
+      continue;
+    }
+    if (seen.country === undefined && source.country !== undefined)
+      seen.country = source.country;
+    for (const link of source.links)
+      if (!seen.links.some((other) => other.href === link.href))
+        seen.links.push(link);
+  }
+  return [...by_name.values()];
+}
+
+// A source both verified and not shows once, as verified.
 export function split_sources<S extends lookup.Source>(
   sources: S[],
   verified?: (source: S) => boolean,
 ) {
-  const accepted = sources.filter((source) => verified?.(source) === true);
-  const others = sources.filter((source) => !accepted.includes(source));
+  const accepted = merged(
+    sources.filter((source) => verified?.(source) === true),
+  );
+  const names = new Set(accepted.map(name));
+  const others = merged(sources.filter((source) => !names.has(name(source))));
   return { verified: accepted, others };
 }
 

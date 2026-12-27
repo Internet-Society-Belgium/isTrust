@@ -8,18 +8,17 @@ const ARROW_STEP_PX = 40;
 const shown_tip = (page: Page) =>
   page.getByTestId("tip").filter({ visible: true });
 
-const dnssec_word = (page: Page) =>
-  page
-    .getByTestId("dnssec")
-    .getByRole("button", { name: "DNSSEC", exact: true });
+// A term is a Tab stop named by its text.
+const term = (page: Page, item: string, text: string | RegExp) =>
+  page.getByTestId(item).getByTestId("tip-trigger").filter({ hasText: text });
+
+const dnssec_word = (page: Page) => term(page, "dnssec", /^DNSSEC$/);
 
 const sources_of = (page: Page, item: string) =>
   page.getByTestId(item).getByRole("button", { name: i18n("Sources", "en") });
 
 const owner_word = (page: Page) =>
-  page
-    .getByTestId("organization")
-    .getByRole("button", { name: /^Internet Society/ });
+  term(page, "organization", /^Internet Society/);
 
 const box_of = async (locator: Locator) => {
   const box = await locator.boundingBox();
@@ -169,15 +168,19 @@ test("shows one link over rows that failed the same way", async ({ page }) => {
 
 test("explains a row's icon on hover, and to screen readers", async ({
   page,
+  fake_clock,
 }) => {
+  await fake_clock();
   await page.goto(`/en/#${domain}`);
   await wait_for_results(page);
   const tip = shown_tip(page);
   const icon = page.getByTestId("registration").getByRole("img").first();
 
   await icon.hover();
+  await page.clock.runFor(1_000);
   await expect(tip).toHaveText(i18n("Registration", "en"));
   await page.mouse.move(0, 0);
+  await page.clock.runFor(1_000);
   await expect(tip).toBeHidden();
 
   await expect(icon).not.toHaveAttribute("tabindex");
@@ -186,7 +189,9 @@ test("explains a row's icon on hover, and to screen readers", async ({
 
 test("explains DNSSEC in a tip that keeps its link in reach", async ({
   page,
+  fake_clock,
 }) => {
+  await fake_clock();
   await page.goto(`/en/#${domain}`);
   await wait_for_results(page);
   const word = dnssec_word(page);
@@ -197,6 +202,7 @@ test("explains DNSSEC in a tip that keeps its link in reach", async ({
   );
 
   await word.hover();
+  await page.clock.runFor(1_000);
   await expect(tip).toContainText(text);
   const link = tip.getByRole("link", {
     name: i18n("Learn more", "en"),
@@ -213,6 +219,7 @@ test("explains DNSSEC in a tip that keeps its link in reach", async ({
   await expect(link).toBeVisible();
 
   await page.mouse.move(0, 0, { steps: 5 });
+  await page.clock.runFor(1_000);
   await expect(tip).toBeHidden();
 });
 
@@ -227,25 +234,25 @@ test("Tab goes from DNSSEC into its tip's link, and on past it", async ({
 
   await word.focus();
   await expect(tip).toBeVisible();
-  await expect(word).toHaveRole("button");
+  await expect(word).toHaveAttribute("tabindex", "0");
   await page.keyboard.press("Tab");
   await expect(link).toBeFocused();
 
   await page.keyboard.press("Escape");
   await expect(tip).toBeHidden();
   await expect(word).toBeFocused();
-  await page.keyboard.press("Enter");
-  await expect(tip).toBeVisible();
-  await page.keyboard.press("Enter");
-  await expect(tip).toBeHidden();
-  await page.keyboard.press("Enter");
+  await page.keyboard.press("Shift+Tab");
+  await page.keyboard.press("Tab");
+  await expect(word).toBeFocused();
   await expect(tip).toBeVisible();
   await page.keyboard.press("Tab");
   await expect(link).toBeFocused();
 
   await page.keyboard.press("Tab");
-  await expect(tip).toHaveText(i18n("Sources", "en"));
-  await expect(word).not.toBeFocused();
+  await expect(tip).toBeHidden();
+  await expect(page.locator(":focus")).toHaveAccessibleName(
+    i18n("Sources", "en"),
+  );
   await expect(page.getByTestId("tip").locator(":focus")).toHaveCount(0);
 });
 
@@ -275,7 +282,7 @@ test("Enter on the DNSSEC tip's link follows it", async ({ page }) => {
   await expect(link).toBeVisible();
 });
 
-test("a click opens and closes the DNSSEC tip, unless a hover opened it", async ({
+test("a click shows the DNSSEC tip and never hides it", async ({
   page,
   fake_clock,
 }) => {
@@ -287,20 +294,21 @@ test("a click opens and closes the DNSSEC tip, unless a hover opened it", async 
 
   await word.click();
   await expect(tip).toBeVisible();
-  await expect(word).toHaveAttribute("aria-expanded", "true");
-  await word.click();
-  await expect(tip).toBeHidden();
-  await expect(word).toHaveAttribute("aria-expanded", "false");
-
-  await page.mouse.move(0, 0);
-  await word.hover();
-  await page.clock.runFor(1_000);
-  await expect(tip).toBeVisible();
   await word.click();
   await expect(tip).toBeVisible();
   await page.mouse.move(0, 0, { steps: 5 });
   await page.clock.runFor(1_000);
   await expect(tip).toBeVisible();
+  await page.mouse.click(2, 2);
+  await expect(tip).toBeHidden();
+
+  await word.hover();
+  await page.clock.runFor(1_000);
+  await expect(tip).toBeVisible();
+  await word.click();
+  await page.mouse.move(0, 0, { steps: 5 });
+  await page.clock.runFor(1_000);
+  await expect(tip).toBeHidden();
 });
 
 test("a tip the keyboard opened stays while the mouse passes", async ({
@@ -331,7 +339,7 @@ test("a tip the keyboard opened stays while the mouse passes", async ({
 test.describe("on a touch screen", () => {
   test.use({ hasTouch: true });
 
-  test("a tapped tip stays until a tap elsewhere, or on it again", async ({
+  test("a tapped tip stays until a tap elsewhere", async ({
     page,
     fake_clock,
   }) => {
@@ -352,7 +360,7 @@ test.describe("on a touch screen", () => {
     await icon.tap();
     await expect(tip).toBeVisible();
     await icon.tap();
-    await expect(tip).toBeHidden();
+    await expect(tip).toBeVisible();
   });
 });
 
@@ -372,27 +380,30 @@ test("names the search buttons in their tips, none while disabled", async ({
   await expect(tip).toBeHidden();
 
   await page.getByRole("button", { name: i18n("Refresh", "en") }).hover();
+  await page.clock.runFor(1_000);
   await expect(tip).toHaveText(i18n("Refresh", "en"));
 });
 
-test("names the Sources button in its tip, gone once it opens", async ({
+test("names the Sources button for screen readers, with no tip", async ({
   page,
+  fake_clock,
 }) => {
+  await fake_clock();
   await page.goto(`/en/#${domain}`);
   await wait_for_results(page);
   const sources = sources_of(page, "registration");
 
   await sources.hover();
-  await expect(shown_tip(page)).toHaveText(i18n("Sources", "en"));
-
-  await sources.click();
-  await expect(page.getByRole("dialog")).toBeVisible();
+  await page.clock.runFor(1_000);
+  await expect(sources).toHaveAccessibleName(i18n("Sources", "en"));
   await expect(shown_tip(page)).toBeHidden();
 });
 
 test("names each source link by its kind and address, its tip by its kind", async ({
   page,
+  fake_clock,
 }) => {
+  await fake_clock();
   await page.goto(`/en/#${domain}`);
   await wait_for_results(page);
   const name = `${i18n("Website", "en")} · gandi.net`;
@@ -402,6 +413,7 @@ test("names each source link by its kind and address, its tip by its kind", asyn
 
   await expect(link).toHaveAttribute("href", "https://www.gandi.net/");
   await link.hover();
+  await page.clock.runFor(1_000);
   await expect(shown_tip(page)).toHaveText(i18n("Website", "en"));
 
   await shown_tip(page).click();
@@ -436,7 +448,7 @@ test.describe("a clipped name with a tip", () => {
     await expect(word).not.toBeFocused();
   });
 
-  test("Enter closes its tip after a click on the name", async ({ page }) => {
+  test("Escape closes its tip after a click on the name", async ({ page }) => {
     await page.goto(`/en/#${domain}`);
     await wait_for_results(page);
     const word = owner_word(page);
@@ -445,7 +457,7 @@ test.describe("a clipped name with a tip", () => {
     await word.click();
     await expect(tip).toBeVisible();
     await expect(word).toBeFocused();
-    await page.keyboard.press("Enter");
+    await page.keyboard.press("Escape");
     await expect(tip).toBeHidden();
     await page.keyboard.press("Shift+Tab");
     await expect(word).not.toBeFocused();
@@ -458,7 +470,6 @@ test.describe("a clipped name with a tip", () => {
     const line = word.getByTestId("overflow");
     const tip = shown_tip(page);
 
-    // The drag ends in a click too, which is no second click on the word.
     await word.click();
     await expect(tip).toBeVisible();
     const slider = word.getByTestId("slider");
@@ -478,7 +489,8 @@ test.describe("a clipped name with a tip", () => {
 test.describe("a word's tip outside an open popover", () => {
   test.use({ variant: "proxy" });
 
-  test("leaves Escape to the popover", async ({ page }) => {
+  test("leaves Escape to the popover", async ({ page, fake_clock }) => {
+    await fake_clock();
     await page.goto(`/en/#${domain}`);
     await wait_for_results(page);
     const sources = page.getByRole("button", { name: i18n("Sources", "en") });
@@ -489,6 +501,7 @@ test.describe("a word's tip outside an open popover", () => {
 
     const word = owner_word(page);
     await word.hover();
+    await page.clock.runFor(1_000);
     await expect(shown_tip(page)).toBeVisible();
 
     await page.keyboard.press("Escape");

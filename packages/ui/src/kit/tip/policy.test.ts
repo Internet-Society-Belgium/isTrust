@@ -6,39 +6,32 @@ import {
   LEAVE_MS,
   step,
   TipEvent,
-  TipKind,
   TipState,
 } from "./policy";
 
 const run = (state: TipState, ...events: TipEvent[]) =>
   events.reduce((at, event) => step(at, event).state, state);
 
-const hovered = (kind: TipKind = "toggletip") =>
-  run(
-    initial(kind),
-    { type: "hover_enter" },
-    { type: "timeout", action: "show" },
-  );
-const keyboard = (kind: TipKind = "toggletip") =>
-  run(initial(kind), { type: "focus_in", keyboard: true });
-const clicked = (kind: TipKind = "toggletip") =>
-  run(initial(kind), { type: "click", selecting: false });
+const hovered = () =>
+  run(initial(), { type: "hover_enter" }, { type: "timeout", action: "show" });
+const keyboard = () => run(initial(), { type: "focus_in", keyboard: true });
+const clicked = () => run(initial(), { type: "click", selecting: false });
 
 describe("tip policy", () => {
   it("shows after the hover's wait, not before", () => {
-    const { state, effects } = step(initial("label"), { type: "hover_enter" });
+    const { state, effects } = step(initial(), { type: "hover_enter" });
     expect(state.open).toBe(false);
     expect(effects).toEqual([
       { type: "wait", ms: HOVER_MS, then: { type: "timeout", action: "show" } },
     ]);
-    expect(hovered("label").open).toBe(true);
+    expect(hovered().open).toBe(true);
   });
 
   it("a leave before the hover's wait cancels it", () => {
-    const { state, effects } = step(
-      run(initial("label"), { type: "hover_enter" }),
-      { type: "hover_leave", held: false },
-    );
+    const { state, effects } = step(run(initial(), { type: "hover_enter" }), {
+      type: "hover_leave",
+      held: false,
+    });
     expect(state.open).toBe(false);
     expect(effects).toContainEqual({ type: "cancel_wait" });
   });
@@ -95,45 +88,34 @@ describe("tip policy", () => {
     ).toBe(true);
   });
 
-  it("a second click closes a toggletip, unless a hover opened it", () => {
-    expect(run(clicked(), { type: "click", selecting: false }).open).toBe(
-      false,
+  it("a click shows a tip and never hides it", () => {
+    expect(run(clicked(), { type: "click", selecting: false }).open).toBe(true);
+  });
+
+  it("a click leaves a tip a hover opened to the pointer", () => {
+    const state = run(hovered(), { type: "click", selecting: false });
+    expect(state.opened_by).toBe("hover");
+    expect(step(state, { type: "hover_leave", held: false }).state.aiming).toBe(
+      true,
     );
-    expect(run(keyboard(), { type: "activate_key" }).open).toBe(false);
-    expect(run(hovered(), { type: "click", selecting: false }).open).toBe(true);
   });
 
-  it("a second click closes a label too", () => {
-    expect(
-      run(clicked("label"), { type: "click", selecting: false }).open,
-    ).toBe(false);
-  });
-
-  it("the pointer leaving keeps a tip a click opened, or a hover then a click", () => {
-    for (const state of [
-      clicked(),
-      run(hovered(), { type: "click", selecting: false }),
-    ]) {
-      expect(step(state, { type: "hover_leave", held: false }).effects).toEqual(
-        [],
-      );
-      expect(step(state, { type: "tip_leave", held: false }).effects).toEqual(
-        [],
-      );
-    }
-  });
-
-  it("a click doesn't open a control, nor does the end of a selection", () => {
-    expect(clicked("control").open).toBe(false);
-    expect(run(initial("label"), { type: "click", selecting: true }).open).toBe(
-      false,
+  it("the pointer leaving keeps a tip a click opened", () => {
+    const state = clicked();
+    expect(step(state, { type: "hover_leave", held: false }).effects).toEqual(
+      [],
     );
+    expect(step(state, { type: "tip_leave", held: false }).effects).toEqual([]);
+  });
+
+  it("the end of a selection is no click", () => {
+    expect(run(initial(), { type: "click", selecting: true }).open).toBe(false);
   });
 
   it("the focus only opens it from the keyboard", () => {
-    expect(
-      run(initial("label"), { type: "focus_in", keyboard: false }).open,
-    ).toBe(false);
+    expect(run(initial(), { type: "focus_in", keyboard: false }).open).toBe(
+      false,
+    );
   });
 
   it("the focus leaving hides it, unless it went inside or a press is on the tip", () => {
@@ -163,12 +145,12 @@ describe("tip policy", () => {
   });
 
   it("turned off, it hides and doesn't open", () => {
-    const off = run(hovered("control"), { type: "disabled", value: true });
+    const off = run(hovered(), { type: "disabled", value: true });
     expect(off.open).toBe(false);
     expect(run(off, { type: "focus_in", keyboard: true }).open).toBe(false);
     expect(
       run(
-        initial("control"),
+        initial(),
         { type: "disabled", value: true },
         { type: "timeout", action: "show" },
       ).open,
