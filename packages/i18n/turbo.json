@@ -1,11 +1,24 @@
 {
   "extends": ["//"],
   "tasks": {
+    "build": {
+      "dependsOn": ["generate:types"]
+    },
     "check-types": {
-      "dependsOn": ["build"]
+      "dependsOn": ["generate:types"]
+    },
+    "generate:types": {
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/apps/*/src/**",
+        "$TURBO_ROOT$/apps/*/scripts/**",
+        "$TURBO_ROOT$/packages/lookup/src/**",
+        "$TURBO_ROOT$/packages/ui/src/**"
+      ],
+      "outputs": ["src/types.ts"]
     },
     "lint": {
-      "dependsOn": ["build"]
+      "dependsOn": ["generate:types"]
     }
   }
 }

@@ -1,17 +1,20 @@
 {
   "$schema": "https://turbo.build/schema.json",
+  "globalDependencies": ["configs/**"],
   "tasks": {
     "//#format:check:root": {
       "cache": false
     },
     "build": {
+      "dependsOn": ["^build"],
       "outputs": ["dist/**"]
     },
-    "build:chrome": {
-      "outputs": ["dist/chrome-mv3/**"]
+    "bundle": {
+      "dependsOn": ["^build"]
     },
-    "bundle": {},
-    "check-types": {},
+    "check-types": {
+      "dependsOn": ["^build"]
+    },
     "clean": {
       "cache": false
     },
@@ -23,17 +26,22 @@
     "format:check": {
       "dependsOn": ["//#format:check:root"]
     },
-    "lint": {},
+    "lint": {
+      "dependsOn": ["^build"]
+    },
     "record": {
       "cache": false
     },
-    "test": {},
+    "test": {
+      "dependsOn": ["^build"]
+    },
     "test:e2e": {},
     "test:e2e:live": {
       "cache": false
     },
     "test:live": {
-      "cache": false
+      "cache": false,
+      "dependsOn": ["^build"]
     }
   },
   "ui": "tui"

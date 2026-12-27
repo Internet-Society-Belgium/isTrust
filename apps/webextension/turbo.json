@@ -1,37 +1,24 @@
 {
   "extends": ["//"],
   "tasks": {
-    "build:chrome": {
-      "dependsOn": [
-        "@istrust/lookup#build",
-        "@istrust/ui#build",
-        "@istrust/i18n#build"
-      ],
-      "outputs": ["dist/chrome-mv3/**"]
+    "build": {
+      "dependsOn": ["generate"]
     },
     "bundle": {
-      "dependsOn": [
-        "@istrust/lookup#build",
-        "@istrust/ui#build",
-        "@istrust/i18n#build"
-      ]
+      "dependsOn": ["generate"]
     },
     "check-types": {
-      "dependsOn": [
-        "@istrust/lookup#check-types",
-        "@istrust/ui#check-types",
-        "@istrust/i18n#check-types"
-      ]
+      "dependsOn": ["generate"]
     },
     "dev": {
       "dependsOn": ["@istrust/i18n#build"]
     },
+    "generate": {
+      "dependsOn": ["^build"],
+      "outputs": [".wxt/**", "public/_locales/**"]
+    },
     "lint": {
-      "dependsOn": [
-        "@istrust/lookup#lint",
-        "@istrust/ui#lint",
-        "@istrust/i18n#lint"
-      ]
+      "dependsOn": ["generate"]
     }
   }
 }
