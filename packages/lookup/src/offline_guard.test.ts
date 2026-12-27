@@ -1,4 +1,4 @@
-// Checks that the offline guard (`vitest.offline.ts`) is active: if it stopped
+// Checks that the offline guard (`offline_guard.ts`) is active: if it stopped
 // working, a network call in a `*.test.ts` file would pass unnoticed again.
 /// <reference types="node" />
 import dgram from "node:dgram";
@@ -7,11 +7,7 @@ import dns_promises from "node:dns/promises";
 import https from "node:https";
 import net from "node:net";
 import { describe, expect, test } from "vitest";
-// eslint-disable-next-line no-restricted-imports -- the guard sits beside the vitest config, outside src
-import {
-  check_network_attempts,
-  take_network_attempts,
-} from "../vitest.offline";
+import { check_network_attempts, take_network_attempts } from "./offline_guard";
 
 const message = /Network access in an offline test/;
 
@@ -67,7 +63,7 @@ describe("offline guard", () => {
     ]);
   });
 
-  // The hooks in vitest.offline.ts call this before each test, after each
+  // The hooks in offline_guard.ts call this before each test, after each
   // test, and after the file, so an attempt made anywhere fails the run.
   test("reports recorded attempts once, then forgets them", async () => {
     await fetch("https://example.com/").catch(() => undefined);

@@ -19,9 +19,8 @@ const generic = {
   group: ["@istrust/*"],
   message: "kit is generic: its labels come in props (ADR-0007).",
 };
-const restrict = (files, patterns, ignores = []) => ({
+const restrict = (files, patterns) => ({
   files,
-  ignores,
   rules: {
     "no-restricted-imports": [
       "error",
@@ -59,10 +58,6 @@ export default defineConfig([
     ["src/brief/evidence/**"],
     [above("brief/state", "brief/sections", "brief/model", "brief/view")],
   ),
-  restrict(
-    ["src/brief/sections/**"],
-    [above("brief/model", "brief/view")],
-    ["**/*.test.ts"],
-  ),
+  restrict(["src/brief/sections/**"], [above("brief/model", "brief/view")]),
   restrict(["src/brief/model/**"], [above("brief/view")]),
 ]);

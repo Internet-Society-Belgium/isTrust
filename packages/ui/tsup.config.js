@@ -4,8 +4,7 @@ import { existsSync, readdirSync, rmSync } from "node:fs";
 import { solidPlugin } from "esbuild-plugin-solid";
 import { defineConfig } from "tsup";
 
-// Once per run, not per rebuild: both builds write to dist, and the Tailwind CLI
-// writes styles.css only when the styles change.
+// Once per run: both builds share dist, and styles.css comes from the Tailwind CLI.
 for (const entry of existsSync("dist")
   ? readdirSync("dist", { withFileTypes: true })
   : []) {

@@ -95,8 +95,7 @@ export function verification_rank(source: {
   return source.verification ? VERIFICATION_RANK[source.verification] : 0;
 }
 
-// Same CA on different days stays apart: a merge would pass an older
-// verification as current.
+// Kept apart by day: a merge would pass an older verification as current.
 const issued = (source: Source) => (source as OwnerSource).issued;
 
 function improve_sources<S extends Source>(sources: S[], source: S) {

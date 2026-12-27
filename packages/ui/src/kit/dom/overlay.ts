@@ -2,41 +2,39 @@
 import { createEffect, createSignal, onCleanup, type Accessor } from "solid-js";
 import { in_view, place, type Place, type PlaceOptions } from "./place";
 
-export type OverlayOptions = {
-  anchor: unknown;
-  contains(node: unknown): boolean;
-  in_box?(node: unknown): boolean;
+export type OverlayOptions<N = EventTarget> = {
+  anchor: N;
+  contains(node: N | null): boolean;
+  in_box?(node: N | null): boolean;
   close(reason: "escape" | "outside"): void;
   escapable?(): boolean;
   tip?: boolean;
-  area?: unknown;
+  area?: Element;
 };
 
-export type OverlayHandle = {
+export type OverlayHandle<N = EventTarget> = {
   remove(): void;
-  parent(): OverlayOptions | undefined;
+  parent(): OverlayOptions<N> | undefined;
 };
 
-export function create_overlays() {
-  const open: OverlayOptions[] = [];
+export function overlay_stack<N = EventTarget>() {
+  type Overlay = OverlayOptions<N>;
+  const open: Overlay[] = [];
 
-  const parent = (overlay: OverlayOptions) =>
+  const parent = (overlay: Overlay) =>
     open
       .slice(0, open.indexOf(overlay))
       .findLast((other) => other.contains(overlay.anchor));
 
-  const ancestors = (overlay: OverlayOptions) => {
-    const all: OverlayOptions[] = [];
+  const ancestors = (overlay: Overlay) => {
+    const all: Overlay[] = [];
     for (let up = parent(overlay); up !== undefined; up = parent(up))
       all.push(up);
     return all;
   };
 
   // Out of the stack before `close`: the owner's `remove` may come later.
-  const close_all = (
-    overlays: OverlayOptions[],
-    reason: "escape" | "outside",
-  ) => {
+  const close_all = (overlays: Overlay[], reason: "escape" | "outside") => {
     for (const overlay of overlays.reverse()) {
       const at = open.indexOf(overlay);
       if (at === -1) continue;
@@ -46,7 +44,7 @@ export function create_overlays() {
   };
 
   return {
-    open(overlay: OverlayOptions): OverlayHandle {
+    open(overlay: Overlay): OverlayHandle<N> {
       open.push(overlay);
       if (overlay.tip === true) {
         const parents = ancestors(overlay);
@@ -69,14 +67,12 @@ export function create_overlays() {
       };
     },
 
-    // True when an overlay took it: an extension's popup closes on an Escape
-    // the page leaves.
-    escape(focused: unknown): boolean {
+    // True when an overlay took it: an extension's popup closes on any Escape left.
+    escape(focused: N | null): boolean {
       const focused_overlay = open.findLast((overlay) =>
         overlay.contains(focused),
       );
-      const escapable = (overlay: OverlayOptions) =>
-        overlay.escapable?.() ?? true;
+      const escapable = (overlay: Overlay) => overlay.escapable?.() ?? true;
       const in_focused_overlay =
         focused_overlay === undefined
           ? open
@@ -100,13 +96,13 @@ export function create_overlays() {
       return target !== undefined;
     },
 
-    in_overlay(node: unknown, from: (anchor: unknown) => boolean): boolean {
+    in_overlay(node: N | null, from: (anchor: N) => boolean): boolean {
       return open.some(
         (overlay) => from(overlay.anchor) && overlay.in_box?.(node) === true,
       );
     },
 
-    press(down: unknown, up: unknown) {
+    press(down: N | null, up: N | null) {
       close_all(
         open.filter(
           (overlay) => !overlay.contains(down) && !overlay.contains(up),
@@ -117,14 +113,14 @@ export function create_overlays() {
   };
 }
 
-const page = create_overlays();
+const page = overlay_stack();
 let listening = false;
 let down: EventTarget | null = null;
 
 export const pressing_in = (node: Node) =>
   down instanceof Node && node.contains(down);
 
-export const in_overlay = (node: unknown, area: Node) =>
+export const in_overlay = (node: EventTarget | null, area: Node) =>
   page.in_overlay(
     node,
     (anchor) => anchor instanceof Node && area.contains(anchor),
@@ -200,9 +196,7 @@ export function createOverlay(
     });
 
     const place_box = () => {
-      const area = opened.parent()?.area;
-      const within =
-        area instanceof Element ? area.getBoundingClientRect() : undefined;
+      const within = opened.parent()?.area?.getBoundingClientRect();
       const from = trigger.getBoundingClientRect();
       const view = { width: window.innerWidth, height: window.innerHeight };
       if (options.hide_out_of_view === true) {

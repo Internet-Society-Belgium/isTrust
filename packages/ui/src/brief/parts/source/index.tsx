@@ -84,8 +84,7 @@ function SourceGroup(props: {
         </Show>
         <span class="min-w-0 wrap-anywhere">{props.heading}</span>
       </div>
-      {/* Wider apart on touch screens, so the tap areas of two rows' links
-          don't overlap. */}
+      {/* Wider apart on touch screens: two rows' tap areas don't overlap. */}
       <div class="flex flex-col gap-1.5 pointer-coarse:gap-3">
         <For each={props.sources}>
           {(source) => (

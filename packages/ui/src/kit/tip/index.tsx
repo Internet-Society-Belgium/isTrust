@@ -22,8 +22,7 @@ export function Tip(
     class?: string;
     children: JSX.Element;
   } &
-    // label: an icon's name. toggletip: a button that shows what something means.
-    // control: names a button or link; a tap runs it.
+    // label: an icon's name; toggletip: what a word means; control: a button's name.
     (
       | {
           kind: "label";
@@ -135,7 +134,7 @@ export function Tip(
   };
   // iOS Safari sends a tap's click only to an element that listens.
   onMount(() => {
-    if (props.kind !== "control") trigger.addEventListener("click", on_click);
+    trigger.addEventListener("click", on_click);
   });
 
   createEffect(() => {
@@ -173,8 +172,7 @@ export function Tip(
         data-testid="tip-trigger"
         class={props.class}
         {...roles()}
-        // shortcut: a pen that can't hover leaves right after its tap, so its
-        // tip goes after the aim's wait; treat that pen as a finger if it shows.
+        // shortcut: a pen that can't hover leaves after its tap, treat it as a finger if it shows.
         onPointerEnter={(event) => {
           if (event.pointerType !== "touch") dispatch({ type: "hover_enter" });
         }}
@@ -198,11 +196,7 @@ export function Tip(
       >
         {props.children}
       </span>
-      {/* Always there, hidden while closed (a `popover` shows only when open):
-        screen readers read it as the name or the description, and the content
-        is drawn once. Beside what it wraps, not in it: it is no part of its
-        name, and no link in a button. The page's overlays close it, not the
-        browser (`manual`). */}
+      {/* Always in the page, for screen readers; beside the trigger, so no link sits in a button. */}
       <span
         ref={tip}
         id={id}

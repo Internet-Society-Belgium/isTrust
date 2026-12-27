@@ -1,22 +1,15 @@
-// How one check stands for an item: `idle` while there is no domain to check
-// (none asked for, or not a valid one), still running, failed, or done, having
-// found data for the item's key or not. `refreshing` found data and runs again
-// (a reload). A failure names the check, for the bug report.
+// A failure names its check for the bug report; `refreshing` has data and reloads.
 export type CheckState =
   | { status: "idle" | "pending" | "empty" | "found" | "refreshing" }
   | { status: "error"; error: Error; check?: string };
 
-// What an item shows, from the checks that declare its key. A ready item has
-// `more` while some of them are still pending.
+// From the checks that declare the item's key; `more` while some still run.
 export type ItemState =
   | { state: "ready"; more: boolean }
   | { state: "error"; error: Error; check?: string }
   | { state: "idle" | "loading" | "empty" | "unavailable" };
 
-// No check means this app can't find the key (`UnavailableError` says
-// why). Otherwise the first that applies: data (kept while it reloads), still
-// on its way, failed, none found, nothing to check yet. A failure wins over
-// "none found": the failed check might have found something.
+// A failure wins over "none found": the failed check might have found some.
 export function item_state(checks: CheckState[]): ItemState {
   const any = (status: CheckState["status"]) =>
     checks.some((check) => check.status === status);

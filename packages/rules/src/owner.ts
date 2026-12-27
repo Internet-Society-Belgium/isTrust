@@ -45,8 +45,7 @@ export function uncompared(
   return ctx.registered === undefined && finding.sources.some(dated);
 }
 
-// The earliest: a registrar's later date (a transfer) never outdates a
-// verification.
+// The earliest: a later registrar date (a transfer) never outdates a verification.
 export function registration(found: lookup.Findings): Date | undefined {
   const times = found
     .get(lookup.keys.domain.registration)

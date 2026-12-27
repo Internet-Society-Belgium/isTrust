@@ -31,8 +31,7 @@ export interface Item<K extends Key<Finding<unknown>>> {
   }>;
 }
 
-// Checked against its key, then forgotten: items of different types share
-// a section.
+// Checked against its key, then erased: a section holds items of several types.
 export type AnyItem = Item<Key<Finding<unknown>>>;
 
 export const defineItem = <K extends Key<Finding<unknown>>>(item: Item<K>) =>

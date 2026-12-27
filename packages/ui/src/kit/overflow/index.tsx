@@ -4,8 +4,7 @@ import { Slider, type SliderHandle } from "@/kit/slider";
 import { LINE_PX, scrolls } from "@/kit/slider/thumb";
 import { createSignal, JSX, onCleanup, onMount } from "solid-js";
 
-// shortcut: assumes a left-to-right page (`scrollLeft` from 0 up); handle a
-// negative `scrollLeft` once a right-to-left language ships.
+// shortcut: assumes left-to-right (`scrollLeft` from 0 up), handle it once an RTL language ships.
 export function Overflow(props: { from?: "end"; children: JSX.Element }) {
   const [scrollable, setScrollable] = createSignal<boolean>(false);
   const [tabStop, setTabStop] = createSignal<HTMLElement | undefined>();
@@ -18,7 +17,7 @@ export function Overflow(props: { from?: "end"; children: JSX.Element }) {
   const focus_target = () => tabStop() ?? scroller;
   const clipped = () => scrolls(scroller.scrollWidth - scroller.clientWidth);
 
-  // The end of a domain matters most: it shows again on a change.
+  // `from="end"`: the end shows again on every change.
   const on_change = () => {
     if (props.from === "end") slider.scroll_quietly(scroller.scrollWidth);
     setScrollable(clipped());
@@ -34,9 +33,7 @@ export function Overflow(props: { from?: "end"; children: JSX.Element }) {
   };
 
   onMount(() => {
-    // shortcut: finds its host through the DOM, and the slider stops its
-    // click for a Tip it sits in; pass the host in explicitly once a third
-    // kind of host appears.
+    // shortcut: finds its host through the DOM, pass it in once a third kind of host appears.
     const stop = root.parentElement?.closest<HTMLElement>(TAB_STOP);
     setTabStop(stop ?? undefined);
     const listening = new AbortController();
@@ -71,7 +68,7 @@ export function Overflow(props: { from?: "end"; children: JSX.Element }) {
 
   return (
     <div ref={root} class="relative min-w-0">
-      {/* A `div`, not a `p`: it can hold the header's `h1`. */}
+      {/* A `div`, not a `p`: it may hold a heading. */}
       <div
         ref={scroller}
         data-testid="overflow"

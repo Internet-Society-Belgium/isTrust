@@ -15,9 +15,7 @@ import { createMemo, For, Show, useContext } from "solid-js";
 import { Dynamic } from "solid-js/web";
 import { Frame } from "./frame";
 
-// Any section: its items, and over them what keeps them from their data
-// (ADR-0006). Rows next to each other kept by the same error share one cover,
-// a grid item spanning them, so the rows stay in place as checks arrive.
+// Adjacent rows with the same cover share one grid item, so rows stay put (ADR-0006).
 export function SectionView(props: { brief: BriefModel; section: Section }) {
   const env = useContext(EnvContext);
 
@@ -69,8 +67,6 @@ export function SectionView(props: { brief: BriefModel; section: Section }) {
   );
 }
 
-// Any item: the findings of its key, each marked by the item's rules and with
-// its sources, in the state of the checks that declare the key.
 function ItemView(props: {
   item: AnyItem;
   findings: lookup.Finding<unknown>[];
@@ -92,8 +88,7 @@ function ItemView(props: {
       <Tip content={title()} kind="label" class="relative z-2">
         <Dynamic component={props.item.Icon} finding={props.findings.at(0)} />
       </Tip>
-      {/* `async` builds on `kit` only (ADR-0006), so `Slot` takes the env as
-          props, not from `EnvContext`. */}
+      {/* `state` sits below `evidence` (ADR-0007): `Slot` takes the env as props. */}
       <Slot
         app={env.app}
         lang={env.lang}

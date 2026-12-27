@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { create_overlays } from "./overlay";
+import { overlay_stack } from "./overlay";
 
 const overlay = (
   closed: string[],
@@ -9,18 +9,18 @@ const overlay = (
   escapable = true,
 ) => ({
   anchor,
-  contains: (node: unknown) =>
-    node === anchor || nodes.includes(node as string),
+  contains: (node: string | null) =>
+    node === anchor || (node !== null && nodes.includes(node)),
   close: () => {
     closed.push(name);
   },
   escapable: () => escapable,
-  in_box: (node: unknown) => nodes.includes(node as string),
+  in_box: (node: string | null) => node !== null && nodes.includes(node),
 });
 
 const popover_with_tip = (tip_escapable = true) => {
   const closed: string[] = [];
-  const page = create_overlays();
+  const page = overlay_stack<string>();
   const popover = page.open(
     overlay(closed, "popover", "button", ["content", "word", "tip"]),
   );
@@ -67,7 +67,7 @@ describe("overlays", () => {
 
   it("Escape with only a tip out of view open is the page's", () => {
     const closed: string[] = [];
-    const page = create_overlays();
+    const page = overlay_stack<string>();
     page.open(overlay(closed, "tip", "word", ["tip"], false));
     expect(page.escape("page")).toBe(false);
     expect(closed).toEqual(["tip"]);
@@ -94,7 +94,7 @@ describe("overlays", () => {
 
   it("a press on a tip that isn't the popover's closes the popover", () => {
     const closed: string[] = [];
-    const page = create_overlays();
+    const page = overlay_stack<string>();
     page.open(overlay(closed, "popover", "button", ["content"]));
     page.open(overlay(closed, "outside", "row", ["outside tip"]));
     page.press("outside tip", "outside tip");
@@ -103,7 +103,7 @@ describe("overlays", () => {
 
   it("a tip opening closes the other tips, not its parents nor popovers", () => {
     const closed: string[] = [];
-    const page = create_overlays();
+    const page = overlay_stack<string>();
     const tip = (name: string, anchor: string, nodes: string[]) => ({
       ...overlay(closed, name, anchor, nodes),
       tip: true,
@@ -133,7 +133,7 @@ describe("overlays", () => {
 
   it("finds what is in an overlay opened from where it is asked", () => {
     const { page, tip } = popover_with_tip();
-    const in_content = (anchor: unknown) => anchor === "word";
+    const in_content = (anchor: string) => anchor === "word";
     expect(page.in_overlay("tip", in_content)).toBe(true);
     expect(page.in_overlay("word", in_content)).toBe(false);
     tip.remove();

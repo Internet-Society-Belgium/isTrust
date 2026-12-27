@@ -8,8 +8,7 @@ export default defineConfig([
   ...typescriptConfig,
   ...solidConfig,
   {
-    // The apps supply what they can do and lay out the page. The brief
-    // does the rest (ADR-0007).
+    // The app lays out the page around the brief (ADR-0007).
     files: ["src/**/*.{ts,tsx}"],
     rules: {
       "no-restricted-imports": [

@@ -63,16 +63,17 @@ function url_of(input: unknown): string {
 
 globalThis.fetch = (input) => Promise.reject(new OfflineError(url_of(input)));
 
-globalThis.WebSocket = class {
-  constructor(url: string | URL) {
-    throw new OfflineError(url_of(url));
-  }
+globalThis.WebSocket = function (url: string | URL) {
+  throw new OfflineError(url_of(url));
 } as unknown as typeof WebSocket;
 
 // TCP: node:http, node:https, node:tls, node:http2 and undici all open their
 // connection through net.Socket#connect. Local IPC (a path, not a host) stays
 // allowed.
-const original_connect = net.Socket.prototype.connect;
+const original_connect = Reflect.get(net.Socket.prototype, "connect") as (
+  this: net.Socket,
+  ...args: unknown[]
+) => net.Socket;
 net.Socket.prototype.connect = function (
   this: net.Socket,
   ...args: unknown[]
@@ -87,7 +88,7 @@ net.Socket.prototype.connect = function (
   const is_ipc =
     options.path !== undefined ||
     (typeof first === "string" && Number.isNaN(Number(first)));
-  if (is_ipc) return Reflect.apply(original_connect, this, args) as net.Socket;
+  if (is_ipc) return Reflect.apply(original_connect, this, args);
 
   const host =
     options.host ?? (typeof second === "string" ? second : "localhost");
@@ -96,7 +97,7 @@ net.Socket.prototype.connect = function (
     (typeof first === "number" || typeof first === "string"
       ? first
       : undefined);
-  throw new OfflineError(port === undefined ? host : `${host}:${port}`);
+  throw new OfflineError(port === undefined ? host : `${host}:${String(port)}`);
 };
 
 // UDP: raw DNS clients and anything else on node:dgram.

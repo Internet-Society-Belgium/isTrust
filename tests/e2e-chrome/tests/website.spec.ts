@@ -255,8 +255,7 @@ test("Enter on the DNSSEC tip's link follows it", async ({ page }) => {
   await expect(link).toBeVisible();
   await page.keyboard.press("Tab");
   await expect(link).toBeFocused();
-  // The link's click reaches the window: the browser would follow it. Stopped
-  // there, as the page is offline.
+  // Stopped at the window: the page is offline, so the link can't be followed.
   await page.evaluate(() => {
     window.addEventListener("click", (event) => {
       if (!(event.target instanceof Element)) return;

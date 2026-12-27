@@ -258,8 +258,7 @@ const countryCodes = [
   "ZW",
 ];
 
-// A flag's shapes, without the square's <svg> and its round mask: Flag
-// draws one and clips it round.
+// Without the <svg> and its round mask: Flag draws one square and clips it.
 async function shapes(code) {
   // https://github.com/HatScripts/circle-flags
   const url = `https://hatscripts.github.io/circle-flags/flags/${code.toLowerCase()}.svg`;

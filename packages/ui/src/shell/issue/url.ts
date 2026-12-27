@@ -2,7 +2,7 @@ import type { App } from "@/shell/app";
 
 const box = (checked: boolean) => (checked ? "x" : " ");
 
-export function issueBug(errorMessage: string, app: App, check?: string) {
+export function issue_bug(error_message: string, app: App, check?: string) {
   const build = app.name === "extension" ? app.build : undefined;
 
   return `# Scope
@@ -19,13 +19,13 @@ Where did the error happened
 
 
 # Error message
-${errorMessage}
+${error_message}
 ${check === undefined ? "" : `\n# Check\n${check}\n`}`;
 }
 
-export function issueFeature(errorMessage: string) {
+export function issue_feature(error_message: string) {
   return `# Is your feature request related to a problem?
-${errorMessage}
+${error_message}
 
 # Describe the solution you'd like
 A clear and concise description of what you want to happen.
@@ -38,7 +38,7 @@ Add any other context or screenshots about the feature request here.
 `;
 }
 
-export function issueURL(labels: string, body: string) {
+export function issue_url(labels: string, body: string) {
   // https://docs.github.com/en/issues/tracking-your-work-with-issues/using-issues/creating-an-issue#creating-an-issue-from-a-url-query
   return `https://github.com/Internet-Society-Belgium/isTrust/issues/new?labels=${labels}&body=${encodeURIComponent(body)}`;
 }

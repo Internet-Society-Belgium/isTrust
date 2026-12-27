@@ -24,8 +24,7 @@ export type TipEvent =
   | { type: "outside_press" }
   // A tap focuses too, and shows on click.
   | { type: "focus_in"; keyboard: boolean }
-  // Safari and Firefox on macOS don't focus a clicked link: the focus leaves
-  // for nowhere before the click lands.
+  // Safari and Firefox on macOS don't focus a clicked link: focus leaves before the click.
   | { type: "focus_out"; to_inside: boolean; pressing: boolean }
   | { type: "click"; selecting: boolean }
   | { type: "activate_key" }

@@ -79,8 +79,7 @@ interface ExtensionFixtures {
   open_popup: (query?: string) => Promise<Page>;
 }
 
-// Extensions need a persistent context and the new headless mode
-// (`channel: "chromium"`).
+// Extensions need a persistent context and the new headless mode (`channel: "chromium"`).
 export async function launch_extension(): Promise<BrowserContext> {
   return await chromium.launchPersistentContext("", {
     channel: "chromium",
@@ -117,8 +116,7 @@ export const extension_test = test.extend<ExtensionFixtures>({
     await use(new URL(service_worker.url()).host);
   },
 
-  // Playwright can't reach the toolbar popup: it opens in a background tab, so
-  // the tab under test stays active.
+  // The toolbar popup is out of reach: it opens in a background tab, the tested one stays active.
   open_popup: async ({ context, service_worker, extension_id }, use) => {
     await use(async (query?: string) => {
       const url = `chrome-extension://${extension_id}/popup.html`;

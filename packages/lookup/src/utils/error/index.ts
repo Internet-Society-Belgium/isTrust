@@ -4,7 +4,15 @@ export type ErrorType =
   | "FeatureMissingError"
   | "FeatureRequireWebextensionError";
 
-export function user_error(message: string) {
+export type UserMessage =
+  | "Invalid TLD"
+  | "Invalid URL or domain name"
+  | "Invalid domain name"
+  | "IP addresses are not supported"
+  | "Empty URL or domain name"
+  | "No TLD";
+
+export function user_error(message: UserMessage) {
   return custom_error(message, "UserError");
 }
 

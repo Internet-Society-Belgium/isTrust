@@ -84,11 +84,7 @@ export function Popover(props: {
         </button>
       </Tip>
 
-      {/* In the top layer while open; the page's overlays close it, not the
-          browser (`manual`). Always there, so it is in the page when the
-          overlay shows it; its content only while open. Right after the
-          button: Tab goes from it into the content, and on past it. It
-          inherits what it sits in (a rule's colour): it sets its own. */}
+      {/* Right after the button, so Tab goes into it; the page's overlays close it (`manual`). */}
       <div
         ref={box}
         popover="manual"

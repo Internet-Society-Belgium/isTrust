@@ -9,8 +9,7 @@ import { ItemState } from "./state";
 
 export { item_state, type CheckState, type ItemState } from "./state";
 
-// The `data-state` markers are hooks for the E2E tests, set only here
-// (ADR-0006).
+// The E2E tests' `data-state` markers are set only here (ADR-0007).
 
 function Pending() {
   return (
@@ -104,9 +103,7 @@ export function Slot(props: {
           <Quiet state="error">{props.description}</Quiet>
         </Match>
         <Match when={state() === "ready"}>
-          {/* A box of its own, so it fades as one. It takes the row's gap
-              (`gap-[inherit]`), and a spinner for more data sits by the last
-              value, where the next one will appear. */}
+          {/* One box, so it fades as one; more data's spinner sits where it will show. */}
           <div
             data-state="ready"
             class="flex min-w-0 items-end gap-[inherit]"

@@ -138,8 +138,7 @@ export function Slider(props: {
     };
     scroller.addEventListener("pointerup", untouch, { signal });
     scroller.addEventListener("pointercancel", untouch, { signal });
-    // A drag on the slider is no click on what holds the box. On the element:
-    // Solid's delegated listener comes too late to stop it.
+    // On the element: Solid's delegated listener is too late to stop the click.
     slider.addEventListener(
       "click",
       (event) => {
@@ -192,8 +191,7 @@ export function Slider(props: {
         class={fade}
         style={{ opacity: edges().end }}
       />
-      {/* A named group: the thumb darkens while it is dragged, even when the
-          pointer has left the strip. */}
+      {/* A named group: the thumb stays dark while dragged off the strip. */}
       <div
         ref={slider}
         aria-hidden="true"
@@ -202,14 +200,11 @@ export function Slider(props: {
         classList={{
           "opacity-100": shown(),
           "pointer-events-none opacity-0": !shown(),
-          // In the leading under the line's descenders: a click on the text never
-          // lands on it.
+          // Under the descenders: a click on the text never lands on it.
           "inset-x-0 -bottom-0.5 h-1": x,
           "inset-y-3 right-0.5 w-1": !x,
         }}
-        // shortcut: a touch-first device (`pointer: coarse`) lets every input
-        // through, so an iPad's pen or mouse cannot drag the thumb; upgrade if
-        // users ask.
+        // shortcut: on `pointer: coarse` an iPad's pen or mouse can't drag it, upgrade if users ask.
         class="group/slider absolute z-1 touch-none transition-opacity forced-colors:forced-color-adjust-none pointer-coarse:pointer-events-none"
         onPointerDown={(event) => {
           if (event.button !== 0) return;
@@ -245,8 +240,7 @@ export function Slider(props: {
           scroll_to(position() + by);
         }}
       >
-        {/* The track, and the thumb, 2px thick: under a line, in its leading,
-          under the descenders, so it covers no text. */}
+        {/* 2px, in the line's leading under the descenders: it covers no text. */}
         <div
           classList={{
             "inset-x-0 bottom-0.5 h-0.5": x,

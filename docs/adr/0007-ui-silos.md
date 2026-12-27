@@ -1,17 +1,17 @@
 # The UI package is three silos: kit, shell and brief
 
-ADR-0006 split `packages/ui` into five layers. Two of them, `async/` and `evidence/`, served only the brief, and `components/` mixed the pieces the apps lay out (`Header`, `Footer`, `SearchBar`, `Issue`) with those only the brief draws (`Banner`, `Source`, `Term`, the date text). The top level showed five layers where the apps see two things: the brief, and the page around it. `packages/ui/src` now has three folders, and each only imports the folders below it:
+ADR-0006 split `packages/ui` into four layers. Two of them, `async/` and `evidence/`, served only the brief, and `kit/` mixed generic primitives with isTrust's pieces: those the apps lay out (`Header`, `Footer`, `SearchBar`, `Issue`) and those only the brief draws (`Banner`, `Source`, `Term`, the date text). The top level showed four layers where the apps see two things: the brief, and the page around it. `packages/ui/src` now has three folders, and each only imports the folders below it:
 
-| Folder   | Rule                                                                                                     |
-| -------- | -------------------------------------------------------------------------------------------------------- |
-| `kit/`   | Generic primitives such as `Tip` and `Popover`. Plain props, no async, nothing of isTrust (ADR-0006).    |
-| `shell/` | The page around the brief, which the apps lay out: `header`, `footer`, `search`, `issue`, `logo`, `App`. |
-| `brief/` | The brief and everything only it uses. Its `index.tsx` is all the apps can use of it.                    |
+| Folder   | Rule                                                                                                                             |
+| -------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| `kit/`   | Generic primitives such as `Tip` and `Popover`. Plain props, no async, nothing of isTrust: no check, rule, brand or translation. |
+| `shell/` | The page around the brief, which the apps lay out: `header`, `footer`, `search`, `issue`, `logo`, `App`.                         |
+| `brief/` | The brief and everything only it uses. Its `index.tsx` is all the apps can use of it.                                            |
 
 `kit` ← `shell` ← `brief`. Inside `brief`, from the bottom:
 
 - `env.ts`: `BriefEnv` and `unavailable_error`, which the sections and the model both read.
-- `parts/`: what was `components/` and only the brief draws: `banner`, `source`, `term`, `date`.
+- `parts/`: what only the brief draws, out of `kit`: `banner`, `source`, `term`, `date`.
 - `state/`: what was `async/`: the only loading and error states, and the `data-state` markers E2E tests use.
 - `evidence/`: unchanged from ADR-0006, but may not import `state`.
 - `sections/`, then `model/`, then `view/`: unchanged from ADR-0006. `sections` may not import `model`, so `createBrief` reads the sections and not the other way round.
@@ -20,7 +20,7 @@ Everything else in ADR-0006 holds: the evidence table, the sections as data, the
 
 ## Considered Options
 
-- **Keep the five layers.** Rejected: a layer that one feature uses is part of that feature, and a reader can't tell what the apps may use.
+- **Keep the four layers, with isTrust's pieces in a `components/` layer.** Rejected: a layer that one feature uses is part of that feature, and a reader can't tell what the apps may use.
 - **Keep `async/` at the top level for a future feature.** Rejected until a second feature needs it; then it moves up.
 
 ## Consequences

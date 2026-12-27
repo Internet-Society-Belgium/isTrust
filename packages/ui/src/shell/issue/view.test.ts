@@ -1,4 +1,5 @@
 import { describe, expect, test } from "vitest";
+import { unavailable_error } from "./unavailable";
 import { issue_view } from "./view";
 
 const where = { lang: "en", app: { name: "website" } } as const;
@@ -60,11 +61,7 @@ describe("issue_view", () => {
   );
 
   test("what the app lacks: a link when it says where, a note otherwise", () => {
-    const unavailable = (link?: string) =>
-      Object.assign(error("UnavailableError", "Lacks it"), {
-        description: "Lacks it",
-        link,
-      });
+    const unavailable = (link?: string) => unavailable_error("Lacks it", link);
     expect(issue_view(unavailable("#_get"), where)).toEqual({
       kind: "get",
       text: "Lacks it",
