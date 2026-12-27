@@ -1,6 +1,6 @@
 import i18n from "@istrust/i18n";
 import { describe, expect, test } from "vitest";
-import { frequency, pastPeriod } from "./text";
+import { frequency, past_period } from "./text";
 
 const now = new Date(2026, 5, 15, 12);
 
@@ -12,7 +12,7 @@ const MINUTE = 60 * 1000;
 const HOUR = 60 * MINUTE;
 const DAY = 24 * HOUR;
 
-describe("pastPeriod", () => {
+describe("past_period", () => {
   test.each([
     ["now", 0, i18n("now", "en")],
     ["1 minute", MINUTE, i18n("# minute ago", "en", ["1"])],
@@ -22,7 +22,7 @@ describe("pastPeriod", () => {
     ["1 day", DAY, i18n("# day ago", "en", ["1"])],
     ["days", 5 * DAY, i18n("# days ago", "en", ["5"])],
   ])("%s", (_, ms, expected) => {
-    expect(pastPeriod("en", ago(ms), now)).toBe(expected);
+    expect(past_period("en", ago(ms), now)).toBe(expected);
   });
 
   test.each([
@@ -31,12 +31,12 @@ describe("pastPeriod", () => {
     ["1 year", new Date(2025, 5, 1), i18n("# year ago", "en", ["1"])],
     ["years", new Date(2024, 5, 15), i18n("# years ago", "en", ["2"])],
   ])("%s", (_, date, expected) => {
-    expect(pastPeriod("en", date.toISOString(), now)).toBe(expected);
+    expect(past_period("en", date.toISOString(), now)).toBe(expected);
   });
 
   test("30 days ago within the same month", () => {
     expect(
-      pastPeriod(
+      past_period(
         "en",
         new Date(2026, 0, 1, 12).toISOString(),
         new Date(2026, 0, 31, 12),
@@ -45,7 +45,7 @@ describe("pastPeriod", () => {
   });
 
   test("a date in the future reads like the past", () => {
-    expect(pastPeriod("en", ago(-5 * MINUTE), now)).toBe(
+    expect(past_period("en", ago(-5 * MINUTE), now)).toBe(
       i18n("# minutes ago", "en", ["5"]),
     );
   });

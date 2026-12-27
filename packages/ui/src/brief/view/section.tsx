@@ -88,7 +88,7 @@ function ItemView(props: {
       <Tip content={title()} kind="label" class="relative z-2">
         <Dynamic component={props.item.Icon} finding={props.findings.at(0)} />
       </Tip>
-      {/* `state` sits below `evidence` (ADR-0007): `Slot` takes the env as props. */}
+      {/* `state` may not import `evidence` (ADR-0007): `Slot` takes the env as props. */}
       <Slot
         app={env.app}
         lang={env.lang}

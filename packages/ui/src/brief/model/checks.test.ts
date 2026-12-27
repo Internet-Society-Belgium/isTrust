@@ -1,5 +1,8 @@
-import { unavailable_error, type UnavailableError } from "@/brief/env";
 import { requires } from "@/brief/sections/section";
+import {
+  unavailable_error,
+  type UnavailableError,
+} from "@/shell/issue/unavailable";
 import * as lookup from "@istrust/lookup";
 import { expect, test } from "vitest";
 import { checks } from "./checks";

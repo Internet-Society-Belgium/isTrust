@@ -2,8 +2,8 @@
 import fs from "node:fs";
 import path from "node:path";
 
-const dirPath = path.dirname(import.meta.filename);
-const folder = path.join(dirPath, "../src/kit/country/flag");
+const dir = path.dirname(import.meta.filename);
+const folder = path.join(dir, "../src/kit/country/flag");
 
 // https://www.iso.org/obp/ui/#search
 const country_codes = [

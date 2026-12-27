@@ -1,8 +1,8 @@
+import type { BriefEnv } from "@/brief/env";
 import { Banner } from "@/brief/parts/banner";
 import { Source } from "@/brief/parts/source";
 import { after_mount } from "@/kit/motion";
 import { Tip } from "@/kit/tip";
-import type { App } from "@/shell/app";
 import * as lookup from "@istrust/lookup";
 import * as rules from "@istrust/rules";
 import { createContext, For, Index, JSX, Show, useContext } from "solid-js";
@@ -17,9 +17,7 @@ const TEXT: Partial<Record<rules.RuleCategory, string>> = {
 
 export type { RowRuleId };
 
-export interface EvidenceEnv {
-  lang: string;
-  app: App;
+export interface EvidenceEnv extends Pick<BriefEnv, "lang" | "app"> {
   context: () => rules.Context;
 }
 

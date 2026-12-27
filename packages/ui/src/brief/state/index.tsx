@@ -1,3 +1,4 @@
+import type { BriefEnv } from "@/brief/env";
 import { IconOctagonAlert } from "@/kit/icon";
 import { after_mount } from "@/kit/motion";
 import { Spinner } from "@/kit/spinner";
@@ -7,6 +8,8 @@ import { ErrorBoundary, JSX, Match, Show, Switch } from "solid-js";
 import { ItemState } from "./state";
 
 export { item_state, type CheckState, type ItemState } from "./state";
+
+type SlotEnv = Pick<BriefEnv, "lang" | "app">;
 
 // The E2E tests' `data-state` markers are set only here (ADR-0007).
 
@@ -18,13 +21,32 @@ function Pending() {
   );
 }
 
-const more = (state: ItemState) => state.state === "ready" && state.more;
-
 function Loading(props: { children: JSX.Element }) {
   return (
     <div class="flex items-center gap-0.5">
       <p class="text-muted">{props.children}</p>
       <Pending />
+    </div>
+  );
+}
+
+// One box, so it fades as one; more data's spinner sits where it will show.
+function Ready(props: {
+  state: ItemState;
+  class: string;
+  fade?: boolean;
+  children: JSX.Element;
+}) {
+  return (
+    <div
+      data-state="ready"
+      class={props.class}
+      classList={{ "animate-fade-in": props.fade }}
+    >
+      {props.children}
+      <Show when={props.state.state === "ready" && props.state.more}>
+        <Pending />
+      </Show>
     </div>
   );
 }
@@ -60,7 +82,7 @@ function Quiet(props: {
 }
 
 export function Slot(
-  props: Omit<Where, "check"> & {
+  props: SlotEnv & {
     description: JSX.Element;
     state: ItemState;
     children: JSX.Element;
@@ -100,17 +122,13 @@ export function Slot(
           <Quiet state="error">{props.description}</Quiet>
         </Match>
         <Match when={state() === "ready"}>
-          {/* One box, so it fades as one; more data's spinner sits where it will show. */}
-          <div
-            data-state="ready"
+          <Ready
+            state={props.state}
             class="flex min-w-0 items-end gap-[inherit]"
-            classList={{ "animate-fade-in": arrived() }}
+            fade={arrived()}
           >
             {props.children}
-            <Show when={more(props.state)}>
-              <Pending />
-            </Show>
-          </div>
+          </Ready>
         </Match>
       </Switch>
     </ErrorBoundary>
@@ -118,7 +136,7 @@ export function Slot(
 }
 
 export function DomainSlot(
-  props: Omit<Where, "check"> & { state: ItemState; children: JSX.Element },
+  props: SlotEnv & { state: ItemState; children: JSX.Element },
 ) {
   const state = () => props.state.state;
   const failure = () => {
@@ -167,12 +185,9 @@ export function DomainSlot(
         )}
       </Match>
       <Match when={state() === "ready"}>
-        <div data-state="ready" class="flex min-w-0 items-center gap-0.5">
+        <Ready state={props.state} class="flex min-w-0 items-center gap-0.5">
           {props.children}
-          <Show when={more(props.state)}>
-            <Pending />
-          </Show>
-        </div>
+        </Ready>
       </Match>
     </Switch>
   );

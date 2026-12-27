@@ -2,7 +2,7 @@ import { domain, expect, ready, test, wait_for_results } from "@/fixtures/test";
 import i18n, { translatedLangs } from "@istrust/i18n";
 import type { Locator, Page } from "@playwright/test";
 
-// The arrow keys scroll a clipped line by this much in every browser.
+// The slider's `LINE_PX`: the arrow keys scroll a clipped line by this much in every browser.
 const ARROW_STEP_PX = 40;
 
 const shown_tip = (page: Page) =>
@@ -12,6 +12,9 @@ const dnssec_word = (page: Page) =>
   page
     .getByTestId("dnssec")
     .getByRole("button", { name: "DNSSEC", exact: true });
+
+const sources_of = (page: Page, item: string) =>
+  page.getByTestId(item).getByRole("button", { name: i18n("Sources", "en") });
 
 const owner_word = (page: Page) =>
   page
@@ -377,9 +380,7 @@ test("names the Sources button in its tip, gone once it opens", async ({
 }) => {
   await page.goto(`/en/#${domain}`);
   await wait_for_results(page);
-  const sources = page
-    .getByTestId("registration")
-    .getByRole("button", { name: i18n("Sources", "en") });
+  const sources = sources_of(page, "registration");
 
   await sources.hover();
   await expect(shown_tip(page)).toHaveText(i18n("Sources", "en"));
@@ -397,10 +398,7 @@ test("names each source link by its kind and address, its tip by its kind", asyn
   const name = `${i18n("Website", "en")} · gandi.net`;
   const link = page.getByRole("link", { name });
 
-  await page
-    .getByTestId("registration")
-    .getByRole("button", { name: i18n("Sources", "en") })
-    .click();
+  await sources_of(page, "registration").click();
 
   await expect(link).toHaveAttribute("href", "https://www.gandi.net/");
   await link.hover();
@@ -504,11 +502,7 @@ test("a flag in the Sources popover is a Tab stop that shows its country", async
 }) => {
   await page.goto(`/en/#${domain}`);
   await wait_for_results(page);
-  await page
-    .getByTestId("dnssec")
-    .getByRole("button", { name: i18n("Sources", "en") })
-    .first()
-    .click();
+  await sources_of(page, "dnssec").first().click();
   const flag = page.getByRole("dialog").getByTestId("tip-trigger").first();
   await expect(flag).toHaveAttribute("role", "img");
 
@@ -590,13 +584,11 @@ test.describe("a clipped line's slider", () => {
 test.describe("a popover with less room than it needs", () => {
   test.use({ viewport: { width: 320, height: 100 } });
 
-  test("keeps where it was scrolled to", async ({ page }) => {
+  test("keeps where it was scrolled to", async ({ page, fake_clock }) => {
+    await fake_clock();
     await page.goto(`/en/#${domain}`);
     await wait_for_results(page);
-    const sources = page
-      .getByTestId("dnssec")
-      .getByRole("button", { name: i18n("Sources", "en") })
-      .first();
+    const sources = sources_of(page, "dnssec").first();
     await sources.evaluate((e) => {
       e.scrollIntoView({ block: "center" });
     });
@@ -612,7 +604,7 @@ test.describe("a popover with less room than it needs", () => {
     await expect
       .poll(() => popover.evaluate((e) => e.scrollTop))
       .toBeGreaterThan(0);
-    await page.waitForTimeout(200);
+    await page.clock.runFor(200);
     expect(await popover.evaluate((e) => e.scrollTop)).toBeGreaterThan(0);
   });
 });

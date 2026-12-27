@@ -11,6 +11,8 @@ import { issue_view, type IssueView, type Where } from "./view";
 export { issue_view, type IssueView, type Where } from "./view";
 export type { App } from "@/shell/app";
 
+const in_page = (href: string) => href.startsWith("#");
+
 export function Issue(props: Where & { error: Error }) {
   const view = () => issue_view(props.error, props);
 
@@ -41,7 +43,7 @@ function IssueBody(props: { view: IssueView }) {
             icon={
               <Show when={link().kind === "get"} fallback={<IconGitHub />}>
                 <Show
-                  when={link().href.startsWith("#")}
+                  when={in_page(link().href)}
                   fallback={<IconExternalLink />}
                 >
                   <IconArrowDown />
@@ -87,7 +89,7 @@ function IssueLink(props: {
     <a
       href={props.href}
       class="pointer-events-auto relative inline-flex min-h-6 max-w-full items-center gap-[0.4em] rounded-full bg-popover py-[0.14em] pr-[0.65em] pl-[0.8em] text-left text-sm leading-[1.3] font-medium text-balance shadow-sm ring ring-foreground/8 transition-shadow edge-forced hover:shadow-md focus-visible:outline-offset-[max(2px,0.12em)] pointer-coarse:before:absolute pointer-coarse:before:inset-x-0 pointer-coarse:before:-inset-y-2.5"
-      target={!props.href.startsWith("#") ? "_blank" : undefined}
+      target={in_page(props.href) ? undefined : "_blank"}
     >
       {props.children}
       {/* Decorative: the text says what the link does. */}

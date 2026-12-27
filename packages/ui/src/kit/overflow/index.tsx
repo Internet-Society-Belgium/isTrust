@@ -36,8 +36,8 @@ export function Overflow(props: { from?: "end"; children: JSX.Element }) {
     // shortcut: finds its host through the DOM, pass it in once a third kind of host appears.
     const stop = root.parentElement?.closest<HTMLElement>(TAB_STOP);
     setTabStop(stop ?? undefined);
-    const listening = new AbortController();
-    const { signal } = listening;
+    const listeners = new AbortController();
+    const { signal } = listeners;
     // A click focuses the line even at -1: pass the focus on to the Tab stop.
     if (stop)
       scroller.addEventListener(
@@ -60,7 +60,7 @@ export function Overflow(props: { from?: "end"; children: JSX.Element }) {
       subtree: true,
     });
     onCleanup(() => {
-      listening.abort();
+      listeners.abort();
       resize_observer.disconnect();
       text_observer.disconnect();
     });

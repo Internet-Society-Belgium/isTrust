@@ -20,6 +20,10 @@ export type Place = {
 const clamp = (value: number, low: number, high: number) =>
   Math.max(low, Math.min(value, high));
 
+// Narrower than the view less its margins, so `place` always fits the box.
+export const max_width = (rem: number, margin: number) =>
+  `min(${String(rem)}rem, calc(100vw - ${String(2 * margin)}px))`;
+
 export function place(
   trigger: Box,
   size: Size,

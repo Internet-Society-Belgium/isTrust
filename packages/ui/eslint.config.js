@@ -12,7 +12,7 @@ const above = (...folders) => ({
 const types_only = {
   group: ["@istrust/lookup", "@istrust/rules"],
   message:
-    "shell, brief/parts and brief/state import only types from lookup and rules, with `import type`.",
+    "shell, brief/env, brief/parts and brief/state import only types from lookup and rules, with `import type`.",
   allowTypeImports: true,
 };
 const generic = {
@@ -49,6 +49,10 @@ export default defineConfig([
   ...solidConfig,
   restrict(["src/kit/**"], [generic, above("shell", "brief")]),
   restrict_types(["src/shell/**"], [above("brief")]),
+  restrict_types(
+    ["src/brief/env.ts"],
+    [above("brief/parts", "brief/state", ...brief_above_state)],
+  ),
   restrict_types(
     ["src/brief/parts/**"],
     [above("brief/state", ...brief_above_state)],

@@ -1,11 +1,4 @@
-// Offline guard for the `unit` project (`*.test.ts`). Any network access throws,
-// so a test that reaches the network fails every time instead of passing only
-// while the service is up. Tests that need the network belong in
-// `*.live.test.ts`.
-//
-// Throwing alone isn't enough: the checks catch errors and fall back to a
-// default result, so the test would still pass. Every attempt is also
-// recorded, and the test fails afterwards whatever the code did with the error.
+// A `*.test.ts` that reaches the network fails, even when the check catches the error.
 /// <reference types="node" />
 import dgram from "node:dgram";
 import dns from "node:dns";
@@ -34,9 +27,7 @@ export function check_network_attempts(when: string): void {
   throw new Error(`${offline_message(targets)} (${when})`);
 }
 
-// Attempts made at module load or in `beforeAll` are reported by the first
-// test's `beforeEach`, those in `afterAll` (or in a file without tests) by
-// the `afterAll` below, which runs after the file's own hooks.
+// Attempts at load or in `beforeAll` show in the first `beforeEach`; in `afterAll` or a file without tests, in `afterAll`.
 beforeEach(() => {
   check_network_attempts("at module load or in beforeAll");
 });
@@ -67,9 +58,7 @@ globalThis.WebSocket = function (url: string | URL) {
   throw new OfflineError(url_of(url));
 } as unknown as typeof WebSocket;
 
-// TCP: node:http, node:https, node:tls, node:http2 and undici all open their
-// connection through net.Socket#connect. Local IPC (a path, not a host) stays
-// allowed.
+// TCP: http, https, tls, http2 and undici all connect through `net.Socket#connect`; local IPC stays allowed.
 const original_connect = Reflect.get(net.Socket.prototype, "connect") as (
   this: net.Socket,
   ...args: unknown[]
@@ -104,8 +93,7 @@ net.Socket.prototype.connect = function (
 const udp_error = (address: unknown) =>
   new OfflineError(`UDP to ${String(address)}`);
 dgram.Socket.prototype.send = function (...args: unknown[]) {
-  // send(msg, [offset, length,] port, address, callback): the address is the
-  // last string after the message.
+  // send(msg, [offset, length,] port, address, callback): the last string is the address.
   const address = args.slice(1).findLast((arg) => typeof arg === "string");
   throw udp_error(address ?? "the connected address");
 };
@@ -114,8 +102,7 @@ dgram.Socket.prototype.connect = function (_port: unknown, address?: unknown) {
   throw udp_error(typeof address === "string" ? address : "localhost");
 };
 
-// DNS: every query function of node:dns and node:dns/promises, the Resolver
-// classes, and their callback and promise forms.
+// DNS: every query of `node:dns` and `node:dns/promises`, the `Resolver` classes included.
 const dns_queries = Object.keys(dns).filter(
   (name) => /^(lookup|resolve|reverse)/.test(name) && name !== "Resolver",
 );
@@ -139,6 +126,5 @@ block_dns(dns.Resolver.prototype, false);
 block_dns(dns.promises, true);
 block_dns(dns.promises.Resolver.prototype, true);
 
-// Named imports (`import { lookup } from "node:dns"`) read the ES module
-// exports, which only pick up the changes above once synced.
+// Named imports (`import { lookup } from "node:dns"`) see the changes only once synced.
 syncBuiltinESMExports();

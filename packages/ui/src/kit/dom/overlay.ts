@@ -19,11 +19,11 @@ export type OverlayHandle<N = EventTarget> = {
 
 export function overlay_stack<N = EventTarget>() {
   type Overlay = OverlayOptions<N>;
-  const open: Overlay[] = [];
+  const stack: Overlay[] = [];
 
   const parent = (overlay: Overlay) =>
-    open
-      .slice(0, open.indexOf(overlay))
+    stack
+      .slice(0, stack.indexOf(overlay))
       .findLast((other) => other.contains(overlay.anchor));
 
   const ancestors = (overlay: Overlay) => {
@@ -36,20 +36,20 @@ export function overlay_stack<N = EventTarget>() {
   // Out of the stack before `close`: the owner's `remove` may come later.
   const close_all = (overlays: Overlay[], reason: "escape" | "outside") => {
     for (const overlay of overlays.reverse()) {
-      const at = open.indexOf(overlay);
+      const at = stack.indexOf(overlay);
       if (at === -1) continue;
-      open.splice(at, 1);
+      stack.splice(at, 1);
       overlay.close(reason);
     }
   };
 
   return {
     open(overlay: Overlay): OverlayHandle<N> {
-      open.push(overlay);
+      stack.push(overlay);
       if (overlay.tip === true) {
         const parents = ancestors(overlay);
         close_all(
-          open.filter(
+          stack.filter(
             (other) =>
               other.tip === true &&
               other !== overlay &&
@@ -61,22 +61,22 @@ export function overlay_stack<N = EventTarget>() {
       return {
         parent: () => parent(overlay),
         remove: () => {
-          const at = open.indexOf(overlay);
-          if (at !== -1) open.splice(at, 1);
+          const at = stack.indexOf(overlay);
+          if (at !== -1) stack.splice(at, 1);
         },
       };
     },
 
     // True when an overlay took it: an extension's popup closes on any Escape left.
     escape(focused: N | null): boolean {
-      const focused_overlay = open.findLast((overlay) =>
+      const focused_overlay = stack.findLast((overlay) =>
         overlay.contains(focused),
       );
       const escapable = (overlay: Overlay) => overlay.escapable?.() ?? true;
       const in_focused_overlay =
         focused_overlay === undefined
-          ? open
-          : open.filter(
+          ? stack
+          : stack.filter(
               (overlay) =>
                 overlay === focused_overlay ||
                 ancestors(overlay).includes(focused_overlay),
@@ -90,21 +90,21 @@ export function overlay_stack<N = EventTarget>() {
           : ancestors(focused_overlay).find(escapable));
       const kept = target === undefined ? [] : ancestors(target);
       close_all(
-        open.filter((overlay) => !kept.includes(overlay)),
+        stack.filter((overlay) => !kept.includes(overlay)),
         "escape",
       );
       return target !== undefined;
     },
 
     in_overlay(node: N | null, from: (anchor: N) => boolean): boolean {
-      return open.some(
+      return stack.some(
         (overlay) => from(overlay.anchor) && overlay.in_box?.(node) === true,
       );
     },
 
     press(down: N | null, up: N | null) {
       close_all(
-        open.filter(
+        stack.filter(
           (overlay) => !overlay.contains(down) && !overlay.contains(up),
         ),
         "outside",
@@ -214,8 +214,8 @@ export function createOverlay(
     box.showPopover();
     place_box();
 
-    const listening = new AbortController();
-    const { signal } = listening;
+    const listeners = new AbortController();
+    const { signal } = listeners;
     window.addEventListener("resize", place_box, { passive: true, signal });
     document.addEventListener("scroll", place_box, {
       capture: true,
@@ -225,7 +225,7 @@ export function createOverlay(
 
     onCleanup(() => {
       opened.remove();
-      listening.abort();
+      listeners.abort();
       setPlaced(undefined);
       if (box.matches(":popover-open")) box.hidePopover();
     });

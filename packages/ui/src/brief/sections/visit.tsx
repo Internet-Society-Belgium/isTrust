@@ -1,6 +1,9 @@
-import { unavailable_error, type UnavailableError } from "@/brief/env";
-import { frequency, pastPeriod } from "@/brief/parts/date/text";
+import { frequency, past_period } from "@/brief/parts/date/text";
 import { IconCalendar1, IconHistory } from "@/kit/icon";
+import {
+  unavailable_error,
+  type UnavailableError,
+} from "@/shell/issue/unavailable";
 import i18n from "@istrust/i18n";
 import { history, keys, type VisitReader } from "@istrust/lookup";
 import { Show } from "solid-js";
@@ -24,7 +27,7 @@ const first_visit = defineItem({
       {(first) => (
         <>
           {i18n("First visited", props.lang)}{" "}
-          {pastPeriod(props.lang, first(), props.now)}
+          {past_period(props.lang, first(), props.now)}
         </>
       )}
     </Show>

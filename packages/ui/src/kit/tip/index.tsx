@@ -1,5 +1,6 @@
 /* global clearTimeout */
 import { createOverlay, pressing_in } from "@/kit/dom/overlay";
+import { max_width } from "@/kit/dom/place";
 import {
   createEffect,
   createSignal,
@@ -37,7 +38,7 @@ export function Tip(
   const id = createUniqueId();
 
   let trigger!: HTMLSpanElement;
-  let tip!: HTMLDivElement;
+  let tip!: HTMLSpanElement;
   let timer: ReturnType<typeof setTimeout> | undefined;
   let left_at = { x: 0, y: 0 };
   let moving_focus = false;
@@ -203,9 +204,7 @@ export function Tip(
         role={props.kind === "toggletip" ? undefined : "tooltip"}
         popover="manual"
         data-testid="tip"
-        style={{
-          "max-width": `min(17rem, calc(100vw - ${String(2 * MARGIN)}px))`,
-        }}
+        style={{ "max-width": max_width(17, MARGIN) }}
         class="fixed inset-auto m-0 w-max animate-fade-in cursor-auto overflow-visible rounded-md border-0 bg-popover px-2 py-1 text-left text-xs/4.5 font-normal tracking-normal wrap-anywhere whitespace-normal text-foreground normal-case not-italic shadow-md edge-forced"
         onPointerEnter={() => {
           dispatch({ type: "tip_enter" });

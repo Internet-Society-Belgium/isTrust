@@ -1,4 +1,4 @@
-import { pastPeriod } from "@/brief/parts/date/text";
+import { past_period } from "@/brief/parts/date/text";
 import { TermDNSSEC } from "@/brief/parts/term";
 import {
   IconCalendarPlus,
@@ -23,7 +23,7 @@ const registration = defineItem({
       <Show when={props.index === 0} fallback={i18n("and", props.lang)}>
         {i18n("Registered", props.lang)}
       </Show>{" "}
-      {pastPeriod(props.lang, props.finding.value, props.now)}
+      {past_period(props.lang, props.finding.value, props.now)}
     </>
   ),
 });

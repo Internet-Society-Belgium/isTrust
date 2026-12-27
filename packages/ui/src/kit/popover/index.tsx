@@ -1,4 +1,5 @@
 import { createOverlay } from "@/kit/dom/overlay";
+import { max_width } from "@/kit/dom/place";
 import { Slider } from "@/kit/slider";
 import { Tip } from "@/kit/tip";
 import {
@@ -101,9 +102,7 @@ export function Popover(props: {
               id={id}
               role="dialog"
               aria-label={props.label}
-              style={{
-                "max-width": `min(17.5rem, calc(100vw - ${String(2 * MARGIN)}px))`,
-              }}
+              style={{ "max-width": max_width(17.5, MARGIN) }}
               class="scrollbar-hidden w-max min-w-30 overflow-y-auto overscroll-contain rounded-xl bg-popover shadow-xl ring ring-accented outline-none edge-forced"
               tabIndex={-1}
             >

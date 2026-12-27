@@ -39,18 +39,18 @@ export interface Findings {
 export const findings = <T extends unknown[]>(
   ...pairs: { [I in keyof T]: [Key<T[I]>, T[I][]] }
 ): Findings => {
-  const byId = new Map<string, [Key<unknown>, unknown[]]>();
+  const by_id = new Map<string, [Key<unknown>, unknown[]]>();
   for (const [k, values] of pairs) {
-    const existing = byId.get(k.id);
-    byId.set(k.id, [k, [...(existing?.[1] ?? []), ...values]]);
+    const existing = by_id.get(k.id);
+    by_id.set(k.id, [k, [...(existing?.[1] ?? []), ...values]]);
   }
   return {
-    get: <F>(k: Key<F>) => (byId.get(k.id)?.[1] ?? []) as F[],
-    has: (k) => (byId.get(k.id)?.[1].length ?? 0) > 0,
-    entries: () => [...byId.values()],
+    get: <F>(k: Key<F>) => (by_id.get(k.id)?.[1] ?? []) as F[],
+    has: (k) => (by_id.get(k.id)?.[1].length ?? 0) > 0,
+    entries: () => [...by_id.values()],
     toJSON: () =>
       Object.fromEntries(
-        [...byId.values()].map(([k, values]) => [k.id, values]),
+        [...by_id.values()].map(([k, values]) => [k.id, values]),
       ),
   };
 };
@@ -58,17 +58,17 @@ export const findings = <T extends unknown[]>(
 // Merges the findings of several checks, key by key: the same value found
 // twice becomes one finding with the sources and labels of both.
 export const merge = (...all: Findings[]): Findings => {
-  const byId = new Map<string, [Key<unknown>, Finding<unknown>[]]>();
+  const by_id = new Map<string, [Key<unknown>, Finding<unknown>[]]>();
   for (const found of all) {
     for (const [k, values] of found.entries()) {
       const merged = merge_findings(
-        byId.get(k.id)?.[1],
+        by_id.get(k.id)?.[1],
         values as Finding<unknown>[],
       );
-      byId.set(k.id, [k, merged ?? []]);
+      by_id.set(k.id, [k, merged ?? []]);
     }
   }
-  return findings(...byId.values());
+  return findings(...by_id.values());
 };
 
 export interface Env {

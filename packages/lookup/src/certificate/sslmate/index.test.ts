@@ -3,7 +3,7 @@ import { get_data } from ".";
 
 // Offline: `fetch` answers one search, and each certificate's DER is its name,
 // or "unreadable" for one that fails to parse.
-vi.mock("../x509", () => ({
+vi.mock("@/certificate/x509", () => ({
   parse_cert: (der: string) => {
     if (der === "unreadable") throw new Error("Unreadable certificate");
     return der;

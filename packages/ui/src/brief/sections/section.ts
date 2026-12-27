@@ -1,6 +1,6 @@
-import type { UnavailableError } from "@/brief/env";
 import type { RowRuleId } from "@/brief/evidence";
 import { item_state, type CheckState } from "@/brief/state/state";
+import type { UnavailableError } from "@/shell/issue/unavailable";
 import type { Check, Finding, Key } from "@istrust/lookup";
 import type { rules } from "@istrust/rules";
 import type { Component } from "solid-js";

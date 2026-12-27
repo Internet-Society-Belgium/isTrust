@@ -1,8 +1,8 @@
+import type { BriefEnv } from "@/brief/env";
 import {
   unavailable_error,
-  type BriefEnv,
   type UnavailableError,
-} from "@/brief/env";
+} from "@/shell/issue/unavailable";
 import * as lookup from "@istrust/lookup";
 import { expect, test } from "vitest";
 import { cover, covers, requires } from "./section";

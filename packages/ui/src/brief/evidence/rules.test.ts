@@ -1,4 +1,4 @@
-import { pastPeriod } from "@/brief/parts/date/text";
+import { past_period } from "@/brief/parts/date/text";
 import { fires, RuleId, rules } from "@istrust/rules";
 import { expect, test } from "vitest";
 import { BANNER_RULES, statement } from "./rules";
@@ -34,7 +34,7 @@ test("the registration text agrees with the registration rules", () => {
     const date = new Date(now);
     date.setDate(date.getDate() - day);
     const finding = { value: date.toISOString(), sources: [] };
-    const text = pastPeriod("en", finding.value, now);
+    const text = past_period("en", finding.value, now);
     const under = (rule: RuleId) => fires(rule, finding, { now }, [finding]);
     const months = months_in(text);
     const label = `${finding.value}: ${text}`;

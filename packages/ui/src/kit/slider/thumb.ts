@@ -4,18 +4,15 @@ export const scrolls = (max: number) => max > 1;
 export const THUMB_MIN = 24;
 
 export function thumb_of(
-  width: number,
-  scroll_width: number,
-  scroll_left: number,
-): { left: number; width: number } {
-  const max = scroll_width - width;
-  if (width <= 0 || max <= 0) return { left: 0, width: 0 };
-  const thumb = Math.min(
-    width,
-    Math.max(THUMB_MIN, (width * width) / scroll_width),
-  );
-  const travel = width - thumb;
-  return { width: thumb, left: travel > 0 ? (scroll_left / max) * travel : 0 };
+  size: number,
+  full: number,
+  position: number,
+): { start: number; length: number } {
+  const max = full - size;
+  if (size <= 0 || max <= 0) return { start: 0, length: 0 };
+  const length = Math.min(size, Math.max(THUMB_MIN, (size * size) / full));
+  const travel = size - length;
+  return { length, start: travel > 0 ? (position / max) * travel : 0 };
 }
 
 // A mostly vertical wheel, even with sideways jitter, scrolls the page.
@@ -28,15 +25,11 @@ export function wheel_dy(dx: number, dy: number): number {
   return Math.abs(dy) >= Math.abs(dx) ? dy : 0;
 }
 
-export function scroll_at(
-  width: number,
-  scroll_width: number,
-  left: number,
-): number {
-  const max = scroll_width - width;
-  const travel = width - thumb_of(width, scroll_width, 0).width;
+export function scroll_at(size: number, full: number, start: number): number {
+  const max = full - size;
+  const travel = size - thumb_of(size, full, 0).length;
   if (max <= 0 || travel <= 0) return 0;
-  return Math.min(max, Math.max(0, (left / travel) * max));
+  return Math.min(max, Math.max(0, (start / travel) * max));
 }
 
 // Chrome's line step, used in every browser.

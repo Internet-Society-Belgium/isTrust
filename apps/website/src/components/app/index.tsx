@@ -71,11 +71,12 @@ export function App(props: { lang: string }) {
     }
   });
 
+  const app = { name: "website" } as const;
   const brief = createBrief(searchQuery, {
     get lang() {
       return props.lang;
     },
-    app: { name: "website" },
+    app,
     cache: local_storage_cache,
     canBypassCORS: false,
     visits: unavailable_error(
@@ -119,11 +120,7 @@ export function App(props: { lang: string }) {
           return (
             <Card>
               <div class="relative h-8 p-1">
-                <Issue
-                  app={{ name: "website" }}
-                  lang={props.lang}
-                  error={error}
-                />
+                <Issue app={app} lang={props.lang} error={error} />
               </div>
             </Card>
           );

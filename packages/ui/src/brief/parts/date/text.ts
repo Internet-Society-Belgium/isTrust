@@ -1,6 +1,6 @@
 import i18n from "@istrust/i18n";
 
-export function pastPeriod(lang: string, date: string, now: Date) {
+export function past_period(lang: string, date: string, now: Date) {
   const then = new Date(date);
 
   const millisecond = Math.abs(now.getTime() - then.getTime());

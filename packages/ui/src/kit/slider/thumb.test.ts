@@ -9,39 +9,39 @@ import {
   wheel_unit,
 } from "./thumb";
 
-const width = 200;
+const size = 200;
 const full = 800;
 
 describe("thumb_of", () => {
   it("is as wide as the share in view, at the share scrolled", () => {
-    expect(thumb_of(width, full, 0)).toEqual({ width: 50, left: 0 });
-    expect(thumb_of(width, full, 300)).toEqual({ width: 50, left: 75 });
-    expect(thumb_of(width, full, 600)).toEqual({ width: 50, left: 150 });
+    expect(thumb_of(size, full, 0)).toEqual({ length: 50, start: 0 });
+    expect(thumb_of(size, full, 300)).toEqual({ length: 50, start: 75 });
+    expect(thumb_of(size, full, 600)).toEqual({ length: 50, start: 150 });
   });
 
   it("is never narrower than the minimum", () => {
-    expect(thumb_of(width, 100_000, 0).width).toBe(THUMB_MIN);
+    expect(thumb_of(size, 100_000, 0).length).toBe(THUMB_MIN);
   });
 
   it("is none when nothing is clipped or drawn", () => {
-    expect(thumb_of(width, width, 0)).toEqual({ width: 0, left: 0 });
-    expect(thumb_of(0, 0, 0)).toEqual({ width: 0, left: 0 });
+    expect(thumb_of(size, size, 0)).toEqual({ length: 0, start: 0 });
+    expect(thumb_of(0, 0, 0)).toEqual({ length: 0, start: 0 });
   });
 });
 
 describe("scroll_at", () => {
   it("scrolls as far as the thumb is along its travel", () => {
-    expect(scroll_at(width, full, 75)).toBe(300);
-    expect(scroll_at(width, full, 150)).toBe(600);
+    expect(scroll_at(size, full, 75)).toBe(300);
+    expect(scroll_at(size, full, 150)).toBe(600);
   });
 
   it("stays between the start and the end", () => {
-    expect(scroll_at(width, full, -40)).toBe(0);
-    expect(scroll_at(width, full, 400)).toBe(600);
+    expect(scroll_at(size, full, -40)).toBe(0);
+    expect(scroll_at(size, full, 400)).toBe(600);
   });
 
   it("is the start when nothing is clipped or drawn", () => {
-    expect(scroll_at(width, width, 50)).toBe(0);
+    expect(scroll_at(size, size, 50)).toBe(0);
     expect(scroll_at(0, 0, 50)).toBe(0);
   });
 });
@@ -75,9 +75,9 @@ describe("wheel_dy", () => {
 
 describe("wheel_unit", () => {
   it("counts pixels, lines (Firefox) or pages", () => {
-    expect(wheel_unit(0, width)).toBe(1);
-    expect(wheel_unit(1, width)).toBe(40);
-    expect(wheel_unit(2, width)).toBe(width);
+    expect(wheel_unit(0, size)).toBe(1);
+    expect(wheel_unit(1, size)).toBe(40);
+    expect(wheel_unit(2, size)).toBe(size);
   });
 });
 

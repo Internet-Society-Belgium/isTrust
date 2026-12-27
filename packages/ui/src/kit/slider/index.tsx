@@ -1,5 +1,5 @@
 /* global AbortController, clearTimeout */
-import { in_overlay as in_overlay_of } from "@/kit/dom/overlay";
+import { in_overlay } from "@/kit/dom/overlay";
 import { createSignal, onCleanup, onMount, untrack } from "solid-js";
 import {
   fade_of,
@@ -28,7 +28,7 @@ export function Slider(props: {
   rounded?: boolean;
   ref?: (handle: SliderHandle) => void;
 }) {
-  const [thumb, setThumb] = createSignal({ left: 0, width: 0 });
+  const [thumb, setThumb] = createSignal({ start: 0, length: 0 });
   const [edges, setEdges] = createSignal({ start: 0, end: 0 });
   const [shown, setShown] = createSignal<boolean>(false);
   const [dragging, setDragging] = createSignal<boolean>(false);
@@ -86,14 +86,11 @@ export function Slider(props: {
     },
   });
 
-  const in_overlay = (target: EventTarget | null) =>
-    in_overlay_of(target, props.area());
-
   onMount(() => {
     const scroller = props.scroller();
     const area = props.area();
-    const listening = new AbortController();
-    const { signal } = listening;
+    const listeners = new AbortController();
+    const { signal } = listeners;
     scroller.addEventListener(
       "scroll",
       () => {
@@ -107,7 +104,7 @@ export function Slider(props: {
       "pointerover",
       (event) => {
         if (event.pointerType === "touch") return;
-        const over = !in_overlay(event.target);
+        const over = !in_overlay(event.target, area);
         if (over === hovered) return;
         hovered = over;
         reveal();
@@ -126,7 +123,7 @@ export function Slider(props: {
     scroller.addEventListener(
       "pointerdown",
       (event) => {
-        if (in_overlay(event.target)) return;
+        if (in_overlay(event.target, area)) return;
         touched = event.pointerType === "touch";
         reveal();
       },
@@ -152,7 +149,7 @@ export function Slider(props: {
       resize_observer.observe(scroller.firstElementChild);
     onCleanup(() => {
       clearTimeout(hide_delay);
-      listening.abort();
+      listeners.abort();
       resize_observer.disconnect();
     });
   });
@@ -209,17 +206,17 @@ export function Slider(props: {
         onPointerDown={(event) => {
           if (event.button !== 0) return;
           const bar = event.currentTarget;
-          const { left, width } = thumb();
+          const { start, length } = thumb();
           const at = along(event, bar);
           event.preventDefault();
-          const on_thumb = at >= left && at <= left + width;
+          const on_thumb = at >= start && at <= start + length;
           if (!on_thumb && !event.altKey && !event.shiftKey) {
             // shortcut: one page a press; a held press doesn't repeat it.
-            scroll_by(at < left ? -size() : size());
+            scroll_by(at < start ? -size() : size());
             reveal();
             return;
           }
-          grab = on_thumb ? at - left : width / 2;
+          grab = on_thumb ? at - start : length / 2;
           bar.setPointerCapture(event.pointerId);
           drag(true);
           drag_to(event, bar);
@@ -255,12 +252,12 @@ export function Slider(props: {
           style={
             x
               ? {
-                  left: `${thumb().left.toString()}px`,
-                  width: `${thumb().width.toString()}px`,
+                  left: `${thumb().start.toString()}px`,
+                  width: `${thumb().length.toString()}px`,
                 }
               : {
-                  top: `${thumb().left.toString()}px`,
-                  height: `${thumb().width.toString()}px`,
+                  top: `${thumb().start.toString()}px`,
+                  height: `${thumb().length.toString()}px`,
                 }
           }
         />
