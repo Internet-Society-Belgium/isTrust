@@ -5,10 +5,6 @@
     "//#format:check:root": {
       "cache": false
     },
-    "@istrust/lookup#test:live": {
-      "cache": false,
-      "dependsOn": ["^build"]
-    },
     "build": {
       "dependsOn": ["^build"],
       "outputs": ["dist/**"]
