@@ -580,17 +580,21 @@ test.describe("a clipped line's slider", () => {
     );
 
     await to(0);
-    await page.mouse.wheel(0, 40);
-    await line.scrollIntoViewIfNeeded();
-    const again = await box_of(line);
-    await page.mouse.move(again.x + 4, again.y + 4);
+    await page.mouse.move(text.x + 4, text.y + 4);
     await page.mouse.wheel(40, 0);
     await expect.poll(scroll).toBe(40);
 
     await to(0);
-    await page.mouse.move(again.x + 4, again.y + again.height + 1);
-    await page.mouse.wheel(40, 0);
+    await page.mouse.wheel(0, 40);
     await expect.poll(scroll).toBe(40);
+
+    await to(max);
+    const page_at = await page.evaluate(() => window.scrollY);
+    await page.mouse.wheel(0, 40);
+    // A later wheel the line takes: the one at its end was handled too.
+    await page.mouse.wheel(-40, 0);
+    await expect.poll(scroll).toBe(max - 40);
+    expect(await page.evaluate(() => window.scrollY)).toBe(page_at);
   });
 });
 

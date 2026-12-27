@@ -12,7 +12,10 @@ import {
 } from "./thumb";
 
 const HIDE_MS = 1000;
+const SHRINK_MS = 300;
 const REACH = 16;
+// The pointer this close to the edge widens the bar: it needn't land on it.
+const ZONE_PX = 20;
 
 export type SliderHandle = {
   reveal: () => void;
@@ -25,18 +28,20 @@ export function Slider(props: {
   scroller: () => HTMLElement;
   area: () => HTMLElement;
   held?: () => boolean;
-  rounded?: boolean;
   ref?: (handle: SliderHandle) => void;
 }) {
   const [thumb, setThumb] = createSignal({ start: 0, length: 0 });
   const [edges, setEdges] = createSignal({ start: 0, end: 0 });
   const [shown, setShown] = createSignal<boolean>(false);
   const [dragging, setDragging] = createSignal<boolean>(false);
+  const [wide, setWide] = createSignal<boolean>(false);
 
   let slider!: HTMLDivElement;
   let hovered = false;
   let touched = false;
+  let near = false;
   let hide_delay: ReturnType<typeof setTimeout> | undefined;
+  let shrink_delay: ReturnType<typeof setTimeout> | undefined;
   let grab = 0;
   let scrolled_by_code: number | undefined;
 
@@ -77,6 +82,12 @@ export function Slider(props: {
     if (!held) hide_delay = setTimeout(() => setShown(false), HIDE_MS);
   };
 
+  const widen = () => {
+    clearTimeout(shrink_delay);
+    if (near || dragging()) setWide(true);
+    else shrink_delay = setTimeout(() => setWide(false), SHRINK_MS);
+  };
+
   // eslint-disable-next-line solid/reactivity -- called once, at setup
   props.ref?.({
     reveal,
@@ -112,14 +123,48 @@ export function Slider(props: {
       { signal },
     );
     area.addEventListener(
+      "pointermove",
+      (event) => {
+        if (event.pointerType === "touch") return;
+        const rect = area.getBoundingClientRect();
+        const to_edge = x
+          ? rect.bottom - event.clientY
+          : rect.right - event.clientX;
+        const close =
+          to_edge <= ZONE_PX && clipped() && !in_overlay(event.target, area);
+        if (close === near) return;
+        near = close;
+        widen();
+      },
+      { signal },
+    );
+    area.addEventListener(
       "pointerleave",
       (event) => {
         if (event.pointerType === "touch") return;
         hovered = false;
+        near = false;
+        widen();
         reveal();
       },
       { signal },
     );
+    // Over the whole line, not only the bar: a vertical wheel scrolls it too.
+    if (x)
+      area.addEventListener(
+        "wheel",
+        (event) => {
+          if (event.ctrlKey || !clipped() || in_overlay(event.target, area))
+            return;
+          const by =
+            wheel_dx(event.deltaX, event.deltaY) *
+            wheel_unit(event.deltaMode, size());
+          if (by === 0) return;
+          event.preventDefault();
+          scroll_to(position() + by);
+        },
+        { passive: false, signal },
+      );
     scroller.addEventListener(
       "pointerdown",
       (event) => {
@@ -149,6 +194,7 @@ export function Slider(props: {
       resize_observer.observe(scroller.firstElementChild);
     onCleanup(() => {
       clearTimeout(hide_delay);
+      clearTimeout(shrink_delay);
       listeners.abort();
       resize_observer.disconnect();
     });
@@ -161,32 +207,33 @@ export function Slider(props: {
   const drag = (value: boolean) => {
     setDragging(value);
     props.area().classList.toggle("select-none", value);
+    widen();
     reveal();
   };
 
-  const fade =
-    "from-container pointer-events-none absolute to-transparent transition-opacity duration-200";
+  const Fade = (fade: { class: string; opacity: number }) => (
+    <div
+      class={`pointer-events-none absolute from-container to-transparent transition-opacity duration-200 ${fade.class}`}
+      style={{ opacity: fade.opacity }}
+    />
+  );
   return (
     <>
-      <div
-        classList={{
-          "inset-y-0 left-0 w-4 bg-linear-to-r": x,
-          "inset-x-0 top-0 h-4 bg-linear-to-b": !x,
-          "rounded-t-xl": !x && props.rounded === true,
-          "rounded-l-xl": x && props.rounded === true,
-        }}
-        class={fade}
-        style={{ opacity: edges().start }}
+      <Fade
+        class={
+          x
+            ? "inset-y-0 left-0 w-4 bg-linear-to-r"
+            : "inset-x-0 top-0 h-4 rounded-t-xl bg-linear-to-b"
+        }
+        opacity={edges().start}
       />
-      <div
-        classList={{
-          "inset-y-0 right-0 w-4 bg-linear-to-l": x,
-          "inset-x-0 bottom-0 h-4 bg-linear-to-t": !x,
-          "rounded-b-xl": !x && props.rounded === true,
-          "rounded-r-xl": x && props.rounded === true,
-        }}
-        class={fade}
-        style={{ opacity: edges().end }}
+      <Fade
+        class={
+          x
+            ? "inset-y-0 right-0 w-4 bg-linear-to-l"
+            : "inset-x-0 bottom-0 h-4 rounded-b-xl bg-linear-to-t"
+        }
+        opacity={edges().end}
       />
       {/* A named group: the thumb stays dark while dragged off the strip. */}
       <div
@@ -194,12 +241,13 @@ export function Slider(props: {
         aria-hidden="true"
         data-testid="slider"
         data-dragging={dragging() ? "" : undefined}
+        data-wide={wide() ? "" : undefined}
         classList={{
           "opacity-100": shown(),
           "pointer-events-none opacity-0": !shown(),
-          // Under the descenders: a click on the text never lands on it.
-          "inset-x-0 -bottom-0.5 h-1": x,
-          "inset-y-3 right-0.5 w-1": !x,
+          // Under the descenders: a click on the text never lands on it, until it widens.
+          "inset-x-0 -bottom-0.5 h-1 data-wide:h-2.5": x,
+          "inset-y-3 right-0.5 w-1 data-wide:w-2.5": !x,
         }}
         // shortcut: on `pointer: coarse` an iPad's pen or mouse can't drag it, upgrade if users ask.
         class="group/slider absolute z-1 touch-none transition-opacity forced-colors:forced-color-adjust-none pointer-coarse:pointer-events-none"
@@ -227,28 +275,36 @@ export function Slider(props: {
         onLostPointerCapture={() => {
           drag(false);
         }}
+        // The line's own listener takes the wheel on a sideways bar.
         onWheel={(event) => {
-          const delta = x
-            ? wheel_dx(event.deltaX, event.deltaY, event.shiftKey)
-            : wheel_dy(event.deltaX, event.deltaY);
-          const by = delta * wheel_unit(event.deltaMode, size());
+          if (x) return;
+          const by =
+            wheel_dy(event.deltaX, event.deltaY) *
+            wheel_unit(event.deltaMode, size());
           if (by === 0) return;
           event.preventDefault();
           scroll_to(position() + by);
         }}
       >
-        {/* 2px, in the line's leading under the descenders: it covers no text. */}
+        {/* 2px, in the line's leading under the descenders: it covers no text until it widens. */}
         <div
           classList={{
-            "inset-x-0 bottom-0.5 h-0.5": x,
-            "inset-y-0 right-0 w-0.5": !x,
+            "inset-x-0 bottom-0.5 h-0.5 group-data-wide/slider:h-1 transition-[height]":
+              x,
+            "inset-y-0 right-0 w-0.5 group-data-wide/slider:w-1 transition-[width]":
+              !x,
           }}
           class="absolute rounded-full bg-border forced-colors:bg-[GrayText]"
         />
         <div
           data-testid="thumb"
-          classList={{ "bottom-0.5 h-0.5": x, "right-0 w-0.5": !x }}
-          class="absolute rounded-full bg-dimmed transition-colors group-data-dragging/slider:bg-muted/70 forced-colors:bg-[CanvasText]"
+          classList={{
+            "bottom-0.5 h-0.5 group-data-wide/slider:h-1 transition-[height,background-color]":
+              x,
+            "right-0 w-0.5 group-data-wide/slider:w-1 transition-[width,background-color]":
+              !x,
+          }}
+          class="absolute rounded-full bg-dimmed group-data-dragging/slider:bg-muted/70 forced-colors:bg-[CanvasText]"
           style={
             x
               ? {

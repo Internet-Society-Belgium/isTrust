@@ -6,56 +6,48 @@ import {
   IconOctagonAlert,
 } from "@/kit/icon";
 import { JSX, Match, Show, Switch } from "solid-js";
-import { issue_view, type IssueView, type Where } from "./view";
+import { issue_view, type Where } from "./view";
 
-export { issue_view, type IssueView, type Where } from "./view";
-export type { App } from "@/shell/app";
+export { issue_view, type Where } from "./view";
 
 const in_page = (href: string) => href.startsWith("#");
 
 export function Issue(props: Where & { error: Error }) {
   const view = () => issue_view(props.error, props);
+  const link = () => {
+    const at = view();
+    return at.kind === "get" || at.kind === "report" ? at : undefined;
+  };
 
   return (
     <div class="absolute inset-0 z-1 flex items-center justify-center bg-container/80 py-0.5">
-      <IssueBody view={view()} />
-    </div>
-  );
-}
-
-function IssueBody(props: { view: IssueView }) {
-  return (
-    <Switch>
-      <Match when={props.view.kind === "message" || props.view.kind === "note"}>
-        <IssueNote negative={props.view.kind === "message"}>
-          {props.view.text}
-        </IssueNote>
-      </Match>
-      <Match
-        when={
-          (props.view.kind === "get" || props.view.kind === "report") &&
-          props.view
-        }
-      >
-        {(link) => (
-          <IssueLink
-            href={link().href}
-            icon={
-              <Show when={link().kind === "get"} fallback={<IconGitHub />}>
-                <Show
-                  when={in_page(link().href)}
-                  fallback={<IconExternalLink />}
-                >
-                  <IconArrowDown />
+      <Switch>
+        <Match when={view().kind === "message" || view().kind === "note"}>
+          <IssueNote negative={view().kind === "message"}>
+            {view().text}
+          </IssueNote>
+        </Match>
+        <Match when={link()}>
+          {(link) => (
+            <IssueLink
+              href={link().href}
+              icon={
+                <Show when={link().kind === "get"} fallback={<IconGitHub />}>
+                  <Show
+                    when={in_page(link().href)}
+                    fallback={<IconExternalLink />}
+                  >
+                    <IconArrowDown />
+                  </Show>
                 </Show>
-              </Show>
-            }
-          >
-            {link().text}
-          </IssueLink>
-        )}
-      </Match>
-    </Switch>
+              }
+            >
+              {link().text}
+            </IssueLink>
+          )}
+        </Match>
+      </Switch>
+    </div>
   );
 }
 

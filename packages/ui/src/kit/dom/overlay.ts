@@ -171,7 +171,6 @@ export type CreateOverlayOptions = Pick<OverlayOptions, "close" | "tip"> & {
   area?: () => HTMLElement;
   placement: Omit<PlaceOptions, "within">;
   size(): { width: number; height: number };
-  hide_out_of_view?: boolean;
 };
 
 export function createOverlay(
@@ -199,7 +198,7 @@ export function createOverlay(
       const within = opened.parent()?.area?.getBoundingClientRect();
       const from = trigger.getBoundingClientRect();
       const view = { width: window.innerWidth, height: window.innerHeight };
-      if (options.hide_out_of_view === true) {
+      if (options.tip === true) {
         shown = in_view(from, view, within);
         box.style.visibility = shown ? "" : "hidden";
       }

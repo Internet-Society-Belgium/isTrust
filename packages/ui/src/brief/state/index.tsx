@@ -106,7 +106,14 @@ export function Slot(
       }}
     >
       <Switch>
-        <Match when={state() === "idle" || state() === "unavailable"}>
+        {/* On an error, the section draws the failure's link over the rows it covers. */}
+        <Match
+          when={
+            state() === "idle" ||
+            state() === "unavailable" ||
+            state() === "error"
+          }
+        >
           <Quiet state={state()}>{props.description}</Quiet>
         </Match>
         <Match when={state() === "loading"}>
@@ -116,10 +123,6 @@ export function Slot(
           <Quiet state="empty" fade={arrived()}>
             {i18n("No information available", props.lang)}
           </Quiet>
-        </Match>
-        {/* The section draws the failure's link over the rows it covers. */}
-        <Match when={state() === "error"}>
-          <Quiet state="error">{props.description}</Quiet>
         </Match>
         <Match when={state() === "ready"}>
           <Ready

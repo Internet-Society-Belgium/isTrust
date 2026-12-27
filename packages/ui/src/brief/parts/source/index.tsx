@@ -25,11 +25,7 @@ export function Source<S extends lookup.Source>(props: {
 
   return (
     <Show when={props.sources.length > 0}>
-      <Popover
-        trigger={<IconInfo />}
-        label={i18n("Sources", props.lang)}
-        triggerClass="hover:bg-current/10"
-      >
+      <Popover trigger={<IconInfo />} label={i18n("Sources", props.lang)}>
         <Show when={split().verified.length > 0}>
           <SourceGroup
             verified

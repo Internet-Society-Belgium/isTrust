@@ -15,10 +15,9 @@ export function thumb_of(
   return { length, start: travel > 0 ? (position / max) * travel : 0 };
 }
 
-// A mostly vertical wheel, even with sideways jitter, scrolls the page.
-export function wheel_dx(dx: number, dy: number, shift: boolean): number {
-  if (Math.abs(dx) > Math.abs(dy)) return dx;
-  return shift ? dy : 0;
+// Over a clipped line, a vertical wheel scrolls it sideways: the page stays put.
+export function wheel_dx(dx: number, dy: number): number {
+  return Math.abs(dx) > Math.abs(dy) ? dx : dy;
 }
 
 export function wheel_dy(dx: number, dy: number): number {

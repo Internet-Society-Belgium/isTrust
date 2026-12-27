@@ -14,14 +14,11 @@ const ARROW_WIDTH = 16;
 const ARROW_HEIGHT = 8;
 const ARROW_INSET = 10;
 const BUTTON_GAP = 1;
-// Over the panel's ring, so no line crosses the arrow's base.
-const ARROW_OVERLAP = 1;
 // 15rem less its padding.
 const MAX_HEIGHT = 236;
 
 export function Popover(props: {
   trigger: JSX.Element;
-  triggerClass?: string;
   label: string;
   children: JSX.Element;
 }) {
@@ -40,7 +37,7 @@ export function Popover(props: {
     area: () => content,
     placement: {
       margin: MARGIN,
-      gap: ARROW_HEIGHT - ARROW_OVERLAP + BUTTON_GAP,
+      gap: ARROW_HEIGHT + BUTTON_GAP,
       centre: "window",
       arrow: { width: ARROW_WIDTH, inset: ARROW_INSET },
     },
@@ -65,8 +62,8 @@ export function Popover(props: {
     content.style.maxHeight = `${at.height.toString()}px`;
     arrow.style.left = `${(at.arrow - at.x).toString()}px`;
     arrow.style.top = at.below
-      ? `-${(ARROW_HEIGHT - ARROW_OVERLAP).toString()}px`
-      : `calc(100% - ${ARROW_OVERLAP.toString()}px)`;
+      ? `-${ARROW_HEIGHT.toString()}px`
+      : "calc(100% - 1px)";
     arrow.style.transform = `rotate(${at.below ? "180" : "0"}deg)`;
     panel.style.opacity = "1";
   });
@@ -80,7 +77,8 @@ export function Popover(props: {
         aria-haspopup="dialog"
         aria-expanded={open()}
         aria-controls={open() ? id : undefined}
-        class={`${props.triggerClass !== undefined ? props.triggerClass : ""} flex rounded-full p-1 transition-colors`}
+        // Its own text colour at 10%: right on any background.
+        class="flex rounded-full p-1 transition-colors hover:bg-current/10"
       >
         {props.trigger}
       </button>
@@ -115,26 +113,26 @@ export function Popover(props: {
               // A box shadow would draw a rectangle, not the arrow.
               class="absolute flex drop-shadow-xl"
             >
+              {/* Its fill reaches 1px into the panel, over the ring at any zoom; its outline ends in the ring. */}
               <svg
                 width={`${ARROW_WIDTH.toString()}px`}
-                height={`${ARROW_HEIGHT.toString()}px`}
-                viewBox="0 0 255 127.5"
+                height={`${(ARROW_HEIGHT + 1).toString()}px`}
+                viewBox="0 0 16 9"
               >
                 <path
-                  d="M 0,0 L 97.5,97.5 Q 127.5,127.5 157.5,97.5 L 255,0"
-                  class="fill-popover stroke-accented"
-                  stroke-width="20"
+                  d="M 0,0 L 0,1 L 6.1,7.1 Q 8,9 9.9,7.1 L 16,1 L 16,0 Z"
+                  class="fill-popover"
+                />
+                <path
+                  d="M 0.5,1.5 L 6.1,7.1 Q 8,9 9.9,7.1 L 15.5,1.5"
+                  class="fill-none stroke-accented"
+                  stroke-width="1.25"
                   stroke-linejoin="round"
                 />
               </svg>
             </div>
 
-            <Slider
-              axis="y"
-              scroller={() => content}
-              area={() => panel}
-              rounded
-            />
+            <Slider axis="y" scroller={() => content} area={() => panel} />
           </div>
         </Show>
       </div>

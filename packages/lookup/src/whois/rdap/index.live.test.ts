@@ -1,4 +1,4 @@
-import { memory_cache } from "@/utils/cache/memory";
+import { memory_cache } from "@/test_cache";
 import { expect, test } from "vitest";
 import { get_data } from ".";
 

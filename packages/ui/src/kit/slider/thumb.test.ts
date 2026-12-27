@@ -48,17 +48,13 @@ describe("scroll_at", () => {
 
 describe("wheel_dx", () => {
   it("scrolls the line with a sideways wheel", () => {
-    expect(wheel_dx(40, 0, false)).toBe(40);
-    expect(wheel_dx(-40, 3, false)).toBe(-40);
+    expect(wheel_dx(40, 0)).toBe(40);
+    expect(wheel_dx(-40, 3)).toBe(-40);
   });
 
-  it("leaves a vertical wheel to the page, even with some jitter", () => {
-    expect(wheel_dx(0, 40, false)).toBe(0);
-    expect(wheel_dx(3, 40, false)).toBe(0);
-  });
-
-  it("scrolls the line with Shift and the wheel", () => {
-    expect(wheel_dx(0, 40, true)).toBe(40);
+  it("scrolls the line with a vertical wheel, even with some jitter", () => {
+    expect(wheel_dx(0, 40)).toBe(40);
+    expect(wheel_dx(3, -40)).toBe(-40);
   });
 });
 

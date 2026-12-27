@@ -82,7 +82,6 @@ export function Tip(props: {
     box: () => tip,
     placement: { margin: MARGIN, gap: GAP },
     size: () => ({ width: tip.offsetWidth, height: tip.offsetHeight }),
-    hide_out_of_view: true,
     tip: true,
     close: (reason) => {
       dispatch(

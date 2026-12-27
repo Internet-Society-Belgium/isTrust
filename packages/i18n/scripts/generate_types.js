@@ -12,9 +12,9 @@ const apps_tsx = globSync(join(dirPath, "../../../apps/*/src/**/*.tsx"));
 const website_astro = globSync(
   join(dirPath, "../../../apps/website/src/**/*.astro"),
 );
-const lookup_ts = globSync(join(dirPath, "../../lookup/**/*.ts"));
+const lookup_ts = globSync(join(dirPath, "../../lookup/src/**/*.ts"));
 const ui_ts = globSync(join(dirPath, "../../ui/src/**/*.ts"));
-const ui_tsx = globSync(join(dirPath, "../../ui/**/*.tsx"));
+const ui_tsx = globSync(join(dirPath, "../../ui/src/**/*.tsx"));
 
 /** @type {Set<string>} */
 const strings = new Set();
