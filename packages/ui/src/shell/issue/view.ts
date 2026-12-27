@@ -10,18 +10,8 @@ export type IssueView =
   | { kind: "get"; text: string; href: string }
   | { kind: "report"; text: string; href: string };
 
-const USER_MESSAGES: Record<lookup.UserMessage, (lang: string) => string> = {
-  "Invalid TLD": (lang) => i18n("Invalid TLD", lang),
-  "Invalid URL or domain name": (lang) =>
-    i18n("Invalid URL or domain name", lang),
-  "Invalid domain name": (lang) => i18n("Invalid domain name", lang),
-  "IP addresses are not supported": (lang) =>
-    i18n("IP addresses are not supported", lang),
-  "Empty URL or domain name": (lang) => i18n("Empty URL or domain name", lang),
-  "No TLD": (lang) => i18n("No TLD", lang),
-};
-
-type Where = { lang: string; app: App; check?: string };
+// Where an error happened: the report and the translation need it.
+export type Where = { lang: string; app: App; check?: string };
 
 const report = (error: Error, where: Where): IssueView => ({
   kind: "report",
@@ -36,10 +26,8 @@ const BY_TYPE: Record<
 > = {
   UserError: (error, { lang }) => ({
     kind: "message",
-    text:
-      (USER_MESSAGES as Partial<Record<string, (lang: string) => string>>)[
-        error.message
-      ]?.(lang) ?? error.message,
+    // Each `UserMessage` is an i18n key: one without its translation doesn't compile.
+    text: i18n(error.message as lookup.UserMessage, lang),
   }),
   FeatureRequireWebextensionError: (_, { lang }) => ({
     kind: "get",

@@ -5,25 +5,14 @@ import {
   IconInfo,
   IconOctagonAlert,
 } from "@/kit/icon";
-import type { App } from "@/shell/app";
 import { JSX, Match, Show, Switch } from "solid-js";
-import { issue_view, type IssueView } from "./view";
+import { issue_view, type IssueView, type Where } from "./view";
 
-export { issue_view, type IssueView } from "./view";
+export { issue_view, type IssueView, type Where } from "./view";
 export type { App } from "@/shell/app";
 
-export function Issue(props: {
-  error: Error;
-  lang: string;
-  app: App;
-  check?: string;
-}) {
-  const view = () =>
-    issue_view(props.error, {
-      lang: props.lang,
-      app: props.app,
-      check: props.check,
-    });
+export function Issue(props: Where & { error: Error }) {
+  const view = () => issue_view(props.error, props);
 
   return (
     <div class="absolute inset-0 z-1 flex items-center justify-center bg-container/80 py-0.5">

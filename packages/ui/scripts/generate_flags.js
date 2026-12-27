@@ -6,7 +6,7 @@ const dirPath = path.dirname(import.meta.filename);
 const folder = path.join(dirPath, "../src/kit/country/flag");
 
 // https://www.iso.org/obp/ui/#search
-const countryCodes = [
+const country_codes = [
   "AD",
   "AE",
   "AF",
@@ -276,8 +276,8 @@ export const OTHER = ${JSON.stringify(await shapes("XX"))};
 
 export const FLAGS: Partial<Record<string, string>> = {
 `;
-for (const countryCode of countryCodes) {
-  table += `  ${countryCode}: ${JSON.stringify(await shapes(countryCode))},\n`;
+for (const country_code of country_codes) {
+  table += `  ${country_code}: ${JSON.stringify(await shapes(country_code))},\n`;
 }
 table += "};\n";
 

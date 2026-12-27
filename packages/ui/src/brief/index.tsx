@@ -5,9 +5,5 @@ export { BriefDebug } from "./view/debug";
 export { local_storage_cache } from "./model/local_storage_cache";
 export { createBrief } from "./model/create";
 export { history_unavailable } from "./sections/visit";
-export {
-  browser_name,
-  unavailable_error,
-  type BriefEnv,
-  type UnavailableError,
-} from "./env";
+export { browser_name } from "@/shell/app";
+export { unavailable_error, type BriefEnv, type UnavailableError } from "./env";

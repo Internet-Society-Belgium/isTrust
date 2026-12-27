@@ -42,9 +42,13 @@ export function scroll_at(
 // Chrome's line step, used in every browser.
 export const LINE_PX = 40;
 
+// `WheelEvent.deltaMode`: Node, where the tests run, has no `WheelEvent`.
+const DOM_DELTA_LINE = 1;
+const DOM_DELTA_PAGE = 2;
+
 export function wheel_unit(mode: number, page: number): number {
-  if (mode === 1) return LINE_PX;
-  if (mode === 2) return page;
+  if (mode === DOM_DELTA_LINE) return LINE_PX;
+  if (mode === DOM_DELTA_PAGE) return page;
   return 1;
 }
 

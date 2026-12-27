@@ -101,8 +101,10 @@ export function Popover(props: {
               id={id}
               role="dialog"
               aria-label={props.label}
-              // 40px: `MARGIN` on each side, as its placement leaves.
-              class="scrollbar-hidden w-max max-w-[min(17.5rem,calc(100vw-40px))] min-w-30 overflow-y-auto overscroll-contain rounded-xl bg-popover shadow-xl ring ring-accented outline-none edge-forced"
+              style={{
+                "max-width": `min(17.5rem, calc(100vw - ${String(2 * MARGIN)}px))`,
+              }}
+              class="scrollbar-hidden w-max min-w-30 overflow-y-auto overscroll-contain rounded-xl bg-popover shadow-xl ring ring-accented outline-none edge-forced"
               tabIndex={-1}
             >
               {/* What it scrolls, one box: the slider measures it. */}

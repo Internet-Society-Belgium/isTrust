@@ -1,8 +1,7 @@
 import { IconOctagonAlert } from "@/kit/icon";
 import { after_mount } from "@/kit/motion";
 import { Spinner } from "@/kit/spinner";
-import type { App } from "@/shell/app";
-import { Issue, issue_view } from "@/shell/issue";
+import { Issue, issue_view, type Where } from "@/shell/issue";
 import i18n from "@istrust/i18n";
 import { ErrorBoundary, JSX, Match, Show, Switch } from "solid-js";
 import { ItemState } from "./state";
@@ -19,13 +18,18 @@ function Pending() {
   );
 }
 
-function Fault(props: {
-  app: App;
-  lang: string;
-  description: JSX.Element;
-  error: Error;
-  check?: string;
-}) {
+const more = (state: ItemState) => state.state === "ready" && state.more;
+
+function Loading(props: { children: JSX.Element }) {
+  return (
+    <div class="flex items-center gap-0.5">
+      <p class="text-muted">{props.children}</p>
+      <Pending />
+    </div>
+  );
+}
+
+function Fault(props: Where & { description: JSX.Element; error: Error }) {
   return (
     <div data-state="error">
       <p class="text-muted">{props.description}</p>
@@ -55,18 +59,14 @@ function Quiet(props: {
   );
 }
 
-export function Slot(props: {
-  app: App;
-  lang: string;
-  description: JSX.Element;
-  state: ItemState;
-  children: JSX.Element;
-}) {
+export function Slot(
+  props: Omit<Where, "check"> & {
+    description: JSX.Element;
+    state: ItemState;
+    children: JSX.Element;
+  },
+) {
   const state = () => props.state.state;
-  const more = () => {
-    const current = props.state;
-    return current.state === "ready" && current.more;
-  };
   // The spinner leaves at once: nothing moves while it is visible.
   const arrived = after_mount();
   return (
@@ -88,10 +88,7 @@ export function Slot(props: {
           <Quiet state={state()}>{props.description}</Quiet>
         </Match>
         <Match when={state() === "loading"}>
-          <div class="flex items-center gap-0.5">
-            <p class="text-muted">{props.description}</p>
-            <Pending />
-          </div>
+          <Loading>{props.description}</Loading>
         </Match>
         <Match when={state() === "empty"}>
           <Quiet state="empty" fade={arrived()}>
@@ -110,7 +107,7 @@ export function Slot(props: {
             classList={{ "animate-fade-in": arrived() }}
           >
             {props.children}
-            <Show when={more()}>
+            <Show when={more(props.state)}>
               <Pending />
             </Show>
           </div>
@@ -120,12 +117,9 @@ export function Slot(props: {
   );
 }
 
-export function DomainSlot(props: {
-  app: App;
-  lang: string;
-  state: ItemState;
-  children: JSX.Element;
-}) {
+export function DomainSlot(
+  props: Omit<Where, "check"> & { state: ItemState; children: JSX.Element },
+) {
   const state = () => props.state.state;
   const failure = () => {
     const current = props.state;
@@ -137,10 +131,6 @@ export function DomainSlot(props: {
     });
     return { ...current, view };
   };
-  const more = () => {
-    const current = props.state;
-    return current.state === "ready" && current.more;
-  };
 
   return (
     <Switch>
@@ -148,10 +138,7 @@ export function DomainSlot(props: {
         <Quiet state="idle">{i18n("Domain name", props.lang)}</Quiet>
       </Match>
       <Match when={state() === "loading"}>
-        <div class="flex items-center gap-0.5">
-          <p class="text-muted">{i18n("Configuring", props.lang)}</p>
-          <Pending />
-        </div>
+        <Loading>{i18n("Configuring", props.lang)}</Loading>
       </Match>
       <Match when={failure()}>
         {(failed) => (
@@ -182,7 +169,7 @@ export function DomainSlot(props: {
       <Match when={state() === "ready"}>
         <div data-state="ready" class="flex min-w-0 items-center gap-0.5">
           {props.children}
-          <Show when={more()}>
+          <Show when={more(props.state)}>
             <Pending />
           </Show>
         </div>

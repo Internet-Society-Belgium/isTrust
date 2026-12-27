@@ -10,7 +10,7 @@ ADR-0006 split `packages/ui` into four layers. Two of them, `async/` and `eviden
 
 `kit` ← `shell` ← `brief`. Inside `brief`, from the bottom:
 
-- `env.ts`: `BriefEnv` and `unavailable_error`, which the sections and the model both read.
+- `env.ts`: `BriefEnv`, which the sections and the model both read. `unavailable_error` comes from `shell/issue`, which matches it in the Issue view, and `browser_name` from `shell/app`, next to the `App` it names.
 - `parts/`: what only the brief draws, out of `kit`: `banner`, `source`, `term`, `date`.
 - `state/`: what was `async/`: the only loading and error states, and the `data-state` markers E2E tests use.
 - `evidence/`: unchanged from ADR-0006, but may not import `state`.

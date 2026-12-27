@@ -2,6 +2,9 @@ import { domain, expect, ready, test, wait_for_results } from "@/fixtures/test";
 import i18n, { translatedLangs } from "@istrust/i18n";
 import type { Locator, Page } from "@playwright/test";
 
+// The arrow keys scroll a clipped line by this much in every browser.
+const ARROW_STEP_PX = 40;
+
 const shown_tip = (page: Page) =>
   page.getByTestId("tip").filter({ visible: true });
 
@@ -427,8 +430,9 @@ test.describe("a clipped name with a tip", () => {
     await expect(line).toHaveAttribute("tabindex", "-1");
     await word.focus();
     await page.keyboard.press("ArrowRight");
-    // `LINE_PX`
-    await expect.poll(() => line.evaluate((e) => e.scrollLeft)).toBe(40);
+    await expect
+      .poll(() => line.evaluate((e) => e.scrollLeft))
+      .toBe(ARROW_STEP_PX);
     await page.keyboard.press("Tab");
     await expect(line).not.toBeFocused();
     await expect(word).not.toBeFocused();

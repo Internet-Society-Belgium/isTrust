@@ -221,7 +221,8 @@ describe("not confirmed", () => {
   });
 });
 
-test("only a source's verdict or a CA's owner verification is positive", () => {
+test("only a source's verdict is positive", () => {
+  // A blocklist's, or a CA's verification of the owner.
   const verdicts = [
     lookup.keys.server.blacklist,
     lookup.keys.owner.organization,

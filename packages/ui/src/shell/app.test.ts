@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { browser_name } from "./env";
+import { browser_name } from "./app";
 
 test("the browser is named after the build", () => {
   expect(browser_name("chrome")).toBe("Chrome");
