@@ -172,7 +172,6 @@ export function Tip(
         data-testid="tip-trigger"
         class={props.class}
         {...roles()}
-        // shortcut: a pen that can't hover leaves after its tap, treat it as a finger if it shows.
         onPointerEnter={(event) => {
           if (event.pointerType !== "touch") dispatch({ type: "hover_enter" });
         }}
