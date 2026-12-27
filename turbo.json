@@ -41,7 +41,13 @@
     },
     "test:live": {
       "cache": false,
-      "dependsOn": ["^build"]
+      "dependsOn": ["@istrust/i18n#build"]
+    },
+    "webextension#test": {
+      "dependsOn": []
+    },
+    "website#test": {
+      "dependsOn": []
     }
   },
   "ui": "tui"

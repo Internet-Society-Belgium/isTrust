@@ -2,7 +2,8 @@
   "extends": ["//"],
   "tasks": {
     "build": {
-      "dependsOn": ["generate:wxt"]
+      "dependsOn": ["generate:wxt"],
+      "outputs": ["dist/chrome-mv3/**"]
     },
     "bundle": {
       "dependsOn": ["generate:wxt"]
