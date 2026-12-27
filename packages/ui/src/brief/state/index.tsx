@@ -173,7 +173,7 @@ export function DomainSlot(props: {
             {(view) => (
               <div
                 data-state="error"
-                class="text-negative flex items-center gap-2"
+                class="flex items-center gap-2 text-negative"
               >
                 <IconOctagonAlert />
                 <p>{view().text}</p>

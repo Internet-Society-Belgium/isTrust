@@ -17,7 +17,7 @@ export function TermDNSSEC(props: { lang: string }) {
               props.lang,
             )}
             target="_blank"
-            class="group text-muted mt-0.5 flex w-fit items-center gap-0.75 text-xs leading-4"
+            class="group mt-0.5 flex w-fit items-center gap-0.75 text-xs text-muted"
           >
             <span class="underline-offset-2 group-hover:underline">
               {i18n("Learn more", props.lang)}
@@ -29,7 +29,7 @@ export function TermDNSSEC(props: { lang: string }) {
         </>
       }
       kind="toggletip"
-      class="decoration-dimmed cursor-help rounded-sm underline decoration-dotted decoration-from-font underline-offset-2"
+      class="cursor-help rounded-sm underline decoration-dimmed decoration-dotted decoration-from-font underline-offset-2"
     >
       DNSSEC
     </Tip>

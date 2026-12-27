@@ -92,12 +92,12 @@ export function Popover(props: {
       <div
         ref={box}
         popover="manual"
-        class="fixed inset-auto m-0 overflow-visible border-0 bg-transparent p-0 text-left text-base leading-normal font-normal tracking-normal whitespace-normal text-slate-900 normal-case not-italic"
+        class="fixed inset-auto m-0 overflow-visible border-0 bg-transparent p-0 text-left text-base/normal font-normal tracking-normal whitespace-normal text-foreground normal-case not-italic"
       >
         <Show when={open()}>
           <div
             ref={panel}
-            class="relative w-max transition-opacity motion-reduce:transition-none"
+            class="relative w-max transition-opacity"
             style={{ opacity: "0" }}
           >
             <div
@@ -105,7 +105,8 @@ export function Popover(props: {
               id={id}
               role="dialog"
               aria-label={props.label}
-              class="bg-popover ring-accented w-max max-w-[min(17.5rem,calc(100vw-40px))] min-w-30 [scrollbar-width:none] overflow-y-auto overscroll-contain rounded-xl shadow-xl ring outline-none forced-colors:border forced-colors:border-[CanvasText] [&::-webkit-scrollbar]:hidden"
+              // 40px: `MARGIN` on each side, as its placement leaves.
+              class="scrollbar-hidden w-max max-w-[min(17.5rem,calc(100vw-40px))] min-w-30 overflow-y-auto overscroll-contain rounded-xl bg-popover shadow-xl ring ring-accented outline-none edge-forced"
               tabIndex={-1}
             >
               {/* What it scrolls, one box: the slider measures it. */}

@@ -12,7 +12,7 @@ export function FooterWebsiteAvailability(props: {
 
   return (
     <div class="mt-2 flex items-center justify-center">
-      <p class="text-muted text-xs">
+      <p class="text-xs text-muted">
         <span>{i18n("Also available on", props.lang)} </span>
         <a href={href()} class="underline" target="_blank">
           {new URL(props.base).host}

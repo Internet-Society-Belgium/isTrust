@@ -56,7 +56,7 @@ export function SearchBar(props: {
   };
 
   return (
-    <div class="bg-container ring-border flex items-center gap-1 rounded-md p-1.5 ring-1">
+    <div class="flex items-center gap-1 rounded-lg bg-container p-1.5 ring ring-border edge-forced">
       <BarButton
         label={i18n("Previous", props.lang)}
         disabled={historyIndex() <= 0}
@@ -103,7 +103,7 @@ export function SearchBar(props: {
           type="q"
           name="q"
           spellcheck={false}
-          class="bg-container-darker placeholder:text-dimmed w-full flex-1 rounded-md border-0 px-2.5 py-1 text-sm"
+          class="w-full flex-1 rounded-md border-0 bg-container-darker px-2.5 py-1 text-sm edge-forced placeholder:text-dimmed"
           placeholder="https://istrust.org/"
         />
         <BarButton label={i18n("Search", props.lang)} type="submit">
@@ -132,7 +132,7 @@ function BarButton(props: {
         aria-label={props.label}
         type={props.type ?? "button"}
         disabled={props.disabled}
-        class="enabled:hover:bg-container-darker disabled:text-dimmed flex-none rounded p-1.5 transition-colors disabled:cursor-not-allowed pointer-coarse:p-2.5"
+        class="flex-none rounded-md p-1.5 transition-colors enabled:hover:bg-container-darker disabled:cursor-not-allowed disabled:text-dimmed pointer-coarse:p-2.5"
         onClick={() => props.onClick?.()}
       >
         {props.children}
