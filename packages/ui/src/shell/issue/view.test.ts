@@ -20,13 +20,6 @@ describe("issue_view", () => {
     ).toEqual({ kind: "message", text: "Nom de domaine invalide" });
   });
 
-  test("an unknown user message shows as it is", () => {
-    expect(issue_view(error("UserError", "Odd input"), where)).toEqual({
-      kind: "message",
-      text: "Odd input",
-    });
-  });
-
   test("what needs the extension links to where to get it", () => {
     expect(
       issue_view(error("FeatureRequireWebextensionError", "x"), where),

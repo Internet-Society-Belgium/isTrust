@@ -1,5 +1,5 @@
 import type { App } from "@/shell/app";
-import i18n from "@istrust/i18n";
+import i18n, { type Translated } from "@istrust/i18n";
 import type * as lookup from "@istrust/lookup";
 import { UnavailableError } from "./unavailable";
 import { issue_bug, issue_feature, issue_url } from "./url";
@@ -9,19 +9,6 @@ export type IssueView =
   | { kind: "note"; text: string }
   | { kind: "get"; text: string; href: string }
   | { kind: "report"; text: string; href: string };
-
-// Literal keys, so the i18n types list them; a new `UserMessage` doesn't compile without one.
-const user_messages = (lang: string): Record<lookup.UserMessage, string> => ({
-  "Invalid TLD": i18n("Invalid TLD", lang),
-  "Invalid URL or domain name": i18n("Invalid URL or domain name", lang),
-  "Invalid domain name": i18n("Invalid domain name", lang),
-  "IP addresses are not supported": i18n(
-    "IP addresses are not supported",
-    lang,
-  ),
-  "Empty URL or domain name": i18n("Empty URL or domain name", lang),
-  "No TLD": i18n("No TLD", lang),
-});
 
 // Where an error happened: the report and the translation need it.
 export type Where = { lang: string; app: App; check?: string };
@@ -37,10 +24,11 @@ const BY_TYPE: Record<
   lookup.ErrorType,
   (error: Error, where: Where) => IssueView
 > = {
-  UserError: (error, { lang }) => {
-    const messages: Partial<Record<string, string>> = user_messages(lang);
-    return { kind: "message", text: messages[error.message] ?? error.message };
-  },
+  // Only `user_error` names an error so, and its message is a key.
+  UserError: (error, { lang }) => ({
+    kind: "message",
+    text: i18n(error.message as Translated, lang),
+  }),
   FeatureRequireWebextensionError: (_, { lang }) => ({
     kind: "get",
     text: i18n("Only available in the extension", lang),

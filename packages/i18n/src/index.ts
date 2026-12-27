@@ -7,6 +7,8 @@ const translations = new Map<string, Translations>()
   .set("fr", fr)
   .set("nl", nl);
 
+export type { Translated };
+
 export const translatedLangs = ["en", ...Array.from(translations.keys())];
 
 export default function (string: Translated, lang: string, values?: string[]) {

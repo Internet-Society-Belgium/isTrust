@@ -33,7 +33,7 @@ for (const file of [
   }
 
   const lines = readFileSync(file, "utf-8");
-  const matches = lines.matchAll(/i18n\([\s\n]*"(.*)",/g);
+  const matches = lines.matchAll(/(?:i18n|user_error)\([\s\n]*"(.*?)"/g);
 
   for (const match of matches) {
     const text = match.at(1);

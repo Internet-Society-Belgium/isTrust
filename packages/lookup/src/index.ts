@@ -32,7 +32,7 @@ import {
   type Source,
 } from "./type";
 import { parse_domain } from "./utils/domain";
-import { ErrorType, UserMessage } from "./utils/error";
+import { ErrorType } from "./utils/error";
 import * as rdap from "./whois/rdap";
 
 export type {
@@ -53,7 +53,6 @@ export type {
   LabelId,
   Cache,
   ErrorType,
-  UserMessage,
   ProviderType,
   VisitReader,
 };
