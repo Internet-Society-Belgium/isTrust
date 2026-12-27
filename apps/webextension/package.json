@@ -18,8 +18,8 @@
     "format:check": "prettier --check \"*.{js,ts,json}\" && prettier ./src --check",
     "generate:locales": "node ./scripts/generate_locales.js",
     "generate:wxt": "npm run generate:locales && wxt prepare",
-    "generate:xcode:ios": "wxt build --browser safari-ios --mv2 && node ./scripts/generate_xcode.js ios",
-    "generate:xcode:macos": "wxt build --browser safari-macos --mv2 && node ./scripts/generate_xcode.js macos",
+    "generate:xcode:ios": "npm run generate:locales && wxt build --browser safari-ios --mv2 && node ./scripts/generate_xcode.js ios",
+    "generate:xcode:macos": "npm run generate:locales && wxt build --browser safari-macos --mv2 && node ./scripts/generate_xcode.js macos",
     "lint": "eslint src --max-warnings 0"
   },
   "dependencies": {

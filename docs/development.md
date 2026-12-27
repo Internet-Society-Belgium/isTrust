@@ -6,7 +6,7 @@ npm workspaces orchestrated by Turborepo. Node `>=24` (see `.nvmrc`), npm 11.
 
 The workspaces are listed in `AGENTS.md`.
 
-Apps consume packages through their built `dist/`, not their `src/`. The root `turbo.json` makes `lint`, `check-types`, `test`, `test:live`, `build`, and `bundle` build the workspaces each one depends on (from its `package.json`) first, so run checks through Turbo (`npm run …` or `npx turbo …`). `e2e-chrome` `lint` and `check-types` build only `@istrust/i18n`, not the apps. Running `eslint` or `tsc` directly inside an app uses whatever `dist/` is already there, which may be stale.
+Apps consume packages through their built `dist/`, not their `src/`. The root `turbo.json` makes `lint`, `check-types`, `test`, `test:live`, `build`, and `bundle` build the workspaces each one depends on (from its `package.json`) first, so run checks through Turbo (`npm run …` or `npx turbo …`). `e2e-chrome` `lint` and `check-types` build only `@istrust/i18n`, and its empty `test` and `test:live` build nothing, so only the E2E tasks build the apps. Running `eslint` or `tsc` directly inside an app uses whatever `dist/` is already there, which may be stale.
 
 ## Commands
 
@@ -19,7 +19,7 @@ Run from the repo root.
 - `npm run verify:e2e`: `verify` plus the E2E tests (`test:e2e`). Run it when a change touches the apps, `packages/ui`, or what the checks show. Failing E2E tests print as `✘ [website] › tests/website.spec.ts:20:5 › en › <test>`. Add `--force` to skip the cache.
 - Individually: `npm run lint`, `npm run check-types`, `npm run test`, `npm run format:check`
 - Fix formatting: `npm run format`
-- Build release bundles: `npm run bundle`
+- Build release bundles: `npm run bundle`. The extension `build` makes only the Chrome MV3 build the E2E tests load; `bundle` zips Chrome, Edge, and Firefox.
 
 Scope any Turbo task to one workspace with a filter, e.g. `npx turbo test --filter=@istrust/lookup` or `npx turbo lint --filter=website`.
 
