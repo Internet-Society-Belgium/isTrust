@@ -1,9 +1,6 @@
 {
   "extends": ["//"],
   "tasks": {
-    "bundle": {
-      "dependsOn": []
-    },
     "check-types": {
       "dependsOn": ["@istrust/i18n#build"]
     },
@@ -13,9 +10,6 @@
     "record": {
       "cache": false,
       "dependsOn": ["^build"]
-    },
-    "test": {
-      "dependsOn": []
     },
     "test:e2e": {
       "dependsOn": ["^build"],

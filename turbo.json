@@ -5,6 +5,10 @@
     "//#format:check:root": {
       "cache": false
     },
+    "@istrust/lookup#test:live": {
+      "cache": false,
+      "dependsOn": ["^build"]
+    },
     "build": {
       "dependsOn": ["^build"],
       "outputs": ["dist/**"]
@@ -21,6 +25,12 @@
     "dev": {
       "cache": false,
       "persistent": true
+    },
+    "e2e-chrome#bundle": {
+      "dependsOn": []
+    },
+    "e2e-chrome#test": {
+      "dependsOn": []
     },
     "format": {},
     "format:check": {
@@ -40,10 +50,12 @@
       "cache": false
     },
     "test:live": {
-      "cache": false,
-      "dependsOn": ["@istrust/i18n#build"]
+      "cache": false
     },
     "webextension#test": {
+      "dependsOn": []
+    },
+    "website#check-types": {
       "dependsOn": []
     },
     "website#test": {

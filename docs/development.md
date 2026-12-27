@@ -6,7 +6,7 @@ npm workspaces orchestrated by Turborepo. Node `>=24` (see `.nvmrc`), npm 11.
 
 The workspaces are listed in `AGENTS.md`.
 
-Apps consume packages through their built `dist/`, not their `src/`. The root `turbo.json` makes `lint`, `check-types`, `test`, `build`, and `bundle` build the workspaces each one depends on (from its `package.json`) first, and `test:live` build `@istrust/i18n`. Run checks through Turbo (`npm run …` or `npx turbo …`). `e2e-chrome` `lint` and `check-types` build only `@istrust/i18n`, not the apps. Turbo still runs a task's dependencies in a workspace that has no script for it, so the apps' `test` and the `e2e-chrome` `test` and `bundle` are set to build nothing. Running `eslint` or `tsc` directly inside an app uses whatever `dist/` is already there, which may be stale.
+Apps consume packages through their built `dist/`, not their `src/`. The root `turbo.json` makes `lint`, `check-types`, `test`, `build`, and `bundle` build the workspaces each one depends on (from its `package.json`) first. `test:live` does the same for `@istrust/lookup`, the only workspace with live tests. Run checks through Turbo (`npm run …` or `npx turbo …`). `e2e-chrome` `lint` and `check-types` build only `@istrust/i18n`, not the apps. Turbo still runs a task's dependencies in a workspace that has no script for it, so the root `turbo.json` sets those tasks to build nothing: `website` `check-types`, the apps' `test`, and the `e2e-chrome` `test` and `bundle`. Running `eslint` or `tsc` directly inside an app uses whatever `dist/` is already there, which may be stale.
 
 ## Commands
 
