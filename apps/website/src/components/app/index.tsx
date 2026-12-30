@@ -114,6 +114,18 @@ export function App(props: { lang: string }) {
 
   return (
     <div class="relative flex w-xs flex-col gap-2 xs:w-sm">
+      {/* Outside the boundary: after a failure, a new search resets it. */}
+      <SearchBar
+        lang={props.lang}
+        initValue={initValue()}
+        reload={() => {
+          reload();
+        }}
+        search={(text) => {
+          search(text);
+        }}
+      />
+
       <ErrorBoundary
         fallback={(error: Error) => {
           console.error(error);
@@ -126,17 +138,6 @@ export function App(props: { lang: string }) {
           );
         }}
       >
-        <SearchBar
-          lang={props.lang}
-          initValue={initValue()}
-          reload={() => {
-            reload();
-          }}
-          search={(text) => {
-            search(text);
-          }}
-        />
-
         <Card>
           <div class="flex flex-col">
             <Brief brief={brief}>
