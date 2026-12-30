@@ -109,7 +109,11 @@ export function App() {
           <ErrorBoundary
             fallback={(error: Error) => {
               console.error(error);
-              return <Issue app={app} lang={lang} error={error} />;
+              return (
+                <div class="relative h-8 p-1">
+                  <Issue app={app} lang={lang} error={error} />
+                </div>
+              );
             }}
           >
             <Brief brief={brief}>
