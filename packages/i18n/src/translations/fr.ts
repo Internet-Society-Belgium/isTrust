@@ -37,6 +37,7 @@ export const fr: Translations = {
   "Differs from the verified name": "Diffère du nom vérifié",
   Domain: "Domaine",
   "Domain name": "Nom de domaine",
+  "Empty URL or domain name": "URL ou nom de domaine vide",
   "Feature not available": "Fonctionnalité non disponible",
   "First visit": "Première visite",
   "First visited": "Visité la première fois",
@@ -46,10 +47,15 @@ export const fr: Translations = {
   "Frequency of visits": "Fréquence des visites",
   "Fully Transparent": "Totalement transparent",
   "Get the extension": "Obtenir l'extension",
+  "IP addresses are not supported":
+    "Les adresses IP ne sont pas prises en charge",
   "In case of question related to privacy or data protection, please contact":
     "Pour toute question relative à la confidentialité ou à la protection des données, veuillez contacter",
   "Individual name": "Nom de l'individu",
   "Individual verified": "Individu vérifié",
+  "Invalid TLD": "Extension de domaine invalide",
+  "Invalid URL or domain name": "URL ou nom de domaine invalide",
+  "Invalid domain name": "Nom de domaine invalide",
   "Known to be malicious": "Connu pour être malveillant",
   "Known to provide disposable email":
     "Connu pour fournir des e-mails jetables",
@@ -63,6 +69,7 @@ export const fr: Translations = {
   "Never visited": "Jamais visité",
   "New improved version": "Nouvelle version améliorée",
   Next: "Suivant",
+  "No TLD": "Aucune extension de domaine",
   "No fees, no subscriptions. We believe online safety should be a right, not a luxury.":
     "Pas de frais, pas d'abonnement. Nous pensons que la sécurité en ligne devrait être un droit, pas un luxe.",
   "No information available": "Pas d'information disponible",
@@ -129,11 +136,4 @@ export const fr: Translations = {
     "est géré par Internet Society Chapter Belgium vzw/asbl (association sans but lucratif)",
   "less than 1 day a year": "moins d'un jour par an",
   now: "maintenant",
-  "Empty URL or domain name": "URL ou nom de domaine vide",
-  "IP addresses are not supported":
-    "Les adresses IP ne sont pas prises en charge",
-  "Invalid TLD": "Extension de domaine invalide",
-  "Invalid URL or domain name": "URL ou nom de domaine invalide",
-  "Invalid domain name": "Nom de domaine invalide",
-  "No TLD": "Aucune extension de domaine",
 };

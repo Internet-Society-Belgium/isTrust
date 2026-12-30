@@ -37,6 +37,7 @@ export const nl: Translations = {
   "Differs from the verified name": "Verschilt van de geverifieerde naam",
   Domain: "Domein",
   "Domain name": "Domeinnaam",
+  "Empty URL or domain name": "Lege URL of domeinnaam",
   "Feature not available": "Functie niet beschikbaar",
   "First visit": "Eerste bezoek",
   "First visited": "Eerst bezocht",
@@ -45,10 +46,14 @@ export const nl: Translations = {
   "Frequency of visits": "Bezoekfrequentie",
   "Fully Transparent": "Volledig transparant",
   "Get the extension": "Download de extensie",
+  "IP addresses are not supported": "IP-adressen worden niet ondersteund",
   "In case of question related to privacy or data protection, please contact":
     "Voor vragen over privacy of gegevensbescherming kunt u contact opnemen met",
   "Individual name": "Naam van individu",
   "Individual verified": "Individu geverifieerd",
+  "Invalid TLD": "Ongeldige domeinextensie",
+  "Invalid URL or domain name": "Ongeldige URL of domeinnaam",
+  "Invalid domain name": "Ongeldige domeinnaam",
   "Known to be malicious": "Bekend als schadelijk",
   "Known to provide disposable email":
     "Bekend om wegwerp-e-mailadressen aan te bieden",
@@ -62,6 +67,7 @@ export const nl: Translations = {
   "Never visited": "Nooit bezocht",
   "New improved version": "Nieuwe verbeterde versie",
   Next: "Volgende",
+  "No TLD": "Geen domeinextensie",
   "No fees, no subscriptions. We believe online safety should be a right, not a luxury.":
     "Geen kosten, geen abonnementen. Wij geloven dat online veiligheid een recht moet zijn, geen luxe.",
   "No information available": "Geen informatie beschikbaar",
@@ -129,10 +135,4 @@ export const nl: Translations = {
     "wordt beheerd door Internet Society Chapter Belgium vzw/asbl (vereniging zonder winstoogmerk)",
   "less than 1 day a year": "minder dan 1 dag per jaar",
   now: "nu",
-  "Empty URL or domain name": "Lege URL of domeinnaam",
-  "IP addresses are not supported": "IP-adressen worden niet ondersteund",
-  "Invalid TLD": "Ongeldige domeinextensie",
-  "Invalid URL or domain name": "Ongeldige URL of domeinnaam",
-  "Invalid domain name": "Ongeldige domeinnaam",
-  "No TLD": "Geen domeinextensie",
 };
