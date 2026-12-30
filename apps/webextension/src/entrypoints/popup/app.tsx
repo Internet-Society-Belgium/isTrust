@@ -10,7 +10,13 @@ import { FooterWebsiteAvailability } from "@istrust/ui/shell/footer";
 import { HeaderLogo } from "@istrust/ui/shell/header";
 import { Issue } from "@istrust/ui/shell/issue";
 import { browser } from "#imports";
-import { createSignal, ErrorBoundary, onMount, Show } from "solid-js";
+import {
+  createEffect,
+  createSignal,
+  ErrorBoundary,
+  onMount,
+  Show,
+} from "solid-js";
 import { visits } from "./history";
 
 async function get_tab() {
@@ -37,7 +43,6 @@ export function App() {
   const [searchQuery, setSearchQuery] = createSignal<string>();
 
   const [mode, setMode] = createSignal<"attached" | "detached">();
-  const [os, setOs] = createSignal<string>();
   // The popup runs only in the browser: its language is known from the start.
   const lang = navigator.language;
   const [debug, setDebug] = createSignal<boolean>(false);
@@ -70,13 +75,6 @@ export function App() {
         })
         .catch(console.error);
     }
-
-    browser.runtime
-      .getPlatformInfo()
-      .then(({ os }) => {
-        setOs(os);
-      })
-      .catch(() => {});
   });
 
   const brief = createBrief(searchQuery, {
@@ -87,16 +85,26 @@ export function App() {
     visits: visits(lang),
   });
 
-  const full_page = () =>
-    mode() === "detached" ||
-    (import.meta.env.BROWSER === "firefox" && os() === "android");
+  // Known before the first paint: `getPlatformInfo` answers after it.
+  const android =
+    import.meta.env.BROWSER === "firefox" &&
+    navigator.userAgent.includes("Android");
+  const full_page = () => mode() === "detached" || android;
   const framed = () => full_page() || import.meta.env.BROWSER === "safari-ios";
+
+  // The page's background fills the scrollbar's reserved space; both edges keep a framed card centred.
+  createEffect(() => {
+    const html = document.documentElement;
+    html.classList.toggle("bg-background", framed());
+    html.classList.toggle("bg-container", !framed());
+    html.style.scrollbarGutter = framed() ? "stable both-edges" : "stable";
+  });
 
   return (
     <div
       class={
         framed()
-          ? "flex min-h-screen flex-col items-center justify-center gap-4 bg-background"
+          ? "flex min-h-screen flex-col items-center justify-center gap-4"
           : undefined
       }
     >
