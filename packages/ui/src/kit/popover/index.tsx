@@ -10,9 +10,10 @@ import {
 } from "solid-js";
 
 const MARGIN = 20;
-const ARROW_WIDTH = 16;
+const ARROW_WIDTH = 22;
 const ARROW_HEIGHT = 8;
-const ARROW_INSET = 10;
+// The corners' radius: the arrow's base starts where they end.
+const ARROW_INSET = 12;
 const BUTTON_GAP = 1;
 // 15rem less its padding.
 const MAX_HEIGHT = 236;
@@ -111,22 +112,33 @@ export function Popover(props: {
             <div
               ref={arrow}
               // A box shadow would draw a rectangle, not the arrow.
-              class="absolute flex drop-shadow-xl"
+              class="absolute flex drop-shadow-xl forced-colors:drop-shadow-none"
             >
-              {/* Its fill reaches 1px into the panel, over the ring at any zoom; its outline ends in the ring. */}
+              {/* Its base curves into the edge; its fill reaches 1px into the panel, over the ring at any zoom, and its outline runs along the ring. */}
               <svg
                 width={`${ARROW_WIDTH.toString()}px`}
                 height={`${(ARROW_HEIGHT + 1).toString()}px`}
-                viewBox="0 0 16 9"
+                viewBox="-3 0 22 9"
               >
                 <path
-                  d="M 0,0 L 0,1 L 6.1,7.1 Q 8,9 9.9,7.1 L 16,1 L 16,0 Z"
-                  class="fill-popover"
+                  d="M -3,0 L -3,1.5 Q 0.5,1.5 2,3 L 6.8,7.3 Q 8,8.5 9.2,7.3 L 14,3 Q 15.5,1.5 19,1.5 L 19,0 Z"
+                  class="fill-popover forced-colors:hidden"
                 />
                 <path
-                  d="M 0.5,1.5 L 6.1,7.1 Q 8,9 9.9,7.1 L 15.5,1.5"
-                  class="fill-none stroke-accented"
-                  stroke-width="1.25"
+                  d="M -3,1.5 Q 0.5,1.5 2,3 L 6.8,7.3 Q 8,8.5 9.2,7.3 L 14,3 Q 15.5,1.5 19,1.5"
+                  class="fill-none stroke-accented forced-colors:hidden"
+                  stroke-width="1"
+                  stroke-linejoin="round"
+                />
+                {/* High contrast: the panel's border, 1px higher than the ring, bends around the tip. */}
+                <path
+                  d="M -3,0 L -3,0.5 Q 0.5,0.5 2,2 L 6.8,6.8 Q 8,8 9.2,6.8 L 14,2 Q 15.5,0.5 19,0.5 L 19,0 Z"
+                  class="hidden fill-[Canvas] forced-colors:inline"
+                />
+                <path
+                  d="M -3,0.5 Q 0.5,0.5 2,2 L 6.8,6.8 Q 8,8 9.2,6.8 L 14,2 Q 15.5,0.5 19,0.5"
+                  class="hidden fill-none stroke-[CanvasText] forced-colors:inline"
+                  stroke-width="1"
                   stroke-linejoin="round"
                 />
               </svg>
