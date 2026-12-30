@@ -7,14 +7,14 @@ import { createSignal, JSX, onCleanup, onMount } from "solid-js";
 // shortcut: assumes left-to-right (`scrollLeft` from 0 up), handle it once an RTL language ships.
 export function Overflow(props: { from?: "end"; children: JSX.Element }) {
   const [scrollable, setScrollable] = createSignal<boolean>(false);
-  const [tab_stop, setTabStop] = createSignal<HTMLElement | undefined>();
+  const [tabStop, setTabStop] = createSignal<HTMLElement | undefined>();
 
   let root!: HTMLDivElement;
   let scroller!: HTMLDivElement;
   let content!: HTMLDivElement;
   let slider!: SliderHandle;
 
-  const focus_target = () => tab_stop() ?? scroller;
+  const focus_target = () => tabStop() ?? scroller;
   const clipped = () => scrolls(scroller.scrollWidth - scroller.clientWidth);
 
   // `from="end"`: the end shows again on every change.
@@ -73,7 +73,7 @@ export function Overflow(props: { from?: "end"; children: JSX.Element }) {
         ref={scroller}
         data-testid="overflow"
         // Firefox and Chrome make a scrolled box a Tab stop by themselves.
-        tabIndex={tab_stop() !== undefined ? -1 : scrollable() ? 0 : undefined}
+        tabIndex={tabStop() !== undefined ? -1 : scrollable() ? 0 : undefined}
         class="scrollbar-hidden overflow-x-auto overflow-y-hidden overscroll-x-contain text-nowrap"
       >
         <div ref={content} class="w-max">
