@@ -26,17 +26,24 @@ export default defineConfig({
     // https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions/manifest.json/permissions#host_permissions
     // prevent CORS errors
     host_permissions: ["http://*/*", "https://*/*"],
+    // The Popover API and Tailwind v4: older browsers would get a broken popup.
+    ...(browser === "chrome" || browser === "edge"
+      ? { minimum_chrome_version: "114" }
+      : {}),
     browser_specific_settings:
       browser === "firefox"
         ? {
             gecko: {
               id: "{431b3adb-f3bf-46e8-8542-151be2dc00c4}",
+              strict_min_version: "128.0",
               data_collection_permissions: {
                 required: ["none"],
               },
             },
           }
-        : {},
+        : browser.startsWith("safari")
+          ? { safari: { strict_min_version: "17.0" } }
+          : {},
   }),
   zip: {
     artifactTemplate: "isTrust-{{name}}-{{browser}}-{{version}}.zip",
