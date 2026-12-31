@@ -1,22 +1,25 @@
 import solidConfig from "@istrust/eslint-config/solid";
-import typescriptConfig from "@istrust/eslint-config/typescript";
+import typescriptConfig, {
+  parent_imports,
+} from "@istrust/eslint-config/typescript";
 import { defineConfig } from "eslint/config";
 
 export default defineConfig([
   ...typescriptConfig,
   ...solidConfig,
   {
-    // The apps supply what they can do and lay out the page. The brief
-    // does the rest (ADR-0006).
+    // The app lays out the page around the brief (ADR-0007).
     files: ["src/**/*.{ts,tsx}"],
     rules: {
       "no-restricted-imports": [
         "error",
         {
           patterns: [
+            parent_imports,
             {
-              regex: "^@istrust/(lookup|rules|ui/(?!brief/index$|kit/))",
-              message: "apps import only brief/index and kit (ADR-0006).",
+              regex: "^@istrust/(lookup|rules)(/|$)",
+              message:
+                "apps import the brief, kit and shell of @istrust/ui only (ADR-0007).",
             },
           ],
         },

@@ -1,6 +1,6 @@
-import { Cache } from "../type";
-import { out_of_date, releaseMutex, updated, waitMutex } from "../utils/cache";
-import { source_error } from "../utils/error";
+import { Cache } from "@/type";
+import { out_of_date, releaseMutex, updated, waitMutex } from "@/utils/cache";
+import { source_error } from "@/utils/error";
 import {
   validate_whois_proxy,
   validate_whois_proxy_patterns,
@@ -18,11 +18,16 @@ export async function update(cache: Cache) {
   await waitMutex(cache, MUTEX_KEY);
 
   if (await out_of_date(cache, LAST_UPDATE_KEY, CACHING_DAYS)) {
+    // `AbortSignal.timeout` needs Safari 16 (ADR-0008).
+    const timeout = new AbortController();
+    const timer = setTimeout(() => {
+      timeout.abort();
+    }, 5000);
     try {
       // https://github.com/Internet-Society-Belgium/whois-proxy
       const res = await fetch(
         "https://raw.githubusercontent.com/Internet-Society-Belgium/whois-proxy/main/proxy.json",
-        { signal: AbortSignal.timeout(5000) },
+        { signal: timeout.signal },
       );
 
       if (!res.ok)
@@ -48,6 +53,8 @@ export async function update(cache: Cache) {
       await updated(cache, LAST_UPDATE_KEY);
     } catch (e) {
       console.error(e);
+    } finally {
+      clearTimeout(timer);
     }
   }
 

@@ -7,10 +7,6 @@ interface Props {
 const { href, redirect } = Astro.props;
 ---
 
-<a
-  class="focus-visible:rounded"
-  href={href}
-  target={redirect !== true ? "_blank" : ""}
->
+<a href={href} target={redirect !== true ? "_blank" : ""}>
   <slot />
 </a>

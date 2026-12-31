@@ -1,4 +1,4 @@
-import { Finding } from "../type";
+import { Finding } from "@/type";
 
 export interface BlacklistData {
   blocked?: Finding<boolean>;

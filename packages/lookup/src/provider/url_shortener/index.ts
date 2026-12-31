@@ -1,12 +1,7 @@
-import { Cache } from "../../type";
-import {
-  out_of_date,
-  releaseMutex,
-  updated,
-  waitMutex,
-} from "../../utils/cache";
-import { source_error } from "../../utils/error";
-import { ProviderData } from "../type";
+import { ProviderData } from "@/provider/type";
+import { Cache } from "@/type";
+import { out_of_date, releaseMutex, updated, waitMutex } from "@/utils/cache";
+import { source_error } from "@/utils/error";
 
 // https://raw.githubusercontent.com/hagezi/dns-blocklists/main/wildcard/urlshortener-onlydomains.txt
 // Expires: 1 day

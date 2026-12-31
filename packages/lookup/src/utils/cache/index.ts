@@ -1,4 +1,4 @@
-import { Cache } from "../../type";
+import { Cache } from "@/type";
 
 export async function out_of_date(cache: Cache, key: string, days: number) {
   const lastUpdate = await cache.get(key);

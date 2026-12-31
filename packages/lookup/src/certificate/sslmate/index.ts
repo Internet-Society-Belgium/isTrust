@@ -1,6 +1,6 @@
-import { source_error } from "../../utils/error";
-import * as x509 from "../x509";
-import { X509Data } from "../x509/type";
+import * as x509 from "@/certificate/x509";
+import { X509Data } from "@/certificate/x509/type";
+import { source_error } from "@/utils/error";
 import { validate_sslmate_search } from "./type";
 
 // Throws when the source can't be read, or once `signal` aborts.

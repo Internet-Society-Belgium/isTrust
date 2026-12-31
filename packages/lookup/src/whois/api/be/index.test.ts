@@ -23,8 +23,6 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-// DNS Belgium's approval is a fraud check on the registrant, not a
-// verification of the owner shown.
 test.each(["APPROVED", "NOT_VERIFIED", null])(
   "a registrant %s is only declared",
   async (verificationStatus) => {

@@ -1,16 +1,17 @@
+import { frequency, past_period } from "@/brief/parts/date/text";
+import { IconCalendar1, IconHistory } from "@/kit/icon";
+import {
+  unavailable_error,
+  type UnavailableError,
+} from "@/shell/issue/unavailable";
 import i18n from "@istrust/i18n";
 import { history, keys, type VisitReader } from "@istrust/lookup";
 import { Show } from "solid-js";
-import { DateFrequency, DatePastPeriod } from "../../kit/date";
-import { IconCalendar1, IconHistory } from "../../kit/icon";
-import { unavailable_error, type UnavailableError } from "../model/env";
 import { defineItem, requires, type Section } from "./section";
 
-// What the visits are, under their source: the user's browser.
 const history_note = (lang: string) =>
   i18n("Read locally from this browser", lang);
 
-// Why an app that can read the history has no visits: the browser keeps them.
 export const history_unavailable = (lang: string) =>
   unavailable_error(i18n("Browser doesn't share history", lang));
 
@@ -26,7 +27,7 @@ const first_visit = defineItem({
       {(first) => (
         <>
           {i18n("First visited", props.lang)}{" "}
-          <DatePastPeriod lang={props.lang} date={first()} />
+          {past_period(props.lang, first(), props.now)}
         </>
       )}
     </Show>
@@ -43,7 +44,7 @@ const visit_frequency = defineItem({
   Content: (props) => (
     <>
       {i18n("Visited", props.lang)}{" "}
-      <DateFrequency lang={props.lang} dates={props.finding.value} />
+      {frequency(props.lang, props.finding.value, props.now)}
     </>
   ),
 });

@@ -1,6 +1,9 @@
 import eslint from "@eslint/js";
 import { config as solidTsConfig } from "@istrust/eslint-config/solid";
-import { config as tsConfig } from "@istrust/eslint-config/typescript";
+import {
+  compat_config,
+  config as tsConfig,
+} from "@istrust/eslint-config/typescript";
 import prettierConfig from "eslint-config-prettier";
 import astroPlugin from "eslint-plugin-astro";
 import { defineConfig } from "eslint/config";
@@ -10,6 +13,7 @@ export default defineConfig(
   eslint.configs.recommended,
   prettierConfig,
   tsConfig,
+  compat_config,
   solidTsConfig,
   ...astroPlugin.configs.recommended,
   // eslint-plugin-astro only auto-detects TypeScript when

@@ -1,0 +1,130 @@
+import { EnvContext, EvidenceRow, EvidenceSource } from "@/brief/evidence";
+import type { BriefModel } from "@/brief/model/create";
+import {
+  cover,
+  covers,
+  type AnyItem,
+  type Section,
+} from "@/brief/sections/section";
+import { item_state, Slot, type CheckState } from "@/brief/state";
+import { List } from "@/kit/list";
+import { Tip } from "@/kit/tip";
+import { Issue } from "@/shell/issue";
+import type * as lookup from "@istrust/lookup";
+import { createMemo, For, Show, useContext } from "solid-js";
+import { Dynamic } from "solid-js/web";
+import { Frame } from "./frame";
+
+// Adjacent rows with the same cover share one grid item, so rows stay put (ADR-0006).
+export function SectionView(props: { brief: BriefModel; section: Section }) {
+  const env = useContext(EnvContext);
+
+  const runs = createMemo(() =>
+    covers(
+      props.section.items.map((item) =>
+        cover(props.section, props.brief.item(item.shows).checks),
+      ),
+    ),
+  );
+
+  return (
+    <Frame title={props.section.title(env.lang)}>
+      <div class="grid grid-cols-1">
+        <For each={props.section.items}>
+          {(item, index) => {
+            const view = props.brief.item(item.shows);
+            return (
+              <ItemView
+                item={item}
+                findings={view.findings}
+                checks={view.checks}
+                row={index() + 1}
+                now={props.brief.now()}
+              />
+            );
+          }}
+        </For>
+        <For each={runs()}>
+          {(run) => (
+            <div
+              class="relative col-1"
+              style={{
+                "grid-row-start": String(run.from + 1),
+                "grid-row-end": String(run.to + 2),
+              }}
+            >
+              <Issue
+                app={env.app}
+                lang={env.lang}
+                error={run.error}
+                check={run.check}
+              />
+            </div>
+          )}
+        </For>
+      </div>
+    </Frame>
+  );
+}
+
+function ItemView(props: {
+  item: AnyItem;
+  findings: lookup.Finding<unknown>[];
+  checks: CheckState[];
+  row: number;
+  now: Date;
+}) {
+  const env = useContext(EnvContext);
+  const title = () => props.item.title(env.lang);
+  const state = createMemo(() => item_state(props.checks));
+
+  return (
+    <div
+      data-testid={props.item.testid}
+      class="relative col-1 flex items-center gap-2"
+      style={{ "grid-row": String(props.row) }}
+    >
+      {/* Above a cover's mask (z-1), so it still shows what is behind it. */}
+      <Tip content={title()} class="relative z-2">
+        <Dynamic component={props.item.Icon} finding={props.findings.at(0)} />
+      </Tip>
+      {/* `state` may not import `evidence` (ADR-0007): `Slot` takes the env as props. */}
+      <Slot
+        app={env.app}
+        lang={env.lang}
+        description={
+          <Show when={props.item.Description} fallback={title()}>
+            <Dynamic component={props.item.Description} lang={env.lang} />
+          </Show>
+        }
+        state={state()}
+      >
+        <List
+          each={props.findings}
+          suffix={(finding) => (
+            <EvidenceSource
+              finding={finding()}
+              note={props.item.sourceNote?.(env.lang)}
+            />
+          )}
+        >
+          {(finding, index) => (
+            <EvidenceRow
+              finding={finding()}
+              all={props.findings}
+              rules={props.item.rules}
+            >
+              <Dynamic
+                component={props.item.Content}
+                finding={finding()}
+                index={index}
+                lang={env.lang}
+                now={props.now}
+              />
+            </EvidenceRow>
+          )}
+        </List>
+      </Slot>
+    </div>
+  );
+}

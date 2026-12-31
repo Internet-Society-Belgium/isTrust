@@ -5,13 +5,14 @@ import {
   BriefDebug,
   createBrief,
   local_storage_cache,
-} from "@istrust/ui/brief/index";
-import { FooterWebsiteAvailability } from "@istrust/ui/kit/footer/index";
-import { HeaderLogo } from "@istrust/ui/kit/header/index";
-import { Issue } from "@istrust/ui/kit/issue/index";
+} from "@istrust/ui/brief";
+import { FooterWebsiteAvailability } from "@istrust/ui/shell/footer";
+import { HeaderLogo } from "@istrust/ui/shell/header";
+import { Issue } from "@istrust/ui/shell/issue";
 import { browser } from "#imports";
 import { createSignal, ErrorBoundary, onMount, Show } from "solid-js";
 import { visits } from "./history";
+import type { Layout } from "./layout";
 
 async function get_tab() {
   const tabs = await browser.tabs.query({
@@ -33,23 +34,21 @@ export async function get_active_tab() {
   return tab;
 }
 
-export function App() {
+export function App(props: { layout: Layout }) {
   const [searchQuery, setSearchQuery] = createSignal<string>();
 
-  const [mode, setMode] = createSignal<"attached" | "detached">();
-  const [os, setOs] = createSignal<string>();
   // The popup runs only in the browser: its language is known from the start.
   const lang = navigator.language;
   const [debug, setDebug] = createSignal<boolean>(false);
 
   const base = "https://istrust.org/";
+  const app = { name: "extension", build: import.meta.env.BROWSER } as const;
 
   onMount(() => {
     const urlSearchParams = new URLSearchParams(window.location.search);
 
     const paramQuery = urlSearchParams.get("q");
     if (paramQuery !== null) {
-      setMode("detached");
       setSearchQuery(paramQuery);
 
       if (urlSearchParams.get("debug") !== null) {
@@ -59,7 +58,6 @@ export function App() {
       get_active_tab()
         .then((tab) => {
           if (tab.url !== undefined) {
-            setMode("attached");
             try {
               setSearchQuery(new URL(tab.url).hostname);
             } catch {
@@ -69,48 +67,43 @@ export function App() {
         })
         .catch(console.error);
     }
-
-    browser.runtime
-      .getPlatformInfo()
-      .then(({ os }) => {
-        setOs(os);
-      })
-      .catch(() => {});
   });
 
   const brief = createBrief(searchQuery, {
     lang,
-    base,
+    app,
     cache: local_storage_cache,
     canBypassCORS: true,
     visits: visits(lang),
   });
 
+  const framed = () => props.layout !== "popup";
+
   return (
     <div
       class={
-        mode() === "detached" ||
-        (import.meta.env.BROWSER === "firefox" && os() === "android") ||
-        import.meta.env.BROWSER === "safari-ios"
-          ? "bg-background flex min-h-screen flex-col items-center justify-center gap-4"
+        framed()
+          ? "flex min-h-screen flex-col items-center justify-center gap-4"
           : undefined
       }
     >
-      {mode() === "detached" ||
-      (import.meta.env.BROWSER === "firefox" && os() === "android") ? (
+      <Show when={props.layout === "page"}>
         <HeaderLogo />
-      ) : (
-        <></>
-      )}
+      </Show>
 
       <div
-        class={`${mode() === "detached" || (import.meta.env.BROWSER === "firefox" && os() === "android") || import.meta.env.BROWSER === "safari-ios" ? "ring-border rounded-lg ring-1" + " " : ""}bg-container xs:w-sm flex w-xs flex-col p-4`}
+        class={`flex w-xs flex-col bg-container p-4 xs:w-sm ${framed() ? "rounded-lg ring ring-border edge-forced" : ""}`}
       >
         <div class="relative flex flex-col">
           <ErrorBoundary
-            fallback={(error: Error) => (
-              <Issue base={base} lang={lang} error={error} />
-            )}
+            fallback={(error: Error) => {
+              console.error(error);
+              return (
+                <div class="relative h-8 p-1">
+                  <Issue app={app} lang={lang} error={error} />
+                </div>
+              );
+            }}
           >
             <Brief brief={brief}>
               <FooterWebsiteAvailability

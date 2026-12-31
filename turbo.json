@@ -7,10 +7,12 @@
     },
     "build": {
       "dependsOn": ["^build"],
+      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/configs/tailwind/**"],
       "outputs": ["dist/**"]
     },
     "bundle": {
-      "dependsOn": ["^build"]
+      "dependsOn": ["^build"],
+      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/configs/tailwind/**"]
     },
     "check-types": {
       "dependsOn": ["^build"]

@@ -1,4 +1,4 @@
-import { OwnerFinding } from "../type";
+import { OwnerFinding } from "@/type";
 
 export type BusinessCategory =
   | "Private Organization"

@@ -24,7 +24,6 @@ function verified(level: lookup.OwnerVerification) {
     ca_verification(finding, ctx) === level;
 }
 
-// Whether a certificate authority verified the finding for the current owner.
 function verified_by_any(finding: lookup.OwnerFinding<string>, ctx: Context) {
   return standing(finding, ctx) === "verified";
 }
@@ -113,37 +112,37 @@ function first_visit_today(firstVisit: string | undefined, now: Date) {
 export const rules = {
   "owner.verified-legitimacy": defineRule({
     reads: keys.owner.organization,
-    category: "decision",
+    category: "positive",
     test: verified("legitimacy"),
   }),
 
   "owner.verified-organization": defineRule({
     reads: keys.owner.organization,
-    category: "decision",
+    category: "positive",
     test: verified("identity"),
   }),
 
   "owner.verified-individual": defineRule({
     reads: keys.owner.individual,
-    category: "decision",
+    category: "positive",
     test: verified("identity"),
   }),
 
   "owner.privacy-organization": defineRule({
     reads: keys.owner.organization,
-    category: "alert",
+    category: "caution",
     test: labelled("privacy"),
   }),
 
   "owner.proxy-organization": defineRule({
     reads: keys.owner.organization,
-    category: "alert",
+    category: "caution",
     test: labelled("proxy"),
   }),
 
   "owner.proxy-individual": defineRule({
     reads: keys.owner.individual,
-    category: "alert",
+    category: "caution",
     test: labelled("proxy"),
   }),
 
@@ -151,13 +150,13 @@ export const rules = {
   // code, and the country of residence may differ from that of incorporation.
   "owner.not-confirmed-organization": defineRule({
     reads: keys.owner.organization,
-    category: "alert",
+    category: "caution",
     test: not_confirmed(same_name),
   }),
 
   "owner.not-confirmed-individual": defineRule({
     reads: keys.owner.individual,
-    category: "alert",
+    category: "caution",
     test: not_confirmed(part_of_name),
   }),
 
@@ -165,25 +164,25 @@ export const rules = {
   // again since its certificate was issued.
   "owner.outdated-organization": defineRule({
     reads: keys.owner.organization,
-    category: "alert",
+    category: "caution",
     test: outdated,
   }),
 
   "owner.outdated-individual": defineRule({
     reads: keys.owner.individual,
-    category: "alert",
+    category: "caution",
     test: outdated,
   }),
 
   "domain.registered-6-months": defineRule({
     reads: keys.domain.registration,
-    category: "alert",
+    category: "negative",
     test: (registration, { now }) => within_months(registration.value, now, 6),
   }),
 
   "domain.registered-1-year": defineRule({
     reads: keys.domain.registration,
-    category: "alert",
+    category: "caution",
     test: (registration, { now }) =>
       !within_months(registration.value, now, 6) &&
       within_months(registration.value, now, 12),
@@ -191,38 +190,38 @@ export const rules = {
 
   "domain.never-visited": defineRule({
     reads: keys.domain.history,
-    category: "alert",
+    category: "caution",
     test: (visits) => visits.value.length === 0,
   }),
 
   "domain.first-visit-today": defineRule({
     reads: keys.domain.history,
-    category: "alert",
+    category: "caution",
     test: (visits, { now }) =>
       visits.value.length > 0 && first_visit_today(visits.value[0], now),
   }),
 
   "domain.not-enough-history": defineRule({
     reads: keys.domain.history,
-    category: "hint",
+    category: "neutral",
     test: (visits, { now }) => first_visit_today(visits.value.at(0), now),
   }),
 
   "server.blacklisted": defineRule({
     reads: keys.server.blacklist,
-    category: "decision",
+    category: "negative",
     test: (blocked) => blocked.value,
   }),
 
   "provider.url-shortener": defineRule({
     reads: keys.provider.type,
-    category: "alert",
+    category: "caution",
     test: provider_type("url_shortener"),
   }),
 
   "provider.disposable-email": defineRule({
     reads: keys.provider.type,
-    category: "alert",
+    category: "caution",
     test: provider_type("disposable_email"),
   }),
 };

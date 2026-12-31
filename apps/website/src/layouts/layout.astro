@@ -1,23 +1,24 @@
 ---
+import Container from "@/components/container.astro";
 import Footer from "./footer.astro";
 import Header from "./header.astro";
 import LayoutMinimal from "./minimal.astro";
 ---
 
 <LayoutMinimal>
-  <header class="bg-background/75 border-border sticky top-0 z-100 border-b backdrop-blur">
-    <div class="mx-auto max-w-4xl">
+  <header class="sticky top-0 z-100 border-b border-border bg-background/75 backdrop-blur">
+    <Container>
       <Header />
-    </div>
+    </Container>
   </header>
 
   <main>
     <slot />
   </main>
 
-  <footer class="border-border border-t">
-    <div class="mx-auto max-w-4xl">
+  <footer class="border-t border-border">
+    <Container>
       <Footer />
-    </div>
+    </Container>
   </footer>
 </LayoutMinimal>

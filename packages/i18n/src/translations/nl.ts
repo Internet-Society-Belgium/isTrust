@@ -1,4 +1,4 @@
-import { Translations } from "../types";
+import { Translations } from "@/types";
 
 export const nl: Translations = {
   "# day ago": "# dag geleden",
@@ -17,6 +17,8 @@ export const nl: Translations = {
   "# months ago": "# maanden geleden",
   "# year ago": "# jaar geleden",
   "# years ago": "# jaren geleden",
+  "A security layer that stops attackers from redirecting you to a fake site":
+    "Een beveiligingslaag die voorkomt dat aanvallers u naar een nepsite omleiden",
   "Also available on": "Ook beschikbaar op",
   "Also stated by": "Ook vermeld door",
   "Analyze audio": "Audio analyseren",
@@ -31,9 +33,11 @@ export const nl: Translations = {
   "Browser doesn't share history": "Browser deelt geschiedenis niet",
   Configuring: "Configureren",
   "Country of residence": "Land van verblijf",
+  Data: "Gegevens",
   "Differs from the verified name": "Verschilt van de geverifieerde naam",
   Domain: "Domein",
   "Domain name": "Domeinnaam",
+  "Empty URL or domain name": "Lege URL of domeinnaam",
   "Feature not available": "Functie niet beschikbaar",
   "First visit": "Eerste bezoek",
   "First visited": "Eerst bezocht",
@@ -42,15 +46,20 @@ export const nl: Translations = {
   "Frequency of visits": "Bezoekfrequentie",
   "Fully Transparent": "Volledig transparant",
   "Get the extension": "Download de extensie",
+  "IP addresses are not supported": "IP-adressen worden niet ondersteund",
   "In case of question related to privacy or data protection, please contact":
     "Voor vragen over privacy of gegevensbescherming kunt u contact opnemen met",
   "Individual name": "Naam van individu",
   "Individual verified": "Individu geverifieerd",
+  "Invalid TLD": "Ongeldige domeinextensie",
+  "Invalid URL or domain name": "Ongeldige URL of domeinnaam",
+  "Invalid domain name": "Ongeldige domeinnaam",
   "Known to be malicious": "Bekend als schadelijk",
   "Known to provide disposable email":
     "Bekend om wegwerp-e-mailadressen aan te bieden",
   "Known to redirect to another domain":
     "Bekend om door te verwijzen naar een ander domein",
+  "Learn more": "Meer weten",
   Legal: "Wettelijke vermeldingen",
   "Legal mention": "Wettelijke vermeldingen",
   "Legitimacy formally verified": "Legitimiteit formeel geverifieerd",
@@ -58,6 +67,7 @@ export const nl: Translations = {
   "Never visited": "Nooit bezocht",
   "New improved version": "Nieuwe verbeterde versie",
   Next: "Volgende",
+  "No TLD": "Geen domeinextensie",
   "No fees, no subscriptions. We believe online safety should be a right, not a luxury.":
     "Geen kosten, geen abonnementen. Wij geloven dat online veiligheid een recht moet zijn, geen luxe.",
   "No information available": "Geen informatie beschikbaar",
@@ -81,15 +91,17 @@ export const nl: Translations = {
   "Protected with": "Beschermd met",
   "Protection with": "Bescherming met",
   "Read locally from this browser": "Lokaal gelezen uit deze browser",
+  Record: "Vermelding",
+  Refresh: "Vernieuwen",
   Registered: "Geregistreerd",
   "Registered less than 1 year ago": "Minder dan 1 jaar geleden geregistreerd",
   "Registered less than 6 months ago":
     "Minder dan 6 maanden geleden geregistreerd",
   Registration: "Registratie",
-  Reload: "Vernieuwen",
   "Scientific research": "Wetenschappelijk onderzoek",
+  Search: "Zoeken",
+  Service: "Dienst",
   Sources: "Bronnen",
-  Submit: "Verzenden",
   "Supported by": "Ondersteund door",
   "The tool was improved with concepts developed in the context of a master thesis in the field of cyber security":
     "De tool is verbeterd met concepten ontwikkeld in het kader van een masterscriptie op het gebied van cyberbeveiliging",
@@ -107,6 +119,7 @@ export const nl: Translations = {
   Visit: "Bezoek",
   Visited: "Bezocht",
   "Watch the video to learn more": "Bekijk de video voor meer informatie",
+  Website: "Website",
   "What set us apart": "Wat ons onderscheidt",
   "Which personal data do we process":
     "Welke persoonlijke gegevens verwerken wij?",

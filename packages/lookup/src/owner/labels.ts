@@ -1,6 +1,6 @@
-import { Findings, findings, Key } from "../check";
-import { keys } from "../keys";
-import { Cache, Label, OwnerFinding } from "../type";
+import { Findings, findings, Key } from "@/check";
+import { keys } from "@/keys";
+import { Cache, Label, OwnerFinding } from "@/type";
 import { is_privacy } from "./privacy";
 import { matches_proxy, proxy_patterns } from "./proxy";
 

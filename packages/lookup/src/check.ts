@@ -1,4 +1,4 @@
-import { Cache, merge_findings } from "./type";
+import { Cache, Finding, merge_findings } from "./type";
 
 // What a finding is about.
 export type Subject = "owner" | "domain" | "server" | "provider";
@@ -36,20 +36,21 @@ export interface Findings {
   toJSON(): Record<string, unknown[]>;
 }
 
-/* eslint-disable @typescript-eslint/no-explicit-any */
-export const findings = (...pairs: [Key<any>, any[]][]): Findings => {
-  const byId = new Map<string, [Key<unknown>, unknown[]]>();
+export const findings = <T extends unknown[]>(
+  ...pairs: { [I in keyof T]: [Key<T[I]>, T[I][]] }
+): Findings => {
+  const by_id = new Map<string, [Key<unknown>, unknown[]]>();
   for (const [k, values] of pairs) {
-    const existing = byId.get(k.id);
-    byId.set(k.id, [k, [...(existing?.[1] ?? []), ...(values as unknown[])]]);
+    const existing = by_id.get(k.id);
+    by_id.set(k.id, [k, [...(existing?.[1] ?? []), ...values]]);
   }
   return {
-    get: <F>(k: Key<F>) => (byId.get(k.id)?.[1] ?? []) as F[],
-    has: (k) => (byId.get(k.id)?.[1].length ?? 0) > 0,
-    entries: () => [...byId.values()],
+    get: <F>(k: Key<F>) => (by_id.get(k.id)?.[1] ?? []) as F[],
+    has: (k) => (by_id.get(k.id)?.[1].length ?? 0) > 0,
+    entries: () => [...by_id.values()],
     toJSON: () =>
       Object.fromEntries(
-        [...byId.values()].map(([k, values]) => [k.id, values]),
+        [...by_id.values()].map(([k, values]) => [k.id, values]),
       ),
   };
 };
@@ -57,16 +58,18 @@ export const findings = (...pairs: [Key<any>, any[]][]): Findings => {
 // Merges the findings of several checks, key by key: the same value found
 // twice becomes one finding with the sources and labels of both.
 export const merge = (...all: Findings[]): Findings => {
-  const byId = new Map<string, [Key<unknown>, any[]]>();
+  const by_id = new Map<string, [Key<unknown>, Finding<unknown>[]]>();
   for (const found of all) {
     for (const [k, values] of found.entries()) {
-      const merged = merge_findings(byId.get(k.id)?.[1], values as any[]);
-      byId.set(k.id, [k, merged ?? []]);
+      const merged = merge_findings(
+        by_id.get(k.id)?.[1],
+        values as Finding<unknown>[],
+      );
+      by_id.set(k.id, [k, merged ?? []]);
     }
   }
-  return findings(...byId.values());
+  return findings(...by_id.values());
 };
-/* eslint-enable @typescript-eslint/no-explicit-any */
 
 export interface Env {
   cache: Cache;

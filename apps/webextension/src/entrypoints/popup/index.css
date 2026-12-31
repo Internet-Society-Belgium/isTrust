@@ -5,6 +5,19 @@
 @import "@istrust/ui";
 
 @layer base {
+  /* A page by default: a page can paint before the script runs, a popup shows once loaded. */
+  html {
+    @apply bg-background;
+    /* Both edges: a framed card stays centred. */
+    scrollbar-gutter: stable both-edges;
+  }
+
+  /* Its background fills the space kept for the scrollbar. */
+  html[data-layout="popup"] {
+    @apply bg-container;
+    scrollbar-gutter: stable;
+  }
+
   body {
     font-size: 100% !important;
   }

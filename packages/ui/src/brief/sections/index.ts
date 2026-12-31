@@ -1,4 +1,4 @@
-import type { BriefEnv } from "../model/env";
+import type { BriefEnv } from "@/brief/env";
 import { domain } from "./domain";
 import { owner } from "./owner";
 import type { Section } from "./section";

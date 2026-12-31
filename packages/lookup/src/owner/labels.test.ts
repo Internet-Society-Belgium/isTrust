@@ -1,7 +1,7 @@
+import { findings } from "@/check";
+import { keys } from "@/keys";
+import { test_cache } from "@/test_cache";
 import { expect, test, vi } from "vitest";
-import { findings } from "../check";
-import { keys } from "../keys";
-import { test_cache } from "../test_cache";
 import { label_owner } from "./labels";
 
 const name = (value: string) => ({ value, sources: [] });

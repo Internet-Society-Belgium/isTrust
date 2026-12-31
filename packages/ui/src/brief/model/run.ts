@@ -1,36 +1,31 @@
+import type { AnyCheck } from "@/brief/sections/section";
+import type { CheckState, ItemState } from "@/brief/state";
 import * as lookup from "@istrust/lookup";
 import * as rules from "@istrust/rules";
 import { Accessor, createMemo, createResource } from "solid-js";
-import type { CheckState } from "../../async";
-import type { AnyCheck } from "../sections/section";
 
-// Keeps the items of `prev` still in `now`, in their order, and puts the new
-// ones after them.
+const logged = (error: unknown) => {
+  console.error(error);
+  throw error;
+};
+
 export const by_arrival = <T>(prev: T[], now: T[]): T[] => [
   ...prev.filter((item) => now.includes(item)),
   ...now.filter((item) => !prev.includes(item)),
 ];
 
-// Runs `all` on the query's domain: one resource per check, all started once
-// the domain is known. Nothing waits for another check (ADR-0002), so this
-// never reads a resource in a way that suspends. Plain TypeScript, unlike the
-// sections, so the tests reach it with checks of their own.
+// Nothing waits for another check (ADR-0002).
 export function run_checks(
   query: Accessor<string | undefined>,
   env: lookup.Env,
   all: AnyCheck[],
 ) {
-  // Each domain keeps the query it was found for, to tell a reload (same
-  // query) from another domain (new query).
+  // The query tells a reload (same query) from another domain.
   const [domain, { refetch }] = createResource(query, async (text) => ({
     query: text,
-    names: await lookup.get_domain(text, env.cache),
+    names: await lookup.get_domain(text, env.cache).catch(logged),
   }));
-  // The names the brief is about: the last ones while the same query loads
-  // again, so what was found stays on screen during a reload. None while
-  // another query loads, so nothing of the last domain shows, and none after
-  // an error. (`latest` suspends before the first value and throws after an
-  // error. After an error it is `undefined` while the next query loads.)
+  // `latest` suspends before the first value and throws after an error.
   const names = () => {
     if (domain.state !== "ready" && domain.state !== "refreshing") {
       return undefined;
@@ -39,18 +34,14 @@ export function run_checks(
     if (latest === undefined || latest.query !== query()) return undefined;
     return latest.names;
   };
-  // The date the rules are tested against: one for the whole brief, taken
-  // each time it is about another domain or reloaded.
   const now = createMemo(() => (names(), new Date()));
 
   const runs = all.map((check) => {
     const [data] = createResource(names, async (current) => {
       const name = current[check.scope];
-      return { name, found: await check.run(name, env) };
+      return { name, found: await check.run(name, env).catch(logged) };
     });
-    // What the check found for the names the brief is about, kept while it
-    // runs again for them. Reads the value only once the run has ended well,
-    // so it never suspends or throws.
+    // Read only once the run ended well: it never suspends or throws.
     const run = createMemo<
       { name: string; found: lookup.Findings } | undefined
     >((prev) => {
@@ -80,7 +71,6 @@ export function run_checks(
     return { check, found, state };
   });
 
-  // The runs that declare each key.
   const declaring = new Map<string, typeof runs>();
   for (const run of runs) {
     for (const { id } of Object.values(run.check.keys)) {
@@ -88,8 +78,7 @@ export function run_checks(
     }
   }
 
-  // The runs that have resolved, in the order they did: a later check's values
-  // follow the ones on screen instead of taking their rows (ADR-0002).
+  // In resolve order: a later check's rows follow those on screen (ADR-0002).
   const resolved = createMemo<typeof runs>(
     (prev) =>
       by_arrival(
@@ -98,14 +87,11 @@ export function run_checks(
       ),
     [],
   );
-  // The findings of every check that has resolved, merged.
   const arrived = createMemo(() =>
     lookup.merge(...resolved().map((run) => run.found() as lookup.Findings)),
   );
 
-  // What the rules are tested against: the brief's date, and the domain's
-  // registration, `pending` while a check that declares it still runs. Read
-  // where it is used, like `item`, so it never runs before a check resolves.
+  // Read where used, like `item`: it never runs before a check resolves.
   const context = (): rules.Context => {
     const registered = rules.registration(arrived());
     if (registered !== undefined) return { now: now(), registered };
@@ -116,16 +102,22 @@ export function run_checks(
     return running ? { now: now(), registered: "pending" } : { now: now() };
   };
 
+  const domain_state = (): ItemState => {
+    if (domain.state === "errored") {
+      return { state: "error", error: domain.error as Error, check: "domain" };
+    }
+    if (names() !== undefined) return { state: "ready", more: domain.loading };
+    return { state: domain.loading ? "loading" : "idle" };
+  };
+
   return {
-    // The header's names, read the Solid way: it suspends while they load and
-    // throws their error, for the header's boundaries.
-    domain: () => domain()?.names,
+    domain_state,
     names,
+    now,
     context,
     runs,
     arrived,
-    // One item's view: the findings of its key, and how each check that
-    // declares the key stands. Read it where it is used, to stay reactive.
+    // Read where used, to stay reactive.
     item: <F>(key: lookup.Key<F>) => ({
       get findings() {
         return arrived().get(key);
@@ -134,8 +126,6 @@ export function run_checks(
         return (declaring.get(key.id) ?? []).map((run) => run.state(key));
       },
     }),
-    // Runs every check again for the same query. `force` also marks the
-    // cached lists out of date, so they download again.
     reload: ({ force = false } = {}) => {
       if (!force) {
         void refetch();

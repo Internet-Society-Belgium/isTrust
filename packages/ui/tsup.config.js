@@ -1,7 +1,17 @@
 // Adapted from https://github.com/corvudev/corvu/blob/main/packages/corvu/tsup.config.ts
 
+import { existsSync, readdirSync, rmSync } from "node:fs";
 import { solidPlugin } from "esbuild-plugin-solid";
 import { defineConfig } from "tsup";
+
+// Once per run: both builds share dist, and styles.css comes from the Tailwind CLI.
+for (const entry of existsSync("dist")
+  ? readdirSync("dist", { withFileTypes: true })
+  : []) {
+  if (entry.name !== "styles.css") {
+    rmSync(`dist/${entry.name}`, { recursive: true, force: true });
+  }
+}
 
 /**
  * @param jsx {boolean}
@@ -12,9 +22,12 @@ function generateConfig(jsx) {
     target: "esnext",
     platform: "browser",
     format: "esm",
-    clean: true,
     dts: !jsx,
-    entry: ["src/*/index.tsx", "src/kit/*/index.tsx"],
+    entry: [
+      "src/brief/index.tsx",
+      "src/kit/*/index.tsx",
+      "src/shell/*/index.tsx",
+    ],
     outDir: "dist/",
     treeshake: { preset: "smallest" },
     replaceNodeEnv: true,

@@ -1,9 +1,7 @@
 import { expect, test } from "vitest";
 import { get_data } from ".";
 
-// Certificates are issued and sources answer in any order, so these check the
-// stable facts: the owner's name and each source's verification, not every
-// certificate.
+// Certificates arrive in any order: check the stable facts only.
 
 test("istrust.org", async () => {
   const data = await get_data("istrust.org", true);
@@ -30,7 +28,6 @@ test("icann.org", async () => {
         country: "GB",
         verification: "identity",
       });
-      // One record: its certificate on crt.sh.
       expect(source.links).toHaveLength(1);
       expect(source.links[0]?.kind).toBe("record");
       expect(source.links[0]?.href).toMatch(
@@ -39,7 +36,6 @@ test("icann.org", async () => {
     }
   }
 
-  // The record opens the certificate on crt.sh.
   const record = data.organizations[0]?.sources[0]?.links[0]?.href ?? "";
   const res = await fetch(record);
   expect(res.ok).toBe(true);
@@ -65,8 +61,7 @@ test("digicert.com", async () => {
   }
 });
 
-// google.com has hundreds of thousands of certificates: listing them takes
-// more than 10 minutes.
+// google.com lists hundreds of thousands of certificates.
 test("google.com", { timeout: 20 * 60 * 1000 }, async () => {
   const data = await get_data("google.com", true);
 

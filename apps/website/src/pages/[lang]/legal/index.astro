@@ -1,4 +1,5 @@
 ---
+import Container from "@/components/container.astro";
 import HeaderSection from "@/components/header/section.astro";
 import { langs } from "@/i18n";
 import Layout from "@/layouts/layout.astro";
@@ -12,7 +13,7 @@ const { lang } = Astro.params;
 ---
 
 <Layout>
-  <div class="mx-auto max-w-4xl p-12">
+  <Container class="p-12">
     <HeaderSection header={i18n("Legal mention", lang)}>
       {i18n("Who we are", lang)}
     </HeaderSection>
@@ -43,5 +44,5 @@ const { lang } = Astro.params;
         internetsociety.be
       </a>
     </p>
-  </div>
+  </Container>
 </Layout>

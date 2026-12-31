@@ -1,10 +1,13 @@
+import type { Translated } from "@istrust/i18n";
+
 export type ErrorType =
   | "UserError"
   | "SourceError"
   | "FeatureMissingError"
   | "FeatureRequireWebextensionError";
 
-export function user_error(message: string) {
+// Its message is an i18n key: the UI translates it.
+export function user_error(message: Translated) {
   return custom_error(message, "UserError");
 }
 

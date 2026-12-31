@@ -201,3 +201,4 @@ sketch
 # Playwright (tests/e2e-chrome)
 playwright-report
 test-results
+

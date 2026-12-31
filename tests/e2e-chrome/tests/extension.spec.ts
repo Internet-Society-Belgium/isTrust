@@ -1,13 +1,13 @@
 // The Chrome extension (apps/webextension, MV3 build), offline: every service
 // answers from scenarios/istrust.org.json. Chromium also covers Edge.
-import i18n from "@istrust/i18n";
 import {
   domain,
   expect,
   ready,
   extension_test as test,
   wait_for_results,
-} from "../fixtures/test";
+} from "@/fixtures/test";
+import i18n from "@istrust/i18n";
 
 // The popup follows the browser language: en-US in Playwright's Chromium.
 const lang = "en";

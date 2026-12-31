@@ -7,9 +7,9 @@ import {
   createBrief,
   local_storage_cache,
   unavailable_error,
-} from "@istrust/ui/brief/index";
-import { Issue } from "@istrust/ui/kit/issue/index";
-import { SearchBar } from "@istrust/ui/kit/search/index";
+} from "@istrust/ui/brief";
+import { Issue } from "@istrust/ui/shell/issue";
+import { SearchBar } from "@istrust/ui/shell/search";
 import {
   createSignal,
   ErrorBoundary,
@@ -17,7 +17,17 @@ import {
   onMount,
   resetErrorBoundaries,
   Show,
+  untrack,
+  type ParentProps,
 } from "solid-js";
+
+function Card(props: ParentProps) {
+  return (
+    <div class="rounded-lg bg-container p-4 ring ring-border edge-forced">
+      {props.children}
+    </div>
+  );
+}
 
 // The search text in the URL hash, decoded so it matches what was searched.
 function hashSearch(): string {
@@ -61,27 +71,23 @@ export function App(props: { lang: string }) {
     }
   });
 
+  const app = { name: "website" } as const;
   const brief = createBrief(searchQuery, {
     get lang() {
       return props.lang;
     },
+    app,
     cache: local_storage_cache,
     canBypassCORS: false,
     visits: unavailable_error(
       // Each language has its own page, so `lang` never changes here.
-      // eslint-disable-next-line solid/reactivity
-      i18n("Only available in the extension", props.lang),
+      untrack(() => i18n("Only available in the extension", props.lang)),
       "#_get",
     ),
   });
 
   const search = (text: string) => {
-    if (
-      // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
-      navigator.storage !== undefined &&
-      // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
-      navigator.storage.persist !== undefined
-    ) {
+    if ("storage" in navigator && "persist" in navigator.storage) {
       navigator.storage.persist().catch(console.error);
     }
 
@@ -107,28 +113,32 @@ export function App(props: { lang: string }) {
   };
 
   return (
-    <div class="xs:w-sm relative flex w-xs flex-col gap-2">
-      <ErrorBoundary
-        fallback={(error: Error) => (
-          <div class="bg-container ring-border rounded-lg p-4 ring-1">
-            <div class="relative h-8 p-1">
-              <Issue lang={props.lang} error={error} />
-            </div>
-          </div>
-        )}
-      >
-        <SearchBar
-          lang={props.lang}
-          initValue={initValue()}
-          reload={() => {
-            reload();
-          }}
-          search={(text) => {
-            search(text);
-          }}
-        />
+    <div class="relative flex w-xs flex-col gap-2 xs:w-sm">
+      {/* Outside the boundary: after a failure, a new search resets it. */}
+      <SearchBar
+        lang={props.lang}
+        initValue={initValue()}
+        reload={() => {
+          reload();
+        }}
+        search={(text) => {
+          search(text);
+        }}
+      />
 
-        <div class="bg-container ring-border rounded-lg p-4 ring-1">
+      <ErrorBoundary
+        fallback={(error: Error) => {
+          console.error(error);
+          return (
+            <Card>
+              <div class="relative h-8 p-1">
+                <Issue app={app} lang={props.lang} error={error} />
+              </div>
+            </Card>
+          );
+        }}
+      >
+        <Card>
           <div class="flex flex-col">
             <Brief brief={brief}>
               <Show when={debug()}>
@@ -136,7 +146,7 @@ export function App(props: { lang: string }) {
               </Show>
             </Brief>
           </div>
-        </div>
+        </Card>
       </ErrorBoundary>
     </div>
   );

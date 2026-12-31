@@ -2,6 +2,12 @@
   "name": "@istrust/lookup",
   "version": "4.5.3",
   "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "files": [
@@ -20,6 +26,7 @@
   },
   "dependencies": {
     "@dnsquery/dns-packet": "^6.1.1",
+    "@istrust/i18n": "*",
     "@peculiar/x509": "^3.1.0",
     "zod": "^4.6.7"
   },

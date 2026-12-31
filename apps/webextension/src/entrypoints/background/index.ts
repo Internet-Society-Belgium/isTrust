@@ -91,7 +91,7 @@ function contextMenus() {
 
         browser.windows
           .create({
-            url: `${browser.runtime.getURL("/popup.html")}?q=${query}`,
+            url: `${browser.runtime.getURL("/popup.html")}?q=${encodeURIComponent(query)}`,
             type: "popup",
             focused: true,
           })

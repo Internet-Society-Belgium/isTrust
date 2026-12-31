@@ -1,5 +1,5 @@
+import { source_error } from "@/utils/error";
 import { z } from "zod/mini";
-import { source_error } from "../../utils/error";
 
 const crtshSearchSchema = z.array(
   z.object({

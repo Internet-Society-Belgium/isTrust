@@ -1,5 +1,5 @@
+import { OwnerVerification } from "@/type";
 import * as x509 from "@peculiar/x509";
-import { OwnerVerification } from "../../type";
 import * as oid from "./oid";
 import { X509Data, X509Issuer } from "./type";
 
@@ -51,8 +51,6 @@ export async function get_data(cert: X509Certificate) {
   }
 
   if (organization !== undefined) {
-    // The CA's record: this certificate on crt.sh, found by its fingerprint
-    // whichever source returned it.
     const fingerprint = Array.from(
       new Uint8Array(await cert.getThumbprint("SHA-256")),
       (byte) => byte.toString(16).padStart(2, "0"),

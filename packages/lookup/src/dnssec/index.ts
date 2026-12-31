@@ -36,8 +36,7 @@ export async function get_data(domain: string, canBypassCORS: boolean) {
       const res = await fetch(resolver.endpoint, {
         method: "POST",
         headers: { "content-type": "application/dns-message" },
-        // @ts-expect-error https://github.com/whatwg/fetch/issues/1732
-        body: queryPacket,
+        body: new Uint8Array(queryPacket),
       });
 
       const responseBytes = new Uint8Array(await res.arrayBuffer());
