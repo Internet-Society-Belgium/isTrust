@@ -1,15 +1,12 @@
-import type { BriefEnv } from "@/brief/env";
 import { IconOctagonAlert } from "@/kit/icon";
 import { after_mount } from "@/kit/motion";
 import { Spinner } from "@/kit/spinner";
-import { Issue, issue_view, type Where } from "@/shell/issue";
+import { Issue, issue_view, type IssueEnv } from "@/shell/issue";
 import i18n from "@istrust/i18n";
 import { ErrorBoundary, JSX, Match, Show, Switch } from "solid-js";
 import { ItemState } from "./state";
 
 export { item_state, type CheckState, type ItemState } from "./state";
-
-type SlotEnv = Pick<BriefEnv, "lang" | "app">;
 
 // The E2E tests' `data-state` markers are set only here (ADR-0007).
 
@@ -51,7 +48,7 @@ function Ready(props: {
   );
 }
 
-function Fault(props: Where & { description: JSX.Element; error: Error }) {
+function Fault(props: IssueEnv & { description: JSX.Element; error: Error }) {
   return (
     <div data-state="error">
       <p class="text-muted">{props.description}</p>
@@ -82,7 +79,7 @@ function Quiet(props: {
 }
 
 export function Slot(
-  props: SlotEnv & {
+  props: IssueEnv & {
     description: JSX.Element;
     state: ItemState;
     children: JSX.Element;
@@ -139,7 +136,7 @@ export function Slot(
 }
 
 export function DomainSlot(
-  props: SlotEnv & { state: ItemState; children: JSX.Element },
+  props: IssueEnv & { state: ItemState; children: JSX.Element },
 ) {
   const state = () => props.state.state;
   const failure = () => {

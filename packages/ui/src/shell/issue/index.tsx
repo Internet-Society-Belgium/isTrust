@@ -6,13 +6,13 @@ import {
   IconOctagonAlert,
 } from "@/kit/icon";
 import { JSX, Match, Show, Switch } from "solid-js";
-import { issue_view, type Where } from "./view";
+import { issue_view, type IssueEnv } from "./view";
 
-export { issue_view, type Where } from "./view";
+export { issue_view, type IssueEnv } from "./view";
 
 const in_page = (href: string) => href.startsWith("#");
 
-export function Issue(props: Where & { error: Error }) {
+export function Issue(props: IssueEnv & { error: Error }) {
   const view = () => issue_view(props.error, props);
   const link = () => {
     const at = view();

@@ -10,19 +10,19 @@ export type IssueView =
   | { kind: "get"; text: string; href: string }
   | { kind: "report"; text: string; href: string };
 
-// Where an error happened: the report and the translation need it.
-export type Where = { lang: string; app: App; check?: string };
+// What an issue is shown in: its report and its translation need it.
+export type IssueEnv = { lang: string; app: App; check?: string };
 
-const report = (error: Error, where: Where): IssueView => ({
+const report = (error: Error, env: IssueEnv): IssueView => ({
   kind: "report",
-  text: i18n("Unexpected error", where.lang),
-  href: issue_url("bug", issue_bug(error.message, where.app, where.check)),
+  text: i18n("Unexpected error", env.lang),
+  href: issue_url("bug", issue_bug(error.message, env.app, env.check)),
 });
 
 // One entry per kind of lookup error: a new kind doesn't compile without it.
 const BY_TYPE: Record<
   lookup.ErrorType,
-  (error: Error, where: Where) => IssueView
+  (error: Error, env: IssueEnv) => IssueView
 > = {
   // Only `user_error` names an error so, and its message is a key.
   UserError: (error, { lang }) => ({
@@ -42,7 +42,7 @@ const BY_TYPE: Record<
   SourceError: report,
 };
 
-export function issue_view(error: Error, where: Where): IssueView {
+export function issue_view(error: Error, env: IssueEnv): IssueView {
   if (error instanceof UnavailableError) {
     return error.link === undefined
       ? { kind: "note", text: error.description }
@@ -50,5 +50,5 @@ export function issue_view(error: Error, where: Where): IssueView {
   }
   const by_type = BY_TYPE[error.name as lookup.ErrorType] as
     (typeof BY_TYPE)[lookup.ErrorType] | undefined;
-  return (by_type ?? report)(error, where);
+  return (by_type ?? report)(error, env);
 }
