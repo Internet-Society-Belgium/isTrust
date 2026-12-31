@@ -20,6 +20,7 @@ Name a new test `*.live.test.ts` if it reaches the network, and `*.test.ts` othe
 | `npm run verify:e2e`, `npm run test:e2e`              | No      | Yes           |
 | `npm run test:live`, `npm run test:e2e:live`          | Yes     | No            |
 | `npm run record:e2e`                                  | Yes     | No            |
+| `npm run -w @istrust/ui generate:flags`               | Yes     | No            |
 
 Apart from these, only `npm ci` and `npx -w e2e-chrome playwright install chromium` need the network, to install dependencies and the browser.
 
