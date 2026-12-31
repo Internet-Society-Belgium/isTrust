@@ -625,3 +625,88 @@ test.describe("a popover with less room than it needs", () => {
     expect(await popover.evaluate((e) => e.scrollTop)).toBeGreaterThan(0);
   });
 });
+
+// Older browsers have no Popover API (ADR-0008).
+test.describe("without popovers", () => {
+  test.beforeEach(async ({ page }) => {
+    await page.addInitScript(() => {
+      for (const name of ["showPopover", "hidePopover", "togglePopover"])
+        Reflect.deleteProperty(HTMLElement.prototype, name);
+    });
+  });
+
+  const on_top = (locator: Locator) =>
+    locator.evaluate((element) => {
+      const box = element.getBoundingClientRect();
+      const top = document.elementFromPoint(
+        box.x + box.width / 2,
+        box.y + box.height / 2,
+      );
+      return top !== null && element.contains(top);
+    });
+
+  test("a tip shows beside its word, over the page, and goes", async ({
+    page,
+  }) => {
+    await page.goto(`/en/#${domain}`);
+    await wait_for_results(page);
+    expect(
+      await page.evaluate(() => "showPopover" in HTMLElement.prototype),
+    ).toBe(false);
+    const tip = shown_tip(page);
+    await expect(tip).toHaveCount(0);
+
+    const icon = page.getByTestId("registration").getByRole("img").first();
+    await icon.hover();
+    await expect(tip).toHaveText(i18n("Registration", "en"));
+    expect(await on_top(tip)).toBe(true);
+    const from = await box_of(icon);
+    const at = await box_of(tip);
+    expect(
+      Math.min(
+        Math.abs(at.y + at.height - from.y),
+        Math.abs(at.y - (from.y + from.height)),
+      ),
+    ).toBeLessThan(16);
+
+    await page.mouse.move(0, 0);
+    await expect(tip).toBeHidden();
+  });
+
+  test("a popover opens by its button, its tip over it, and Escape closes them", async ({
+    page,
+  }) => {
+    await page.goto(`/en/#${domain}`);
+    await wait_for_results(page);
+    const sources = page
+      .getByTestId("registration")
+      .getByRole("button", { name: i18n("Sources", "en") });
+    const popover = page.getByRole("dialog");
+    await expect(popover).toBeHidden();
+
+    await sources.click();
+    await expect(popover).toBeVisible();
+    expect(await on_top(popover)).toBe(true);
+    const from = await box_of(sources);
+    const at = await box_of(popover);
+    expect(
+      Math.min(
+        Math.abs(at.y - (from.y + from.height)),
+        Math.abs(at.y + at.height - from.y),
+      ),
+    ).toBeLessThan(24);
+
+    const link = popover.getByRole("link", {
+      name: `${i18n("Website", "en")} · gandi.net`,
+    });
+    await link.hover();
+    await expect(shown_tip(page)).toHaveText(i18n("Website", "en"));
+    expect(await on_top(shown_tip(page))).toBe(true);
+
+    await page.keyboard.press("Escape");
+    await expect(shown_tip(page)).toBeHidden();
+    await expect(popover).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(popover).toBeHidden();
+  });
+});
