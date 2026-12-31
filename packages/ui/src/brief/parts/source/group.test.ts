@@ -31,7 +31,12 @@ test("one organization shows once, with every link, verified if any is", () => {
   expect(
     split_sources<lookup.Source>([older, today, again, REGISTRY], verified),
   ).toStrictEqual({
-    verified: [{ ...CA, links: [link("https://ca.example/1")] }],
+    verified: [
+      {
+        ...CA,
+        links: [link("https://ca.example/1"), link("https://ca.example/2")],
+      },
+    ],
     others: [REGISTRY],
   });
   expect(split_sources([older, again])).toStrictEqual({

@@ -20,17 +20,21 @@ function merged<S extends lookup.Source>(sources: S[]): S[] {
   return [...by_name.values()];
 }
 
-// A source both verified and not shows once, as verified.
+// A source both verified and not shows once, as verified, with the links of both.
 export function split_sources<S extends lookup.Source>(
   sources: S[],
   verified?: (source: S) => boolean,
 ) {
-  const accepted = merged(
-    sources.filter((source) => verified?.(source) === true),
-  );
+  const accepted = sources.filter((source) => verified?.(source) === true);
   const names = new Set(accepted.map(name));
-  const others = merged(sources.filter((source) => !names.has(name(source))));
-  return { verified: accepted, others };
+  const rest = sources.filter((source) => !accepted.includes(source));
+  return {
+    verified: merged([
+      ...accepted,
+      ...rest.filter((source) => names.has(name(source))),
+    ]),
+    others: merged(rest.filter((source) => !names.has(name(source)))),
+  };
 }
 
 export function link_label(link: string) {
