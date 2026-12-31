@@ -1,7 +1,7 @@
 // The one list of the oldest browsers isTrust supports (ADR-0008).
 export const browsers = {
-  chrome: "98",
-  edge: "98",
+  chrome: "99",
+  edge: "99",
   firefox: "115",
   safari: "15.4",
   ios: "15.4",
