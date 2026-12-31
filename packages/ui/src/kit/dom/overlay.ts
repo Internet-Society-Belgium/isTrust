@@ -89,8 +89,14 @@ export function overlay_stack<N = EventTarget>() {
           ? undefined
           : ancestors(focused_overlay).find(escapable));
       const kept = target === undefined ? [] : ancestors(target);
+      // With the focus in another overlay, a popover outside it stays: only tips go.
+      const beside = (overlay: Overlay) =>
+        focused_overlay !== undefined &&
+        overlay.tip !== true &&
+        overlay !== target &&
+        (target === undefined || !ancestors(overlay).includes(target));
       close_all(
-        stack.filter((overlay) => !kept.includes(overlay)),
+        stack.filter((overlay) => !kept.includes(overlay) && !beside(overlay)),
         "escape",
       );
       return target !== undefined;

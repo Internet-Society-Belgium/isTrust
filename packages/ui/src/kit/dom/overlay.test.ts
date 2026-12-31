@@ -50,7 +50,10 @@ describe("overlays", () => {
   it("Escape closes a tip a hover opened outside the focused popover", () => {
     const { closed, page } = popover_with_tip();
     const other: string[] = [];
-    page.open(overlay(other, "outside", "row", ["outside tip"]));
+    page.open({
+      ...overlay(other, "outside", "row", ["outside tip"]),
+      tip: true,
+    });
     page.escape("tip");
     expect(closed).toEqual(["tip"]);
     expect(other).toEqual(["outside"]);
@@ -62,6 +65,17 @@ describe("overlays", () => {
     expect(closed).toEqual(["tip"]);
     tip.remove();
     page.escape("page");
+    expect(closed).toEqual(["tip", "popover"]);
+  });
+
+  it("Escape on a word outside an open popover closes the word's tip only", () => {
+    const closed: string[] = [];
+    const page = overlay_stack<string>();
+    page.open(overlay(closed, "popover", "button", ["content"]));
+    page.open({ ...overlay(closed, "tip", "word", ["tip"]), tip: true });
+    expect(page.escape("word")).toBe(true);
+    expect(closed).toEqual(["tip"]);
+    page.escape("word");
     expect(closed).toEqual(["tip", "popover"]);
   });
 
