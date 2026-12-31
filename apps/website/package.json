@@ -22,6 +22,7 @@
   },
   "devDependencies": {
     "@astrojs/solid-js": "^7.1.6",
+    "@istrust/browsers-config": "*",
     "@istrust/eslint-config": "*",
     "@istrust/prettier-config": "*",
     "@istrust/tailwind-config": "*",

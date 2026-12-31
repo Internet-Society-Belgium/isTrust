@@ -10,4 +10,6 @@ export default defineConfig([
       "no-empty-pattern": ["error", { allowObjectPatternsAsParameters: true }],
     },
   },
+  // Node, and the current Chrome Playwright drives (ADR-0008).
+  { rules: { "compat/compat": "off" } },
 ]);
