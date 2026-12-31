@@ -69,34 +69,29 @@ export function overlay_stack<N = EventTarget>() {
 
     // True when an overlay took it: an extension's popup closes on any Escape left.
     escape(focused: N | null): boolean {
+      const escapable = (overlay: Overlay) => overlay.escapable?.() ?? true;
+      const nested_in = (overlay: Overlay, outer: Overlay) =>
+        overlay === outer || ancestors(overlay).includes(outer);
       const focused_overlay = stack.findLast((overlay) =>
         overlay.contains(focused),
       );
-      const escapable = (overlay: Overlay) => overlay.escapable?.() ?? true;
-      const in_focused_overlay =
-        focused_overlay === undefined
-          ? stack
-          : stack.filter(
-              (overlay) =>
-                overlay === focused_overlay ||
-                ancestors(overlay).includes(focused_overlay),
-            );
-      // Opened last is nested deepest: one tip shows at a time.
-      const innermost = in_focused_overlay.filter(escapable).at(-1);
-      const target =
-        innermost ??
-        (focused_overlay === undefined
-          ? undefined
-          : ancestors(focused_overlay).find(escapable));
-      const kept = target === undefined ? [] : ancestors(target);
-      // With the focus in another overlay, a popover outside it stays: only tips go.
-      const beside = (overlay: Overlay) =>
+      const around_focus = (overlay: Overlay) =>
         focused_overlay !== undefined &&
-        overlay.tip !== true &&
-        overlay !== target &&
-        (target === undefined || !ancestors(overlay).includes(target));
+        (nested_in(overlay, focused_overlay) ||
+          nested_in(focused_overlay, overlay));
+      // Opened last is innermost: parents open before what they hold.
+      const target =
+        stack.findLast(
+          (overlay) => around_focus(overlay) && escapable(overlay),
+        ) ?? stack.findLast(escapable);
+      const kept = target === undefined ? [] : ancestors(target);
+      // A tip is passing, so any outside the target goes too; a popover outside it stays.
       close_all(
-        stack.filter((overlay) => !kept.includes(overlay) && !beside(overlay)),
+        stack.filter(
+          (overlay) =>
+            (target !== undefined && nested_in(overlay, target)) ||
+            (overlay.tip === true && !kept.includes(overlay)),
+        ),
         "escape",
       );
       return target !== undefined;
