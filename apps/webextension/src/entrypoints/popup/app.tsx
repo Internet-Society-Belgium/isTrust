@@ -10,14 +10,9 @@ import { FooterWebsiteAvailability } from "@istrust/ui/shell/footer";
 import { HeaderLogo } from "@istrust/ui/shell/header";
 import { Issue } from "@istrust/ui/shell/issue";
 import { browser } from "#imports";
-import {
-  createEffect,
-  createSignal,
-  ErrorBoundary,
-  onMount,
-  Show,
-} from "solid-js";
+import { createSignal, ErrorBoundary, onMount, Show } from "solid-js";
 import { visits } from "./history";
+import type { Layout } from "./layout";
 
 async function get_tab() {
   const tabs = await browser.tabs.query({
@@ -39,10 +34,9 @@ export async function get_active_tab() {
   return tab;
 }
 
-export function App() {
+export function App(props: { layout: Layout }) {
   const [searchQuery, setSearchQuery] = createSignal<string>();
 
-  const [mode, setMode] = createSignal<"attached" | "detached">();
   // The popup runs only in the browser: its language is known from the start.
   const lang = navigator.language;
   const [debug, setDebug] = createSignal<boolean>(false);
@@ -55,7 +49,6 @@ export function App() {
 
     const paramQuery = urlSearchParams.get("q");
     if (paramQuery !== null) {
-      setMode("detached");
       setSearchQuery(paramQuery);
 
       if (urlSearchParams.get("debug") !== null) {
@@ -65,7 +58,6 @@ export function App() {
       get_active_tab()
         .then((tab) => {
           if (tab.url !== undefined) {
-            setMode("attached");
             try {
               setSearchQuery(new URL(tab.url).hostname);
             } catch {
@@ -85,20 +77,7 @@ export function App() {
     visits: visits(lang),
   });
 
-  // Known before the first paint: `getPlatformInfo` answers after it.
-  const android =
-    import.meta.env.BROWSER === "firefox" &&
-    navigator.userAgent.includes("Android");
-  const full_page = () => mode() === "detached" || android;
-  const framed = () => full_page() || import.meta.env.BROWSER === "safari-ios";
-
-  // The page's background fills the scrollbar's reserved space; both edges keep a framed card centred.
-  createEffect(() => {
-    const html = document.documentElement;
-    html.classList.toggle("bg-background", framed());
-    html.classList.toggle("bg-container", !framed());
-    html.style.scrollbarGutter = framed() ? "stable both-edges" : "stable";
-  });
+  const framed = () => props.layout !== "popup";
 
   return (
     <div
@@ -108,7 +87,9 @@ export function App() {
           : undefined
       }
     >
-      {full_page() ? <HeaderLogo /> : <></>}
+      <Show when={props.layout === "page"}>
+        <HeaderLogo />
+      </Show>
 
       <div
         class={`flex w-xs flex-col bg-container p-4 xs:w-sm ${framed() ? "rounded-lg ring ring-border edge-forced" : ""}`}
