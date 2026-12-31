@@ -33,7 +33,7 @@ export const config = {
 };
 
 // An API missing from the oldest browsers isTrust supports fails lint (ADR-0008).
-export const compatConfig = {
+export const compat_config = {
   files: ["**/*.{ts,tsx}"],
   plugins: { compat },
   rules: { "compat/compat": "error" },
@@ -44,5 +44,5 @@ export default defineConfig(
   eslint.configs.recommended,
   prettierConfig,
   config,
-  compatConfig,
+  compat_config,
 );
