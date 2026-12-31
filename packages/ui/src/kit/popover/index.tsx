@@ -78,8 +78,8 @@ export function Popover(props: {
         aria-haspopup="dialog"
         aria-expanded={open()}
         aria-controls={open() ? id : undefined}
-        // Its own text colour at 10%: right on any background.
-        class="flex rounded-full p-1 transition-colors hover:bg-current/10"
+        // Its own text colour at 10%: right on any background, even without color-mix.
+        class="relative flex rounded-full p-1 after:pointer-events-none after:absolute after:inset-0 after:rounded-full after:bg-current after:opacity-0 after:transition-opacity hover:after:opacity-10"
       >
         {props.trigger}
       </button>

@@ -10,7 +10,7 @@ The list is in one place, `@istrust/browsers-config` (`configs/browsers`). What 
 
 An overlay (`CONTEXT.md`) is drawn in the top layer with the Popover API (Chrome 114, Firefox 125, Safari 17). Without it, `kit/dom/overlay.ts` marks the open box `data-popover-open`, and the shared styles show it over the page with the highest `z-index`; the overlay places it in the window either way. Only that fallback sets the mark, so an open box shows whatever `@supports` says: the JavaScript's test and the CSS's can't disagree. The E2E tests run tips and popovers with the Popover API removed (`without popovers` in `tests/e2e-chrome/tests/website.spec.ts`).
 
-Tailwind CSS v4 is built for Safari 16.4, Chrome 111 and Firefox 128. Since v4.1 it falls back where a feature is missing (`color-mix`, `@property`): older browsers get approximate colours and plainer gradients and shadows, on a page that works.
+Tailwind CSS v4 is built for Safari 16.4, Chrome 111 and Firefox 128. Since v4.1 it falls back where a feature is missing (`color-mix`, `@property`): older browsers get approximate colours and plainer gradients and shadows, on a page that works. One fallback breaks: `currentColor` with an opacity (`bg-current/10`) becomes the solid colour and hides what it is behind, so a tint of the text colour is an `after:` layer with `after:bg-current` and an opacity.
 
 ## Considered Options
 

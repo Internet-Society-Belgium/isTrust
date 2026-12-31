@@ -111,7 +111,7 @@ function SourceGroup(props: {
                             href={link.href}
                             target="_blank"
                             aria-label={`${kind()} · ${link_label(link.href)}`}
-                            class="relative flex rounded-full p-1 text-sm text-muted/70 transition-colors hover:bg-current/10 hover:text-muted focus-visible:text-muted pointer-coarse:before:absolute pointer-coarse:before:-inset-x-1 pointer-coarse:before:-inset-y-1.5"
+                            class="relative flex rounded-full p-1 text-sm text-muted/70 transition-colors after:pointer-events-none after:absolute after:inset-0 after:rounded-full after:bg-current after:opacity-0 after:transition-opacity hover:text-muted hover:after:opacity-10 focus-visible:text-muted pointer-coarse:before:absolute pointer-coarse:before:-inset-x-1 pointer-coarse:before:-inset-y-1.5"
                           >
                             <Dynamic component={KINDS[link.kind].Icon} />
                           </a>
