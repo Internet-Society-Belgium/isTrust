@@ -85,7 +85,7 @@ export function frequency(lang: string, dates: string[], now: Date) {
     unique.add(date.toDateString());
   }
 
-  const uniqueDates = unique.values().toArray();
+  const uniqueDates = [...unique.values()];
 
   const firstUniqueDate = uniqueDates.at(0);
   const first = new Date(firstUniqueDate !== undefined ? firstUniqueDate : now);
@@ -108,7 +108,7 @@ export function frequency(lang: string, dates: string[], now: Date) {
     countPerWeek.set(dateString, (count !== undefined ? count : 0) + 1);
   }
 
-  const averagePerWeek = average(countPerWeek.values().toArray(), rangeWeek);
+  const averagePerWeek = average([...countPerWeek.values()], rangeWeek);
 
   if (averagePerWeek >= 1) {
     const days = Math.round(averagePerWeek);
@@ -132,7 +132,7 @@ export function frequency(lang: string, dates: string[], now: Date) {
     countPerMonth.set(dateString, (count !== undefined ? count : 0) + 1);
   }
 
-  const averagePerMonth = average(countPerMonth.values().toArray(), rangeMonth);
+  const averagePerMonth = average([...countPerMonth.values()], rangeMonth);
 
   if (averagePerMonth >= 1) {
     const days = Math.round(averagePerMonth);
@@ -152,7 +152,7 @@ export function frequency(lang: string, dates: string[], now: Date) {
     countPerYear.set(dateString, (count !== undefined ? count : 0) + 1);
   }
 
-  const averagePerYear = average(countPerYear.values().toArray(), rangeYear);
+  const averagePerYear = average([...countPerYear.values()], rangeYear);
 
   const days = Math.round(averagePerYear);
 
