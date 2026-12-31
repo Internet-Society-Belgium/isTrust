@@ -26,6 +26,14 @@ const box_of = async (locator: Locator) => {
   return box;
 };
 
+const tab_to = async (page: Page, locator: Locator, key: string) => {
+  const focused = () => locator.evaluate((e) => e === document.activeElement);
+  for (let presses = 0; !(await focused()); presses++) {
+    if (presses === 20) throw new Error(`${key} never reaches it`);
+    await page.keyboard.press(key);
+  }
+};
+
 for (const lang of translatedLangs) {
   test.describe(lang, () => {
     test("home page loads", async ({ page }) => {
@@ -489,24 +497,39 @@ test.describe("a clipped name with a tip", () => {
 test.describe("a word's tip outside an open popover", () => {
   test.use({ variant: "proxy" });
 
-  test("leaves Escape to the popover", async ({ page, fake_clock }) => {
+  test.beforeEach(async ({ page, fake_clock }) => {
     await fake_clock();
     await page.goto(`/en/#${domain}`);
     await wait_for_results(page);
     const sources = page.getByRole("button", { name: i18n("Sources", "en") });
     // The last row's: its popover covers no word above it.
     await sources.last().click();
-    const popover = page.getByRole("dialog");
-    await expect(popover).toBeVisible();
+    await expect(page.getByRole("dialog")).toBeVisible();
+  });
 
-    const word = owner_word(page);
-    await word.hover();
+  test("leaves Escape to the popover", async ({ page }) => {
+    const popover = page.getByRole("dialog");
+    await owner_word(page).hover();
     await page.clock.runFor(1_000);
     await expect(shown_tip(page)).toBeVisible();
 
     await page.keyboard.press("Escape");
     await expect(popover).toBeHidden();
     await expect(shown_tip(page)).toBeHidden();
+  });
+
+  test("closes before the popover, with the focus on its word", async ({
+    page,
+  }) => {
+    const popover = page.getByRole("dialog");
+    await tab_to(page, owner_word(page), "Shift+Tab");
+    await expect(shown_tip(page)).toBeVisible();
+
+    await page.keyboard.press("Escape");
+    await expect(shown_tip(page)).toBeHidden();
+    await expect(popover).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(popover).toBeHidden();
   });
 });
 
@@ -519,11 +542,7 @@ test("a flag in the Sources popover is a Tab stop that shows its country", async
   const flag = page.getByRole("dialog").getByTestId("tip-trigger").first();
   await expect(flag).toHaveAttribute("role", "img");
 
-  for (let i = 0; i < 10; i++) {
-    if (await flag.evaluate((e) => e === document.activeElement)) break;
-    await page.keyboard.press("Tab");
-  }
-  await expect(flag).toBeFocused();
+  await tab_to(page, flag, "Tab");
   await expect(shown_tip(page)).toHaveAttribute(
     "id",
     (await flag.getAttribute("aria-labelledby")) ?? "",
