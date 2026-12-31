@@ -27,13 +27,14 @@ export function split_sources<S extends lookup.Source>(
 ) {
   const accepted = sources.filter((source) => verified?.(source) === true);
   const names = new Set(accepted.map(name));
-  const rest = sources.filter((source) => !accepted.includes(source));
+  const same_organization: S[] = [];
+  const others: S[] = [];
+  for (const source of sources)
+    if (!accepted.includes(source))
+      (names.has(name(source)) ? same_organization : others).push(source);
   return {
-    verified: merged([
-      ...accepted,
-      ...rest.filter((source) => names.has(name(source))),
-    ]),
-    others: merged(rest.filter((source) => !names.has(name(source)))),
+    verified: merged([...accepted, ...same_organization]),
+    others: merged(others),
   };
 }
 

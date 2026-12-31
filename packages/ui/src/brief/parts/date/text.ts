@@ -67,94 +67,96 @@ function average(values: number[], range: number) {
   return isNaN(avg) ? 0 : avg;
 }
 
-function weekNumber(date: Date) {
+function week_number(date: Date) {
   // Whole days in UTC, so the time of day and DST don't move the week.
-  const dayOfYear =
+  const day_of_year =
     (Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) -
       Date.UTC(date.getFullYear(), 0, 0)) /
       (24 * 60 * 60 * 1000) +
     1;
 
-  return Math.floor(dayOfYear / 7);
+  return Math.floor(day_of_year / 7);
 }
 
 export function frequency(lang: string, dates: string[], now: Date) {
   const unique = new Set<string>();
-  for (const previousDate of dates) {
-    const date = new Date(previousDate);
+  for (const previous_date of dates) {
+    const date = new Date(previous_date);
     unique.add(date.toDateString());
   }
 
-  const uniqueDates = [...unique.values()];
+  const unique_dates = [...unique.values()];
 
-  const firstUniqueDate = uniqueDates.at(0);
-  const first = new Date(firstUniqueDate !== undefined ? firstUniqueDate : now);
+  const first_unique_date = unique_dates.at(0);
+  const first = new Date(
+    first_unique_date !== undefined ? first_unique_date : now,
+  );
 
-  const rangeWeek =
+  const range_week =
     1 +
-    weekNumber(now) -
-    weekNumber(first) +
+    week_number(now) -
+    week_number(first) +
     52 * (now.getFullYear() - first.getFullYear());
 
-  const countPerWeek = new Map<string, number>();
-  for (const previousDate of uniqueDates) {
-    const date = new Date(previousDate);
+  const count_per_week = new Map<string, number>();
+  for (const previous_date of unique_dates) {
+    const date = new Date(previous_date);
 
-    const week = weekNumber(date);
+    const week = week_number(date);
 
-    const dateString = `${date.getFullYear().toString()}-${week.toString()}`;
+    const date_string = `${date.getFullYear().toString()}-${week.toString()}`;
 
-    const count = countPerWeek.get(dateString);
-    countPerWeek.set(dateString, (count !== undefined ? count : 0) + 1);
+    const count = count_per_week.get(date_string);
+    count_per_week.set(date_string, (count !== undefined ? count : 0) + 1);
   }
 
-  const averagePerWeek = average([...countPerWeek.values()], rangeWeek);
+  const average_per_week = average([...count_per_week.values()], range_week);
 
-  if (averagePerWeek >= 1) {
-    const days = Math.round(averagePerWeek);
+  if (average_per_week >= 1) {
+    const days = Math.round(average_per_week);
 
     if (days === 1) return i18n("# day per week", lang, [days.toString()]);
     return i18n("# days per week", lang, [days.toString()]);
   }
 
-  const rangeMonth =
+  const range_month =
     1 +
     now.getMonth() -
     first.getMonth() +
     12 * (now.getFullYear() - first.getFullYear());
 
-  const countPerMonth = new Map<string, number>();
-  for (const previousDate of uniqueDates) {
-    const date = new Date(previousDate);
-    const dateString = `${date.getFullYear().toString()}-${date.getMonth().toString()}`;
+  const count_per_month = new Map<string, number>();
+  for (const previous_date of unique_dates) {
+    const date = new Date(previous_date);
+    const date_string = `${date.getFullYear().toString()}-${date.getMonth().toString()}`;
 
-    const count = countPerMonth.get(dateString);
-    countPerMonth.set(dateString, (count !== undefined ? count : 0) + 1);
+    const count = count_per_month.get(date_string);
+    count_per_month.set(date_string, (count !== undefined ? count : 0) + 1);
   }
 
-  const averagePerMonth = average([...countPerMonth.values()], rangeMonth);
+  const average_per_month = average([...count_per_month.values()], range_month);
 
-  if (averagePerMonth >= 1) {
-    const days = Math.round(averagePerMonth);
+  if (average_per_month >= 1) {
+    const days = Math.round(average_per_month);
 
     if (days === 1) return i18n("# day per month", lang, [days.toString()]);
     return i18n("# days per month", lang, [days.toString()]);
   }
 
-  const rangeYear = 1 + now.getFullYear() - first.getFullYear();
+  const range_year = 1 + now.getFullYear() - first.getFullYear();
 
-  const countPerYear = new Map<string, number>();
-  for (const previousDate of uniqueDates) {
-    const date = new Date(previousDate);
-    const dateString = date.getFullYear().toString();
+  const count_per_year = new Map<string, number>();
+  for (const previous_date of unique_dates) {
+    const date = new Date(previous_date);
+    const date_string = date.getFullYear().toString();
 
-    const count = countPerYear.get(dateString);
-    countPerYear.set(dateString, (count !== undefined ? count : 0) + 1);
+    const count = count_per_year.get(date_string);
+    count_per_year.set(date_string, (count !== undefined ? count : 0) + 1);
   }
 
-  const averagePerYear = average([...countPerYear.values()], rangeYear);
+  const average_per_year = average([...count_per_year.values()], range_year);
 
-  const days = Math.round(averagePerYear);
+  const days = Math.round(average_per_year);
 
   if (days < 1) {
     return i18n("less than 1 day a year", lang);
