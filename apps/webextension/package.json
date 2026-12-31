@@ -30,6 +30,7 @@
     "solid-js": "^1.9.20"
   },
   "devDependencies": {
+    "@istrust/browsers-config": "*",
     "@istrust/eslint-config": "*",
     "@istrust/prettier-config": "*",
     "@istrust/tailwind-config": "*",

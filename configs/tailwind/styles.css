@@ -81,3 +81,17 @@
     @apply rounded-sm outline-2 outline-primary;
   }
 }
+
+/* Without popovers (ADR-0008): only the overlay's mark shows a box, whatever @supports says. */
+@layer base {
+  @supports not selector(:popover-open) {
+    [popover]:not([data-popover-open]) {
+      display: none;
+    }
+  }
+
+  [popover][data-popover-open] {
+    display: block;
+    z-index: 2147483647;
+  }
+}

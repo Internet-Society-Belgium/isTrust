@@ -1,0 +1,11 @@
+{
+  "name": "@istrust/browsers-config",
+  "version": "4.5.3",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "default": "./index.js"
+    }
+  }
+}

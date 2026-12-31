@@ -1,4 +1,4 @@
-/* global AbortController, document, window */
+/* global AbortController, HTMLElement, document, window */
 import { createEffect, createSignal, onCleanup, type Accessor } from "solid-js";
 import { in_view, place, type Place, type PlaceOptions } from "./place";
 
@@ -113,6 +113,20 @@ export function overlay_stack<N = EventTarget>() {
   };
 }
 
+// Without popovers (ADR-0008), the box shows over the page while marked open.
+const has_popover =
+  typeof HTMLElement !== "undefined" && "showPopover" in HTMLElement.prototype;
+
+function show_box(box: HTMLElement) {
+  if (has_popover) box.showPopover();
+  else box.setAttribute("data-popover-open", "");
+}
+
+function hide_box(box: HTMLElement) {
+  if (!has_popover) box.removeAttribute("data-popover-open");
+  else if (box.matches(":popover-open")) box.hidePopover();
+}
+
 const page = overlay_stack();
 let listening = false;
 let down: EventTarget | null = null;
@@ -210,7 +224,7 @@ export function createOverlay(
       box.style.top = `${at.y.toString()}px`;
       setPlaced(at);
     };
-    box.showPopover();
+    show_box(box);
     place_box();
 
     const listeners = new AbortController();
@@ -226,7 +240,7 @@ export function createOverlay(
       opened.remove();
       listeners.abort();
       setPlaced(undefined);
-      if (box.matches(":popover-open")) box.hidePopover();
+      hide_box(box);
     });
   });
   return placed;

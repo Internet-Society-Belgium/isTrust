@@ -1,5 +1,7 @@
 import eslint from "@eslint/js";
+import { browserslist } from "@istrust/browsers-config";
 import prettierConfig from "eslint-config-prettier";
+import compat from "eslint-plugin-compat";
 import { defineConfig } from "eslint/config";
 import tsEslint from "typescript-eslint";
 
@@ -30,4 +32,17 @@ export const config = {
   },
 };
 
-export default defineConfig(eslint.configs.recommended, prettierConfig, config);
+// An API missing from the oldest browsers isTrust supports fails lint (ADR-0008).
+export const compatConfig = {
+  files: ["**/*.{ts,tsx}"],
+  plugins: { compat },
+  rules: { "compat/compat": "error" },
+  settings: { browsers: browserslist, lintAllEsApis: true },
+};
+
+export default defineConfig(
+  eslint.configs.recommended,
+  prettierConfig,
+  config,
+  compatConfig,
+);

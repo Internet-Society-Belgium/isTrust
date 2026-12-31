@@ -1,3 +1,4 @@
+import { browsers, build_target } from "@istrust/browsers-config";
 import tailwindcss from "@tailwindcss/vite";
 import { defineConfig } from "wxt";
 
@@ -10,6 +11,7 @@ export default defineConfig({
   modules: ["@wxt-dev/module-solid", "@wxt-dev/auto-icons"],
   vite: () => ({
     plugins: [tailwindcss()],
+    build: { target: build_target },
   }),
   targetBrowsers: ["chrome", "firefox", "edge", "safari-macos", "safari-ios"],
   manifest: ({ browser }) => ({
@@ -26,23 +28,23 @@ export default defineConfig({
     // https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions/manifest.json/permissions#host_permissions
     // prevent CORS errors
     host_permissions: ["http://*/*", "https://*/*"],
-    // The Popover API and Tailwind v4: older browsers would get a broken popup.
+    // The stores don't offer it to browsers older than these.
     ...(browser === "chrome" || browser === "edge"
-      ? { minimum_chrome_version: "114" }
+      ? { minimum_chrome_version: browsers.chrome }
       : {}),
     browser_specific_settings:
       browser === "firefox"
         ? {
             gecko: {
               id: "{431b3adb-f3bf-46e8-8542-151be2dc00c4}",
-              strict_min_version: "128.0",
+              strict_min_version: `${browsers.firefox}.0`,
               data_collection_permissions: {
                 required: ["none"],
               },
             },
           }
         : browser.startsWith("safari")
-          ? { safari: { strict_min_version: "17.0" } }
+          ? { safari: { strict_min_version: browsers.safari } }
           : {},
   }),
   zip: {

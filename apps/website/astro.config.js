@@ -1,4 +1,5 @@
 import solidJs from "@astrojs/solid-js";
+import { build_target } from "@istrust/browsers-config";
 import tailwindcss from "@tailwindcss/vite";
 import { defineConfig } from "astro/config";
 
@@ -11,5 +12,6 @@ export default defineConfig({
   integrations: [solidJs()],
   vite: {
     plugins: [tailwindcss()],
+    build: { target: build_target },
   },
 });
