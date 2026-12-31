@@ -73,7 +73,11 @@ export function Popover(props: {
     <>
       <button
         ref={trigger}
-        onClick={() => setOpen(!open())}
+        onClick={() => {
+          // Safari and Firefox on macOS don't focus a clicked button: Escape then starts from the same focus.
+          trigger.focus({ preventScroll: true });
+          setOpen(!open());
+        }}
         aria-label={props.label}
         aria-haspopup="dialog"
         aria-expanded={open()}
